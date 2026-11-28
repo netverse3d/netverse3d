@@ -381,7 +381,7 @@ export function cityPlan(map, { blocks }) {
     }
     const roadCells = new Set(
       [...placements, ...pendingPlacements]
-        .filter((item) => item.part.startsWith('road_'))
+        .filter((item) => item.slot === 'road' || item.slot === 'lane')
         .map((item) => gridKey([item.position[0], item.position[2]], map.grid, item.slot)),
     );
     for (const road of district.roads) {
@@ -544,6 +544,8 @@ export function stopLinesFor(map, route, plan) {
     );
   let distance = 0;
   const lines = [];
+  const passing = new Map();
+  const found = new Set();
   for (let i = 1; i < points.length; i += 1) {
     const from = points[i - 1],
       to = points[i],
@@ -593,6 +595,12 @@ export function stopLinesFor(map, route, plan) {
           if (
             perpendicular <= (laneCount * map.grid) / 2 &&
             centerAlong >= 0 &&
+            centerAlong <= length
+          )
+            passing.set(arm, junction.id);
+          if (
+            perpendicular <= (laneCount * map.grid) / 2 &&
+            centerAlong >= 0 &&
             centerAlong <= length &&
             !(
               distance + centerAlong - arm.stopLine > DEFAULT_STOP_OFFSET &&
@@ -609,9 +617,12 @@ export function stopLinesFor(map, route, plan) {
             if (!(distance + along > DEFAULT_STOP_OFFSET && distance + along < totalLength))
               throw new RangeError(`invalid stop line at junction ${junction.id} arm ${arm.id}`);
             lines.push({ distance: distance + along, arm: arm.id, plan: junctionPlan });
+            found.add(arm);
           }
         }
     distance += length;
   }
+  for (const [arm, id] of passing)
+    if (!found.has(arm)) throw new RangeError(`invalid stop line at junction ${id} arm ${arm.id}`);
   return lines;
 }

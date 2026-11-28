@@ -939,3 +939,47 @@ test('ô đường đang chờ không bị lặp giữa hai khu', () => {
     1,
   );
 });
+
+test('hai đường lớn nối giữa các khu không lặp ô làn', () => {
+  const city = structuredClone(map);
+  const district = city.districts[0];
+  district.blocks = [];
+  district.roads = [
+    { id: 'r', tier: 'two-lane', from: [0, 0], to: [1, 0], lanes: { forward: 1, backward: 1 } },
+  ];
+  const other = structuredClone(district);
+  other.roads[0].from = [1, 0];
+  other.roads[0].to = [2, 0];
+  city.districts.push(other);
+  assert.equal(
+    cityPlan(city, { blocks }).placements.filter(
+      (item) => item.slot === 'lane' && item.position[0] === 4,
+    ).length,
+    2,
+  );
+});
+
+test('làn rẽ qua nút mà vạch nằm ngoài làn phải báo lỗi', () => {
+  const city = {
+    grid: 4,
+    districts: [
+      { origin: [0, 0], junctions: [{ id: 'j', at: [3, 0], arms: [{ id: 'west', stopLine: 6 }] }] },
+    ],
+  };
+  assert.throws(
+    () =>
+      stopLinesFor(
+        city,
+        {
+          points: [
+            [0, 4],
+            [8, 4],
+            [8, 0],
+            [16, 0],
+          ],
+        },
+        { arms: ['west'] },
+      ),
+    RangeError,
+  );
+});
