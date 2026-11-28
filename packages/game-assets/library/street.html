@@ -334,6 +334,7 @@
       import { createJunctionPlan, signalStateAt } from '../runtime/signal-phases.mjs';
       import { cityPlan, junctionPlanFor, stopLinesFor } from '../runtime/city-map.mjs';
       import { createSignalLook } from '../runtime/signal-look.mjs';
+      import { kitByName, modelUrl } from '../runtime/model-source.mjs';
 
       const $ = (id) => document.getElementById(id);
       const BLOCKS = ['hem-mau'];
@@ -416,9 +417,15 @@
       ];
       const westArm = junction.arms.find((arm) => arm.id === 'west');
       const loader = new GLTFLoader();
-      const kit = await loader.loadAsync('../exported/street-parts.glb');
-      const vehicleKit = await loader.loadAsync('../exported/vehicle-parts.glb');
-      const trafficKit = await loader.loadAsync('../exported/traffic-parts.glb');
+      const kit = await loader.loadAsync(
+        modelUrl(kitByName(config, 'street-parts').file, { config, base: '..' }),
+      );
+      const vehicleKit = await loader.loadAsync(
+        modelUrl(kitByName(config, 'vehicle-parts').file, { config, base: '..' }),
+      );
+      const trafficKit = await loader.loadAsync(
+        modelUrl(kitByName(config, 'traffic-parts').file, { config, base: '..' }),
+      );
       const anchors = kitAnchors(kit.parser.json);
 
       const scene = new THREE.Scene();

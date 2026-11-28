@@ -14,7 +14,7 @@ test('chỉ màn hình của máy đang thuê phát sáng, các màn hình còn 
   assert.equal(typeof update, 'function');
   if (!update) return;
   const screen = new THREE.InstancedMesh(
-    new THREE.PlaneGeometry(),
+    new THREE.Mesh().geometry,
     new THREE.MeshBasicMaterial({ color: '#ffffff' }),
     3,
   );
