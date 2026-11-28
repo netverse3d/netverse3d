@@ -763,3 +763,72 @@ test('đường trùng hàng ô khối xoay 90 chỉ đặt một lần', () => 
     4,
   );
 });
+
+test('ô ngã ba hẻm xoay kín về từng hướng thiếu', () => {
+  const yaw = { north: 0, east: -Math.PI / 2, south: Math.PI, west: Math.PI / 2 };
+  const directions = ['north', 'east', 'south', 'west'];
+  for (const missing of directions) {
+    const arms = directions.filter((id) => id !== missing).map((id) => ({ id }));
+    const city = {
+      grid: 4,
+      districts: [
+        {
+          origin: [0, 0],
+          blocks: [],
+          roads: [{ id: 'r', tier: 'alley', from: [0, 0], to: [1, 0] }],
+          junctions: [{ id: 'j', at: [1, 0], kind: 'tee', arms }],
+          lots: [],
+        },
+      ],
+    };
+    const tile = cityPlan(city, { blocks }).placements.find((item) => item.part === 'road_c');
+    assert.equal(tile.yaw, yaw[missing], missing);
+  }
+});
+
+test('ngã tư hẻm cần road_d đăng ký hoặc khai đang chờ', () => {
+  const city = structuredClone(map);
+  const d = city.districts[0];
+  d.roads.push({ id: 'r', tier: 'alley', from: [10, 10], to: [11, 10] });
+  d.junctions.push({ id: 'j', at: [11, 10], kind: 'cross', arms: [] });
+  assert.ok(
+    cityMapIssues(city, { blocks, config }).some(
+      (item) => item.code === 'unregistered' && item.path.includes('junctions'),
+    ),
+  );
+  city.pending = [{ kit: 'street-parts', slot: 'road', variant: 'd', issue: 218 }];
+  assert.equal(
+    cityMapIssues(city, { blocks, config }).some(
+      (item) => item.code === 'unregistered' && item.path.includes('junctions'),
+    ),
+    false,
+  );
+  assert.ok(
+    cityPlan(city, { blocks }).pendingPlacements.some(
+      (item) => item.part === 'road_d' && item.issue === 218,
+    ),
+  );
+});
+
+test('hai hẻm vuông góc gặp nhau dùng ô góc mở đúng hướng', () => {
+  const city = {
+    grid: 4,
+    districts: [
+      {
+        origin: [0, 0],
+        blocks: [],
+        roads: [
+          { id: 'a', tier: 'alley', from: [-1, 0], to: [0, 0] },
+          { id: 'b', tier: 'alley', from: [0, 0], to: [0, 1] },
+        ],
+        junctions: [],
+        lots: [],
+      },
+    ],
+  };
+  const tile = cityPlan(city, { blocks }).placements.find(
+    (item) => item.position[0] === 0 && item.position[2] === 0,
+  );
+  assert.equal(tile.part, 'road_b');
+  assert.equal(tile.yaw, 0);
+});

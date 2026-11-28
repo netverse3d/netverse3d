@@ -131,6 +131,14 @@ export function cityMapIssues(map, { blocks, config }) {
     }
     for (const [ji, junction] of district.junctions.entries()) {
       const path = `${base}.junctions[${ji}]`;
+      const crossPart = { kit: 'street-parts', slot: 'road', variant: 'd' };
+      if (
+        junction.kind === 'cross' &&
+        district.roads.some((road) => road.tier === 'alley' && onRoad(junction.at, road)) &&
+        !registered(config, crossPart) &&
+        !pendingFor(map, crossPart)
+      )
+        report('unregistered', path);
       for (const [ai, arm] of junction.arms.entries()) {
         const road = district.roads.find((entry) => entry.id === arm.road);
         const direction = vectors[arm.id];
@@ -325,7 +333,42 @@ export function cityPlan(map, { blocks }) {
         const at = scale(add(district.origin, cell), map.grid);
         const junction = district.junctions.find((item) => key(item.at) === key(cell));
         const slot = road.tier === 'alley' ? 'road' : 'lane';
-        const variant = junction?.kind === 'tee' && slot === 'road' ? 'c' : 'a';
+        const ends = district.roads.filter(
+          (candidate) =>
+            candidate.tier === 'alley' &&
+            (key(candidate.from) === key(cell) || key(candidate.to) === key(cell)),
+        );
+        const sides = ends.map((candidate) => {
+          const end = key(candidate.from) === key(cell) ? candidate.to : candidate.from;
+          return Object.keys(vectors).find(
+            (side) =>
+              vectors[side][0] === Math.sign(end[0] - cell[0]) &&
+              vectors[side][1] === Math.sign(end[1] - cell[1]),
+          );
+        });
+        const corner = !junction && sides.length === 2 && sides[0] !== opposite[sides[1]];
+        const cornerYaw =
+          sides.includes('south') && sides.includes('west')
+            ? 0
+            : sides.includes('south') && sides.includes('east')
+              ? Math.PI / 2
+              : sides.includes('north') && sides.includes('east')
+                ? Math.PI
+                : -Math.PI / 2;
+        const variant =
+          slot === 'road'
+            ? junction
+              ? junction.kind === 'cross'
+                ? 'd'
+                : 'c'
+              : corner
+                ? 'b'
+                : 'a'
+            : 'a';
+        const missing =
+          junction?.kind === 'tee'
+            ? Object.keys(vectors).find((side) => !junction.arms.some((arm) => arm.id === side))
+            : null;
         const lanes =
           slot === 'road' ? 1 : (road.lanes?.forward ?? 1) + (road.lanes?.backward ?? 0);
         for (let lane = 0; lane < lanes; lane += 1) {
@@ -333,13 +376,23 @@ export function cityPlan(map, { blocks }) {
           const point = [at[0] - delta[1] * offset, at[1] + delta[0] * offset];
           const cellKey = gridKey(point, map.grid, slot);
           if (roadCells.has(cellKey)) continue;
-          placements.push({
+          const placement = {
             slot,
             part: `${slot}_${variant}`,
             kit: slot === 'road' ? 'street-parts' : 'road-parts',
             position: [point[0], 0, point[1]].map(snap),
-            yaw: delta[0] ? 0 : Math.PI / 2,
-          });
+            yaw:
+              missing && slot === 'road'
+                ? YAW[opposite[missing]]
+                : corner && slot === 'road'
+                  ? cornerYaw
+                  : delta[0]
+                    ? 0
+                    : Math.PI / 2,
+          };
+          const pending = pendingFor(map, { kit: placement.kit, slot, variant });
+          if (pending) pendingPlacements.push({ ...placement, issue: pending.issue });
+          else placements.push(placement);
           roadCells.add(cellKey);
         }
       }
