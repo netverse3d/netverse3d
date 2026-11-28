@@ -174,6 +174,14 @@ Bản đồ `city-map.v1` còn là hợp đồng nháp tại `packages/contracts
 
 `runtime/city-map.mjs` cung cấp `cityMapIssues`, `cityPlan`, `mapBounds(map, { blocks })`, `junctionPlanFor` và `stopLinesFor`. Mã kiểm trả đường dẫn cùng mã `block-missing`, `block-invalid`, `duplicate-id`, `junction-kind-arms`, `road-end-no-arm`, `stop-line-range`, `road-not-axis`, `road-gap`, `junction-arm-road`, `signal-order-arm`, `lot-on-road`, `lot-overlap`, `shop-lot-no-sidewalk`, `unregistered` hoặc `pending-resolved`. Vạch dừng tính từ hình học làn và khoảng cách tới tâm nút; dữ liệu được nối với pha đèn qua plan. Xe theo làn rẽ để chặng sau.
 
+### Cổng thành phần đăng ký
+
+Dữ liệu khối phố, bản đồ thành phố và công thức tiệm chỉ được tham chiếu bộ, ô và biến thể đã khai trong `assets.config.json`. Món chưa có khai trong `pending` với bộ, ô và số issue; khi món đã đăng ký phải xoá mục chờ. Cổng kiểm dùng lại kiểm tra công thức, khối phố và bản đồ, báo tên tệp cùng thành phần sai.
+
+Mã cảnh không tự dựng hình học cho vật thể và không ghi trực tiếp đường dẫn tệp mô hình. `modelUrl` là điểm phân giải mô hình duy nhất theo tên đã khai; sau này #52 sẽ chuyển nguồn sang media. Các ngoại lệ hiện có gồm hạt mưa, hạt pháo hoa và ba hình gỡ lỗi hộp va chạm, điểm chờ, đường làn. Thêm ngoại lệ phải ghi lý do và được người dẫn dắt duyệt.
+
+Chạy `pnpm --filter @netverse/game-assets test` để kiểm dữ liệu và mã cảnh.
+
 ### Bộ giao thông
 
 Bộ ô đồ `traffic-parts.glb` (sinh từ `pipeline/make_traffic_kit.py` và `hero_traffic.py`, gốc `source/parts-traffic.blend`) phục vụ hạ tầng giao lộ của REQ-042 và thuộc mục Phố trong thư viện. Do tên ô `sign` và `lamp` đã được dùng ở bộ biển hiệu và bộ phố, năm ô của bộ này mang tên riêng không trùng: `signal` (trụ đèn tín hiệu vươn cần dài có hộp đếm ngược, trần 1.500 tam giác), `walk` (trụ đèn đi bộ có nút bấm và hình người đứng/đi nổi khối không dùng decal, trần 1.000 tam giác), `roadsign` (biển báo ba biến thể `a` tròn, `b` tam giác, `c` chữ nhật có mặt lưng, kẹp cột, viền nổi và mặt `decal` UV `0..1`, trần 800 tam giác), `streetlight` (đèn đường cao 9 m gồm biến thể `a` cần đơn và `b` cần đôi với mặt LED phát sáng hàng `strip` tách thành lưới con riêng, trần 1.200 tam giác), và `camera` (trụ camera giao thông kèm tủ điều khiển dưới chân, trần 1.200 tam giác). Mọi món đặt gốc toạ độ ở chân cột và gắn hộp va chạm `collision_main`.
