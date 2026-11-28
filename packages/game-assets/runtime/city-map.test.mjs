@@ -464,10 +464,9 @@ test('phát hiện lô chồng một phần lên khối xoay', () => {
     facing: 'north',
     components: [],
   });
-  assert.ok(
-    cityMapIssues(invalid, { blocks, config }).some(
-      (issue) => issue.code === 'lot-overlap' || issue.code === 'lot-on-road',
-    ),
+  assert.deepEqual(
+    cityMapIssues(invalid, { blocks, config }).map(({ code, path }) => ({ code, path })),
+    [{ code: 'lot-overlap', path: 'districts[0].lots[0]' }],
   );
 });
 
@@ -837,8 +836,9 @@ test('báo đúng đường dẫn khi hai khối chồng lô và đường', () 
   const city = structuredClone(map);
   city.districts[0].blocks.push({ ref: 'hem-mau', at: [0, 2], rotation: 0 });
   const issues = cityMapIssues(city, { blocks, config });
-  assert.ok(
-    issues.some((item) => item.code === 'lot-on-road' && item.path === 'districts[0].blocks[1]'),
+  assert.deepEqual(
+    issues.map(({ code, path }) => ({ code, path })),
+    [{ code: 'lot-on-road', path: 'districts[0].blocks[1]' }],
   );
 });
 
@@ -849,8 +849,9 @@ test('báo lô khối lấn đường khối khác khu theo gốc khu', () => {
   other.origin = [1, 0];
   city.districts.push(other);
   const issues = cityMapIssues(city, { blocks, config });
-  assert.ok(
-    issues.some((item) => item.code === 'lot-overlap' && item.path === 'districts[1].blocks[0]'),
+  assert.deepEqual(
+    issues.map(({ code, path }) => ({ code, path })),
+    [{ code: 'lot-overlap', path: 'districts[1].blocks[0]' }],
   );
 });
 
@@ -982,4 +983,54 @@ test('làn rẽ qua nút mà vạch nằm ngoài làn phải báo lỗi', () => 
       ),
     RangeError,
   );
+});
+
+test('vạch cách tâm 11 mét trên nhánh ngắn không đủ chỗ dừng', () => {
+  const city = JSON.parse(readFileSync(new URL('../city-maps/khu-mau.json', import.meta.url)));
+  city.districts[0].junctions[0].arms[0].stopLine = 11;
+  assert.ok(
+    cityMapIssues(city, { blocks, config }).some((issue) => issue.code === 'stop-line-range'),
+  );
+});
+
+test('vạch tính từ bản đồ dùng được với làn xe mặc định', () => {
+  const laneBlock = {
+    cells: [6, 1],
+    roads: Array.from({ length: 6 }, (_, x) => ({ cell: [x, 0], kind: 'straight' })),
+  };
+  const plan = createJunctionPlan({
+    arms: ['west'],
+    order: ['west'],
+    green: 8,
+    yellow: 2,
+    allRed: 3,
+    offset: 0,
+  });
+  const city = {
+    grid: 4,
+    districts: [
+      { origin: [0, 0], junctions: [{ id: 'j', at: [2, 0], arms: [{ id: 'west', stopLine: 4 }] }] },
+    ],
+  };
+  const stopLines = stopLinesFor(
+    city,
+    {
+      points: [
+        [-10, 0],
+        [10, 0],
+      ],
+    },
+    plan,
+  );
+  assert.equal(stopLines.length, 1);
+  assert.doesNotThrow(() => createTrafficLane(laneBlock, { stopLines }));
+});
+
+test('bản đồ gốc của các ca kiểm đúng schema', async () => {
+  const { Ajv2020 } = await import('ajv/dist/2020.js');
+  const schema = JSON.parse(
+    readFileSync(new URL('../../contracts/world/v1/city-map.schema.json', import.meta.url)),
+  );
+  const validate = new Ajv2020({ strict: false }).compile(schema);
+  assert.equal(validate(map), true, JSON.stringify(validate.errors));
 });
