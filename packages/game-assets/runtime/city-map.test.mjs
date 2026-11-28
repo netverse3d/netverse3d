@@ -907,3 +907,35 @@ test('vạch dừng ngoài quãng làn đi qua nút phải ném lỗi', () => {
     RangeError,
   );
 });
+
+test('ô nút giao thay ô đường của khối cùng vị trí', () => {
+  const city = structuredClone(map);
+  const district = city.districts[0];
+  district.roads.push({ id: 'r', tier: 'alley', from: [0, 2], to: [1, 2] });
+  district.junctions.push({
+    id: 'j',
+    at: [0, 2],
+    kind: 'tee',
+    arms: [{ id: 'north' }, { id: 'south' }, { id: 'east' }],
+  });
+  const tiles = cityPlan(city, { blocks }).placements.filter(
+    (item) => item.slot === 'road' && item.position[0] === 0 && item.position[2] === 8,
+  );
+  assert.equal(tiles.length, 1);
+  assert.equal(tiles[0].part, 'road_c');
+  assert.equal(tiles[0].yaw, Math.PI / 2);
+});
+
+test('ô đường đang chờ không bị lặp giữa hai khu', () => {
+  const city = structuredClone(map);
+  const district = city.districts[0];
+  district.blocks = [];
+  district.roads = [{ id: 'r', tier: 'alley', from: [0, 0], to: [1, 0] }];
+  district.junctions = [{ id: 'j', at: [1, 0], kind: 'cross', arms: [] }];
+  city.districts.push(structuredClone(district));
+  city.pending = [{ kit: 'street-parts', slot: 'road', variant: 'd', issue: 218 }];
+  assert.equal(
+    cityPlan(city, { blocks }).pendingPlacements.filter((item) => item.part === 'road_d').length,
+    1,
+  );
+});

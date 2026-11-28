@@ -380,7 +380,7 @@ export function cityPlan(map, { blocks }) {
       }
     }
     const roadCells = new Set(
-      placements
+      [...placements, ...pendingPlacements]
         .filter((item) => item.part.startsWith('road_'))
         .map((item) => gridKey([item.position[0], item.position[2]], map.grid, item.slot)),
     );
@@ -437,6 +437,16 @@ export function cityPlan(map, { blocks }) {
           const offset = (lane - (lanes - 1) / 2) * map.grid;
           const point = [at[0] - delta[1] * offset, at[1] + delta[0] * offset];
           const cellKey = gridKey(point, map.grid, slot);
+          if (roadCells.has(cellKey) && (junction || corner) && slot === 'road') {
+            for (const collection of [placements, pendingPlacements]) {
+              for (let i = collection.length - 1; i >= 0; i -= 1) {
+                const item = collection[i];
+                if (gridKey([item.position[0], item.position[2]], map.grid, item.slot) === cellKey)
+                  collection.splice(i, 1);
+              }
+            }
+            roadCells.delete(cellKey);
+          }
           if (roadCells.has(cellKey)) continue;
           const placement = {
             slot,
