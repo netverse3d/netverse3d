@@ -56,6 +56,8 @@ export function dataIssues({ root, config }) {
     for (const issue of cityMapIssues(map, { blocks, config }).filter((item) =>
       ['unregistered', 'pending-resolved'].includes(item.code),
     )) {
+      if (issue.code === 'unregistered' && /^districts\[\d+\]\.blocks\[\d+\]$/.test(issue.path))
+        continue;
       const item = dataAtPath(map, issue.path);
       const name = partName(item) || (item?.kind === 'cross' ? 'street-parts/road_d' : issue.path);
       issues.push({ file, name, code: issue.code, message: `${issue.code}: ${name}` });
@@ -65,8 +67,14 @@ export function dataIssues({ root, config }) {
   for (const message of checkRecipes(root, config)) {
     const label = message.split(':')[0];
     const file =
-      files.find((path) => basename(path, '.json') === label || basename(path) === label) ??
-      join(root, 'recipes/index.json');
+      files.find((path) => {
+        if (basename(path, '.json') === label || basename(path) === label) return true;
+        try {
+          return JSON.parse(readFileSync(path, 'utf8')).id === label;
+        } catch {
+          return false;
+        }
+      }) ?? join(root, 'recipes/index.json');
     issues.push({ file, name: label, code: 'recipe-invalid', message });
   }
   return issues;
@@ -77,6 +85,24 @@ export const SOURCE_RULES = [
   { rule: 'model', pattern: /(?:'[^'\n]*\.glb'|"[^"\n]*\.glb"|`[^`]*\.glb`)/ },
 ];
 
+function enclosingFunction(source, offset) {
+  const pattern = /\bfunction\s+(\w+)\s*\([^)]*\)\s*\{/g;
+  let result = '';
+  for (
+    let match = pattern.exec(source);
+    match && match.index < offset;
+    match = pattern.exec(source)
+  ) {
+    let depth = 1;
+    for (let index = pattern.lastIndex; index < offset && depth > 0; index += 1) {
+      if (source[index] === '{') depth += 1;
+      else if (source[index] === '}') depth -= 1;
+    }
+    if (depth > 0) result = match[1];
+  }
+  return result;
+}
+
 export function sourceIssues(files, allowlist) {
   for (const entry of allowlist) {
     if (!entry.reason?.trim() || !(entry.match instanceof RegExp))
@@ -84,18 +110,22 @@ export function sourceIssues(files, allowlist) {
   }
   const offsets = new Map();
   return scanSources(files, SOURCE_RULES).filter((issue) => {
-    const lines = readFileSync(issue.file, 'utf8').split('\n');
+    const source = readFileSync(issue.file, 'utf8');
+    const lines = source.split('\n');
     const key = JSON.stringify([issue.file, issue.rule, issue.line]);
     const line = lines[issue.line - 1];
     const index = line.indexOf(issue.match, offsets.get(key) ?? 0);
     offsets.set(key, index + issue.match.length);
     const excerpt = [line.slice(index), ...lines.slice(issue.line, issue.line + 4)].join('\n');
+    const position =
+      lines.slice(0, issue.line - 1).reduce((sum, part) => sum + part.length + 1, 0) + index;
+    const scoped = enclosingFunction(source, position) + ':' + excerpt;
     return !allowlist.some((entry) => {
       entry.match.lastIndex = 0;
       return (
         entry.file.replaceAll('\\', '/') === issue.file &&
         entry.rule === issue.rule &&
-        entry.match.test(excerpt)
+        (entry.match.test(scoped) || entry.match.test(excerpt))
       );
     });
   });
@@ -116,20 +146,20 @@ export function sceneAllowlist(root) {
     {
       file: join(root, 'packages/game-assets/runtime/weather.mjs'),
       rule: 'geometry',
-      match: /^new\s+THREE\.BufferGeometry\s*\(\)/,
+      match: /^createRainSystem:new\s+THREE\.BufferGeometry\s*\(\)/,
       reason: 'rain particles vary at runtime',
     },
     {
       file: join(root, 'packages/game-assets/runtime/fireworks.mjs'),
       rule: 'geometry',
-      match: /^new\s+THREE\.BufferGeometry\s*\(\)/,
+      match: /^createFireworksSystem:new\s+THREE\.BufferGeometry\s*\(\)/,
       reason: 'firework particles use a separate convention',
     },
     {
       file: join(root, 'packages/game-assets/library/street.html'),
       rule: 'geometry',
       match:
-        /^(?:new\s+THREE\.BoxGeometry\(\s*anchor\.scale\[0\]|new\s+THREE\.SphereGeometry\(0\.18, 10, 8\)|new\s+THREE\.BufferGeometry\(\)\.setFromPoints\(lane\))/,
+        /^helperLayer:(?:new\s+THREE\.BoxGeometry\(\s*anchor\.scale\[0\]|new\s+THREE\.SphereGeometry\(0\.18, 10, 8\)|new\s+THREE\.BufferGeometry\(\)\.setFromPoints\(lane\))/,
       reason: 'collision, waypoint and lane debug helpers',
     },
   ];

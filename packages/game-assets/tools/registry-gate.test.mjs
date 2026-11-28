@@ -153,3 +153,49 @@ test('phát hiện template mô hình trải qua nhiều dòng', (t) => {
   writeFileSync(file, 'loader.loadAsync(`foo\nbar.glb`)');
   assert.equal(sourceIssues([file], []).length, 1);
 });
+
+test('ngoại lệ chỉ áp dụng trong hàm đã khai', (t) => {
+  const dir = fixture(t);
+  const file = join(dir, 'scene.ts');
+  writeFileSync(
+    file,
+    'function createRainSystem() { new THREE.BufferGeometry() }\nfunction buildWorld() { new THREE.BufferGeometry() }',
+  );
+  const allowlist = [
+    {
+      file,
+      rule: 'geometry',
+      match: /^createRainSystem:new THREE\.BufferGeometry\(\)/,
+      reason: 'rain',
+    },
+  ];
+  const issues = sourceIssues([file], allowlist);
+  assert.equal(issues.length, 1);
+  assert.equal(issues[0].line, 2);
+});
+
+test('biến thể sai trong khối chỉ báo tại tệp khối với tên món', (t) => {
+  const dir = fixture(t);
+  const file = join(dir, 'blocks/hem-mau.json');
+  change(file, (block) => {
+    block.variants.sidewalk = 'unknown';
+  });
+  const issues = dataIssues({ root: dir, config });
+  assert.equal(issues.length, 1);
+  assert.equal(issues[0].file, file);
+  assert.match(issues[0].name, /street-parts\/sidewalk_unknown/);
+});
+
+test('công thức sai id vẫn báo đúng tệp biến thể sai', (t) => {
+  const dir = fixture(t);
+  const file = join(dir, 'recipes/tim-neon.json');
+  change(file, (recipe) => {
+    recipe.id = 'another';
+    recipe.variants.desk = 'x';
+  });
+  assert.ok(
+    dataIssues({ root: dir, config }).some(
+      (item) => item.file === file && item.message.includes('variant x'),
+    ),
+  );
+});
