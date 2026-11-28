@@ -193,7 +193,7 @@ test('tiệm không được coi là chạm vỉa hè chỉ vì gần đường'
 test('giới hạn bao quanh khối sau khi xoay', () => {
   const rotated = structuredClone(map);
   rotated.districts[0].blocks[0].rotation = 90;
-  assert.deepEqual(mapBounds(rotated, { blocks }), { minX: 0, maxX: 12, minZ: -4, maxZ: 12 });
+  assert.deepEqual(mapBounds(rotated, { blocks }), { minX: -2, maxX: 10, minZ: -2, maxZ: 14 });
 });
 
 test('tiệm chạm đúng mép vỉa hè được chấp nhận', () => {
@@ -709,4 +709,23 @@ test('hai đoạn đường ở hai khu nối nhau tại một điểm', () => {
   const e = { ...structuredClone(d), id: 'b', origin: [1, 0] };
   const issues = cityMapIssues({ grid: 4, districts: [d, e] }, { blocks, config });
   assert.equal(issues.filter((item) => item.code === 'road-gap').length, 2);
+});
+
+test('xoay khối chữ nhật giữ tâm các ô đường trên lưới nguyên', () => {
+  for (const rotation of [0, 90, 180, 270]) {
+    const city = structuredClone(map);
+    city.districts[0].blocks[0].rotation = rotation;
+    const roads = cityPlan(city, { blocks }).placements.filter((item) => item.slot === 'road');
+    for (const road of roads)
+      assert.ok(
+        road.position[0] % 4 === 0 && road.position[2] % 4 === 0,
+        `${rotation}: ${road.position}`,
+      );
+  }
+});
+
+test('khối xoay 90 độ giữ góc tây bắc và đổi chiều rộng sâu', () => {
+  const city = structuredClone(map);
+  city.districts[0].blocks[0].rotation = 90;
+  assert.deepEqual(mapBounds(city, { blocks }), { minX: -2, maxX: 10, minZ: -2, maxZ: 14 });
 });

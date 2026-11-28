@@ -46,15 +46,15 @@ const roadCovers = (point, road) => {
   );
 };
 const blockCell = (block, placement, cell) => {
-  const angle = (placement.rotation * Math.PI) / 180;
-  const cos = Math.round(Math.cos(angle));
-  const sin = Math.round(Math.sin(angle));
-  const x = cell[0] + 0.5 - block.cells[0] / 2;
-  const z = cell[1] + 0.5 - block.cells[1] / 2;
-  return [
-    placement.at[0] + block.cells[0] / 2 + x * cos + z * sin - 0.5,
-    placement.at[1] + block.cells[1] / 2 - x * sin + z * cos - 0.5,
-  ];
+  const [x, z] = cell;
+  const [width, depth] = block.cells;
+  const rotated = {
+    0: [x, z],
+    90: [z, width - 1 - x],
+    180: [width - 1 - x, depth - 1 - z],
+    270: [depth - 1 - z, x],
+  };
+  return add(placement.at, rotated[placement.rotation]);
 };
 
 export function cityMapIssues(map, { blocks, config }) {
@@ -284,10 +284,13 @@ export function cityPlan(map, { blocks }) {
       const block = blockFor(blocks, entry.ref);
       if (!block) continue;
       const angle = (entry.rotation * Math.PI) / 180,
-        cos = Math.cos(angle),
-        sin = Math.sin(angle);
+        cos = Math.round(Math.cos(angle)),
+        sin = Math.round(Math.sin(angle));
       const centre = scale(
-        add(add(district.origin, entry.at), [(block.cells[0] - 1) / 2, (block.cells[1] - 1) / 2]),
+        add(
+          district.origin,
+          blockCell(block, entry, [(block.cells[0] - 1) / 2, (block.cells[1] - 1) / 2]),
+        ),
         map.grid,
       );
       for (const item of streetPlan(block)) {
@@ -378,7 +381,10 @@ export function mapBounds(map, { blocks }) {
     for (const entry of district.blocks) {
       const block = blockFor(blocks, entry.ref);
       if (block) {
-        const center = add(entry.at, [(block.cells[0] - 1) / 2, (block.cells[1] - 1) / 2]);
+        const center = blockCell(block, entry, [
+          (block.cells[0] - 1) / 2,
+          (block.cells[1] - 1) / 2,
+        ]);
         const quarter = entry.rotation % 180 !== 0;
         const width = (quarter ? block.cells[1] : block.cells[0]) / 2;
         const depth = (quarter ? block.cells[0] : block.cells[1]) / 2;
