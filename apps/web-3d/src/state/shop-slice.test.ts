@@ -50,8 +50,8 @@ test('lệnh từ giao diện không đổi kho, lớp ứng dụng nhận qua l
 
 test('lỗi được giữ lại để giao diện hiện', () => {
   const { store } = createAppStore();
-  store.dispatch(errorRaised('player model: HTTP 404'));
-  assert.equal(store.getState().shop.error, 'player model: HTTP 404');
+  store.dispatch(errorRaised('player.glb: HTTP 404'));
+  assert.equal(store.getState().shop.error, 'player.glb: HTTP 404');
   assert.equal(initialShopState('bien-sau').scene.recipeId, 'bien-sau');
   assert.equal(isQualityLevel('ultra'), false);
 });

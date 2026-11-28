@@ -133,7 +133,10 @@ export function sourceIssues(files, allowlist) {
 
 export function sceneSourceFiles(root) {
   const runtime = join(root, 'packages/game-assets/runtime').replaceAll('\\', '/');
-  const web = listSourceFiles([join(root, 'apps/web-3d/src')], { extensions: ['.ts', '.tsx'] });
+  const web = listSourceFiles([join(root, 'apps/web-3d/src')], {
+    extensions: ['.ts', '.tsx'],
+    skip: /\.(?:test|spec)\.tsx?$/,
+  });
   const files = listSourceFiles([{ path: runtime, recursive: false }], {
     extensions: ['.mjs'],
     skip: (file) => file === runtime + '/model-source.mjs' || file.endsWith('.test.mjs'),

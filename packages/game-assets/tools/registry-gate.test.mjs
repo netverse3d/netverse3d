@@ -199,3 +199,25 @@ test('công thức sai id vẫn báo đúng tệp biến thể sai', (t) => {
     ),
   );
 });
+
+test('cổng quét tệp cảnh nhưng bỏ qua các tệp test cùng thư mục', (t) => {
+  const dir = fixture(t);
+  const web = join(dir, 'apps/web-3d/src');
+  const runtime = join(dir, 'packages/game-assets/runtime');
+  const library = join(dir, 'packages/game-assets/library');
+  for (const path of [web, runtime, library]) mkdirSync(path, { recursive: true });
+  for (const name of [
+    'scene.ts',
+    'scene.test.ts',
+    'scene.test.tsx',
+    'scene.spec.ts',
+    'scene.spec.tsx',
+  ])
+    writeFileSync(join(web, name), 'new THREE.BoxGeometry(1)');
+  writeFileSync(join(library, 'street.html'), '');
+  const files = sceneSourceFiles(dir);
+  assert.deepEqual(
+    sourceIssues(files, []).map((issue) => basename(issue.file)),
+    ['scene.ts'],
+  );
+});
