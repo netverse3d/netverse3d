@@ -72,6 +72,13 @@ export function cityMapIssues(map, { blocks, config }) {
   for (const [di, district] of map.districts.entries()) {
     const base = `districts[${di}]`;
     const occupied = new Set();
+    for (const category of ['roads', 'junctions', 'lots']) {
+      const ids = new Set();
+      for (const [index, item] of district[category].entries()) {
+        if (ids.has(item.id)) report('duplicate-id', `${base}.${category}[${index}].id`);
+        ids.add(item.id);
+      }
+    }
     for (const [bi, placement] of district.blocks.entries()) {
       const block = blockFor(blocks, placement.ref);
       if (!block) report('block-missing', `${base}.blocks[${bi}].ref`);
@@ -105,6 +112,17 @@ export function cityMapIssues(map, { blocks, config }) {
         continue;
       }
       for (const end of [road.from, road.to]) {
+        const junction = district.junctions.find((item) => key(item.at) === key(end));
+        if (junction) {
+          const other = key(road.from) === key(end) ? road.to : road.from;
+          const side = Object.keys(vectors).find(
+            (name) =>
+              vectors[name][0] === Math.sign(other[0] - end[0]) &&
+              vectors[name][1] === Math.sign(other[1] - end[1]),
+          );
+          if (!junction.arms.some((arm) => arm.id === side && arm.road === road.id))
+            report('road-end-no-arm', path);
+        }
         const connected =
           district.junctions.some((j) => key(j.at) === key(end)) ||
           district.roads.some((other) => other !== road && onRoad(end, other)) ||
@@ -134,6 +152,13 @@ export function cityMapIssues(map, { blocks, config }) {
     }
     for (const [ji, junction] of district.junctions.entries()) {
       const path = `${base}.junctions[${ji}]`;
+      if (junction.arms.length !== (junction.kind === 'tee' ? 3 : 4))
+        report('junction-kind-arms', `${path}.arms`);
+      const armIds = new Set();
+      for (const [ai, arm] of junction.arms.entries()) {
+        if (armIds.has(arm.id)) report('duplicate-id', `${path}.arms[${ai}].id`);
+        armIds.add(arm.id);
+      }
       const crossPart = { kit: 'street-parts', slot: 'road', variant: 'd' };
       if (
         junction.kind === 'cross' &&

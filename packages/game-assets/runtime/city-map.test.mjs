@@ -853,3 +853,29 @@ test('báo lô khối lấn đường khối khác khu theo gốc khu', () => {
     issues.some((item) => item.code === 'lot-overlap' && item.path === 'districts[1].blocks[0]'),
   );
 });
+
+test('nút giao phải đúng số nhánh và không trùng mã', () => {
+  const city = structuredClone(map);
+  const d = city.districts[0];
+  d.junctions.push({
+    id: 'j',
+    at: [0, 0],
+    kind: 'tee',
+    arms: [
+      { id: 'west', road: 'r' },
+      { id: 'west', road: 'r' },
+    ],
+    signal: null,
+  });
+  const issues = cityMapIssues(city, { blocks, config });
+  assert.ok(issues.some((i) => i.code === 'junction-kind-arms'));
+  assert.ok(issues.some((i) => i.code === 'duplicate-id'));
+});
+
+test('đường kết thúc ở nút phải có nhánh trỏ đúng đường', () => {
+  const city = structuredClone(map);
+  const d = city.districts[0];
+  d.roads.push({ id: 'r', tier: 'alley', from: [4, 2], to: [6, 2] });
+  d.junctions.push({ id: 'j', at: [6, 2], kind: 'tee', arms: [], signal: null });
+  assert.ok(cityMapIssues(city, { blocks, config }).some((i) => i.code === 'road-end-no-arm'));
+});

@@ -135,7 +135,18 @@
                   "required": ["forward", "backward"]
                 }
               },
-              "required": ["id", "tier", "from", "to", "lanes"]
+              "required": ["id", "tier", "from", "to"],
+              "if": {
+                "properties": {
+                  "tier": {
+                    "enum": ["two-lane", "avenue"]
+                  }
+                },
+                "required": ["tier"]
+              },
+              "then": {
+                "required": ["lanes"]
+              }
             }
           },
           "junctions": {
@@ -187,7 +198,9 @@
                       }
                     },
                     "required": ["id", "road", "crossing", "stopLine"]
-                  }
+                  },
+                  "minItems": 3,
+                  "maxItems": 4
                 },
                 "signal": {
                   "anyOf": [
