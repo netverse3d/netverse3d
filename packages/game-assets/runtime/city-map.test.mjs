@@ -5,6 +5,7 @@ import { cityMapIssues, cityPlan, junctionPlanFor, mapBounds, stopLinesFor } fro
 import { createJunctionPlan, canCross } from './signal-phases.mjs';
 import { streetPlan } from './street-look.mjs';
 import { createTrafficLane } from './traffic.mjs';
+import { snap } from './shop-look.mjs';
 
 const block = JSON.parse(readFileSync(new URL('../blocks/hem-mau.json', import.meta.url)));
 const config = JSON.parse(readFileSync(new URL('../assets.config.json', import.meta.url)));
@@ -137,11 +138,10 @@ test('dịch đúng vị trí từng món của khối về toạ độ thế gi
   const actual = cityPlan(map, { blocks }).placements;
   const expected = streetPlan(block);
   for (let i = 0; i < expected.length; i += 1) {
-    assert.deepEqual(actual[i].position, [
-      expected[i].position[0] + 6,
-      expected[i].position[1],
-      expected[i].position[2] + 4,
-    ]);
+    assert.deepEqual(
+      actual[i].position,
+      [expected[i].position[0] + 6, expected[i].position[1], expected[i].position[2] + 4].map(snap),
+    );
     assert.equal(actual[i].yaw, expected[i].yaw);
   }
 });
@@ -728,4 +728,38 @@ test('khối xoay 90 độ giữ góc tây bắc và đổi chiều rộng sâu'
   const city = structuredClone(map);
   city.districts[0].blocks[0].rotation = 90;
   assert.deepEqual(mapBounds(city, { blocks }), { minX: -2, maxX: 10, minZ: -2, maxZ: 14 });
+});
+
+test('chuẩn hoá góc quay và làm tròn vị trí món trong khối', () => {
+  const city = structuredClone(map);
+  city.districts[0].blocks[0].rotation = 270;
+  const placements = cityPlan(city, { blocks }).placements;
+  assert.ok(placements.every((item) => item.yaw > -Math.PI && item.yaw <= Math.PI));
+  assert.ok(
+    placements.every((item) =>
+      item.position.every((value) => Math.abs(value * 10000 - Math.round(value * 10000)) < 1e-8),
+    ),
+  );
+});
+
+test('đường trùng ô của khối xoay 180 chỉ đặt một lần', () => {
+  const city = structuredClone(map);
+  const d = city.districts[0];
+  d.blocks[0].rotation = 180;
+  d.roads.push({ id: 'r', tier: 'alley', from: [0, 0], to: [3, 0] });
+  assert.equal(
+    cityPlan(city, { blocks }).placements.filter((item) => item.slot === 'road').length,
+    4,
+  );
+});
+
+test('đường trùng hàng ô khối xoay 90 chỉ đặt một lần', () => {
+  const city = structuredClone(map);
+  const d = city.districts[0];
+  d.blocks[0].rotation = 90;
+  d.roads.push({ id: 'r', tier: 'alley', from: [2, 0], to: [2, 3] });
+  assert.equal(
+    cityPlan(city, { blocks }).placements.filter((item) => item.slot === 'road').length,
+    4,
+  );
 });

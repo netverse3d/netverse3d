@@ -1,10 +1,16 @@
 import { streetPlan, blockIssues } from './street-look.mjs';
-import { YAW } from './shop-look.mjs';
+import { YAW, snap } from './shop-look.mjs';
 import { createJunctionPlan } from './signal-phases.mjs';
 
 const opposite = { north: 'south', south: 'north', east: 'west', west: 'east' };
 const vectors = { north: [0, -1], south: [0, 1], east: [1, 0], west: [-1, 0] };
 const key = ([x, z]) => `${x},${z}`;
+const gridKey = ([x, z], grid, slot) =>
+  `${slot}:${Math.round((x / grid) * 2)},${Math.round((z / grid) * 2)}`;
+const normalizeYaw = (yaw) => {
+  const angle = yaw % (2 * Math.PI);
+  return angle <= -Math.PI ? angle + 2 * Math.PI : angle > Math.PI ? angle - 2 * Math.PI : angle;
+};
 const cellsOverlap = (a, b) => Math.abs(a[0] - b[0]) < 1 && Math.abs(a[1] - b[1]) < 1;
 const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
 const scale = (p, factor) => [p[0] * factor, p[1] * factor];
@@ -297,8 +303,8 @@ export function cityPlan(map, { blocks }) {
         const [x, y, z] = item.position;
         placements.push({
           ...item,
-          position: [centre[0] + x * cos + z * sin, y, centre[1] - x * sin + z * cos],
-          yaw: item.yaw + angle,
+          position: [centre[0] + x * cos + z * sin, y, centre[1] - x * sin + z * cos].map(snap),
+          yaw: normalizeYaw(item.yaw + angle),
           block: entry.ref,
         });
       }
@@ -306,7 +312,7 @@ export function cityPlan(map, { blocks }) {
     const roadCells = new Set(
       placements
         .filter((item) => item.part.startsWith('road_'))
-        .map((item) => key([item.position[0], item.position[2]])),
+        .map((item) => gridKey([item.position[0], item.position[2]], map.grid, item.slot)),
     );
     for (const road of district.roads) {
       const delta = [Math.sign(road.to[0] - road.from[0]), Math.sign(road.to[1] - road.from[1])];
@@ -325,15 +331,16 @@ export function cityPlan(map, { blocks }) {
         for (let lane = 0; lane < lanes; lane += 1) {
           const offset = (lane - (lanes - 1) / 2) * map.grid;
           const point = [at[0] - delta[1] * offset, at[1] + delta[0] * offset];
-          if (roadCells.has(key(point))) continue;
+          const cellKey = gridKey(point, map.grid, slot);
+          if (roadCells.has(cellKey)) continue;
           placements.push({
             slot,
             part: `${slot}_${variant}`,
             kit: slot === 'road' ? 'street-parts' : 'road-parts',
-            position: [point[0], 0, point[1]],
+            position: [point[0], 0, point[1]].map(snap),
             yaw: delta[0] ? 0 : Math.PI / 2,
           });
-          roadCells.add(key(point));
+          roadCells.add(cellKey);
         }
       }
     }
@@ -345,8 +352,8 @@ export function cityPlan(map, { blocks }) {
           slot: item.slot,
           part: `${item.slot}_${item.variant}`,
           kit: item.kit,
-          position: [origin[0] + at[0], 0, origin[1] + at[1]],
-          yaw: YAW[item.facing ?? lot.facing],
+          position: [origin[0] + at[0], 0, origin[1] + at[1]].map(snap),
+          yaw: normalizeYaw(YAW[item.facing ?? lot.facing]),
           lot: lot.id,
         };
         const pending = pendingFor(map, item);
