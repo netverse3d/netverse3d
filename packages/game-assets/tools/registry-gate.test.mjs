@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { dataIssues, sourceIssues, sceneSourceFiles, sceneAllowlist } from './registry-gate.mjs';
@@ -110,4 +110,46 @@ test('cảnh thật chỉ dùng mô hình đăng ký và không tự dựng hìn
   const repo = resolve(root, '../..');
   const issues = sourceIssues(sceneSourceFiles(repo), sceneAllowlist(repo));
   assert.deepEqual(issues, [], JSON.stringify(issues, null, 2));
+});
+
+test('ngoại lệ chỉ miễn đúng biểu thức, không che hình học lân cận', (t) => {
+  const dir = fixture(t);
+  const file = join(dir, 'scene.ts');
+  writeFileSync(
+    file,
+    'new THREE.BoxGeometry(1); new THREE.BoxGeometry(2)\nnew THREE.BoxGeometry(1)\nnew THREE.BoxGeometry(2)',
+  );
+  const allowlist = [
+    { file, rule: 'geometry', match: /^new THREE\.BoxGeometry\(2\)/, reason: 'debug' },
+  ];
+  assert.equal(sourceIssues([file], allowlist).length, 2);
+});
+
+test('phạm vi chỉ gồm TypeScript của web và MJS runtime không đệ quy', (t) => {
+  const dir = fixture(t);
+  const web = join(dir, 'apps/web-3d/src');
+  const runtime = join(dir, 'packages/game-assets/runtime');
+  const library = join(dir, 'packages/game-assets/library');
+  for (const path of [web, runtime, library]) mkdirSync(path, { recursive: true });
+  for (const file of [
+    join(web, 'keep.ts'),
+    join(web, 'skip.mjs'),
+    join(runtime, 'keep.mjs'),
+    join(runtime, 'skip.ts'),
+    join(library, 'street.html'),
+  ])
+    writeFileSync(file, '');
+  assert.deepEqual(
+    sceneSourceFiles(dir)
+      .map((item) => basename(item))
+      .sort(),
+    ['keep.mjs', 'keep.ts', 'street.html'],
+  );
+});
+
+test('phát hiện template mô hình trải qua nhiều dòng', (t) => {
+  const dir = fixture(t);
+  const file = join(dir, 'scene.ts');
+  writeFileSync(file, 'loader.loadAsync(`foo\nbar.glb`)');
+  assert.equal(sourceIssues([file], []).length, 1);
 });
