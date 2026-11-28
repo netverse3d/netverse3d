@@ -289,6 +289,10 @@
           </dl>
         </section>
         <section>
+          <h2>Đang chờ</h2>
+          <dl id="pendingOut"></dl>
+        </section>
+        <section>
           <h2>Dữ liệu khối <small>hợp đồng street-block.v1</small></h2>
           <pre id="blockOut"></pre>
         </section>
@@ -328,7 +332,7 @@
       import { createVehicle } from '../runtime/vehicle-look.mjs';
       import { buildStreet } from '../runtime/street-instancing.mjs';
       import { createJunctionPlan, signalStateAt } from '../runtime/signal-phases.mjs';
-      import { junctionPlanFor, stopLinesFor } from '../runtime/city-map.mjs';
+      import { cityPlan, junctionPlanFor, stopLinesFor } from '../runtime/city-map.mjs';
       import { createSignalLook } from '../runtime/signal-look.mjs';
 
       const $ = (id) => document.getElementById(id);
@@ -381,11 +385,22 @@
         ),
       );
       const mapId = new URLSearchParams(location.search).get('map') ?? 'khu-mau';
-      if (mapId !== 'khu-mau') throw new RangeError(`Unknown city map: ${mapId}`);
+      if (mapId !== 'khu-mau') {
+        const error = new RangeError(`Unknown city map: ${mapId}`);
+        showDataError(error);
+        throw error;
+      }
       const cityMap = await fetchJson(`../city-maps/${mapId}.json`).catch((error) => {
         showDataError(error);
         throw error;
       });
+      for (const item of cityPlan(cityMap, { blocks }).pendingPlacements) {
+        const name = document.createElement('dt');
+        const status = document.createElement('dd');
+        name.textContent = `${item.kit} / ${item.slot}`;
+        status.textContent = `chờ #${item.issue}`;
+        $('pendingOut').append(name, status);
+      }
       const district = cityMap.districts[0];
       const junction = district.junctions[0];
       const primaryBlock = district.blocks.find((entry) => entry.ref === 'hem-mau');
