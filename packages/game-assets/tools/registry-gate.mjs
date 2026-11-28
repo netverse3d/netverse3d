@@ -3,6 +3,7 @@ import { basename, join } from 'node:path';
 import { cityMapIssues } from '../runtime/city-map.mjs';
 import { blockIssues } from '../runtime/street-look.mjs';
 import { checkRecipes, listRecipes } from './recipes.mjs';
+import { listSourceFiles, scanSources } from './source-scan.mjs';
 
 function jsonFiles(root, folder) {
   const path = join(root, folder);
@@ -69,4 +70,70 @@ export function dataIssues({ root, config }) {
     issues.push({ file, name: label, code: 'recipe-invalid', message });
   }
   return issues;
+}
+
+export const SOURCE_RULES = [
+  { rule: 'geometry', pattern: /\bnew\s+(?:THREE\.)?\w*Geometry\s*\(/ },
+  { rule: 'model', pattern: /(?:'[^'\n]*\.glb'|"[^"\n]*\.glb"|`[^`\n]*\.glb`)/ },
+];
+
+export function sourceIssues(files, allowlist) {
+  for (const entry of allowlist) {
+    if (!entry.reason?.trim() || !(entry.match instanceof RegExp))
+      throw new TypeError('allowlist entries require a match and reason');
+  }
+  return scanSources(files, SOURCE_RULES).filter(
+    (issue) =>
+      !allowlist.some((entry) => {
+        entry.match.lastIndex = 0;
+        return (
+          entry.file.replaceAll('\\', '/') === issue.file &&
+          entry.rule === issue.rule &&
+          entry.match.test(
+            readFileSync(issue.file, 'utf8')
+              .split('\n')
+              .slice(issue.line - 1, issue.line + 4)
+              .join('\n'),
+          )
+        );
+      }),
+  );
+}
+
+export function sceneSourceFiles(root) {
+  const runtime = join(root, 'packages/game-assets/runtime').replaceAll('\\', '/');
+  const files = listSourceFiles(
+    [join(root, 'apps/web-3d/src'), { path: runtime, recursive: false }],
+    {
+      extensions: ['.ts', '.tsx', '.mjs'],
+      skip: (file) =>
+        file === runtime + '/model-source.mjs' ||
+        (file.startsWith(runtime) && file.endsWith('.test.mjs')),
+    },
+  );
+  return [...files, join(root, 'packages/game-assets/library/street.html')];
+}
+
+export function sceneAllowlist(root) {
+  return [
+    {
+      file: join(root, 'packages/game-assets/runtime/weather.mjs'),
+      rule: 'geometry',
+      match: /const geometry = new\s+THREE\.BufferGeometry\s*\(/,
+      reason: 'rain particles vary at runtime',
+    },
+    {
+      file: join(root, 'packages/game-assets/runtime/fireworks.mjs'),
+      rule: 'geometry',
+      match: /const geometry = new\s+THREE\.BufferGeometry\s*\(/,
+      reason: 'firework particles use a separate convention',
+    },
+    {
+      file: join(root, 'packages/game-assets/library/street.html'),
+      rule: 'geometry',
+      match:
+        /(?:new\s+THREE\.BoxGeometry\(\s*anchor\.scale\[0\]|new\s+THREE\.SphereGeometry\(0\.18, 10, 8\)|new\s+THREE\.BufferGeometry\(\)\.setFromPoints\(lane\))/,
+      reason: 'collision, waypoint and lane debug helpers',
+    },
+  ];
 }

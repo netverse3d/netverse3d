@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { dataIssues } from './registry-gate.mjs';
+import { dataIssues, sourceIssues, sceneSourceFiles, sceneAllowlist } from './registry-gate.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const config = JSON.parse(readFileSync(join(root, 'assets.config.json'), 'utf8'));
@@ -69,4 +69,45 @@ test('công thức báo biến thể lạ cùng tên tệp', (t) => {
 
 test('dữ liệu cảnh thật đều dùng thành phần đã đăng ký', () => {
   assert.deepEqual(dataIssues({ root, config }), []);
+});
+
+test('phát hiện chuỗi đường dẫn mô hình cùng tệp và dòng', (t) => {
+  const dir = fixture(t);
+  const file = join(dir, 'scene.ts');
+  writeFileSync(file, "loader.loadAsync('/game-assets/exported/foo.glb')");
+  const errors = sourceIssues([file], []);
+  assert.equal(errors.length, 1);
+  assert.equal(errors[0].line, 1);
+  assert.equal(errors[0].file.replaceAll('\\', '/'), file.replaceAll('\\', '/'));
+  assert.equal(errors[0].rule, 'model');
+});
+
+test('phát hiện đường dẫn mô hình dùng template literal', (t) => {
+  const dir = fixture(t);
+  const file = join(dir, 'scene.ts');
+  writeFileSync(file, 'loader.loadAsync(`' + '${base}' + '/exported/foo.glb`)');
+  assert.equal(sourceIssues([file], [])[0].rule, 'model');
+});
+
+test('phát hiện cảnh tự dựng hình học', (t) => {
+  const dir = fixture(t);
+  const file = join(dir, 'scene.ts');
+  writeFileSync(file, 'new THREE.BoxGeometry(1, 1, 1)');
+  assert.equal(sourceIssues([file], [])[0].rule, 'geometry');
+});
+
+test('từ chối ngoại lệ không có lý do', (t) => {
+  const dir = fixture(t);
+  const file = join(dir, 'scene.ts');
+  writeFileSync(file, 'new THREE.BoxGeometry(1, 1, 1)');
+  assert.throws(
+    () => sourceIssues([file], [{ file, rule: 'geometry', match: /BoxGeometry/ }]),
+    /reason/,
+  );
+});
+
+test('cảnh thật chỉ dùng mô hình đăng ký và không tự dựng hình', () => {
+  const repo = resolve(root, '../..');
+  const issues = sourceIssues(sceneSourceFiles(repo), sceneAllowlist(repo));
+  assert.deepEqual(issues, [], JSON.stringify(issues, null, 2));
 });
