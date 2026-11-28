@@ -879,3 +879,31 @@ test('đường kết thúc ở nút phải có nhánh trỏ đúng đường', 
   d.junctions.push({ id: 'j', at: [6, 2], kind: 'tee', arms: [], signal: null });
   assert.ok(cityMapIssues(city, { blocks, config }).some((i) => i.code === 'road-end-no-arm'));
 });
+
+test('vạch dừng ngoài đường nhánh được báo lỗi', () => {
+  const city = JSON.parse(readFileSync(new URL('../city-maps/khu-mau.json', import.meta.url)));
+  const arm = city.districts[0].junctions[0].arms[0];
+  arm.stopLine = 40;
+  assert.ok(
+    cityMapIssues(city, { blocks, config }).some((issue) => issue.code === 'stop-line-range'),
+  );
+});
+
+test('vạch dừng ngoài quãng làn đi qua nút phải ném lỗi', () => {
+  const junction = { id: 'junction', at: [3, 0], arms: [{ id: 'west', stopLine: 40 }] };
+  const city = { grid: 4, districts: [{ origin: [0, 0], junctions: [junction] }] };
+  assert.throws(
+    () =>
+      stopLinesFor(
+        city,
+        {
+          points: [
+            [0, 0],
+            [20, 0],
+          ],
+        },
+        { arms: ['west'] },
+      ),
+    RangeError,
+  );
+});

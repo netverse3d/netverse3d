@@ -1,3 +1,5 @@
+export const DEFAULT_STOP_OFFSET = 2.4;
+
 import { STREET_CELL, lotFrontage, roadLane } from './street-look.mjs';
 import { signalStateAt } from './signal-phases.mjs';
 
@@ -64,7 +66,7 @@ export function createTrafficLane(
     lateralOffset = 0,
     stopLines = [],
     deceleration = 2.5,
-    stopOffset = 2.4,
+    stopOffset = DEFAULT_STOP_OFFSET,
   } = {},
 ) {
   if (!(duration > 0) || !Number.isInteger(count) || count < 1)

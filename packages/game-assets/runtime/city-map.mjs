@@ -1,3 +1,4 @@
+import { DEFAULT_STOP_OFFSET } from './traffic.mjs';
 import { streetPlan, blockIssues } from './street-look.mjs';
 import { YAW, snap } from './shop-look.mjs';
 import { createJunctionPlan } from './signal-phases.mjs';
@@ -170,6 +171,18 @@ export function cityMapIssues(map, { blocks, config }) {
       for (const [ai, arm] of junction.arms.entries()) {
         const road = district.roads.find((entry) => entry.id === arm.road);
         const direction = vectors[arm.id];
+        if (road && direction && Number.isFinite(arm.stopLine)) {
+          const distance = Math.max(
+            ...[road.from, road.to].map(
+              (end) =>
+                ((end[0] - junction.at[0]) * direction[0] +
+                  (end[1] - junction.at[1]) * direction[1]) *
+                map.grid,
+            ),
+          );
+          if (!(arm.stopLine > 0 && distance - arm.stopLine > DEFAULT_STOP_OFFSET))
+            report('stop-line-range', `${path}.arms[${ai}].stopLine`);
+        }
         if (!road || !onRoad(junction.at, road) || !onRoad(add(junction.at, direction), road))
           report('junction-arm-road', `${path}.arms[${ai}].road`);
       }
@@ -512,6 +525,13 @@ export function mapBounds(map, { blocks }) {
 
 export function stopLinesFor(map, route, plan) {
   const points = route.points;
+  const totalLength = points
+    .slice(1)
+    .reduce(
+      (sum, point, index) =>
+        sum + Math.hypot(point[0] - points[index][0], point[1] - points[index][1]),
+      0,
+    );
   let distance = 0;
   const lines = [];
   for (let i = 1; i < points.length; i += 1) {
@@ -552,16 +572,34 @@ export function stopLinesFor(map, route, plan) {
             Math.abs(
               (at[0] - from[0]) * (to[1] - from[1]) - (at[1] - from[1]) * (to[0] - from[0]),
             ) / length;
+          const center = scale(add(district.origin, junction.at), map.grid);
+          const centerAlong =
+            ((center[0] - from[0]) * (to[0] - from[0]) +
+              (center[1] - from[1]) * (to[1] - from[1])) /
+            length;
           const road = district.roads?.find((item) => item.id === arm.road);
           const laneCount =
             road && road.tier !== 'alley' ? road.lanes.forward + road.lanes.backward : 1;
           if (
             perpendicular <= (laneCount * map.grid) / 2 &&
+            centerAlong >= 0 &&
+            centerAlong <= length &&
+            !(
+              distance + centerAlong - arm.stopLine > DEFAULT_STOP_OFFSET &&
+              distance + centerAlong - arm.stopLine < totalLength
+            )
+          )
+            throw new RangeError(`invalid stop line at junction ${junction.id} arm ${arm.id}`);
+          if (
+            perpendicular <= (laneCount * map.grid) / 2 &&
             along >= 0 &&
             along <= length &&
             (i === 1 || along > 0)
-          )
+          ) {
+            if (!(distance + along > DEFAULT_STOP_OFFSET && distance + along < totalLength))
+              throw new RangeError(`invalid stop line at junction ${junction.id} arm ${arm.id}`);
             lines.push({ distance: distance + along, arm: arm.id, plan: junctionPlan });
+          }
         }
     distance += length;
   }

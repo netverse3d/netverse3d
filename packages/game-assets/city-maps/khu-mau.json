@@ -28,7 +28,7 @@
         {
           "id": "west",
           "tier": "alley",
-          "from": [3, 2],
+          "from": [1, 2],
           "to": [4, 2],
           "lanes": {
             "forward": 1,

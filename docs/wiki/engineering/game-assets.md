@@ -172,7 +172,7 @@ Bộ xe cộ `vehicle-parts.glb` (sinh từ `pipeline/make_vehicle_kit.py` và `
 
 Bản đồ `city-map.v1` còn là hợp đồng nháp tại `packages/contracts/world/v1/city-map.schema.json`: thành phố gồm các khu, khối phố tham chiếu theo mã và tọa độ lưới 4 m, đường có cấp và số làn, trục đường nằm giữa mặt đường nhiều làn với mỗi ô làn rộng 4 m, nút giao có nhánh, pha đèn và vạch qua đường, còn lô có cỡ, hướng và thành phần đã đăng ký. Mẫu `city-maps/khu-mau.json` dùng hẻm ở chặng đầu; món chưa có khai trong `pending` với bộ, ô và số issue, sau khi đăng ký phải bỏ khỏi danh sách chờ. Lô trống và cây phố dùng ô đã đăng ký; tháp tạm chờ #251.
 
-`runtime/city-map.mjs` cung cấp `cityMapIssues`, `cityPlan`, `mapBounds(map, { blocks })`, `junctionPlanFor` và `stopLinesFor`. Mã kiểm trả đường dẫn cùng mã `block-missing`, `block-invalid`, `duplicate-id`, `junction-kind-arms`, `road-end-no-arm`, `road-not-axis`, `road-gap`, `junction-arm-road`, `signal-order-arm`, `lot-on-road`, `lot-overlap`, `shop-lot-no-sidewalk`, `unregistered` hoặc `pending-resolved`. Vạch dừng tính từ hình học làn và khoảng cách tới tâm nút; dữ liệu được nối với pha đèn qua plan. Xe theo làn rẽ để chặng sau.
+`runtime/city-map.mjs` cung cấp `cityMapIssues`, `cityPlan`, `mapBounds(map, { blocks })`, `junctionPlanFor` và `stopLinesFor`. Mã kiểm trả đường dẫn cùng mã `block-missing`, `block-invalid`, `duplicate-id`, `junction-kind-arms`, `road-end-no-arm`, `stop-line-range`, `road-not-axis`, `road-gap`, `junction-arm-road`, `signal-order-arm`, `lot-on-road`, `lot-overlap`, `shop-lot-no-sidewalk`, `unregistered` hoặc `pending-resolved`. Vạch dừng tính từ hình học làn và khoảng cách tới tâm nút; dữ liệu được nối với pha đèn qua plan. Xe theo làn rẽ để chặng sau.
 
 ### Bộ giao thông
 
