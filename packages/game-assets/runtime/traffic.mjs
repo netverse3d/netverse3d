@@ -1,7 +1,7 @@
-export const DEFAULT_STOP_OFFSET = 2.4;
-
 import { STREET_CELL, lotFrontage, roadLane } from './street-look.mjs';
 import { signalStateAt } from './signal-phases.mjs';
+
+export const DEFAULT_STOP_OFFSET = 2.4;
 
 const VEHICLE_Y = 0;
 const PARKED_BIKE_OFFSET = 1.15;
