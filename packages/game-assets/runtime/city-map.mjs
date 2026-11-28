@@ -65,7 +65,10 @@ const blockCell = (block, placement, cell) => {
 
 export function cityMapIssues(map, { blocks, config }) {
   const issues = [];
-  const report = (code, path) => issues.push({ code, path, message: code });
+  const report = (code, path) => {
+    if (!issues.some((issue) => issue.code === code && issue.path === path))
+      issues.push({ code, path, message: code });
+  };
   for (const [di, district] of map.districts.entries()) {
     const base = `districts[${di}]`;
     const occupied = new Set();
@@ -218,6 +221,27 @@ export function cityMapIssues(map, { blocks, config }) {
         ),
       );
       for (const other of map.districts) {
+        for (const [otherIndex, otherPlacement] of other.blocks.entries()) {
+          if (other === district && otherIndex === bi) continue;
+          const otherBlock = blockFor(blocks, otherPlacement.ref);
+          if (!otherBlock) continue;
+          const otherRoads = (otherBlock.roads ?? []).map((road) =>
+            add(other.origin, blockCell(otherBlock, otherPlacement, road.cell)),
+          );
+          if (cells.some((cell) => otherRoads.some((road) => cellsOverlap(cell, road))))
+            report('lot-on-road', `districts[${di}].blocks[${bi}]`);
+          if (map.districts.indexOf(other) > di || (other === district && otherIndex > bi))
+            continue;
+          const otherLots = (otherBlock.lots ?? []).flatMap((lot) =>
+            [0, 1].flatMap((x) =>
+              [0, 1].map((z) =>
+                add(other.origin, blockCell(otherBlock, otherPlacement, add(lot.cell, [x, z]))),
+              ),
+            ),
+          );
+          if (cells.some((cell) => otherLots.some((otherCell) => cellsOverlap(cell, otherCell))))
+            report('lot-overlap', `districts[${di}].blocks[${bi}]`);
+        }
         const roads = other.roads.map((road) => ({
           ...road,
           from: add(road.from, other.origin),

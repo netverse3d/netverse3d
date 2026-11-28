@@ -832,3 +832,24 @@ test('hai hẻm vuông góc gặp nhau dùng ô góc mở đúng hướng', () =
   assert.equal(tile.part, 'road_b');
   assert.equal(tile.yaw, 0);
 });
+
+test('báo đúng đường dẫn khi hai khối chồng lô và đường', () => {
+  const city = structuredClone(map);
+  city.districts[0].blocks.push({ ref: 'hem-mau', at: [0, 2], rotation: 0 });
+  const issues = cityMapIssues(city, { blocks, config });
+  assert.ok(
+    issues.some((item) => item.code === 'lot-on-road' && item.path === 'districts[0].blocks[1]'),
+  );
+});
+
+test('báo lô khối lấn đường khối khác khu theo gốc khu', () => {
+  const city = structuredClone(map);
+  const other = structuredClone(city.districts[0]);
+  other.id = 'other';
+  other.origin = [1, 0];
+  city.districts.push(other);
+  const issues = cityMapIssues(city, { blocks, config });
+  assert.ok(
+    issues.some((item) => item.code === 'lot-overlap' && item.path === 'districts[1].blocks[0]'),
+  );
+});
