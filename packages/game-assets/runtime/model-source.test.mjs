@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { kitByName, modelUrl } from './model-source.mjs';
+import { kitByName, kitNameOf, modelUrl } from './model-source.mjs';
 
 const config = JSON.parse(readFileSync(new URL('../assets.config.json', import.meta.url)));
 
@@ -28,4 +28,10 @@ test('từ chối mô hình chưa đăng ký', () => {
 test('tìm bộ theo tên và trả undefined nếu không có', () => {
   assert.equal(kitByName(config, 'street-parts')?.file, 'street-parts.glb');
   assert.equal(kitByName(config, 'missing'), undefined);
+});
+
+test('lấy tên bộ từ tên tệp mô hình và giữ nguyên tên không có đuôi', () => {
+  assert.equal(kitNameOf('landmark-parts.glb'), 'landmark-parts');
+  assert.equal(kitNameOf('street-parts.glb'), 'street-parts');
+  assert.equal(kitNameOf('landmark-parts'), 'landmark-parts');
 });

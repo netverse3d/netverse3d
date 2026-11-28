@@ -12,3 +12,7 @@ export function modelUrl(name, { config, base }) {
   if (!folder) throw new RangeError(`Unknown model: ${name}`);
   return `${base.replace(/\/$/, '')}/${folder}/${name}`;
 }
+
+export function kitNameOf(file) {
+  return file.endsWith('.glb') ? file.slice(0, -4) : file;
+}

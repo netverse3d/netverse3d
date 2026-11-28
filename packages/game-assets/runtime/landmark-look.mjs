@@ -1,8 +1,8 @@
-import { kitByName } from './model-source.mjs';
+import { kitNameOf } from './model-source.mjs';
 import { EMISSIVE_SCALE, clampEmissiveIntensity } from './lighting.mjs';
 
 export function kitGlowBoost(file, previewBoost = 1.1) {
-  if (!kitByName({ kits: [{ file }] }, 'landmark-parts')) return previewBoost;
+  if (kitNameOf(file) !== 'landmark-parts') return previewBoost;
   return clampEmissiveIntensity('neon', (EMISSIVE_SCALE.neon.default * previewBoost) / 1.1);
 }
 
