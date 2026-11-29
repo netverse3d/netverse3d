@@ -2,7 +2,7 @@ from math import cos, pi, sin
 from random import Random
 
 import bmesh
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 from hero_kit import HeroPart
 from hero_solid import prism_z, rbox, tag
@@ -503,6 +503,237 @@ def build_mark(variant):
     return part
 
 
+def build_junction(variant):
+    part = HeroPart(f'junction_{variant}')
+    cuts = [-HALF, -1.20, -0.42, 0.42, 1.20, HALF]
+    rows = {}
+    for ix in range(len(cuts) - 1):
+        for iy in range(len(cuts) - 1):
+            selector = (ix * 7 + iy * 11 + (3 if variant == 'b' else 0)) % 13
+            if selector in (0, 5):
+                rows[(ix, iy)] = 'soft'
+            elif selector in (3, 9):
+                rows[(ix, iy)] = 'floor'
+            elif selector in (6, 8, 12):
+                rows[(ix, iy)] = 'body'
+    _asphalt_slab(part, cuts, cuts, rows)
+    return part
+
+
+def build_crossing():
+    part = HeroPart('crossing_a')
+    centers = [-1.83, -1.22, -0.61, 0.0, 0.61, 1.22, 1.83]
+    tops = [2.0, 1.78, 1.70, 1.82, 1.73, 1.79, 2.0]
+    half_width = 0.17
+    spine_top = -1.98
+    points = [(centers[0] - half_width, -2.0), (centers[-1] + half_width, -2.0)]
+    for index in range(len(centers) - 1, -1, -1):
+        left = centers[index] - half_width
+        right = centers[index] + half_width
+        points.extend([(right, tops[index]), (left, tops[index]), (left, spine_top)])
+        if index > 0:
+            points.append((centers[index - 1] + half_width, spine_top))
+    _extrude_polygon(part, points, row='metal')
+    return part
+
+
+def _corner_kerb_height(theta, radius):
+    if theta < 1e-6 or theta > pi / 2 - 1e-6:
+        return SIDEWALK_TOP
+    distance = radius * abs(theta - pi / 4)
+    if distance <= 0.34:
+        return 0.02
+    if distance >= 1.54:
+        return SIDEWALK_TOP
+    factor = (distance - 0.34) / 1.20
+    factor = factor * factor * (3.0 - 2.0 * factor)
+    return 0.02 + (SIDEWALK_TOP - 0.02) * factor
+
+
+def _corner_path(radius, segments):
+    stations = [(Vector((radius, radius)), Vector((0.0, -1.0)), SIDEWALK_TOP)]
+    for index in range(segments + 1):
+        theta = pi * index / (2 * segments)
+        point = Vector((-radius * sin(theta), radius * cos(theta)))
+        normal = Vector((sin(theta), -cos(theta)))
+        stations.append((point, normal, _corner_kerb_height(theta, radius)))
+    stations.append((Vector((-radius, -radius)), Vector((1.0, 0.0)), SIDEWALK_TOP))
+    return stations
+
+
+def _corner_kerb(part, stations):
+    bm = part.bm
+    profiles = []
+    for point, normal, height in stations:
+        profile = []
+        for offset, z in (
+            (0.0, 0.0),
+            (0.16, 0.0),
+            (0.182, height),
+            (0.06, height),
+        ):
+            vertex = point + normal * offset
+            profile.append(bm.verts.new((vertex.x, vertex.y, z)))
+        profiles.append(profile)
+
+    faces = []
+    for index in range(len(profiles) - 1):
+        for profile_index in (0, 2, 3):
+            next_profile_index = (profile_index + 1) % 4
+            faces.append(
+                bm.faces.new(
+                    [
+                        profiles[index][profile_index],
+                        profiles[index + 1][profile_index],
+                        profiles[index + 1][next_profile_index],
+                        profiles[index][next_profile_index],
+                    ]
+                )
+            )
+    faces.extend(
+        [
+            bm.faces.new(list(reversed(profiles[0]))),
+            bm.faces.new(profiles[-1]),
+        ]
+    )
+    tag(part, faces, 'metal')
+    bmesh.ops.recalc_face_normals(bm, faces=faces)
+
+
+def _corner_deck(part, stations):
+    bm = part.bm
+    profiles = []
+    for point, normal, height in stations:
+        profile = []
+        for offset, z in (
+            (0.1821, 0.0),
+            (1.382, 0.0),
+            (2.0, 0.0),
+            (2.0, SIDEWALK_TOP),
+            (1.382, SIDEWALK_TOP),
+            (0.1821, height),
+        ):
+            vertex = point + normal * offset
+            profile.append(bm.verts.new((vertex.x, vertex.y, z)))
+        profiles.append(profile)
+
+    top_faces = []
+    shell_faces = []
+    for index in range(len(profiles) - 1):
+        first = profiles[index]
+        second = profiles[index + 1]
+        top_faces.extend(
+            [
+                bm.faces.new([first[5], second[5], second[4], first[4]]),
+                bm.faces.new([first[4], second[4], second[3], first[3]]),
+            ]
+        )
+        shell_faces.extend(
+            [
+                bm.faces.new([first[0], first[5], second[5], second[0]]),
+                bm.faces.new([first[3], first[2], second[2], second[3]]),
+                bm.faces.new([first[2], first[1], second[1], second[2]]),
+                bm.faces.new([first[1], first[0], second[0], second[1]]),
+            ]
+        )
+    shell_faces.extend(
+        [
+            bm.faces.new(list(reversed(profiles[0]))),
+            bm.faces.new(profiles[-1]),
+        ]
+    )
+    tag(part, top_faces, 'top')
+    tag(part, shell_faces, 'wall')
+    bmesh.ops.recalc_face_normals(bm, faces=top_faces + shell_faces)
+
+
+def _corner_tactile(part, radius):
+    theta = pi / 4
+    point = Vector((-radius * sin(theta), radius * cos(theta)))
+    normal = Vector((sin(theta), -cos(theta)))
+    tangent_angle = -3 * pi / 4
+    kerb_height = _corner_kerb_height(theta, radius)
+    for offset in (0.40, 0.49, 0.58, 0.67, 0.76, 0.85, 0.94):
+        center = point + normal * offset
+        surface = kerb_height + (SIDEWALK_TOP - kerb_height) * (offset - 0.182) / 1.20
+        rbox(
+            part,
+            (center.x, center.y, surface + 0.006),
+            (0.64, 0.055, 0.012),
+            'warm_lamp',
+            radius=0.006,
+            segments=1,
+            rot=Matrix.Rotation(tangent_angle, 4, 'Z'),
+            key_u=0.0,
+        )
+
+
+def _corner_surface(part, radius, segments):
+    stations = _corner_path(radius, segments)
+    _corner_kerb(part, stations)
+    _corner_deck(part, stations)
+    _corner_tactile(part, radius)
+    bm = part.bm
+    bmesh.ops.remove_doubles(bm, verts=list(bm.verts), dist=1e-5)
+    bmesh.ops.dissolve_degenerate(bm, edges=list(bm.edges), dist=1e-5)
+    _triangulate_ngons(bm)
+    bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
+
+
+def build_kerb_corner(variant):
+    part = HeroPart(f'kerb_corner_{variant}')
+    radius = 2.0 if variant == 'a' else 4.0
+    _corner_surface(part, radius, 16 if variant == 'a' else 19)
+    return part
+
+
+def build_island():
+    part = HeroPart('island_a')
+    outline = [
+        (-1.48, -0.34),
+        (-1.30, -0.62),
+        (-0.92, -0.78),
+        (-0.20, -0.72),
+        (0.62, -0.48),
+        (1.30, -0.12),
+        (1.58, 0.18),
+        (1.42, 0.46),
+        (0.88, 0.68),
+        (0.10, 0.74),
+        (-0.68, 0.62),
+        (-1.26, 0.34),
+        (-1.52, 0.02),
+    ]
+    kerb_faces = prism_z(part, outline, 0.0, 0.22, 'metal')
+    top_edges = [
+        edge
+        for edge in {edge for face in kerb_faces for edge in face.edges}
+        if all(vertex.co.z > 0.21 for vertex in edge.verts)
+    ]
+    before_bevel = set(part.bm.faces)
+    _bevel_edges(part, top_edges, 0.025, segments=1)
+    tag(part, [face for face in part.bm.faces if face not in before_bevel], 'metal')
+    planted = [(x * 0.78, y * 0.70) for x, y in outline]
+    prism_z(part, planted, 0.215, 0.27, 'soft')
+    for center, radii, seed, row in [
+        ((-0.92, -0.16, 0.34), (0.18, 0.15, 0.12), 211, 'foliage'),
+        ((-0.72, 0.10, 0.37), (0.20, 0.17, 0.15), 223, 'grass'),
+        ((-0.48, -0.05, 0.41), (0.18, 0.16, 0.17), 227, 'foliage'),
+        ((-0.26, 0.18, 0.34), (0.17, 0.14, 0.12), 229, 'foliage'),
+        ((-0.08, -0.12, 0.38), (0.21, 0.17, 0.15), 233, 'grass'),
+        ((0.14, 0.12, 0.39), (0.18, 0.15, 0.18), 239, 'foliage'),
+        ((0.36, -0.12, 0.35), (0.17, 0.15, 0.13), 241, 'grass'),
+        ((0.56, 0.14, 0.39), (0.20, 0.16, 0.16), 251, 'foliage'),
+        ((0.78, -0.06, 0.33), (0.16, 0.14, 0.11), 257, 'foliage'),
+        ((0.90, 0.18, 0.36), (0.17, 0.14, 0.14), 263, 'grass'),
+        ((-0.36, -0.26, 0.32), (0.15, 0.13, 0.10), 269, 'foliage'),
+        ((0.34, 0.27, 0.33), (0.16, 0.13, 0.11), 271, 'grass'),
+    ]:
+        _shrub_lump(part, center, radii, seed, row, z_floor=0.25)
+    _triangulate_ngons(part.bm)
+    return part
+
+
 def build_road_parts():
     return (
         build_lane('a'),
@@ -515,4 +746,10 @@ def build_road_parts():
         build_mark('b'),
         build_mark('c'),
         build_mark('d'),
+        build_junction('a'),
+        build_junction('b'),
+        build_crossing(),
+        build_kerb_corner('a'),
+        build_kerb_corner('b'),
+        build_island(),
     )

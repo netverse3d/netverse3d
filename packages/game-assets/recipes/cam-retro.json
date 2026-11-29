@@ -115,7 +115,11 @@
     "lane": "b",
     "median": "a",
     "verge": "a",
-    "mark": "c"
+    "mark": "c",
+    "junction": "b",
+    "crossing": "a",
+    "kerb_corner": "b",
+    "island": "a"
   },
   "layout": {
     "cells": [3, 3],

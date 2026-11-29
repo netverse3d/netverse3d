@@ -390,6 +390,56 @@ export function roadAssemblies(parts) {
       });
     }
   }
+  const junctions = variants('junction');
+  for (const junction of junctions) {
+    assemblies.push({
+      name: `${junction} beside ${junction}`,
+      places: [
+        [junction, [0, 0, 0], 0],
+        [junction, [LOT, 0, 0], 0],
+        [junction, [0, 0, LOT], 0],
+      ],
+    });
+    for (const crossing of variants('crossing')) {
+      assemblies.push({
+        name: `${crossing} on ${junction}`,
+        places: [
+          [junction, [0, 0, 0], 0],
+          [crossing, [0, 0, 0], 0],
+        ],
+      });
+    }
+    for (const corner of variants('kerb_corner')) {
+      assemblies.push({
+        name: `${corner} beside ${junction}`,
+        places: [
+          [junction, [0, 0, 0], 0],
+          [corner, [LOT, 0, LOT], 0],
+        ],
+      });
+    }
+    for (const island of variants('island')) {
+      assemblies.push({
+        name: `${island} on ${junction}`,
+        places: [
+          [junction, [0, 0, 0], 0],
+          [island, [0, 0, 0], 0],
+        ],
+      });
+    }
+  }
+  for (const corner of variants('kerb_corner')) {
+    for (const verge of variants('verge')) {
+      const offset = corner.endsWith('_b') ? [6, 0, 3] : [LOT, 0, 1];
+      assemblies.push({
+        name: `${corner} with ${verge}`,
+        places: [
+          [corner, [0, 0, 0], 0],
+          [verge, offset, 0],
+        ],
+      });
+    }
+  }
   return assemblies;
 }
 

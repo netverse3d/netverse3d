@@ -329,7 +329,7 @@ test('applyWeatherToOutdoor gửi bộ thay đổi qua handle và cập nhật �
   assert.equal(materials.surface.roughness, 0.15);
 });
 
-test('isRoadSurfacePart nhận diện cả mặt đường hẻm road_* và làn đường lớn lane_*', () => {
+test('isRoadSurfacePart nhận diện mặt đường hẻm, làn đường lớn và mặt nút giao', () => {
   for (const name of [
     'road_a',
     'road_b',
@@ -341,6 +341,8 @@ test('isRoadSurfacePart nhận diện cả mặt đường hẻm road_* và làn
     'lane_c',
     'lane_a_01',
     'lane_c_04_2',
+    'junction_a',
+    'junction_b_02',
   ]) {
     assert.equal(isRoadSurfacePart(name), true, `${name} phải được nhận là mặt đường`);
   }

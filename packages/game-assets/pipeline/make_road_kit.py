@@ -11,6 +11,7 @@ OUTPUT = sys.argv[sys.argv.index('--') + 1]
 COLLISIONS = {
     'median_a': ((0.0, 0.0, 0.16), (2.0, 0.29, 0.16)),
     'median_b': ((0.0, 0.0, 0.40), (2.0, 0.40, 0.40)),
+    'island_a': ((0.0, 0.0, 0.13), (1.55, 0.75, 0.13)),
 }
 
 
@@ -39,7 +40,7 @@ def main():
         materials[0],
         'road-parts-lightmap',
         0.6,
-        ground_for=lambda name: name.startswith('median_') or name.startswith('verge_'),
+        ground_for=lambda name: name.startswith(('median_', 'verge_', 'kerb_corner_', 'island_')),
     )
 
     for ob in bpy.data.objects:
