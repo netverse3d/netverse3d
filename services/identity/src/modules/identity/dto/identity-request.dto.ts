@@ -16,6 +16,13 @@ import { SOCIAL_PROVIDERS, SocialProviderName } from '../social/social-provider'
 const PASSWORD_MIN = 8;
 const PASSWORD_MAX = 72;
 
+export class BrowserRevocationDto {
+  @ApiProperty()
+  @IsString()
+  @Length(1, 256)
+  proof: string;
+}
+
 export class RegisterDto {
   @ApiProperty({ format: 'email' })
   @IsEmail()

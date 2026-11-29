@@ -92,6 +92,11 @@ spec:
             group: traefik.io
             kind: Middleware
             name: body-1m
+        - type: ExtensionRef
+          extensionRef:
+            group: traefik.io
+            kind: Middleware
+            name: strip-cookies
         - type: URLRewrite
           urlRewrite:
             path:
@@ -126,6 +131,11 @@ spec:
             group: traefik.io
             kind: Middleware
             name: body-1m
+        - type: ExtensionRef
+          extensionRef:
+            group: traefik.io
+            kind: Middleware
+            name: strip-cookies
         - type: URLRewrite
           urlRewrite:
             path:
@@ -160,6 +170,11 @@ spec:
             group: traefik.io
             kind: Middleware
             name: body-1m
+        - type: ExtensionRef
+          extensionRef:
+            group: traefik.io
+            kind: Middleware
+            name: strip-cookies
         - type: URLRewrite
           urlRewrite:
             path:
@@ -194,6 +209,11 @@ spec:
             group: traefik.io
             kind: Middleware
             name: web-headers
+        - type: ExtensionRef
+          extensionRef:
+            group: traefik.io
+            kind: Middleware
+            name: strip-cookies
       backendRefs:
         - name: web-3d
           port: 80
@@ -212,6 +232,12 @@ spec:
         - path:
             type: PathPrefix
             value: /
+      filters:
+        - type: ExtensionRef
+          extensionRef:
+            group: traefik.io
+            kind: Middleware
+            name: strip-cookies
       backendRefs:
         - name: object-store
           namespace: netverse-data

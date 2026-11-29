@@ -115,7 +115,12 @@ export class CredentialService implements OnApplicationBootstrap {
     });
   }
 
-  async login(rawEmail: string, password: string, tenantId: string | null): Promise<TokenPairDto> {
+  async login(
+    rawEmail: string,
+    password: string,
+    tenantId: string | null,
+    browserHash?: string,
+  ): Promise<TokenPairDto> {
     const email = normalizeEmail(rawEmail);
     const principal = await this.principals.findByEmail(email);
     if (!principal?.passwordHash) {
@@ -148,11 +153,10 @@ export class CredentialService implements OnApplicationBootstrap {
       );
       throw new AppException(IdentityErrorCode.EMAIL_NOT_VERIFIED);
     }
-    if (principal.failedLogins > 0) {
-      await this.principals.resetFailedLogins(principal.id);
-    }
-
-    const pair = await this.tokens.startSession(principal, tenantId);
+    const pair = await this.tokens.startSession(principal, tenantId, {
+      verifiedPasswordHash: principal.passwordHash,
+      browserHash,
+    });
     await this.recordLogin('SUCCESS', principal.id, tenantId);
     return pair;
   }
@@ -244,13 +248,11 @@ export class CredentialService implements OnApplicationBootstrap {
   }
 
   private async registerFailure(principal: PrincipalRow): Promise<void> {
-    const failures = principal.failedLogins + 1;
     const { maxFailures, lockMinutes } = this.config.password;
-    const locks = failures >= maxFailures;
     await this.principals.registerFailedLogin(
       principal.id,
-      locks ? 0 : failures,
-      locks ? new Date(Date.now() + lockMinutes * 60_000) : null,
+      maxFailures,
+      new Date(Date.now() + lockMinutes * 60_000),
     );
   }
 

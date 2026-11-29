@@ -1,0 +1,23 @@
+services:
+  identity:
+    environment:
+      BROWSER_SESSION_ENABLED: 'true'
+      BROWSER_ORIGIN: ${BROWSER_ORIGIN:?Set the exact HTTPS web origin}
+      BROWSER_CSRF_SECRET: ${BROWSER_CSRF_SECRET:?Set a random browser session secret}
+  gateway:
+    volumes:
+      - ../gateway/compose/traefik-https.yaml:/etc/traefik/traefik.yaml:ro
+      - ../gateway/compose/dynamic.yaml:/etc/traefik/https/routes.yaml:ro
+      - ../gateway/compose/tls.yaml:/etc/traefik/https/tls.yaml:ro
+      - type: bind
+        source: ${BROWSER_TLS_CERT:?Set an absolute PEM certificate path}
+        target: /etc/traefik/tls/cert.pem
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${BROWSER_TLS_KEY:?Set an absolute PEM private key path}
+        target: /etc/traefik/tls/key.pem
+        read_only: true
+        bind:
+          create_host_path: false
