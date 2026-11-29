@@ -27,5 +27,6 @@ REQ hoặc ADR:
 - [ ] Đã cập nhật wiki, hợp đồng, trạng thái REQ nếu cần
 - [ ] Việc chưa xong nằm sau cờ tính năng đã khai trong `docs/flags.yaml`; thay đổi schema và hợp đồng chạy được với bản liền trước
 - [ ] Không có secret, mã số sinh viên, dữ liệu thật, hoặc mã chưa rõ nguồn gốc
+- [ ] PR mô hình hoặc cảnh thành phố: kèm ảnh lab ba góc có nhân vật, ảnh dưới ánh sáng phố đêm, bảng chấm theo mã tiêu chí mỹ thuật, số tam giác và lời gọi vẽ; chờ người dẫn dắt duyệt bằng mắt, không bật tự merge (ADR-0044)
 
 Review là tùy chọn và không cần approval để merge. Góp ý review dùng `COMMENT`. Nếu `CHANGES_REQUESTED` chặn PR, người merge kiểm tra issue cùng pipeline rồi dismiss trạng thái đó khi đủ điều kiện.
