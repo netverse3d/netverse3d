@@ -38,6 +38,10 @@ Mọi preset dùng ACES Filmic. Bloom có bán kính `0.4` và ngưỡng `0.85`;
 
 `STANDARD_BLOOM` là `{ strength: 0.35, radius: 0.4, threshold: 0.85 }`. Mỗi preset có thể giảm `strength`, nhưng `radius` và `threshold` phải giữ giá trị chuẩn; test sẽ chặn sai lệch.
 
+### Bề mặt nước sông
+
+`runtime/water-look.mjs` áp riêng cho part `water_a` sau khi bảng màu đã được gắn, không thay vật liệu của bờ kè, cầu hoặc các part khác. Giá trị chuẩn là `roughness = 0,06`, `metalness = 0`, `envMapIntensity = 1,35` và sắc nhân `#8fb6d6`. Nước dùng trực tiếp bản đồ môi trường của preset: PMREM bầu trời đêm ở cảnh ngoài trời và môi trường studio ở trang danh mục/lab. Cấu hình này giữ phản xạ rõ nhưng không biến nước thành kim loại; chưa dùng normal map động để giữ chi phí và kết quả tất định. Vật liệu được clone theo part và phải được giải phóng khi part bị gỡ hoặc bảng màu được dựng lại.
+
 ## Phòng thử ánh sáng
 
 Mở mục **Ánh sáng** trong [thư viện 3D](https://netverse3d.github.io/netverse3d/game-assets/library/lighting.html). Chọn nhân vật, đạo cụ, một biến thể của bộ module hoặc cảnh đã đăng ký; bản nhẹ LOD có lựa chọn riêng. Trang dùng nguyên preset chung, chỉ cho bật tắt bóng đổ thử nghiệm, bloom và sương. Bảng thông số luôn hiển thị dữ liệu gốc của preset, không phải một bản chỉnh để lưu lại.

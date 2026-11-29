@@ -331,6 +331,7 @@
       import { kitLightmap, previewKitFiles, shopMaterials } from '../runtime/three-shop.mjs';
       import { legendTextures } from '../runtime/keyboard-legends.mjs';
       import { createStreetLampLook } from '../runtime/signal-look.mjs';
+      import { createWaterLook } from '../runtime/water-look.mjs';
 
       const $ = (id) => document.getElementById(id);
       const UP = new THREE.Vector3(0, 1, 0);
@@ -520,7 +521,15 @@
           ['deck_a', [0, 0, 0], Math.PI / 2],
           ['pylon_a', [0, 0, 0], Math.PI / 2],
           ['ramp_a', [0, 0, 16], Math.PI / 2],
-          ['player', [2.7, 1.35, 2.0], Math.PI / 2],
+          ['lane_a', [-2, 0, -26], Math.PI / 2],
+          ['lane_c', [2, 0, -26], -Math.PI / 2],
+          ['verge_a', [-5, 0, -26], Math.PI / 2],
+          ['verge_a', [5, 0, -26], -Math.PI / 2],
+          ['lane_a', [-2, 0, 26], -Math.PI / 2],
+          ['lane_c', [2, 0, 26], Math.PI / 2],
+          ['verge_a', [-5, 0, 26], Math.PI / 2],
+          ['verge_a', [5, 0, 26], -Math.PI / 2],
+          ['player', [3.0, 1.35, 2.0], Math.PI / 2],
           ['player', [-6, 0.4, -4.5], 0],
         ],
         'Công viên 16 m': PARK_EXHIBIT,
@@ -837,6 +846,7 @@
       let materials = null;
       let materialSets = {};
       let lampLooks = [];
+      let waterLooks = [];
       let display = null;
       let decal = null;
       const roadsignDecals = {};
@@ -989,6 +999,7 @@
             mesh.frustumCulled = false;
           });
           lampLooks.push(createStreetLampLook(THREE, clone));
+          waterLooks.push(createWaterLook(THREE, clone));
           return clone;
         }
         throw new Error(`kit has no part ${name}`);
@@ -1089,7 +1100,9 @@
 
       function show() {
         for (const look of lampLooks) look.dispose();
+        for (const look of waterLooks) look.dispose();
         lampLooks = [];
+        waterLooks = [];
         disposeGroup(stageGroup);
         stageGroup.rotation.y = 0;
         for (const [name, position, yaw, palette] of placements()) {

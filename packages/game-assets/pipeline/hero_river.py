@@ -6,6 +6,13 @@ from hero_kit import HeroPart
 from hero_solid import bolt, cyl, obox, prism_x, prism_y, prism_z, rbox, slope_prism, tag
 
 
+MAIN_STAY_ANCHORS = (1.50, 3.50, 5.50, 7.50)
+MAIN_STAY_HEIGHTS = (18.00, 20.50, 23.00, 25.50)
+BACK_STAY_ANCHORS = (-7.95, -7.65, -7.35, -7.05)
+PYLON_TILT_DEGREES = -12.0
+STAY_PLANE_Y = 0.0
+
+
 def build_water():
     part = HeroPart('water_a')
     rbox(part, (0.0, 0.0, 0.05), (16.0, 16.0, 0.10), 'body')
@@ -150,36 +157,34 @@ def build_deck():
     part = HeroPart('deck_a')
 
     girder_profile = [
-        (-2.20, 0.32),
-        (2.20, 0.32),
-        (3.45, 1.10),
-        (3.45, 1.14),
-        (-3.45, 1.14),
-        (-3.45, 1.10),
+        (-5.40, 0.32),
+        (5.40, 0.32),
+        (6.65, 1.10),
+        (6.65, 1.14),
+        (-6.65, 1.14),
+        (-6.65, 1.10),
     ]
     prism_x(part, girder_profile, -8.0, 8.0, 'metal')
 
     for rx in (-6.0, -2.0, 2.0, 6.0):
-        prism_y(part, [(rx - 0.05, 0.34), (rx + 0.05, 0.34), (rx + 0.05, 1.08), (rx - 0.05, 1.08)], -3.42, -2.22, 'metal')
-        prism_y(part, [(rx - 0.05, 0.34), (rx + 0.05, 0.34), (rx + 0.05, 1.08), (rx - 0.05, 1.08)], 2.22, 3.42, 'metal')
+        profile = [(rx - 0.05, 0.34), (rx + 0.05, 0.34), (rx + 0.05, 1.08), (rx - 0.05, 1.08)]
+        prism_y(part, profile, -6.62, -0.62, 'metal')
+        prism_y(part, profile, 0.62, 6.62, 'metal')
 
-    rbox(part, (0.0, 0.0, 1.185), (15.96, 4.00, 0.030), 'body')
+    rbox(part, (0.0, -2.60, 1.185), (15.96, 4.00, 0.030), 'body')
+    rbox(part, (0.0, 2.60, 1.185), (15.96, 4.00, 0.030), 'body')
 
-    for dx in (-5.0, -1.67, 1.67, 5.0):
-        rbox(part, (dx, 0.0, 1.205), (1.80, 0.14, 0.008), 'wall')
-    rbox(part, (0.0, -1.90, 1.205), (15.90, 0.10, 0.008), 'wall')
-    rbox(part, (0.0, 1.90, 1.205), (15.90, 0.10, 0.008), 'wall')
+    rbox(part, (0.0, -0.60, 1.265), (15.96, 0.20, 0.13), 'wall')
+    rbox(part, (0.0, 0.60, 1.265), (15.96, 0.20, 0.13), 'wall')
+    rbox(part, (0.0, -4.60, 1.265), (15.96, 0.20, 0.13), 'wall')
+    rbox(part, (0.0, 4.60, 1.265), (15.96, 0.20, 0.13), 'wall')
 
-    rbox(part, (0.0, 2.05, 1.265), (15.96, 0.20, 0.13), 'wall')
-    rbox(part, (0.0, -2.05, 1.265), (15.96, 0.20, 0.13), 'wall')
+    rbox(part, (0.0, -5.60, 1.25), (15.92, 2.00, 0.18), 'wall')
+    rbox(part, (0.0, -5.60, 1.346), (15.90, 1.98, 0.012), 'floor')
+    rbox(part, (0.0, 5.60, 1.25), (15.92, 2.00, 0.18), 'wall')
+    rbox(part, (0.0, 5.60, 1.346), (15.90, 1.98, 0.012), 'floor')
 
-    rbox(part, (0.0, 2.775, 1.25), (15.92, 1.25, 0.18), 'wall')
-    rbox(part, (0.0, 2.775, 1.346), (15.90, 1.23, 0.012), 'floor')
-
-    rbox(part, (0.0, -2.775, 1.25), (15.92, 1.25, 0.18), 'wall')
-    rbox(part, (0.0, -2.775, 1.346), (15.90, 1.23, 0.012), 'floor')
-
-    for side_y in (-3.40, 3.40):
+    for side_y in (-6.60, 6.60):
         rbox(part, (0.0, side_y, 2.38), (16.0, 0.08, 0.05), 'metal', radius=0.01)
         rbox(part, (0.0, side_y, 2.345), (15.92, 0.03, 0.012), 'strip')
         for px in (-7.0, -5.0, -3.0, -1.0, 1.0, 3.0, 5.0, 7.0):
@@ -187,21 +192,21 @@ def build_deck():
         for rz in (1.62, 1.88, 2.14):
             cyl(part, (-7.92, side_y, rz), (7.92, side_y, rz), 0.015, 'metal', sides=8)
 
-    for ax in (-6.00, -3.80, -1.60, 0.60):
-        rbox(part, (ax, 2.05, 1.35), (0.48, 0.22, 0.04), 'metal')
-        for bx in (-0.16, 0.16):
-            for by in (-0.06, 0.06):
-                bolt(part, (ax + bx, 2.05 + by, 1.37), (0.0, 0.0, 1.0), 0.012, 0.02)
-        cyl(part, (ax, 2.05, 1.37), (ax, 2.05, 1.45), 0.085, 'metal', sides=8)
-        cyl(part, (ax, 2.05, 1.41), (ax, 2.05, 1.44), 0.105, 'accent', sides=8)
+    for ax in (-7.50, -5.50, -3.50, -1.50, 1.50, 3.50, 5.50, 7.50):
+        anchor_width = 1.10 if ax == -7.50 else 0.42
+        rbox(part, (ax, 0.0, 1.39), (anchor_width, 0.72, 0.08), 'metal')
+        for bx in (-0.13, 0.13):
+            bolt(part, (ax + bx, 0.0, 1.43), (0.0, 0.0, 1.0), 0.012, 0.02)
+        cyl(part, (ax, 0.0, 1.43), (ax, 0.0, 1.49), 0.075, 'metal', sides=6)
 
-    rbox(part, (-7.95, 0.0, 1.15), (0.06, 3.90, 0.04), 'metal')
-    rbox(part, (7.95, 0.0, 1.15), (0.06, 3.90, 0.04), 'metal')
+    for side_y in (-3.60, 3.60):
+        rbox(part, (-7.95, side_y, 1.15), (0.06, 5.90, 0.04), 'metal')
+        rbox(part, (7.95, side_y, 1.15), (0.06, 5.90, 0.04), 'metal')
 
     return part
 
 
-def build_chamfer_mast(part, z_base, z_top, x_base, tilt_angle, w_base, w_top, d_base, d_top, slices, row):
+def build_chamfer_mast(part, z_base, z_top, x_base, y_base, tilt_angle, w_base, w_top, d_base, d_top, slices, row):
     bm = part.bm
     rings = []
     tan_tilt = math.tan(tilt_angle)
@@ -210,7 +215,7 @@ def build_chamfer_mast(part, z_base, z_top, x_base, tilt_angle, w_base, w_top, d
         t = k / (slices - 1)
         z = z_base + height * t
         cx = x_base + (z - z_base) * tan_tilt
-        cy = 2.20
+        cy = y_base
         wx = w_base + (w_top - w_base) * t
         wy = d_base + (d_top - d_base) * t
         c = 0.22 * min(wx, wy)
@@ -244,132 +249,89 @@ def build_chamfer_mast(part, z_base, z_top, x_base, tilt_angle, w_base, w_top, d
 def build_pylon():
     part = HeroPart('pylon_a')
 
-    rbox(part, (3.80, 2.20, 0.90), (4.40, 2.60, 1.80), 'wall', radius=0.08)
-    rbox(part, (3.80, 2.20, 1.94), (3.20, 2.30, 0.32), 'trim', radius=0.04)
-    rbox(part, (3.80, 2.20, 2.145), (2.60, 2.10, 0.11), 'metal')
-    for px in (-1.1, 1.1):
-        for py in (-0.9, 0.9):
-            bolt(part, (3.80 + px, 2.20 + py, 2.15), (0.0, 0.0, 1.0), 0.02, 0.08)
+    tilt_angle = math.radians(PYLON_TILT_DEGREES)
+    rbox(part, (0.0, 0.0, 0.55), (2.40, 1.08, 1.10), 'wall', radius=0.08)
+    rbox(part, (0.0, 0.0, 1.16), (2.02, 0.92, 0.12), 'trim', radius=0.04)
+    build_chamfer_mast(
+        part, 1.18, 27.00, 0.0, STAY_PLANE_Y, tilt_angle, 1.55, 0.72, 0.92, 0.54, 16, 'wall'
+    )
+    top_x = (27.00 - 1.18) * math.tan(tilt_angle)
+    rbox(part, (top_x, 0.0, 27.08), (0.92, 0.66, 0.22), 'metal', radius=0.04)
+    cyl(part, (top_x, 0.0, 27.18), (top_x, 0.0, 28.05), 0.08, 'metal', sides=8, end_radius=0.03)
+    cyl(part, (top_x, 0.0, 28.05), (top_x, 0.0, 28.18), 0.06, 'strip', sides=8)
 
-    tilt_angle = math.radians(13.0)
-    tan_tilt = math.tan(tilt_angle)
-    rings = build_chamfer_mast(part, 2.20, 27.00, 3.80, tilt_angle, 1.90, 0.95, 2.00, 1.00, 16, 'wall')
-
-    for r_idx in range(len(rings) - 1):
-        r0 = rings[r_idx]
-        r1 = rings[r_idx + 1]
-        p0_a = r0[2].co
-        p1_a = r1[2].co
-        obox(part, p0_a, p1_a, 0.035, 0.035, 'accent')
-        p0_b = r0[5].co
-        p1_b = r1[5].co
-        obox(part, p0_b, p1_b, 0.035, 0.035, 'accent')
-
-    top_cx = 3.80 + 24.80 * tan_tilt
-    rbox(part, (top_cx, 2.20, 27.06), (1.60, 1.60, 0.12), 'trim')
-    rbox(part, (top_cx, 2.20, 27.20), (1.20, 1.20, 0.16), 'metal')
-    cyl(part, (top_cx, 2.20, 27.28), (top_cx, 2.20, 28.05), 0.08, 'metal', sides=8, end_radius=0.03)
-    cyl(part, (top_cx, 2.20, 28.05), (top_cx, 2.20, 28.18), 0.06, 'strip', sides=8)
-
-    deck_anchors = [
-        (-6.00, 2.05, 1.45),
-        (-3.80, 2.05, 1.45),
-        (-1.60, 2.05, 1.45),
-        (0.60, 2.05, 1.45),
-    ]
-
-    cable_heights = (25.60, 24.00, 22.40, 20.80)
-    for i, d_pt in enumerate(deck_anchors):
-        zh = cable_heights[i]
-        frac = (zh - 2.20) / 24.80
-        cx = 3.80 + (zh - 2.20) * tan_tilt
-        wx = 1.90 - 0.95 * frac
-        px = cx - wx * 0.5 - 0.05
-        p_pt = (px, 2.05, zh)
-
-        d_vec = Vector(d_pt)
-        p_vec = Vector(p_pt)
-        dir_v = (p_vec - d_vec).normalized()
-
-        d_sleeve = d_vec + dir_v * 0.35
-        p_sleeve = p_vec - dir_v * 0.35
-
-        cyl(part, d_vec, d_sleeve, 0.085, 'metal', sides=8)
-        cyl(part, d_sleeve, p_sleeve, 0.045, 'strip', sides=8)
-        cyl(part, p_sleeve, p_vec, 0.085, 'metal', sides=8)
-
-    rbox(part, (8.60, 2.05, 0.80), (1.80, 1.20, 1.60), 'wall', radius=0.04)
-    rbox(part, (8.60, 2.05, 1.62), (1.60, 1.00, 0.06), 'metal')
-
-    ground_anchors = [
-        (9.20, 2.05, 1.65),
-        (8.80, 2.05, 1.65),
-        (8.40, 2.05, 1.65),
-        (8.00, 2.05, 1.65),
-    ]
-
-    for i, g_pt in enumerate(ground_anchors):
-        zh = cable_heights[i]
-        frac = (zh - 2.20) / 24.80
-        cx = 3.80 + (zh - 2.20) * tan_tilt
-        wx = 1.90 - 0.95 * frac
-        px = cx + wx * 0.5 + 0.05
-        p_pt = (px, 2.05, zh)
-
-        g_vec = Vector(g_pt)
-        p_vec = Vector(p_pt)
-        dir_v = (p_vec - g_vec).normalized()
-
-        g_sleeve = g_vec + dir_v * 0.35
-        p_sleeve = p_vec - dir_v * 0.35
-
-        cyl(part, g_vec, g_sleeve, 0.090, 'metal', sides=8)
-        cyl(part, g_sleeve, p_sleeve, 0.048, 'strip', sides=8)
-        cyl(part, p_sleeve, p_vec, 0.090, 'metal', sides=8)
-
-        bolt(part, (g_pt[0] - 0.12, 2.05, 1.65), (0.0, 0.0, 1.0), 0.015, 0.03)
-        bolt(part, (g_pt[0] + 0.12, 2.05, 1.65), (0.0, 0.0, 1.0), 0.015, 0.03)
+    for anchor_x, back_x, zh in zip(MAIN_STAY_ANCHORS, BACK_STAY_ANCHORS, MAIN_STAY_HEIGHTS):
+        mast_x = (zh - 1.18) * math.tan(tilt_angle)
+        for deck_x in (anchor_x, back_x):
+            d_vec = Vector((deck_x, STAY_PLANE_Y, 1.49))
+            p_vec = Vector((mast_x, STAY_PLANE_Y, zh))
+            dir_v = (p_vec - d_vec).normalized()
+            d_sleeve = d_vec + dir_v * 0.32
+            p_sleeve = p_vec - dir_v * 0.32
+            cyl(part, d_vec, d_sleeve, 0.075, 'metal', sides=8)
+            cyl(part, d_sleeve, p_sleeve, 0.040, 'strip', sides=8)
+            cyl(part, p_sleeve, p_vec, 0.075, 'metal', sides=8)
 
     return part
+
+
+def tapered_slope(part, x0, x1, start_y0, start_y1, end_y0, end_y1, bottom0, bottom1, top0, top1, row):
+    bm = part.bm
+    verts = [
+        bm.verts.new((x0, start_y0, bottom0)),
+        bm.verts.new((x0, start_y1, bottom0)),
+        bm.verts.new((x0, start_y1, top0)),
+        bm.verts.new((x0, start_y0, top0)),
+        bm.verts.new((x1, end_y0, bottom1)),
+        bm.verts.new((x1, end_y1, bottom1)),
+        bm.verts.new((x1, end_y1, top1)),
+        bm.verts.new((x1, end_y0, top1)),
+    ]
+    faces = [
+        bm.faces.new(list(reversed(verts[:4]))),
+        bm.faces.new(verts[4:]),
+        bm.faces.new([verts[0], verts[1], verts[5], verts[4]]),
+        bm.faces.new([verts[1], verts[2], verts[6], verts[5]]),
+        bm.faces.new([verts[2], verts[3], verts[7], verts[6]]),
+        bm.faces.new([verts[3], verts[0], verts[4], verts[7]]),
+    ]
+    tag(part, faces, row)
+    return faces
 
 
 def build_ramp():
     part = HeroPart('ramp_a')
 
-    slope_prism(part, -8.00, 7.96, 3.38, 3.45, 0.0, 0.0, 0.0, 1.190, 'wall')
-    slope_prism(part, -8.00, 7.96, -3.45, -3.38, 0.0, 0.0, 0.0, 1.190, 'wall')
+    tapered_slope(part, -8.00, 7.96, -6.05, -5.95, -6.65, -6.55, 0.0, 0.0, 0.01, 1.190, 'wall')
+    tapered_slope(part, -8.00, 7.96, 5.95, 6.05, 6.55, 6.65, 0.0, 0.0, 0.01, 1.190, 'wall')
 
-    slope_prism(part, -7.99, 7.92, -2.00, 2.00, 0.0, 1.160, 0.016, 1.195, 'body')
+    tapered_slope(part, -7.99, 7.92, -4.00, 0.00, -4.60, -0.60, 0.0, 1.160, 0.016, 1.195, 'body')
+    tapered_slope(part, -7.99, 7.92, 0.00, 4.00, 0.60, 4.60, 0.0, 1.160, 0.016, 1.195, 'body')
 
-    for sx in (-5.0, -1.67, 1.67, 5.0):
-        t = (sx + 8.0) / 16.0
-        zr = t * 1.200
-        rbox(part, (sx, 0.0, zr + 0.012), (1.80, 0.14, 0.008), 'wall')
+    tapered_slope(part, -7.97, 7.94, -4.10, -3.90, -4.70, -4.50, 0.0, 1.185, 0.150, 1.340, 'wall')
+    tapered_slope(part, -7.97, 7.94, 3.90, 4.10, 4.50, 4.70, 0.0, 1.185, 0.150, 1.340, 'wall')
 
-    obox(part, (-7.95, -1.90, 0.014), (7.90, -1.90, 1.205), 0.10, 0.008, 'wall')
-    obox(part, (-7.95, 1.90, 0.014), (7.90, 1.90, 1.205), 0.10, 0.008, 'wall')
+    tapered_slope(part, -7.95, 7.93, -6.00, -4.10, -6.60, -4.70, 0.0, 1.180, 0.140, 1.335, 'wall')
+    tapered_slope(part, -7.93, 7.93, -5.98, -4.12, -6.58, -4.72, 0.138, 1.335, 0.150, 1.350, 'floor')
+    tapered_slope(part, -7.95, 7.93, 4.10, 6.00, 4.70, 6.60, 0.0, 1.180, 0.140, 1.335, 'wall')
+    tapered_slope(part, -7.93, 7.93, 4.12, 5.98, 4.72, 6.58, 0.138, 1.335, 0.150, 1.350, 'floor')
 
-    slope_prism(part, -7.97, 7.94, 1.95, 2.15, 0.0, 1.185, 0.150, 1.340, 'wall')
-    slope_prism(part, -7.97, 7.94, -2.15, -1.95, 0.0, 1.185, 0.150, 1.340, 'wall')
-
-    slope_prism(part, -7.95, 7.93, 2.15, 3.38, 0.0, 1.180, 0.140, 1.335, 'wall')
-    slope_prism(part, -7.93, 7.93, 2.17, 3.36, 0.138, 1.335, 0.150, 1.350, 'floor')
-
-    slope_prism(part, -7.95, 7.93, -3.38, -2.15, 0.0, 1.180, 0.140, 1.335, 'wall')
-    slope_prism(part, -7.93, 7.93, -3.36, -2.17, 0.138, 1.335, 0.150, 1.350, 'floor')
-
-    for side_y in (-3.40, 3.40):
-        obox(part, (-8.0, side_y, 1.175), (8.0, side_y, 2.375), 0.08, 0.05, 'metal')
-        obox(part, (-7.92, side_y, 1.140), (7.92, side_y, 2.340), 0.03, 0.012, 'strip')
+    for side in (-1.0, 1.0):
+        y0 = side * 6.0
+        y1 = side * 6.6
+        obox(part, (-8.0, y0, 1.175), (8.0, y1, 2.375), 0.08, 0.05, 'metal')
+        obox(part, (-7.92, y0, 1.140), (7.92, y1, 2.340), 0.03, 0.012, 'strip')
         for px in (-7.0, -5.0, -3.0, -1.0, 1.0, 3.0, 5.0, 7.0):
             t = (px + 8.0) / 16.0
             zw = 0.150 + t * 1.200
+            side_y = side * (6.0 + t * 0.6)
             rbox(part, (px, side_y, zw + 0.525), (0.06, 0.06, 1.05), 'metal')
         for h_frac in (0.27, 0.53, 0.79):
             z0 = 0.150 + h_frac * 1.05
             z1 = 1.350 + h_frac * 1.05
-            cyl(part, (-7.92, side_y, z0), (7.92, side_y, z1), 0.015, 'metal', sides=8)
+            cyl(part, (-7.92, y0, z0), (7.92, y1, z1), 0.015, 'metal', sides=8)
 
-    rbox(part, (7.97, 0.0, 1.192), (0.04, 6.76, 0.024), 'metal')
+    rbox(part, (7.97, -3.60, 1.192), (0.04, 5.90, 0.024), 'metal')
+    rbox(part, (7.97, 3.60, 1.192), (0.04, 5.90, 0.024), 'metal')
 
     return part

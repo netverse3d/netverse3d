@@ -1,7 +1,13 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { checkCoplanar, facadeAssemblies, roadAssemblies, roomAssemblies } from './coplanar.mjs';
+import {
+  checkCoplanar,
+  facadeAssemblies,
+  riverAssemblies,
+  roadAssemblies,
+  roomAssemblies,
+} from './coplanar.mjs';
 import { paletteRows } from '../runtime/shop-look.mjs';
 import { PREVIEW_SUFFIX } from '../runtime/three-shop.mjs';
 
@@ -459,6 +465,7 @@ export function checkModel(file, gltf, expected, bin) {
       ...roomAssemblies(parts),
       ...facadeAssemblies(parts),
       ...roadAssemblies(parts),
+      ...riverAssemblies(parts),
     ]))
       fail(message);
   }
