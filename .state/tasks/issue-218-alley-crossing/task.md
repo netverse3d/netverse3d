@@ -14,7 +14,9 @@
 
 ## Progress
 
-- Status: ready for PR
+- Status: draft PR #490 open
 - Done: Added road_d, sidewalk_b, kerb_a, cross contract/runtime, sample assembly, tests, recipes, wiki, and four lab screenshots. Generated and exported with Blender 5.2.3. Local assets:check and final pnpm verify passed (26/26 tasks); the first full run had a transient Chrome EBUSY in a web-3d smoke test, and the isolated web-3d test plus second full run passed.
-- Next: Commit and push, open a draft PR to staging, then await lead visual review under ADR-0044.
+- Next: Confirm trace rerun and final GitHub CI on PR #490, then await lead visual review under ADR-0044. Merge and unlock parts-street.blend only after approval.
 - Blocked on: PR cannot merge until baodhg comments visual approval. The night preset screenshot is very dark because this sample assembly has no lamp.
+- PR: https://github.com/netverse3d/netverse3d/pull/490 (draft to staging, opened and read back on 2026-12-01)
+- Issue dates: Start date 2026-12-01 (actual start); Target date 2026-12-02 (user-provided projected merge date).
