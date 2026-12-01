@@ -400,7 +400,7 @@
       "lightmap": true,
       "slots": {
         "road": {
-          "variants": ["a", "b", "c"],
+          "variants": ["a", "b", "c", "d"],
           "maxTriangles": 600,
           "size": [4.01, 0.23, 4.01],
           "grid": {
@@ -409,13 +409,18 @@
           }
         },
         "sidewalk": {
-          "variants": ["a"],
+          "variants": ["a", "b"],
           "maxTriangles": 300,
           "size": [4.01, 0.16, 1.01],
           "grid": {
             "size": 4,
             "axes": [0]
           }
+        },
+        "kerb": {
+          "variants": ["a"],
+          "maxTriangles": 250,
+          "size": [1.01, 0.16, 1.01]
         },
         "pole": {
           "variants": ["a"],

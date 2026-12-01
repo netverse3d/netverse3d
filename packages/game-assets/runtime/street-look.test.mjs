@@ -61,6 +61,16 @@ test('khối phố mẫu đúng hợp đồng street-block.v1', () => {
   assert.equal(validate({ ...SAMPLE, lots: [{ id: 'x', cell: [0, 0] }] }), false);
 });
 
+test('ngã tư hẻm dùng road_d và hợp đồng vẫn ở trạng thái nháp', () => {
+  const ajv = new Ajv2020({ allErrors: true, strict: false });
+  const validate = ajv.compile(SCHEMA);
+  const block = { ...BLOCK, roads: [{ cell: [1, 1], kind: 'cross' }] };
+  assert.equal(SCHEMA['x-status'], 'draft');
+  assert.equal(validate(block), true, JSON.stringify(validate.errors));
+  assert.equal(streetPlan(block).find((item) => item.slot === 'road').part, 'road_d');
+  assert.deepEqual(missingParts(streetPlan(block), STREET_KIT), []);
+});
+
 test('ô đường đặt đúng tâm ô 4 m, biến thể theo kiểu rãnh và quay theo hướng', () => {
   const roads = streetPlan(BLOCK).filter((item) => item.slot === 'road');
   assert.deepEqual(
@@ -334,8 +344,10 @@ test('isRoadSurfacePart nhận diện mặt đường hẻm, làn đường lớ
     'road_a',
     'road_b',
     'road_c',
+    'road_d',
     'road_a_01',
     'road_b_03_1',
+    'road_d_02',
     'lane_a',
     'lane_b',
     'lane_c',

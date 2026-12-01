@@ -33,7 +33,7 @@ def manhole(part, x, y):
     part.revolve((x, y, RIM), 'z', [(0.3, 0.0, 'metal'), (0.3, 0.012, 'metal'), (0.26, 0.016, 'metal'), (0.001, 0.016, 'body')], segments=18, smooth=False)
 
 
-def build_road(name, gutters):
+def build_road(name, gutters, manhole_at=(1.0, -0.6)):
     road = HeroPart(name)
     road.rounded_box((0, 0, -0.11), (CELL, CELL, 0.18), 'body', radius=0.004, segments=1)
     for x in (-1.0, 1.0):
@@ -41,7 +41,7 @@ def build_road(name, gutters):
             road.slab(x, y, 0.98, 0.98, 0.02, [(-0.03, 0.0, 'wall'), (-0.006, 0.0, 'wall'), (0.0, 0.01, 'wall')], corner=1)
     for axis, offset, end in gutters:
         gutter(road, axis, offset, end=end)
-    manhole(road, 1.0, -0.6)
+    manhole(road, *manhole_at)
     return road
 
 
@@ -61,6 +61,10 @@ def build_road_c():
     return build_road('road_c', [('x', GUTTER_OFFSET, GUTTER_END)])
 
 
+def build_road_d():
+    return build_road('road_d', [], manhole_at=(0.0, 0.0))
+
+
 def build_sidewalk():
     walk = HeroPart('sidewalk_a')
     walk.slab(0, 0, HALF, 0.5, 0.02, [(0.0, 0.0, 'metal'), (SIDEWALK_TOP - 0.02, 0.0, 'metal'), (SIDEWALK_TOP, 0.02, 'top'), (SIDEWALK_TOP, 0.05, 'top')], corner=1)
@@ -68,6 +72,40 @@ def build_sidewalk():
     for x in range(-19, 20, 2):
         walk.poly([(x / 10 - 0.08, -0.42, tile_z), (x / 10 + 0.08, -0.42, tile_z), (x / 10 + 0.08, 0.42, tile_z), (x / 10 - 0.08, 0.42, tile_z)], 'floor')
     return walk
+
+
+def build_sidewalk_b():
+    walk = HeroPart('sidewalk_b')
+    for x in (-1.5, 1.5):
+        walk.slab(x, 0, 0.5, 0.5, 0.02, [(0.0, 0.0, 'metal'), (SIDEWALK_TOP - 0.02, 0.0, 'metal'), (SIDEWALK_TOP, 0.02, 'top'), (SIDEWALK_TOP, 0.05, 'top')], corner=1)
+    walk.prism_x([(-0.5, 0.0), (0.5, 0.0), (0.5, SIDEWALK_TOP), (-0.5, 0.02)], -1.0, 1.0, 'top')
+    for x in (-1.5, 1.5):
+        for dx in (-0.3, -0.1, 0.1, 0.3):
+            tile_z = SIDEWALK_TOP + FLOAT
+            walk.poly([(x + dx - 0.07, -0.42, tile_z), (x + dx + 0.07, -0.42, tile_z), (x + dx + 0.07, 0.42, tile_z), (x + dx - 0.07, 0.42, tile_z)], 'floor')
+    for x in (-0.75, -0.25, 0.25, 0.75):
+        for y in (-0.25, 0.25):
+            near, far = y - 0.22, y + 0.22
+            near_z = 0.02 + (near + 0.5) * (SIDEWALK_TOP - 0.02) + FLOAT
+            far_z = 0.02 + (far + 0.5) * (SIDEWALK_TOP - 0.02) + FLOAT
+            walk.poly([(x - 0.22, near, near_z), (x + 0.22, near, near_z), (x + 0.22, far, far_z), (x - 0.22, far, far_z)], 'floor')
+    return walk
+
+
+def build_kerb():
+    kerb = HeroPart('kerb_a')
+    def outline(radius):
+        points = [(-0.5, 0.5), (0.5, 0.5), (0.5, -0.5), (-0.1, -0.1 - radius)]
+        for step in range(1, 5):
+            angle = -math.pi / 2 - step * math.pi / 8
+            points.append((-0.1 + radius * math.cos(angle), -0.1 + radius * math.sin(angle)))
+        return points
+    rings = [
+        [Vector((x, y, z)) for x, y in outline(radius)]
+        for z, radius in ((0.0, 0.4), (SIDEWALK_TOP - 0.02, 0.4), (SIDEWALK_TOP, 0.38))
+    ]
+    kerb.loft(rings, lambda ring, column: 'metal' if ring == 0 else 'top', levels=0, smooth=False)
+    return kerb
 
 
 def build_pole():

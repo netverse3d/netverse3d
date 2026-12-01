@@ -113,6 +113,7 @@
       "blade": "Biển vẫy",
       "road": "Mặt hẻm",
       "sidewalk": "Vỉa hè",
+      "kerb": "Góc vỉa hè",
       "pole": "Cột điện",
       "wires": "Dây điện",
       "lamp": "Đèn đường",
@@ -167,6 +168,9 @@
       "probe_ground": "Mặt đất chuẩn"
     },
     "variantNames": {
+      "road_d": "Ngã tư hẻm",
+      "sidewalk_b": "Vỉa hè hạ lề",
+      "kerb_a": "Góc bó vỉa bo tròn",
       "tower_facade_a": "Ô kính liên tục",
       "tower_facade_b": "Cửa sổ lõm",
       "tower_facade_c": "Lam dọc",
