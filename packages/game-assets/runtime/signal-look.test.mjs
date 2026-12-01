@@ -114,13 +114,17 @@ test('hộp đếm ngược hiện số theo pha và giải phóng texture khi b
   const shared = new THREE.MeshBasicMaterial();
   const box = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.31, 0.016), shared);
   box.name = 'signal_a_countdown';
+  const faceMaterial = new THREE.MeshBasicMaterial();
+  const face = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.002, 0.28), faceMaterial);
+  face.name = 'signal_a_countdown_face';
+  box.add(face);
   const root = new THREE.Group();
   root.add(box);
   const canvas = recordingCanvas();
   const look = createSignalLook(THREE, root, { createCanvas: () => canvas });
-  const digits = box.getObjectByName('signal_a_countdown_digits');
-  assert.ok(digits, 'countdown digits plane');
-  assert.ok(digits.position.z > 0.008);
+  const digits = box.getObjectByName('signal_a_countdown_face');
+  assert.ok(digits, 'countdown digits face');
+  assert.equal(digits.geometry.type, 'BoxGeometry');
 
   look.update({ vehicle: 'green', remaining: 4.5 });
   assert.equal(digits.visible, true);
@@ -148,12 +152,13 @@ test('hộp đếm ngược hiện số theo pha và giải phóng texture khi b
 
   let disposed = 0;
   digits.material.map.addEventListener('dispose', () => disposed++);
-  digits.material.addEventListener('dispose', () => disposed++);
-  digits.geometry.addEventListener('dispose', () => disposed++);
   look.dispose();
-  assert.equal(disposed, 3);
-  assert.equal(box.getObjectByName('signal_a_countdown_digits'), undefined);
+  assert.equal(disposed, 1);
+  assert.equal(box.getObjectByName('signal_a_countdown_face'), digits);
+  assert.equal(digits.geometry.type, 'BoxGeometry');
   box.geometry.dispose();
+  face.geometry.dispose();
+  faceMaterial.dispose();
   shared.dispose();
 });
 
