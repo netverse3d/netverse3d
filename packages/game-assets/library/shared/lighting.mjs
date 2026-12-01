@@ -116,7 +116,9 @@ async function main() {
   let generation = 0;
 
   function remember() {
-    history.replaceState(null, '', `${location.pathname}?${benchSearch(state)}`);
+    const query = new URLSearchParams(benchSearch(state));
+    if (measuring) query.set('measure', '1');
+    history.replaceState(null, '', `${location.pathname}?${query}`);
   }
 
   function frame() {
@@ -135,6 +137,7 @@ async function main() {
   }
 
   function applyState() {
+    resetFrameMetrics();
     const hasDirectLight = applyBenchLighting(THREE, lighting, renderer, bloom, state, extent);
     scene.traverse((node) => {
       if (!node.isMesh) return;
@@ -283,8 +286,37 @@ async function main() {
   }
   new ResizeObserver(resize).observe(byId('view'));
   const clock = new THREE.Clock();
+  const frameMetrics = byId('frame-metrics');
+  const measuring = new URLSearchParams(location.search).get('measure') === '1';
+  frameMetrics.hidden = !measuring;
+  const frameSamples = [];
+  let sampleStart = 0;
+  let previousFrame = 0;
+  function resetFrameMetrics() {
+    if (!measuring) return;
+    frameSamples.length = 0;
+    sampleStart = 0;
+    previousFrame = 0;
+    frameMetrics.textContent = 'Đang đo FPS trong 10 giây…';
+  }
   renderer.setAnimationLoop(() => {
     if (!byId('view').clientWidth || !byId('view').clientHeight) return;
+    if (measuring && document.body.dataset.ready === 'true') {
+      const now = performance.now();
+      if (!sampleStart) sampleStart = now;
+      if (previousFrame) frameSamples.push(now - previousFrame);
+      previousFrame = now;
+      if (now - sampleStart >= 10000 && frameSamples.length) {
+        const sorted = [...frameSamples].sort((a, b) => a - b);
+        const median = sorted[Math.floor(sorted.length / 2)];
+        const p95 = sorted[Math.ceil(sorted.length * 0.95) - 1];
+        const fps = Math.round((frameSamples.length * 1000) / (now - sampleStart));
+        frameMetrics.textContent = `FPS ${fps} · trung vị ${median.toFixed(1)} ms · p95 ${p95.toFixed(1)} ms · ${frameSamples.length} khung / 10 giây`;
+        frameSamples.length = 0;
+        sampleStart = now;
+        previousFrame = 0;
+      }
+    }
     const delta = Math.min(clock.getDelta(), 0.1);
     referenceMixer.update(delta);
     modelMixer?.update(delta);

@@ -43,3 +43,7 @@ Renderer được đọc từ `WEBGL_debug_renderer_info`: lượt SwiftShader h
 4. Đo tối thiểu ở tiệm và hẻm mẫu: nhân vật đứng/ngồi, ghế kéo ra, xe; cùng góc camera, độ phân giải, preset, số vật và 30 giây sau khi tải. Ghi thiết bị, Safari/Chrome, độ phân giải thực, trung vị và p95 thời gian khung hình, FPS và ảnh ở từng mức chất lượng. Máy Windows có RTX 3060 Laptop và AMD Radeon Graphics; phép đo GPU ở trên dùng AMD. Người dùng có iPhone và cần mở bài đo trên Safari để thu số điện thoại thật.
 
 **Cần Bảo quyết định:** kỹ thuật nào cho từng mức chất lượng, bóng nhà tĩnh có phải cập nhật khi thay bố cục không, và ngưỡng FPS/p95 chấp nhận được trên iPhone. Sau quyết định mới viết test mức chất lượng và áp vào `runtime`, rồi chạy `pnpm verify`.
+
+## Thu số trên iPhone Safari
+
+Máy tính và iPhone cần cùng mạng Wi-Fi. Chạy `$env:LIBRARY_HOST='0.0.0.0'; pnpm assets:library` trên PowerShell, rồi mở `http://<IP-LAN-của-máy-tính>:4173/library/lighting.html?measure=1&preset=shop-daylight&bloom=0&fog=0` trên Safari. Dòng FPS, trung vị và p95 tự cập nhật mỗi 10 giây; URL giữ `measure=1` khi đổi tùy chọn. Chụp kết quả sau ít nhất một chu kỳ ổn định khi **tắt** bóng, rồi bật “Bóng đổ thử nghiệm”, chờ một chu kỳ mới và chụp lần nữa. Lặp lại với `preset=street-night` và cảnh `showcase-hem-mau.glb:`. Ghi tên iPhone, phiên bản iOS, độ phân giải màn hình và mức pin/nhiệt nếu thấy máy giảm hiệu năng. Số này là thời gian giữa các khung hình Safari, không phải GPU timer; phải so cùng máy, cùng cảnh và cùng góc nhìn.

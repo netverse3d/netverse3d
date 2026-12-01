@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { contentTypeOf, findUnusableModels, resolveRequestPath } from './library-files.mjs';
 
 const DEFAULT_PORT = 4173;
-const HOST = '127.0.0.1';
+const HOST = process.env.LIBRARY_HOST ?? '127.0.0.1';
 const LIBRARY_ROUTE = '/library/';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const port = Number(process.env.PORT ?? DEFAULT_PORT);
@@ -51,5 +51,5 @@ server.on('error', (error) => {
 });
 
 server.listen(port, HOST, () => {
-  console.log(`3D library: http://localhost:${port}${LIBRARY_ROUTE}`);
+  console.log(`3D library: http://${HOST}:${port}${LIBRARY_ROUTE}`);
 });
