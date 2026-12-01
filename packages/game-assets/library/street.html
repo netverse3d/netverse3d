@@ -434,6 +434,7 @@
       const renderScene = scenePass.render.bind(scenePass);
       let sceneCalls = 0;
       let sceneTriangles = 0;
+      window.__streetMetrics = () => ({ calls: sceneCalls, triangles: sceneTriangles });
       scenePass.render = (...args) => {
         renderScene(...args);
         sceneCalls = renderer.info.render.calls;
@@ -836,6 +837,7 @@
       rebuild();
       resize();
       frameBlock();
+      window.__streetReady = true;
       const spin = new URLSearchParams(window.location.search).get('spin') !== '0';
       controls.autoRotate = spin;
       controls.autoRotateSpeed = 0.6;

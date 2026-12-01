@@ -74,7 +74,7 @@ def build_wheel(name, radius, half_width, rim_ratio, hub_row='trim', hub_key=0.5
             (r_rim * 0.98, hw * 0.85, 'metal'),
             (r_rim * 0.84, hw * 0.52, 'ceiling'),
         ],
-        segments=12,
+        segments=14,
         smooth=True,
     )
 
@@ -482,10 +482,10 @@ def build_car_b():
     finalize_keys(tail, {'keycap': 1.0})
 
     children = [
-        (build_wheel('car_b_wheel_fl', r_wheel, 0.115, 0.66, 'trim', paint_key, spokes=6, hub_segments=6), (track, y_front, r_wheel)),
-        (build_wheel('car_b_wheel_fr', r_wheel, 0.115, 0.66, 'trim', paint_key, spokes=6, hub_segments=6), (-track, y_front, r_wheel)),
-        (build_wheel('car_b_wheel_rl', r_wheel, 0.115, 0.66, 'trim', paint_key, spokes=6, hub_segments=6), (track, y_rear, r_wheel)),
-        (build_wheel('car_b_wheel_rr', r_wheel, 0.115, 0.66, 'trim', paint_key, spokes=6, hub_segments=6), (-track, y_rear, r_wheel)),
+        (build_wheel('car_b_wheel_fl', r_wheel, 0.115, 0.66, 'trim', paint_key, spokes=4, hub_segments=6), (track, y_front, r_wheel)),
+        (build_wheel('car_b_wheel_fr', r_wheel, 0.115, 0.66, 'trim', paint_key, spokes=4, hub_segments=6), (-track, y_front, r_wheel)),
+        (build_wheel('car_b_wheel_rl', r_wheel, 0.115, 0.66, 'trim', paint_key, spokes=4, hub_segments=6), (track, y_rear, r_wheel)),
+        (build_wheel('car_b_wheel_rr', r_wheel, 0.115, 0.66, 'trim', paint_key, spokes=4, hub_segments=6), (-track, y_rear, r_wheel)),
         (head, (0, 0, 0)),
         (tail, (0, 0, 0)),
     ]
@@ -766,8 +766,8 @@ def build_motorbike_b():
     finalize_keys(tail, {'keycap': 1.0})
 
     children = [
-        (build_wheel('motorbike_b_wheel_front', r_wheel, 0.046, 0.68, 'trim', paint_key, spokes=6), (0, y_front, r_wheel)),
-        (build_wheel('motorbike_b_wheel_rear', r_wheel, 0.056, 0.68, 'trim', paint_key, spokes=6), (0, y_rear, r_wheel)),
+        (build_wheel('motorbike_b_wheel_front', r_wheel, 0.046, 0.68, 'trim', paint_key, spokes=5, hub_segments=4), (0, y_front, r_wheel)),
+        (build_wheel('motorbike_b_wheel_rear', r_wheel, 0.056, 0.68, 'trim', paint_key, spokes=5, hub_segments=4), (0, y_rear, r_wheel)),
         (head, (0, 0, 0)),
         (tail, (0, 0, 0)),
     ]

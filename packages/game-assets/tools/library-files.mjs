@@ -1,5 +1,5 @@
 import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
-import { extname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { extname, isAbsolute, join, relative, resolve } from 'node:path';
 import { hasGlbHeader, loadConfig, outputFiles } from './lib.mjs';
 
 const SERVED_FOLDERS = new Set([
@@ -40,7 +40,7 @@ export function resolveRequestPath(root, requestUrl) {
   const target = resolve(root, `.${pathname}`);
   const inside = relative(root, target);
   if (inside.startsWith('..') || isAbsolute(inside)) return null;
-  if (!ROOT_FILES.has(inside) && !SERVED_FOLDERS.has(inside.split(sep)[0])) return null;
+  if (!ROOT_FILES.has(inside) && !SERVED_FOLDERS.has(inside.split(/[\\/]/)[0])) return null;
   return inside === 'library' ? join(target, 'index.html') : target;
 }
 

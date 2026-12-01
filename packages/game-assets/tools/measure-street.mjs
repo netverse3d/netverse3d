@@ -48,6 +48,7 @@ function dimensions(bytes) {
 
 const street = load('street-parts.glb');
 const vehicles = load('vehicle-parts.glb');
+const traffic = load('traffic-parts.glb');
 const plan = streetPlan(block);
 const parts = [...new Set(plan.map((placement) => placement.part))];
 const primitiveNames = Object.fromEntries(
@@ -86,7 +87,30 @@ const vehicleTriangles = vehiclePlan.reduce(
     ),
   0,
 );
-const images = [street, vehicles].flatMap(({ gltf, bin }) =>
+const trafficPlan = [
+  { part: 'signal_a', position: [0, 0.15, 0], yaw: 0 },
+  { part: 'walk_a', position: [0, 0.15, 0], yaw: 0 },
+];
+const trafficPrimitiveNames = Object.fromEntries(
+  trafficPlan.map((placement) => [
+    placement.part,
+    partMeshes(traffic.gltf, placement.part).flatMap(({ name, mesh }) =>
+      mesh.primitives.map(() => name),
+    ),
+  ]),
+);
+const trafficGroups = streetAssemblyPlan(trafficPlan, trafficPrimitiveNames);
+const trafficCalls = streetDrawCounts(trafficGroups);
+const trafficTriangles = trafficPlan.reduce(
+  (total, placement) =>
+    total +
+    partMeshes(traffic.gltf, placement.part).reduce(
+      (sum, { mesh }) => sum + triangles(traffic.gltf, mesh),
+      0,
+    ),
+  0,
+);
+const images = [street, vehicles, traffic].flatMap(({ gltf, bin }) =>
   (gltf.images ?? []).map((image) => {
     const view = gltf.bufferViews[image.bufferView];
     const [width, height] = dimensions(
@@ -100,13 +124,16 @@ console.log(
     {
       placements: plan.length,
       vehicles: vehiclePlan.length,
+      traffic: trafficPlan.length,
       streetCalls,
       vehicleCalls,
-      beforeCalls: streetCalls.before + vehicleCalls,
-      afterCalls: streetCalls.after + vehicleCalls,
+      trafficCalls,
+      beforeCalls: streetCalls.before + vehicleCalls + trafficCalls.before,
+      afterCalls: streetCalls.after + vehicleCalls + trafficCalls.after,
       streetTriangles,
       vehicleTriangles,
-      totalTriangles: streetTriangles + vehicleTriangles,
+      trafficTriangles,
+      totalTriangles: streetTriangles + vehicleTriangles + trafficTriangles,
       images,
       textureBytesWithMips: images.reduce((total, image) => total + image.bytesWithMips, 0),
     },
