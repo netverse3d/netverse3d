@@ -14,8 +14,9 @@
 
 ## Progress
 
-- Status: proposal drafted
+- Status: draft PR #491 open
 - Done: Compared five techniques in docs/wiki/engineering/shadows.md. Measured the existing one-light shadow-map toggle on SwiftShader and AMD Radeon D3D11, captured six comparison images, and confirmed no Android device was attached on 2026-12-01. The user has an iPhone.
-- Next: Verify final gate, push a draft PR, obtain an iPhone measurement and Bảo's decision before runtime implementation.
+- Next: Verify CI at final PR head, obtain an iPhone measurement and Bảo's decision before runtime implementation.
 - Blocked on: iPhone Safari measurement requires user participation; runtime technique requires Bảo's decision per issue #234.
 - Issue dates: Start 2026-12-01; Target 2026-12-07 is a provisional PR merge estimate, subject to iPhone measurement and lead decision.
+- PR: https://github.com/netverse3d/netverse3d/pull/491 (draft to staging, opened 2026-12-01).
