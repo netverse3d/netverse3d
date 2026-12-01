@@ -26,7 +26,7 @@
 ## Repo progress
 
 - Done: New working clone at D:/Coding_learning/netverse3d, branch cut from staging. H5 correction pushed in fd68a10; draft PR #467 opened and read back. Seven related open issue bodies updated and read back from GitHub; @baodhg mentioned in issue comment 7239885770.
-- Next repo step: Review PR #467 and wait for the user's personal read acknowledgment before merge; source change already passed GitHub CI at dc9601b.
+- Next repo step: Verify CI on the rebased PR #467 and wait for the user's personal read acknowledgment before merge. The 2026-12-01 rebase retained the newer staging art criteria, reapplied the H5 fix, and passed docs:check; final CI is pending.
 - Blocked on: Personal read acknowledgment remains unchecked by user request.
 
 ## Shared path ownership

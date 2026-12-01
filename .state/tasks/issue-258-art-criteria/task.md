@@ -17,12 +17,12 @@
 ## Rollup
 
 - Status: partial
-- Summary: H5 correction is in draft PR #467; seven open related issues link the criteria page. GitHub CI passed at dc9601b; local Windows pnpm verify remains red in test:scripts. The user's read acknowledgment is pending.
+- Summary: H5 correction is in draft PR #467, rebased onto current staging after a conflict in the art-criteria table; seven open related issues link the criteria page. Final CI is pending. The user's read acknowledgment is pending.
 
 ## Progress
 
 - Done: Verified GitHub issue #258, corrected H5 in draft PR #467, added/read back the approved page link in open issues #234, #237, #238, #244, #248, #251, and #256, and asked @baodhg for another assignment in issue comment 7239885770.
-- Next step: Review PR #467, account for the local Windows-only test failures, and wait for the user's personal read acknowledgment before merging.
+- Next step: Verify CI on the rebased PR #467, account for the local Windows-only test failures, and wait for the user's personal read acknowledgment before merging.
 - Blocked on: The user has not read all criteria and images, so their personal acknowledgment must remain unchecked.
 
 ## Open questions
