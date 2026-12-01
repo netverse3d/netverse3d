@@ -1,0 +1,45 @@
+# Phân tích bóng đổ cho nhân vật, xe và đồ rời (#234)
+
+Trạng thái: **đề xuất để Bảo chốt**, chưa phải quyết định kỹ thuật. [ADR-0019](../../decisions/ADR-0019-registered-parts-and-one-render-standard.md) yêu cầu game và thư viện dùng chung chuẩn ánh sáng; [REQ-004](../../requirements/registry.yaml) yêu cầu đo trên GPU thật và điện thoại. Phòng thử ánh sáng của #238 đã có công tắc bật bản đồ bóng của một đèn, nhưng game chưa bật bóng thời gian thực.
+
+## Hiện trạng đã kiểm tra
+
+- `runtime/actor-look.mjs` đặt `castShadow`/`receiveShadow` cho mesh nhân vật. Cờ này chưa tạo bóng nếu renderer và đèn của cảnh chưa bật bản đồ bóng.
+- `runtime/lighting-bench.mjs` dùng một đèn trực tiếp, bản đồ bóng 1.024 × 1.024, `PCFSoftShadowMap`. Đây là **chế độ thử trong thư viện**, chưa phải thiết lập cho game.
+- Tiệm dùng AO xám nướng trên UV thứ hai của từng món; AO giữ được chỗ tiếp xúc của đồ tĩnh nhưng không đi theo nhân vật, ghế kéo ra hoặc xe. Cảnh mẫu dựng sẵn dùng ảnh ánh sáng nướng riêng.
+- `apps/web-3d/src/scene/quality.ts` hiện có mức thấp, trung bình, cao cho pixel ratio, bloom và môi trường; chưa có trường lựa chọn bóng đổ.
+
+## So sánh phương án
+
+| Đối tượng      | Phương án                                         | Điểm mạnh                                                          | Giới hạn cần kiểm trên thiết bị                                                                                                                                                  |
+| -------------- | ------------------------------------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Di chuyển      | Đĩa bóng mềm dưới chân                            | Không cần render cảnh thêm một lượt; giữ bóng tiếp đất ở mức thấp  | Không thể hiện đúng tay, xe hay hướng đèn; cần thử độ nổi và cách bóng đi qua mép sàn. Nếu là mesh/decal nhìn thấy trong thế giới, phải đăng ký theo ADR-0019.                   |
+| Di chuyển      | Ảnh chiều sâu nhìn từ trên cho từng vật hoặc nhóm | Bám đường bao nhân vật tốt hơn đĩa bóng; không phụ thuộc đèn chính | Cần pass chiều sâu, texture/atlas và shader chiếu lên mặt nhận; phải đo khi có nhiều nhân vật, xe và đồ rời.                                                                     |
+| Di chuyển      | Bản đồ bóng của một đèn chính                     | Đúng tương quan đèn, vật và bề mặt; phòng thử đã có mẫu để nhìn    | Render lại vật đổ bóng; point light trong tiệm đắt hơn directional ngoài phố. Kích thước map, vùng nhìn và số vật ảnh hưởng FPS/bộ nhớ.                                          |
+| Tĩnh ngoài phố | Lightmap/AO nướng theo khối phố                   | Không cần pass bóng mỗi khung; hợp với khối phố cố định            | AO từng món hiện có không chứa bóng nhà đổ sang đường hoặc món khác. Nướng theo khối sẽ lỗi thời khi người chơi thay đổi bố cục; phải kiểm quy trình sinh, lưu và màu công thức. |
+| Tĩnh ngoài phố | Bản đồ bóng chia tầng theo khoảng cách            | Bóng nhà thay đổi theo bố cục và giữ chi tiết gần camera           | Nhiều map/pass và bộ nhớ; phải đo trên iPhone thật và GPU tích hợp, đặc biệt ở phố đêm có bloom/sương.                                                                           |
+
+## Phép đo tái lập đã làm
+
+Chạy `pnpm assets:library`, rồi `node packages/game-assets/tools/measure-shadow-lab.mjs street-night swiftshader` hoặc `node packages/game-assets/tools/measure-shadow-lab.mjs shop-daylight d3d11`. Tham số thứ ba tùy chọn chọn asset, ví dụ `showcase-hem-mau.glb:`. Script mở phòng thử ở 1.024 × 768, tắt bloom và sương, chờ 2 giây rồi đếm `requestAnimationFrame` trong khoảng 5 giây. Mỗi trạng thái chạy hai lần theo thứ tự tắt, bật, tắt, bật. Đây là **FPS vòng lặp trình duyệt**, chưa phải thời gian GPU; số chỉ so sánh cùng một môi trường.
+
+| Preset / asset                           |    Tắt bản đồ bóng |    Bật bản đồ bóng | Môi trường                                                  |
+| ---------------------------------------- | -----------------: | -----------------: | ----------------------------------------------------------- |
+| `street-night`                           |   13,12; 13,47 FPS |   10,11; 10,97 FPS | Chrome headless, SwiftShader, 1.024 × 768                   |
+| `shop-daylight`                          |   13,14; 14,29 FPS |     6,92; 6,88 FPS | Chrome headless, SwiftShader, 1.024 × 768                   |
+| `shop-daylight` / nhân vật               | 165,01; 165,02 FPS | 165,01; 165,01 FPS | Chrome headless, AMD Radeon Graphics qua D3D11, 1.024 × 768 |
+| `street-night` / nhân vật                | 165,01; 165,02 FPS | 165,01; 165,02 FPS | Chrome headless, AMD Radeon Graphics qua D3D11, 1.024 × 768 |
+| `street-night` / cảnh `showcase-hem-mau` | 165,01; 165,01 FPS | 165,02; 165,02 FPS | Chrome headless, AMD Radeon Graphics qua D3D11, 1.024 × 768 |
+
+Renderer được đọc từ `WEBGL_debug_renderer_info`: lượt SwiftShader hiện `ANGLE ... SwiftShader Device`; lượt D3D11 hiện `ANGLE (AMD, AMD Radeon(TM) Graphics ..., D3D11)`. Số D3D11 chạm trần khoảng 165 FPS ở cả hai trạng thái, nên phép đo này **chưa phân biệt được chi phí GPU** của bóng đổ; cần đo thời gian GPU hoặc cảnh tải nặng hơn. Số SwiftShader chỉ là dữ liệu so sánh phần mềm, không đại diện điện thoại.
+
+Ảnh cùng góc nhìn của phòng thử: [phố đêm tắt bóng](shadows/street-night-swiftshader-shadow-map-off.png), [phố đêm bật bóng](shadows/street-night-swiftshader-shadow-map-on.png), [tiệm sáng tắt bóng](shadows/shop-daylight-swiftshader-shadow-map-off.png), [tiệm sáng bật bóng](shadows/shop-daylight-swiftshader-shadow-map-on.png), [cảnh hẻm tắt bóng trên AMD](shadows/street-night-d3d11-scene-shadow-map-off.png), [cảnh hẻm bật bóng trên AMD](shadows/street-night-d3d11-scene-shadow-map-on.png). Ở phố đêm, vùng sàn rất tối nên khó duyệt bằng mắt; ảnh tiệm sáng cho thấy rõ bóng tiếp đất nhưng cũng có bóng mạnh của cầu tham chiếu. Chưa có ảnh cho đĩa bóng, ảnh chiều sâu từ trên hoặc hai cách cho nhà tĩnh vì các cách đó chưa được dựng thử.
+
+## Đề xuất để chốt và phần còn thiếu
+
+1. Dùng đĩa bóng mềm cho **mức thấp** làm mốc rẻ; tiếp tục giữ AO nướng của món tĩnh. Nếu Bảo chọn cách này, đăng ký asset/decal bóng theo ADR-0019 trước khi áp vào cảnh.
+2. Thử ảnh chiều sâu từ trên và một bản đồ bóng của đèn chính ở **mức trung bình/cao** với cùng số nhân vật, xe và đồ rời. Chỉ chọn sau khi có FPS và ảnh trên GPU thật cùng iPhone; số SwiftShader trên không đủ để chốt.
+3. Với nhà tĩnh, ưu tiên thử lightmap theo khối **chỉ khi bố cục không đổi**; dùng bản đồ bóng chia tầng nếu bóng phải thay đổi theo bố cục. Cần chốt cách xử lý khối phố do người chơi sửa.
+4. Đo tối thiểu ở tiệm và hẻm mẫu: nhân vật đứng/ngồi, ghế kéo ra, xe; cùng góc camera, độ phân giải, preset, số vật và 30 giây sau khi tải. Ghi thiết bị, Safari/Chrome, độ phân giải thực, trung vị và p95 thời gian khung hình, FPS và ảnh ở từng mức chất lượng. Máy Windows có RTX 3060 Laptop và AMD Radeon Graphics; phép đo GPU ở trên dùng AMD. Người dùng có iPhone và cần mở bài đo trên Safari để thu số điện thoại thật.
+
+**Cần Bảo quyết định:** kỹ thuật nào cho từng mức chất lượng, bóng nhà tĩnh có phải cập nhật khi thay bố cục không, và ngưỡng FPS/p95 chấp nhận được trên iPhone. Sau quyết định mới viết test mức chất lượng và áp vào `runtime`, rồi chạy `pnpm verify`.
