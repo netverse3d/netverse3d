@@ -14,6 +14,7 @@ import { PaymentIntentService } from './services/payment-intent.service';
 import { PaymentQueryService } from './services/payment-query.service';
 import { WebhookPaymentResolver } from './services/webhook-payment-resolver.service';
 import { ManualTransferPaymentService } from './services/manual-transfer-payment.service';
+import { PaymentReconciliationQueue } from './services/payment-reconciliation-queue.service';
 
 @Module({
   imports: [CustomersModule, IdempotencyModule, ProviderAccountsModule, ProvidersModule],
@@ -26,6 +27,7 @@ import { ManualTransferPaymentService } from './services/manual-transfer-payment
     PaymentQueryService,
     WebhookPaymentResolver,
     ManualTransferPaymentService,
+    PaymentReconciliationQueue,
     CheckoutMethodsService,
   ],
   exports: [
@@ -35,6 +37,7 @@ import { ManualTransferPaymentService } from './services/manual-transfer-payment
     PaymentQueryService,
     WebhookPaymentResolver,
     ManualTransferPaymentService,
+    PaymentReconciliationQueue,
   ],
 })
 export class PaymentsModule {}

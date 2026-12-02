@@ -14,6 +14,7 @@ import { AuditService } from '@netverse/nest-kit';
 import { PaymentOutboxRepository } from '@app/modules/outbox/repositories/payment-outbox.repository';
 import { OutboxService } from '@app/modules/outbox/services/outbox.service';
 import { PaymentAttemptRepository } from '@app/modules/payments/repositories/payment-attempt.repository';
+import { PaymentReconciliationQueue } from '@app/modules/payments/services/payment-reconciliation-queue.service';
 import { PaymentIntentRepository } from '@app/modules/payments/repositories/payment-intent.repository';
 import { ProviderAccountRepository } from '@app/modules/provider-accounts/repositories/provider-account.repository';
 import { ProviderAccountResolver } from '@app/modules/provider-accounts/services/provider-account-resolver.service';
@@ -94,14 +95,15 @@ describeIntegration('ReconciliationService — tích hợp Postgres', () => {
     const query = new PaymentQueryService(
       new PaymentIntentService(intentRepository, {} as CustomerService, {} as IdempotencyService),
     );
+    const config = testAppConfig();
     return new ReconciliationService(
-      attemptRepository,
+      new PaymentReconciliationQueue(attemptRepository, config),
       registry,
       accounts,
       recorder,
       refunds,
       query,
-      testAppConfig(),
+      config,
     );
   }
 
