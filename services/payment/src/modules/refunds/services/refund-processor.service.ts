@@ -5,13 +5,15 @@ import { PaymentErrorCode } from '@app/modules/payments/payment-error-codes';
 import { PrismaDb } from '@app/infrastructure/prisma/transaction-runner';
 import { AuditService } from '@netverse/nest-kit';
 import { PaymentEventWriter } from '@app/modules/outbox/services/payment-event-writer.service';
-import { PaymentIntentRepository } from '@app/modules/payments/repositories/payment-intent.repository';
-import { decideIntentTransition } from '@app/modules/payments/state/payment-state-machine';
+import {
+  PaymentRefundService,
+  RefundablePayment,
+} from '@app/modules/payments/services/payment-refund.service';
 import { ProviderRefundState } from '@app/modules/providers/contracts/payment-provider.contract';
 import { RefundRepository } from '../repositories/refund.repository';
 import { decideRefundTransition } from '../state/refund-state-machine';
 
-type IntentRow = NonNullable<Awaited<ReturnType<PaymentIntentRepository['findById']>>>;
+type IntentRow = RefundablePayment;
 
 export interface RefundStateInput {
   refundId: string;
@@ -33,7 +35,7 @@ export type RefundOutcome =
 export class RefundProcessorService {
   constructor(
     private readonly refundRepository: RefundRepository,
-    private readonly intentRepository: PaymentIntentRepository,
+    private readonly payments: PaymentRefundService,
     private readonly outboxWriter: PaymentEventWriter,
     private readonly auditService: AuditService,
   ) {}
@@ -41,10 +43,10 @@ export class RefundProcessorService {
   async apply(tx: PrismaDb, input: RefundStateInput): Promise<RefundOutcome> {
     const initial = await this.refundRepository.findById(input.refundId, tx);
     if (!initial) throw new AppException(PaymentErrorCode.REFUND_NOT_FOUND);
-    await this.intentRepository.lockForUpdate(initial.payment_intent_id, tx);
+    await this.payments.lockForRefund(initial.payment_intent_id, tx);
     await this.refundRepository.lockForUpdate(initial.id, tx);
     const refund = (await this.refundRepository.findById(initial.id, tx))!;
-    const intent = (await this.intentRepository.findById(refund.payment_intent_id, tx))!;
+    const intent = (await this.payments.findForRefund(refund.payment_intent_id, tx))!;
 
     const decision = decideRefundTransition(refund.status, input.state.status);
     if (decision !== 'apply') {
@@ -84,11 +86,12 @@ export class RefundProcessorService {
 
     if (input.state.status === 'succeeded') {
       const refundedTotal = await this.refundRepository.sumSucceeded(intent.id, tx);
-      const target: payment_intent_status =
-        refundedTotal >= intent.total_minor ? 'refunded' : 'partially_refunded';
-      const intentDecision = decideIntentTransition(intent.status, target);
+      const {
+        target,
+        decision: intentDecision,
+        payment: updatedIntent,
+      } = await this.payments.applyRefundTotal(intent, refundedTotal, tx);
       if (intentDecision === 'apply') {
-        const updatedIntent = await this.intentRepository.update(intent.id, { status: target }, tx);
         intentStatus = updatedIntent.status;
         outboxEventIds.push(
           await this.enqueue(

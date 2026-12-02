@@ -18,6 +18,7 @@ import { PaymentOutboxRepository } from '@app/modules/outbox/repositories/paymen
 import { PaymentEventWriter } from '@app/modules/outbox/services/payment-event-writer.service';
 import { OutboxService } from '@app/modules/outbox/services/outbox.service';
 import { PaymentIntentRepository } from '@app/modules/payments/repositories/payment-intent.repository';
+import { PaymentRefundService } from '@app/modules/payments/services/payment-refund.service';
 import { ProviderAccountRepository } from '@app/modules/provider-accounts/repositories/provider-account.repository';
 import { ProviderAccountResolver } from '@app/modules/provider-accounts/services/provider-account-resolver.service';
 import {
@@ -61,9 +62,10 @@ describeIntegration('RefundService — tích hợp Postgres', () => {
     } as unknown as PaymentProviderRegistry;
     const refundRepository = new RefundRepository(db);
     const intentRepository = new PaymentIntentRepository(db);
+    const paymentRefunds = new PaymentRefundService(intentRepository);
     return new RefundService(
       refundRepository,
-      intentRepository,
+      paymentRefunds,
       registry,
       new ProviderAccountResolver(
         new ProviderAccountRepository(db),
@@ -72,7 +74,7 @@ describeIntegration('RefundService — tích hợp Postgres', () => {
       new IdempotencyService(new IdempotencyRepository(db)),
       new RefundProcessorService(
         refundRepository,
-        intentRepository,
+        paymentRefunds,
         new PaymentEventWriter(new PaymentOutboxRepository(db)),
         new AuditService(new PaymentAuditLogRepository(db)),
       ),

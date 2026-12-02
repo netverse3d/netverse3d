@@ -17,6 +17,7 @@ import { PaymentQueryService } from './services/payment-query.service';
 import { WebhookPaymentResolver } from './services/webhook-payment-resolver.service';
 import { ManualTransferPaymentService } from './services/manual-transfer-payment.service';
 import { PaymentReconciliationQueue } from './services/payment-reconciliation-queue.service';
+import { PaymentRefundService } from './services/payment-refund.service';
 
 @Module({
   imports: [
@@ -36,17 +37,17 @@ import { PaymentReconciliationQueue } from './services/payment-reconciliation-qu
     WebhookPaymentResolver,
     ManualTransferPaymentService,
     PaymentReconciliationQueue,
+    PaymentRefundService,
     ProviderEventProcessorService,
     CheckoutMethodsService,
   ],
   exports: [
-    PaymentIntentRepository,
-    PaymentAttemptRepository,
     PaymentIntentService,
     PaymentQueryService,
     WebhookPaymentResolver,
     ManualTransferPaymentService,
     PaymentReconciliationQueue,
+    PaymentRefundService,
     ProviderEventProcessorService,
   ],
 })
