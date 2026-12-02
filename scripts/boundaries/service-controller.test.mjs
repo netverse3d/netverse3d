@@ -429,3 +429,32 @@ test('controller nhập service qua barrel không bị nhầm với repository k
   });
   assert.deepEqual(findServiceControllerViolations(root), []);
 });
+
+test('controller không nhập repository hậu tố repo ngoài thư mục repositories', () => {
+  const root = fixture({ [controller]: "import { Repo } from '../order.repo';" });
+  assert.equal(findServiceControllerViolations(root).length, 1);
+});
+
+test('service không dùng model tách từ transaction trên this', () => {
+  const root = fixture({
+    'services/sample/src/modules/orders/services/orders.service.ts':
+      'class S { constructor(private db: PrismaDb) {} go() { const user = this.db.user; return user.findMany(); } }',
+  });
+  assert.equal(findServicePersistenceViolations(root).length, 1);
+});
+
+test('controller không nhập lớp repository qua tệp ngoài quy ước', () => {
+  const root = fixture({
+    [controller]: "import { PaymentRepository as Data } from '../storage/db';",
+    'services/sample/src/modules/order/storage/db.ts': 'export class PaymentRepository {}',
+  });
+  assert.equal(findServiceControllerViolations(root).length, 1);
+});
+
+test('nhận lớp service ngoài tệp hậu tố service', () => {
+  const root = fixture({
+    'services/sample/src/modules/orders/a.ts':
+      "import { PrismaClient } from '@prisma/client'; export class FooService { private db = new PrismaClient(); }",
+  });
+  assert.equal(findServicePersistenceViolations(root).length, 1);
+});

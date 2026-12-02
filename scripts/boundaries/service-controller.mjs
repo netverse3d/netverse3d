@@ -88,6 +88,39 @@ function sourceFile(path) {
   return null;
 }
 
+function exportsRepository(file, names) {
+  const targetSource = parse(file);
+  const repositories = new Set(
+    targetSource.statements
+      .filter(
+        (node) =>
+          ts.isClassDeclaration(node) && node.name && /(?:Repository|Repo)$/.test(node.name.text),
+      )
+      .map((node) => node.name.text),
+  );
+  return targetSource.statements.some((node) => {
+    if (ts.isClassDeclaration(node) && node.name && repositories.has(node.name.text)) {
+      if (!node.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword))
+        return false;
+      const isDefault = node.modifiers?.some(
+        (modifier) => modifier.kind === ts.SyntaxKind.DefaultKeyword,
+      );
+      return names === null || names.has(isDefault ? 'default' : node.name.text);
+    }
+    return (
+      ts.isExportDeclaration(node) &&
+      !node.moduleSpecifier &&
+      node.exportClause &&
+      ts.isNamedExports(node.exportClause) &&
+      node.exportClause.elements.some(
+        (item) =>
+          repositories.has((item.propertyName ?? item.name).text) &&
+          (names === null || names.has(item.name.text)),
+      )
+    );
+  });
+}
+
 export function findServiceControllerViolations(root) {
   const services = join(root, 'services');
   if (!existsSync(services)) return [];
@@ -109,7 +142,7 @@ export function findServiceControllerViolations(root) {
             specifier === 'node:crypto' ||
             specifier === '@prisma/client' ||
             specifier.startsWith('@prisma/client/') ||
-            /\.repository(?:\.[cm]?[jt]s)?$/.test(normalized) ||
+            /\.(?:repository|repo)(?:\.[cm]?[jt]s)?$/.test(normalized) ||
             /\/(?:repositories|infrastructure\/prisma|generated\/prisma)(?:\/|$)/.test(normalized)
           ) {
             violations.push(
@@ -118,6 +151,12 @@ export function findServiceControllerViolations(root) {
             continue;
           }
           const next = target && sourceFile(target);
+          if (next && exportsRepository(next, names)) {
+            violations.push(
+              `${relative(root, controller)} imports '${specifier}' via ${relative(root, file)}`,
+            );
+            continue;
+          }
           if (next) inspect(next, true, names);
         }
       }
@@ -271,41 +310,7 @@ export function findCrossModuleRepositoryViolations(root) {
           }
           const next = sourceFile(target);
           if (next && targetModule && targetModule !== owner && targetModule !== '..') {
-            const targetSource = parse(next);
-            const repositories = new Set(
-              targetSource.statements
-                .filter(
-                  (node) =>
-                    ts.isClassDeclaration(node) &&
-                    node.name &&
-                    /(?:Repository|Repo)$/.test(node.name.text),
-                )
-                .map((node) => node.name.text),
-            );
-            const repoClass = targetSource.statements.some((node) => {
-              if (ts.isClassDeclaration(node) && node.name && repositories.has(node.name.text)) {
-                if (
-                  !node.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword)
-                )
-                  return false;
-                const isDefault = node.modifiers?.some(
-                  (modifier) => modifier.kind === ts.SyntaxKind.DefaultKeyword,
-                );
-                return names === null || names.has(isDefault ? 'default' : node.name.text);
-              }
-              return (
-                ts.isExportDeclaration(node) &&
-                !node.moduleSpecifier &&
-                node.exportClause &&
-                ts.isNamedExports(node.exportClause) &&
-                node.exportClause.elements.some(
-                  (item) =>
-                    repositories.has((item.propertyName ?? item.name).text) &&
-                    (names === null || names.has(item.name.text)),
-                )
-              );
-            });
-            if (repoClass) {
+            if (exportsRepository(next, names)) {
               violations.push(
                 `${relative(root, file)} imports '${specifier}' via ${relative(root, current)}`,
               );
@@ -330,8 +335,14 @@ export function findServicePersistenceViolations(root) {
     if (!entry.isDirectory()) continue;
     const moduleRoot = join(services, entry.name, 'src', 'modules');
     for (const file of filesUnder(moduleRoot, false)) {
-      if (!/\.service\.(?:[mc]?ts|tsx)$/.test(file)) continue;
       const source = parse(file);
+      if (
+        !/\.service\.(?:[mc]?ts|tsx)$/.test(file) &&
+        !source.statements.some(
+          (node) => ts.isClassDeclaration(node) && node.name && /Service$/.test(node.name.text),
+        )
+      )
+        continue;
       const prismaNamespaces = new Set();
       const transactionFields = new Set();
       let found = false;
@@ -438,8 +449,11 @@ export function findServicePersistenceViolations(root) {
               ts.isIdentifier(node.name) &&
               (ts.isPropertyAccessExpression(node.initializer) ||
                 ts.isElementAccessExpression(node.initializer)) &&
-              ts.isIdentifier(node.initializer.expression) &&
-              transactions.has(node.initializer.expression.text)
+              ((ts.isIdentifier(node.initializer.expression) &&
+                transactions.has(node.initializer.expression.text)) ||
+                (ts.isPropertyAccessExpression(node.initializer.expression) &&
+                  node.initializer.expression.expression.kind === ts.SyntaxKind.ThisKeyword &&
+                  transactionFields.has(node.initializer.expression.name.text)))
             )
               models.add(node.name.text);
           });
