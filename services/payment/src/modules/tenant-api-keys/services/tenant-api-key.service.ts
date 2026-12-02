@@ -1,11 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { PaginationQueryDto } from '@netverse/nest-kit';
 import { listTenantPage } from '@app/common/pagination/list-tenant-page';
-import { AppException } from '@netverse/nest-kit';
-import { PaymentErrorCode } from '@app/modules/payments/payment-error-codes';
 import { sha256 } from '@app/modules/shared/utils/hash.util';
 import { randomBytes } from 'crypto';
-import { TenantRepository } from '@app/modules/tenants/repositories/tenant.repository';
+import { TenantService } from '@app/modules/tenants/services/tenant.service';
 import { CreateTenantApiKeyDto } from '../dto/create-tenant-api-key.dto';
 import { TenantApiKeyRepository } from '../repositories/tenant-api-key.repository';
 
@@ -30,7 +28,7 @@ function toApiKeyView(row: TenantApiKeyRow) {
 @Injectable()
 export class TenantApiKeyService {
   constructor(
-    private readonly tenantRepository: TenantRepository,
+    private readonly tenants: TenantService,
     private readonly repository: TenantApiKeyRepository,
   ) {}
 
@@ -46,8 +44,7 @@ export class TenantApiKeyService {
   }
 
   async create(tenantId: string, dto: CreateTenantApiKeyDto) {
-    const tenant = await this.tenantRepository.findById(tenantId);
-    if (!tenant) throw new AppException(PaymentErrorCode.TENANT_NOT_FOUND);
+    await this.tenants.assertExists(tenantId);
 
     const prefix = `pk_${randomBytes(4).toString('hex')}`;
     const secret = randomBytes(24).toString('hex');

@@ -26,6 +26,12 @@ export class TenantService {
     return this.repository.findByCode(code);
   }
 
+  async assertExists(id: string): Promise<void> {
+    if (!(await this.repository.findById(id))) {
+      throw new AppException(PaymentErrorCode.TENANT_NOT_FOUND);
+    }
+  }
+
   async create(dto: CreateTenantDto) {
     const existing = await this.repository.findByCode(dto.code);
     if (existing)
