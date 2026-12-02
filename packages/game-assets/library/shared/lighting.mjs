@@ -16,7 +16,13 @@ import { paletteRows } from '../../runtime/shop-look.mjs';
 import { createStreetLampLook } from '../../runtime/signal-look.mjs';
 import { kitFacadeTexture } from '../../runtime/facade-look.mjs';
 import { kitLightmap, shopMaterials } from '../../runtime/three-shop.mjs';
-import { PRESET_LABELS, benchSearch, benchState, lightingChoices } from './lighting-data.mjs';
+import {
+  PRESET_LABELS,
+  benchSearch,
+  benchState,
+  createFrameMeasurement,
+  lightingChoices,
+} from './lighting-data.mjs';
 import { element, loadShell, mountPageHead, readJson } from './shell.mjs';
 import { fitRenderer } from './studio.mjs';
 
@@ -289,32 +295,19 @@ async function main() {
   const frameMetrics = byId('frame-metrics');
   const measuring = new URLSearchParams(location.search).get('measure') === '1';
   frameMetrics.hidden = !measuring;
-  const frameSamples = [];
-  let sampleStart = 0;
-  let previousFrame = 0;
+  const measurement = createFrameMeasurement();
   function resetFrameMetrics() {
     if (!measuring) return;
-    frameSamples.length = 0;
-    sampleStart = 0;
-    previousFrame = 0;
-    frameMetrics.textContent = 'Đang đo FPS trong 10 giây…';
+    measurement.reset();
+    frameMetrics.textContent = 'Đang đo FPS trong 30 giây…';
   }
+  document.addEventListener('visibilitychange', resetFrameMetrics);
   renderer.setAnimationLoop(() => {
     if (!byId('view').clientWidth || !byId('view').clientHeight) return;
-    if (measuring && document.body.dataset.ready === 'true') {
-      const now = performance.now();
-      if (!sampleStart) sampleStart = now;
-      if (previousFrame) frameSamples.push(now - previousFrame);
-      previousFrame = now;
-      if (now - sampleStart >= 10000 && frameSamples.length) {
-        const sorted = [...frameSamples].sort((a, b) => a - b);
-        const median = sorted[Math.floor(sorted.length / 2)];
-        const p95 = sorted[Math.ceil(sorted.length * 0.95) - 1];
-        const fps = Math.round((frameSamples.length * 1000) / (now - sampleStart));
-        frameMetrics.textContent = `FPS ${fps} · trung vị ${median.toFixed(1)} ms · p95 ${p95.toFixed(1)} ms · ${frameSamples.length} khung / 10 giây`;
-        frameSamples.length = 0;
-        sampleStart = now;
-        previousFrame = 0;
+    if (measuring && !document.hidden && document.body.dataset.ready === 'true') {
+      const result = measurement.sample(performance.now());
+      if (result) {
+        frameMetrics.textContent = `FPS ${Math.round(result.fps)} · trung vị ${result.median.toFixed(1)} ms · p95 ${result.p95.toFixed(1)} ms · ${result.frames} khung / ${(result.duration / 1000).toFixed(1)} giây`;
       }
     }
     const delta = Math.min(clock.getDelta(), 0.1);
