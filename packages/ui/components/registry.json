@@ -231,16 +231,311 @@
       "demo": "text"
     },
     {
+      "id": "select",
+      "kind": "component",
+      "react": "Select",
+      "className": "nv-select",
       "uses": [],
       "props": {
         "state": ["idle", "disabled"]
       },
-      "id": "select-field",
-      "kind": "component",
-      "react": "SelectField",
-      "className": "nv-field",
       "criteria": ["K3", "K4"],
       "demo": "select"
+    },
+    {
+      "id": "switch",
+      "kind": "component",
+      "react": "Switch",
+      "className": "nv-switch",
+      "uses": [],
+      "props": {
+        "tone": ["accent", "cyan", "magenta", "success"]
+      },
+      "criteria": ["K3", "K4"],
+      "demo": "switch"
+    },
+    {
+      "id": "radio-group",
+      "kind": "component",
+      "react": "RadioGroup",
+      "className": "nv-radio-group",
+      "uses": [],
+      "props": {
+        "direction": ["column", "row"]
+      },
+      "criteria": ["K3", "K4"],
+      "demo": "radio-group"
+    },
+    {
+      "id": "textarea",
+      "kind": "component",
+      "react": "Textarea",
+      "className": "nv-field",
+      "uses": [],
+      "props": {
+        "state": ["idle", "error", "disabled"]
+      },
+      "criteria": ["P3", "K1", "K3", "K4"],
+      "demo": "textarea"
+    },
+    {
+      "id": "search-field",
+      "kind": "component",
+      "react": "SearchField",
+      "className": "nv-field",
+      "uses": [],
+      "props": {
+        "state": ["idle", "disabled"]
+      },
+      "criteria": ["K3", "K4"],
+      "demo": "search"
+    },
+    {
+      "id": "tooltip",
+      "kind": "component",
+      "react": "Tooltip",
+      "className": "nv-tooltip",
+      "uses": [],
+      "props": {},
+      "criteria": ["T2", "T6", "L1"],
+      "demo": "tooltip"
+    },
+    {
+      "id": "tooltip-group",
+      "kind": "component",
+      "react": "TooltipGroup",
+      "className": "nv-tooltip-group",
+      "uses": [],
+      "props": {},
+      "criteria": ["T2", "T6", "L1"],
+      "demo": "tooltip-group"
+    },
+    {
+      "id": "dropdown-menu",
+      "kind": "component",
+      "react": "DropdownMenu",
+      "className": "nv-menu",
+      "uses": [],
+      "props": {},
+      "criteria": ["K3", "K4", "T6", "L1"],
+      "demo": "dropdown-menu"
+    },
+    {
+      "id": "popover",
+      "kind": "component",
+      "react": "Popover",
+      "className": "nv-popover",
+      "uses": [],
+      "props": {},
+      "criteria": ["K3", "T6", "L1"],
+      "demo": "popover"
+    },
+    {
+      "id": "tabs",
+      "kind": "component",
+      "react": "Tabs",
+      "className": "nv-tabs",
+      "uses": [],
+      "props": {},
+      "criteria": ["K3", "K4"],
+      "demo": "tabs"
+    },
+    {
+      "id": "segmented-control",
+      "kind": "component",
+      "react": "SegmentedControl",
+      "className": "nv-segmented",
+      "uses": [],
+      "props": {},
+      "criteria": ["K3", "K4"],
+      "demo": "segmented-control"
+    },
+    {
+      "id": "pagination",
+      "kind": "component",
+      "react": "Pagination",
+      "className": "nv-pagination",
+      "uses": [],
+      "props": {},
+      "criteria": ["K3", "K4", "K5"],
+      "demo": "pagination"
+    },
+    {
+      "id": "text-link",
+      "kind": "component",
+      "react": "TextLink",
+      "className": "nv-link",
+      "uses": [],
+      "props": {
+        "tone": ["cyan", "accent"]
+      },
+      "criteria": ["K3", "K4", "T2"],
+      "demo": "text-link"
+    },
+    {
+      "id": "chip",
+      "kind": "component",
+      "react": "Chip",
+      "className": "nv-chip",
+      "uses": [],
+      "props": {
+        "tone": ["neutral", "accent", "cyan", "magenta"]
+      },
+      "criteria": ["N3", "T2", "K4"],
+      "demo": "chip"
+    },
+    {
+      "id": "skeleton",
+      "kind": "component",
+      "react": "Skeleton",
+      "className": "nv-skeleton",
+      "uses": [],
+      "props": {
+        "variant": ["line", "block", "avatar"]
+      },
+      "criteria": ["P2", "H2"],
+      "demo": "skeleton"
+    },
+    {
+      "id": "progress-bar",
+      "kind": "component",
+      "react": "ProgressBar",
+      "className": "nv-progress",
+      "uses": [],
+      "props": {
+        "tone": ["accent", "success", "warning"]
+      },
+      "criteria": ["P1", "H2"],
+      "demo": "progress-bar"
+    },
+    {
+      "id": "empty-state",
+      "kind": "component",
+      "react": "EmptyState",
+      "className": "nv-empty",
+      "uses": [],
+      "props": {},
+      "criteria": ["P7"],
+      "demo": "empty-state"
+    },
+    {
+      "id": "divider",
+      "kind": "component",
+      "react": "Divider",
+      "className": "nv-divider",
+      "uses": [],
+      "props": {
+        "orientation": ["horizontal", "vertical"]
+      },
+      "criteria": ["N1"],
+      "demo": "divider"
+    },
+    {
+      "id": "toast-stack",
+      "kind": "component",
+      "react": "ToastStack",
+      "className": "nv-toast-stack",
+      "uses": [],
+      "props": {},
+      "criteria": ["P4", "P10", "L1", "K4"],
+      "demo": "toast-stack"
+    },
+    {
+      "id": "notification-bell",
+      "kind": "component",
+      "react": "NotificationBell",
+      "className": "nv-bell",
+      "uses": [],
+      "props": {},
+      "criteria": ["T2", "N3", "K4"],
+      "demo": "notification-bell"
+    },
+    {
+      "id": "color-swatch",
+      "kind": "component",
+      "react": "ColorSwatch",
+      "className": "nv-swatches",
+      "uses": [],
+      "props": {},
+      "criteria": ["K3", "K4", "N3"],
+      "demo": "color-swatch"
+    },
+    {
+      "id": "item-grid",
+      "kind": "component",
+      "react": "ItemGrid",
+      "className": "nv-item-grid",
+      "uses": [],
+      "props": {
+        "size": ["md", "lg"]
+      },
+      "criteria": ["K3", "K4", "N3"],
+      "demo": "item-grid"
+    },
+    {
+      "id": "slider",
+      "kind": "component",
+      "react": "Slider",
+      "className": "nv-slider",
+      "uses": [],
+      "props": {},
+      "criteria": ["K3", "K4"],
+      "demo": "slider"
+    },
+    {
+      "id": "number-stepper",
+      "kind": "component",
+      "react": "NumberStepper",
+      "className": "nv-stepper",
+      "uses": [],
+      "props": {},
+      "criteria": ["K3", "K4", "T2"],
+      "demo": "number-stepper"
+    },
+    {
+      "id": "drawer",
+      "kind": "component",
+      "react": "Drawer",
+      "className": "nv-drawer",
+      "uses": [],
+      "props": {
+        "side": ["right", "left"],
+        "size": ["md", "lg"]
+      },
+      "criteria": ["T5", "T6", "L1", "L2"],
+      "demo": "drawer"
+    },
+    {
+      "id": "accordion",
+      "kind": "component",
+      "react": "Accordion",
+      "className": "nv-accordion",
+      "uses": [],
+      "props": {},
+      "criteria": ["K3", "K4"],
+      "demo": "accordion"
+    },
+    {
+      "id": "table",
+      "kind": "component",
+      "react": "Table",
+      "className": "nv-table",
+      "uses": [],
+      "props": {
+        "density": ["comfortable", "compact"]
+      },
+      "criteria": ["K1", "P7"],
+      "demo": "table"
+    },
+    {
+      "id": "breadcrumb",
+      "kind": "component",
+      "react": "Breadcrumb",
+      "className": "nv-breadcrumb",
+      "uses": [],
+      "props": {},
+      "criteria": ["K3", "K4", "T2"],
+      "demo": "breadcrumb"
     },
     {
       "uses": [],

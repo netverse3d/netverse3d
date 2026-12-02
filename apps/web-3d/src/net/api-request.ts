@@ -12,11 +12,22 @@ type Options = {
   body?: object;
   accessToken?: string;
   signal?: AbortSignal;
+  browserSession?: boolean;
+  browserId?: string;
+  csrfToken?: string;
 };
 
 export async function apiRequest<T>(
   path: string,
-  { body, accessToken, method = body ? 'POST' : 'GET', signal }: Options = {},
+  {
+    body,
+    accessToken,
+    method = body ? 'POST' : 'GET',
+    signal,
+    browserSession,
+    browserId,
+    csrfToken,
+  }: Options = {},
 ): Promise<T> {
   const timeout = AbortSignal.timeout(15000);
   const response = await fetch(path, {
@@ -24,6 +35,9 @@ export async function apiRequest<T>(
     headers: {
       ...(body ? { 'Content-Type': 'application/json' } : {}),
       ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+      ...(browserSession ? { 'X-Netverse-Request': '1' } : {}),
+      ...(browserId ? { 'X-Netverse-Browser': browserId } : {}),
+      ...(csrfToken ? { 'X-CSRF-Token': csrfToken } : {}),
     },
     body: body ? JSON.stringify(body) : undefined,
     cache: 'no-store',

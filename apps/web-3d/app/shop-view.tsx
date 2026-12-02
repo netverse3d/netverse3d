@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Provider, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { detectQuality } from '../src/scene/quality.ts';
 import { createShopScene, loadShopAssets, type ShopScene } from '../src/scene/shop-scene.ts';
 import {
@@ -23,11 +23,12 @@ import {
   useRequested,
   statsReported,
 } from '../src/state/shop-slice.ts';
-import { createAppStore, type RootState } from '../src/state/store.ts';
+import type { createAppStore, RootState } from '../src/state/store.ts';
 import type { Seat } from '../src/game/seats.ts';
 import { createRoomSession, type RoomSession } from '../src/net/room-session.ts';
 import { connectSeatRequests } from '../src/game/seat-requests.ts';
 import Hud from '../src/ui/hud.tsx';
+import Notices from '../src/ui/notices.tsx';
 import RecoveryOverlay from '../src/ui/recovery-overlay.tsx';
 import SeatPrompt from '../src/ui/seat-prompt.tsx';
 import SeatDesktop from '../src/ui/seat-desktop.tsx';
@@ -61,12 +62,11 @@ function pickRecipe(ids: string[], requested: string | null): string {
   return ids[0] ?? DEFAULT_RECIPE;
 }
 
-function ShopStage({ app }: { app: ReturnType<typeof createAppStore> }) {
+export default function ShopView({ app }: { app: ReturnType<typeof createAppStore> }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const scene = useSelector((state: RootState) => state.shop.scene);
   const nearbySeat = useSelector((state: RootState) => state.shop.nearbySeat);
   const seating = useSelector((state: RootState) => state.shop.seating);
-  const sessionNotice = useSelector((state: RootState) => state.shop.sessionNotice);
   const recipes = useSelector((state: RootState) => state.shop.recipes);
 
   useEffect(() => {
@@ -215,7 +215,6 @@ function ShopStage({ app }: { app: ReturnType<typeof createAppStore> }) {
       data-nearby-seat={nearbySeat ?? ''}
       data-room-available={String(seating.available)}
       data-session-seat={seating.seated ?? ''}
-      data-session-notice-reason={sessionNotice ?? ''}
       data-seat-ready={String(scene.seatReady)}
       data-lighting={lightingId}
       data-rebuilds={scene.rebuilds}
@@ -224,19 +223,13 @@ function ShopStage({ app }: { app: ReturnType<typeof createAppStore> }) {
       data-quality={scene.quality}
     >
       <canvas id="gl" className={styles.canvas} ref={canvasRef} aria-label={vi.app.stageLabel} />
-      <Hud />
+      <div className={styles.corner}>
+        <Hud />
+        <SeatDesktop />
+        <Notices />
+      </div>
       <SeatPrompt />
-      <SeatDesktop />
       <RecoveryOverlay />
     </div>
-  );
-}
-
-export default function ShopView() {
-  const [app] = useState(() => createAppStore());
-  return (
-    <Provider store={app.store}>
-      <ShopStage app={app} />
-    </Provider>
   );
 }

@@ -1,4 +1,15 @@
-import { Alert, Badge, Button, Dialog, Heading, ListItem, Text } from '@netverse/ui/react';
+import {
+  Alert,
+  Button,
+  Dialog,
+  EmptyState,
+  Heading,
+  ListItem,
+  NotificationBell,
+  Pagination,
+  Skeleton,
+  Text,
+} from '@netverse/ui/react';
 import { useEffect, useRef, useState } from 'react';
 import type { InboxClient, InboxPage } from '../types/inbox.ts';
 import { vi } from './text/vi.ts';
@@ -6,6 +17,7 @@ import styles from './inbox-panel.module.css';
 
 const text = vi.inbox;
 const REFRESH_MS = 30000;
+const PLACEHOLDER_ROWS = ['first', 'second', 'third'] as const;
 const dateFormat = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'medium', timeStyle: 'short' });
 
 export default function InboxPanel({ client }: { client: InboxClient }) {
@@ -73,26 +85,16 @@ export default function InboxPanel({ client }: { client: InboxClient }) {
 
   return (
     <>
-      <Button
-        className={styles.toggle}
-        surface="glass"
-        tone="cyan"
-        duo="magenta"
-        aria-label={hasUnread ? text.withUnread(unread) : text.title}
+      <NotificationBell
+        count={unread ?? 0}
+        label={hasUnread ? text.withUnread(unread) : text.title}
         aria-haspopup="dialog"
         onClick={() => {
           setPageNumber(1);
           setFailure(null);
           setOpen(true);
         }}
-      >
-        {text.title}
-        {hasUnread && (
-          <Badge tone="magenta" aria-hidden="true">
-            {unread > 99 ? '99+' : unread}
-          </Badge>
-        )}
-      </Button>
+      />
       <Dialog
         open={open}
         size="lg"
@@ -132,13 +134,24 @@ export default function InboxPanel({ client }: { client: InboxClient }) {
           </div>
         )}
         {!current && !failure && (
-          <Text variant="meta" role="status">
-            {text.loading}
-          </Text>
+          <>
+            <Text variant="meta" role="status">
+              {text.loading}
+            </Text>
+            <ul className={styles.list} aria-hidden="true">
+              {PLACEHOLDER_ROWS.map((row) => (
+                <ListItem key={row} state="read" className={styles.placeholder}>
+                  <Skeleton />
+                  <Skeleton />
+                  <Skeleton />
+                </ListItem>
+              ))}
+            </ul>
+          </>
         )}
         {current &&
           (current.content.length === 0 ? (
-            <Text variant="meta">{text.empty}</Text>
+            <EmptyState icon="mail" title={text.empty} message={text.emptyHint} />
           ) : (
             <ul className={styles.list}>
               {current.content.map((item) => (
@@ -172,29 +185,17 @@ export default function InboxPanel({ client }: { client: InboxClient }) {
             </ul>
           ))}
         {current && current.totalPages > 1 && (
-          <nav className={styles.pagination} aria-label={text.pages}>
-            <Button
-              size="sm"
-              surface="glass"
-              tone="neutral"
-              state={pageNumber === 1 || saving ? 'disabled' : 'idle'}
-              onClick={() => setPageNumber(pageNumber - 1)}
-            >
-              {text.previous}
-            </Button>
-            <Text as="span" variant="meta">
-              {text.page(pageNumber, current.totalPages)}
-            </Text>
-            <Button
-              size="sm"
-              surface="glass"
-              tone="neutral"
-              state={pageNumber >= current.totalPages || saving ? 'disabled' : 'idle'}
-              onClick={() => setPageNumber(pageNumber + 1)}
-            >
-              {text.next}
-            </Button>
-          </nav>
+          <Pagination
+            className={styles.pagination}
+            page={pageNumber}
+            totalPages={current.totalPages}
+            onPageChange={setPageNumber}
+            disabled={saving}
+            label={text.pages}
+            previousLabel={text.previous}
+            nextLabel={text.next}
+            pageLabel={text.page}
+          />
         )}
       </Dialog>
     </>

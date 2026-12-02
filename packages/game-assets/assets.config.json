@@ -655,7 +655,7 @@
           "variants": ["a"],
           "maxTriangles": 1800,
           "size": [4.2, 2.7, 3.1],
-          "anchors": ["collision_main"]
+          "anchors": ["collision_left", "collision_right"]
         },
         "pier": {
           "variants": ["a"],
@@ -666,20 +666,29 @@
         "deck": {
           "variants": ["a"],
           "maxTriangles": 2800,
-          "size": [16.1, 2.6, 7.2],
-          "anchors": ["collision_main"]
+          "size": [16.1, 2.6, 13.4],
+          "anchors": ["collision_left", "collision_main", "collision_right"]
         },
         "pylon": {
           "variants": ["a"],
           "maxTriangles": 4500,
-          "size": [16.8, 28.5, 5.2],
+          "size": [16.8, 28.5, 1.4],
           "anchors": ["collision_main"]
         },
         "ramp": {
           "variants": ["a"],
           "maxTriangles": 2800,
-          "size": [16.1, 2.6, 7.2],
-          "anchors": ["collision_main"]
+          "size": [16.1, 2.6, 13.4],
+          "anchors": [
+            "collision_left_0",
+            "collision_left_1",
+            "collision_left_2",
+            "collision_left_3",
+            "collision_right_0",
+            "collision_right_1",
+            "collision_right_2",
+            "collision_right_3"
+          ]
         }
       }
     },
@@ -746,12 +755,13 @@
       "file": "landmark-parts.glb",
       "source": "parts-landmark.blend",
       "generator": "pipeline/make_landmark_kit.py",
+      "dataTextures": ["facade-index-atlas-landmark"],
       "lightmap": true,
       "slots": {
         "crescent_shaft": {
           "variants": ["a"],
           "maxTriangles": 12200,
-          "size": [48, 175, 38],
+          "size": [59, 258.1, 45.1],
           "lod": {
             "suffix": "low",
             "distance": 190,
@@ -761,13 +771,13 @@
         "crescent_podium": {
           "variants": ["a"],
           "maxTriangles": 850,
-          "size": [48.1, 4.6, 44.1],
+          "size": [76.1, 4.6, 66.1],
           "anchors": ["collision_main"]
         },
         "bundled_shaft": {
           "variants": ["a"],
           "maxTriangles": 13500,
-          "size": [44, 230, 36],
+          "size": [53.1, 456.8, 53.1],
           "lod": {
             "suffix": "low",
             "distance": 190,
@@ -777,7 +787,7 @@
         "bundled_podium": {
           "variants": ["a"],
           "maxTriangles": 850,
-          "size": [60.1, 4.6, 50.1],
+          "size": [80.1, 4.6, 82.1],
           "anchors": ["collision_main"]
         }
       }
@@ -836,6 +846,264 @@
           "maxTriangles": 600,
           "size": [0.67, 2.64, 0.4],
           "anchors": ["collision_main"]
+        }
+      }
+    },
+    {
+      "file": "road-parts.glb",
+      "source": "parts-road.blend",
+      "generator": "pipeline/make_road_kit.py",
+      "lightmap": true,
+      "slots": {
+        "lane": {
+          "variants": ["a", "b", "c"],
+          "maxTriangles": 300,
+          "size": [4.01, 0.25, 4.01],
+          "grid": {
+            "size": 4,
+            "axes": [0, 2]
+          }
+        },
+        "median": {
+          "variants": ["a", "b"],
+          "maxTriangles": 500,
+          "size": [4.01, 0.9, 0.85],
+          "grid": {
+            "size": 4,
+            "axes": [0]
+          },
+          "anchors": ["collision_main"]
+        },
+        "verge": {
+          "variants": ["a"],
+          "maxTriangles": 550,
+          "size": [4.01, 0.16, 2.01],
+          "grid": {
+            "size": 4,
+            "axes": [0]
+          }
+        },
+        "mark": {
+          "variants": ["a", "b", "c", "d"],
+          "maxTriangles": 250,
+          "size": [2.8, 0.02, 3.7]
+        },
+        "junction": {
+          "variants": ["a", "b"],
+          "maxTriangles": 300,
+          "size": [4.01, 0.25, 4.01],
+          "grid": {
+            "size": 4,
+            "axes": [0, 2]
+          }
+        },
+        "crossing": {
+          "variants": ["a"],
+          "maxTriangles": 250,
+          "size": [4.01, 0.02, 4.01],
+          "grid": {
+            "size": 4,
+            "axes": [0, 2]
+          }
+        },
+        "kerb_corner": {
+          "variants": ["a", "b"],
+          "maxTriangles": 600,
+          "size": [8.01, 0.16, 8.01],
+          "grid": {
+            "size": 4,
+            "axes": [0, 2]
+          }
+        },
+        "island": {
+          "variants": ["a"],
+          "maxTriangles": 500,
+          "size": [3.4, 0.65, 3.4],
+          "grid": {
+            "size": 4,
+            "axes": []
+          },
+          "anchors": ["collision_main"]
+        }
+      }
+    },
+    {
+      "file": "tower-parts.glb",
+      "dataTextures": ["facade-index-atlas"],
+      "source": "parts-tower.blend",
+      "generator": "pipeline/make_tower_kit.py",
+      "lightmap": true,
+      "slots": {
+        "tower_facade": {
+          "variants": ["a", "b", "c"],
+          "maxTriangles": 600,
+          "size": [4.01, 8.01, 0.5],
+          "lod": { "suffix": "low", "distance": 48, "maxTriangles": 10 }
+        },
+        "tower_podium_corner": {
+          "variants": ["a"],
+          "maxTriangles": 1400,
+          "size": [4.01, 4.01, 4.01],
+          "anchors": ["collision_main"],
+          "lod": {
+            "suffix": "low",
+            "distance": 48,
+            "maxTriangles": 500
+          }
+        },
+        "tower_shop": {
+          "variants": ["a"],
+          "maxTriangles": 1400,
+          "size": [4.01, 4.01, 4.01],
+          "anchors": ["collision_main"],
+          "lod": {
+            "suffix": "low",
+            "distance": 48,
+            "maxTriangles": 500
+          }
+        },
+        "tower_lobby": {
+          "variants": ["a"],
+          "maxTriangles": 1400,
+          "size": [4.01, 4.01, 4.01],
+          "anchors": ["collision_main"],
+          "lod": {
+            "suffix": "low",
+            "distance": 48,
+            "maxTriangles": 500
+          }
+        },
+        "tower_glass": {
+          "variants": ["a", "b"],
+          "maxTriangles": 1400,
+          "size": [4.01, 4.01, 4.01],
+          "anchors": ["collision_main"],
+          "lod": {
+            "suffix": "low",
+            "distance": 48,
+            "maxTriangles": 500
+          }
+        },
+        "tower_louver": {
+          "variants": ["a", "b"],
+          "maxTriangles": 1400,
+          "size": [4.01, 4.01, 4.01],
+          "anchors": ["collision_main"],
+          "lod": {
+            "suffix": "low",
+            "distance": 48,
+            "maxTriangles": 500
+          }
+        },
+        "tower_technical": {
+          "variants": ["a", "b"],
+          "maxTriangles": 1400,
+          "size": [4.01, 4.01, 4.01],
+          "anchors": ["collision_main"],
+          "lod": {
+            "suffix": "low",
+            "distance": 48,
+            "maxTriangles": 500
+          }
+        },
+        "tower_corner": {
+          "variants": ["a", "b"],
+          "maxTriangles": 1400,
+          "size": [4.01, 4.01, 4.01],
+          "anchors": ["collision_main"],
+          "lod": {
+            "suffix": "low",
+            "distance": 48,
+            "maxTriangles": 500
+          }
+        },
+        "tower_terrace": {
+          "variants": ["a", "b", "c"],
+          "maxTriangles": 1400,
+          "size": [4.01, 4.01, 4.01],
+          "anchors": ["collision_main"],
+          "lod": {
+            "suffix": "low",
+            "distance": 48,
+            "maxTriangles": 500
+          }
+        },
+        "tower_roof": {
+          "variants": ["a"],
+          "maxTriangles": 1400,
+          "size": [4.01, 4.01, 4.01],
+          "anchors": ["collision_main"],
+          "lod": {
+            "suffix": "low",
+            "distance": 48,
+            "maxTriangles": 500
+          }
+        },
+        "tower_apartment": {
+          "variants": ["a", "b"],
+          "maxTriangles": 1400,
+          "size": [4.01, 4.01, 4.01],
+          "anchors": ["collision_main"],
+          "lod": {
+            "suffix": "low",
+            "distance": 48,
+            "maxTriangles": 500
+          }
+        },
+        "tower_office": {
+          "variants": ["a", "b"],
+          "maxTriangles": 1400,
+          "size": [4.01, 4.01, 4.01],
+          "anchors": ["collision_main"],
+          "lod": {
+            "suffix": "low",
+            "distance": 48,
+            "maxTriangles": 500
+          }
+        },
+        "tower_garage": {
+          "variants": ["a"],
+          "maxTriangles": 1400,
+          "size": [4.01, 4.01, 4.01],
+          "anchors": ["collision_main"],
+          "lod": {
+            "suffix": "low",
+            "distance": 48,
+            "maxTriangles": 500
+          }
+        },
+        "tower_housing_roof": {
+          "variants": ["a", "b"],
+          "maxTriangles": 1400,
+          "size": [4.01, 4.01, 4.01],
+          "anchors": ["collision_main"],
+          "lod": {
+            "suffix": "low",
+            "distance": 48,
+            "maxTriangles": 500
+          }
+        }
+      }
+    },
+    {
+      "file": "lighting-probes.glb",
+      "source": "lighting-probes.blend",
+      "generator": "pipeline/make_lighting_probes.py",
+      "slots": {
+        "probe_gray": {
+          "variants": ["a"],
+          "maxTriangles": 1500,
+          "size": [0.71, 0.71, 0.71]
+        },
+        "probe_chrome": {
+          "variants": ["a"],
+          "maxTriangles": 1500,
+          "size": [0.71, 0.71, 0.71]
+        },
+        "probe_ground": {
+          "variants": ["a"],
+          "maxTriangles": 24,
+          "size": [12.01, 0.11, 12.01]
         }
       }
     }

@@ -3,12 +3,18 @@ import {
   ActionButton,
   Alert,
   Button,
+  Chip,
+  Divider,
+  EmptyState,
   IconButton,
   KeyHint,
   Panel,
+  ProgressBar,
+  Skeleton,
   Spinner,
   Text,
 } from '../react/index.ts';
+import { ICON_NAMES, ICON_WEIGHT, ICON_WEIGHTS, Icon } from '../react/icon.tsx';
 import { componentProps, registeredComponents } from '../src/registry.mjs';
 import registry from '../components/registry.json';
 import {
@@ -31,6 +37,29 @@ type Entry = Parameters<typeof initialValues>[1] & {
 const entries = registeredComponents(registry) as Entry[];
 const SURFACES = ['filled', 'glass', 'neon', 'ghost'] as const;
 const STATES = ['idle', 'pending', 'disabled'] as const;
+
+function IconSet({ text }: { text: ComponentText }) {
+  return (
+    <div className="library-icons">
+      {ICON_WEIGHTS.map((weight) => (
+        <section key={weight} className="library-icons__row" data-in-use={weight === ICON_WEIGHT}>
+          <h4 className="library-icons__weight">
+            {text.iconWeights[weight as keyof typeof text.iconWeights]}
+            {weight === ICON_WEIGHT && <span> · {text.iconWeightInUse}</span>}
+          </h4>
+          <ul className="library-icons__grid">
+            {ICON_NAMES.map((name) => (
+              <li key={name} className="library-icons__cell">
+                <Icon name={name} weight={weight} />
+                <code>{name}</code>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  );
+}
 
 function Scene({ text }: { text: ComponentText }) {
   const icons = ['bell', 'friends', 'bag', 'gear'] as const;
@@ -81,6 +110,137 @@ function ButtonMatrix({ text }: { text: ComponentText }) {
           </span>
         )),
       ])}
+    </div>
+  );
+}
+
+const INPUT_DEMOS = ['select', 'search', 'switch', 'radio-group', 'textarea'] as const;
+
+function InputsPreview({ text }: { text: ComponentText }) {
+  return (
+    <div className="nv-dialog-frame">
+      <Panel
+        className="nv-inputs-preview"
+        shape="bevel-all"
+        cut="lg"
+        tone="cyan"
+        duo="magenta"
+        surface="glass"
+        title={text.inputsTitle}
+        titleLevel={3}
+      >
+        {INPUT_DEMOS.map((id) => {
+          const Demo = DEMOS[id];
+          return Demo ? <Demo key={id} text={text} values={{}} /> : null;
+        })}
+      </Panel>
+    </div>
+  );
+}
+
+const OVERLAY_DEMOS = ['tooltip', 'tooltip-group', 'dropdown-menu', 'popover'] as const;
+
+function OverlaysPreview({ text }: { text: ComponentText }) {
+  return (
+    <div className="nv-overlays-preview">
+      {OVERLAY_DEMOS.map((id) => {
+        const Demo = DEMOS[id];
+        return Demo ? <Demo key={id} text={text} values={{}} closed /> : null;
+      })}
+    </div>
+  );
+}
+
+const NAVIGATION_DEMOS = ['tabs', 'segmented-control', 'pagination', 'text-link'] as const;
+
+function NavigationPreview({ text }: { text: ComponentText }) {
+  return (
+    <div className="nv-dialog-frame">
+      <Panel
+        className="nv-inputs-preview"
+        shape="bevel-all"
+        cut="lg"
+        tone="cyan"
+        duo="magenta"
+        surface="glass"
+        title={text.tabsLabel}
+        titleLevel={3}
+      >
+        {NAVIGATION_DEMOS.map((id) => {
+          const Demo = DEMOS[id];
+          return Demo ? <Demo key={id} text={text} values={{}} /> : null;
+        })}
+      </Panel>
+    </div>
+  );
+}
+
+const CHIP_TONES = [
+  ['open', 'accent', 'monitor'],
+  ['vip', 'magenta', 'seats'],
+  ['friends', 'cyan', 'friends'],
+] as const;
+
+function DisplayPreview({ text }: { text: ComponentText }) {
+  const [chips, setChips] = useState<readonly string[]>(CHIP_TONES.map(([key]) => key));
+  return (
+    <div className="nv-display-preview">
+      <Panel
+        className="nv-inputs-preview"
+        shape="bevel-all"
+        cut="lg"
+        tone="cyan"
+        duo="magenta"
+        surface="glass"
+        title={text.displayTitle}
+        titleLevel={3}
+      >
+        <div className="nv-demo-chips">
+          {CHIP_TONES.filter(([key]) => chips.includes(key)).map(([key, tone, icon]) => (
+            <Chip
+              key={key}
+              tone={tone}
+              icon={icon}
+              removeLabel={`${text.removeChip}: ${text.chips[key]}`}
+              onRemove={() => setChips(chips.filter((chip) => chip !== key))}
+            >
+              {text.chips[key]}
+            </Chip>
+          ))}
+        </div>
+        <ProgressBar label={text.progressLabel} value={64} />
+        <ProgressBar label={text.waitingLabel} tone="warning" />
+        <Divider />
+        <div className="nv-demo-skeleton-row">
+          <Skeleton variant="avatar" />
+          <div className="nv-demo-skeleton-lines">
+            <Skeleton />
+            <Skeleton />
+          </div>
+        </div>
+        <Skeleton variant="block" />
+      </Panel>
+      <Panel
+        className="nv-inputs-preview"
+        shape="bevel-all"
+        cut="lg"
+        tone="magenta"
+        duo="cyan"
+        surface="glass"
+        title={text.emptyTitle}
+        titleLevel={3}
+      >
+        <EmptyState
+          icon="mail"
+          title={text.emptyTitle}
+          message={text.emptyMessage}
+          action={
+            <Button size="sm" surface="glass" tone="cyan">
+              {text.emptyAction}
+            </Button>
+          }
+        />
+      </Panel>
     </div>
   );
 }
@@ -229,7 +389,7 @@ function Playground({ text }: { text: ComponentText }) {
       </div>
       <div className="nv-playground__body">
         <div className="nv-playground__stage">
-          {Demo && <Demo key={target.id} text={text} values={values} />}
+          {Demo && <Demo key={target.id} text={text} values={values} closed />}
         </div>
         <figure>
           <figcaption>{text.code}</figcaption>
@@ -273,12 +433,58 @@ export function ComponentShowcase({ text }: { text: ComponentText }) {
     <section id="components" className="panel">
       <h2>{text.title}</h2>
       <p className="lead">{text.intro}</p>
+      <h3 className="library-subhead">{text.iconSet}</h3>
+      <p className="lead">{text.iconSetIntro}</p>
+      <IconSet text={text} />
       <h3 className="library-subhead">{text.scene}</h3>
       <Scene text={text} />
       <h3 className="library-subhead">{text.buttons}</h3>
       <ButtonMatrix text={text} />
       <h3 className="library-subhead">{text.form}</h3>
       <LoginPreview text={text} />
+      <h3 className="library-subhead">{text.inputs}</h3>
+      <InputsPreview text={text} />
+      <h3 className="library-subhead">{text.overlays}</h3>
+      <p className="lead">{text.overlaysIntro}</p>
+      <OverlaysPreview text={text} />
+      <h3 className="library-subhead">{text.navigation}</h3>
+      <NavigationPreview text={text} />
+      <h3 className="library-subhead">{text.display}</h3>
+      <DisplayPreview text={text} />
+      <h3 className="library-subhead">{text.pickers}</h3>
+      <div className="nv-dialog-frame">
+        <Panel
+          className="nv-inputs-preview"
+          shape="bevel-all"
+          cut="lg"
+          tone="cyan"
+          duo="magenta"
+          surface="glass"
+          title={text.pickersTitle}
+          titleLevel={3}
+        >
+          {(['color-swatch', 'item-grid', 'slider', 'number-stepper'] as const).map((id) => {
+            const Demo = DEMOS[id];
+            return Demo ? <Demo key={id} text={text} values={{}} /> : null;
+          })}
+        </Panel>
+      </div>
+      <h3 className="library-subhead">{text.layoutData}</h3>
+      <p className="lead">{text.layoutIntro}</p>
+      <div className="nv-layout-preview">
+        {(['breadcrumb', 'table', 'drawer'] as const).map((id) => {
+          const Demo = DEMOS[id];
+          return Demo ? <Demo key={id} text={text} values={{}} closed /> : null;
+        })}
+      </div>
+      <h3 className="library-subhead">{text.notices}</h3>
+      <p className="lead">{text.noticesIntro}</p>
+      <div className="nv-notices-preview">
+        {(['toast-stack', 'notification-bell'] as const).map((id) => {
+          const Demo = DEMOS[id];
+          return Demo ? <Demo key={id} text={text} values={{}} /> : null;
+        })}
+      </div>
       <h3 className="library-subhead">{text.patterns.title}</h3>
       <p className="lead">{text.patterns.intro}</p>
       <InteractionPatterns text={text} />

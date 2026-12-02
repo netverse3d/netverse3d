@@ -17,6 +17,40 @@ export class TokenPairDto {
   tenantId: string | null;
 }
 
+export class BrowserTokenDto {
+  @ApiProperty()
+  revocationProof: string;
+
+  @ApiProperty({ format: 'uuid' })
+  sessionId: string;
+
+  @ApiProperty()
+  accessToken: string;
+
+  @ApiProperty({ example: 'Bearer' })
+  tokenType: string;
+
+  @ApiProperty({ example: 900 })
+  expiresIn: number;
+
+  @ApiProperty({ type: String, nullable: true })
+  tenantId: string | null;
+}
+
+export class BrowserCsrfDto {
+  @ApiProperty()
+  rotationPending: boolean;
+
+  @ApiProperty()
+  revocationProof: string;
+
+  @ApiProperty({ format: 'uuid' })
+  sessionId: string;
+
+  @ApiProperty()
+  csrfToken: string;
+}
+
 export class AcceptedDto {
   @ApiProperty({ example: true })
   accepted: boolean;

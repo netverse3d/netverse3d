@@ -28,6 +28,7 @@ http:
       middlewares:
         - rate-api
         - body-1m
+        - strip-cookies
         - strip-media
     notification:
       entryPoints:
@@ -37,6 +38,7 @@ http:
       middlewares:
         - rate-api
         - body-1m
+        - strip-cookies
         - strip-notification
     payment-webhooks:
       entryPoints:
@@ -47,6 +49,7 @@ http:
       middlewares:
         - rate-api
         - body-1m
+        - strip-cookies
         - strip-payment-webhooks
     web:
       entryPoints:
@@ -56,18 +59,22 @@ http:
       middlewares:
         - rate-api
         - web-headers
+        - strip-cookies
       priority: 1
     storage:
       entryPoints:
         - storage
       rule: PathPrefix(`/`)
       service: storage
+      middlewares:
+        - strip-cookies
     ws-probe:
       entryPoints:
         - web
       rule: Path(`/ws/_probe`) || PathPrefix(`/ws/_probe/`)
       service: ws-probe
       middlewares:
+        - strip-cookies
         - strip-ws-probe
   middlewares:
     rate-api:
@@ -89,6 +96,10 @@ http:
     body-1m:
       buffering:
         maxRequestBodyBytes: 1048576
+    strip-cookies:
+      headers:
+        customRequestHeaders:
+          Cookie: ''
     web-headers:
       headers:
         frameDeny: true

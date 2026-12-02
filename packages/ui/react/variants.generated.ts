@@ -90,9 +90,88 @@ export interface TextVariants {
   tone?: 'default' | 'muted' | 'info' | 'success' | 'warning' | 'error' | 'highlight';
 }
 
-export interface SelectFieldVariants {
+export interface SelectVariants {
   state?: 'idle' | 'disabled';
 }
+
+export interface SwitchVariants {
+  tone?: 'accent' | 'cyan' | 'magenta' | 'success';
+}
+
+export interface RadioGroupVariants {
+  direction?: 'column' | 'row';
+}
+
+export interface TextareaVariants {
+  state?: 'idle' | 'error' | 'disabled';
+}
+
+export interface SearchFieldVariants {
+  state?: 'idle' | 'disabled';
+}
+
+export type TooltipVariants = Record<never, never>;
+
+export type TooltipGroupVariants = Record<never, never>;
+
+export type DropdownMenuVariants = Record<never, never>;
+
+export type PopoverVariants = Record<never, never>;
+
+export type TabsVariants = Record<never, never>;
+
+export type SegmentedControlVariants = Record<never, never>;
+
+export type PaginationVariants = Record<never, never>;
+
+export interface TextLinkVariants {
+  tone?: 'cyan' | 'accent';
+}
+
+export interface ChipVariants {
+  tone?: 'neutral' | 'accent' | 'cyan' | 'magenta';
+}
+
+export interface SkeletonVariants {
+  variant?: 'line' | 'block' | 'avatar';
+}
+
+export interface ProgressBarVariants {
+  tone?: 'accent' | 'success' | 'warning';
+}
+
+export type EmptyStateVariants = Record<never, never>;
+
+export interface DividerVariants {
+  orientation?: 'horizontal' | 'vertical';
+}
+
+export type ToastStackVariants = Record<never, never>;
+
+export type NotificationBellVariants = Record<never, never>;
+
+export type ColorSwatchVariants = Record<never, never>;
+
+export interface ItemGridVariants {
+  size?: 'md' | 'lg';
+}
+
+export type SliderVariants = Record<never, never>;
+
+export type NumberStepperVariants = Record<never, never>;
+
+export interface DrawerVariants {
+  side?: 'right' | 'left';
+  size?: 'md' | 'lg';
+}
+
+export type AccordionVariants = Record<never, never>;
+
+export interface TableVariants {
+  density?: 'comfortable' | 'compact';
+}
+
+export type BreadcrumbVariants = Record<never, never>;
 
 export interface BadgeVariants {
   tone?: 'accent' | 'highlight' | 'magenta';
@@ -136,7 +215,34 @@ export const VARIANTS = {
   Spinner: {},
   Heading: {"level":["2","1","3"]},
   Text: {"variant":["body","meta","label","value"],"tone":["default","muted","info","success","warning","error","highlight"]},
-  SelectField: {"state":["idle","disabled"]},
+  Select: {"state":["idle","disabled"]},
+  Switch: {"tone":["accent","cyan","magenta","success"]},
+  RadioGroup: {"direction":["column","row"]},
+  Textarea: {"state":["idle","error","disabled"]},
+  SearchField: {"state":["idle","disabled"]},
+  Tooltip: {},
+  TooltipGroup: {},
+  DropdownMenu: {},
+  Popover: {},
+  Tabs: {},
+  SegmentedControl: {},
+  Pagination: {},
+  TextLink: {"tone":["cyan","accent"]},
+  Chip: {"tone":["neutral","accent","cyan","magenta"]},
+  Skeleton: {"variant":["line","block","avatar"]},
+  ProgressBar: {"tone":["accent","success","warning"]},
+  EmptyState: {},
+  Divider: {"orientation":["horizontal","vertical"]},
+  ToastStack: {},
+  NotificationBell: {},
+  ColorSwatch: {},
+  ItemGrid: {"size":["md","lg"]},
+  Slider: {},
+  NumberStepper: {},
+  Drawer: {"side":["right","left"],"size":["md","lg"]},
+  Accordion: {},
+  Table: {"density":["comfortable","compact"]},
+  Breadcrumb: {},
   Badge: {"tone":["accent","highlight","magenta"]},
   Alert: {"tone":["error","warning","info","success"]},
   Toast: {"shape":["bevel","bevel-all","notch","round","pill","hex"],"cut":["md","sm","lg"],"tone":["accent","primary","magenta","cyan","success","warning","danger","neutral"],"duo":["none","magenta","cyan"],"surface":["glass","solid","neon","filled","ghost"],"glow":["soft","none","strong"]},

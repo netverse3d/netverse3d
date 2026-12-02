@@ -12,7 +12,7 @@ body {
   line-height: var(--ui-line-normal);
 }
 
-body {
+#root {
   max-width: 1120px;
   margin: 0 auto;
   padding: var(--ui-space-6) var(--ui-space-4) var(--ui-space-8);
@@ -427,4 +427,154 @@ code {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--ui-space-3);
+}
+
+.nv-overlays-preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-6);
+  padding: var(--ui-space-6) 0;
+}
+
+.nv-display-preview {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--ui-space-6);
+  padding: var(--ui-space-6) 0;
+}
+
+.nv-demo-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+}
+
+.nv-demo-skeleton-row {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-3);
+}
+
+.nv-demo-skeleton-lines {
+  display: grid;
+  flex: 1;
+  gap: var(--ui-space-2);
+}
+
+.nv-demo-skeleton {
+  width: 240px;
+}
+
+.nv-demo-skeleton[data-variant='avatar'] {
+  width: auto;
+}
+
+.nv-demo-divider {
+  display: grid;
+  gap: var(--ui-space-2);
+  width: 240px;
+}
+
+.nv-demo-divider[data-orientation='vertical'] {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-3);
+  width: auto;
+  min-height: 40px;
+}
+
+.nv-notices-preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--ui-space-8);
+  padding: var(--ui-space-6) 0;
+}
+
+.nv-demo-toasts {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--ui-space-3);
+  width: min(400px, 100%);
+  min-height: 240px;
+}
+
+.nv-demo-toasts .nv-toast-stack {
+  position: static;
+  width: 100%;
+  transform: none;
+}
+
+.nv-inputs-preview {
+  display: grid;
+  gap: var(--ui-space-4);
+  width: min(420px, 100%);
+}
+
+.library-icons {
+  display: grid;
+  gap: var(--ui-space-4);
+  padding: var(--ui-space-4) 0;
+}
+
+.library-icons__row {
+  display: grid;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-3);
+  border: var(--ui-line-width) solid var(--ui-border);
+}
+
+.library-icons__row[data-in-use='true'] {
+  border-color: var(--ui-accent);
+}
+
+.library-icons__weight {
+  margin: 0;
+  color: var(--ui-text-muted);
+  font-size: var(--ui-text-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.library-icons__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  gap: var(--ui-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.library-icons__cell {
+  display: grid;
+  justify-items: center;
+  gap: var(--ui-space-1);
+  padding: var(--ui-space-2) 0;
+  color: var(--ui-text);
+}
+
+.library-icons__cell svg {
+  width: 28px;
+  height: 28px;
+  color: var(--ui-accent);
+}
+
+.library-icons__cell code {
+  color: var(--ui-text-muted);
+  font-size: var(--ui-text-xs);
+}
+
+.nv-layout-preview {
+  display: grid;
+  justify-items: start;
+  gap: var(--ui-space-4);
+  padding: var(--ui-space-4) 0;
+}
+
+.nv-layout-preview .nv-table {
+  justify-self: stretch;
 }

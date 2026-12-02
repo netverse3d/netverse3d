@@ -330,6 +330,135 @@ export function facadeAssemblies(parts) {
   return assemblies;
 }
 
+export function roadAssemblies(parts) {
+  const variants = (slot) => parts.filter((name) => name.startsWith(`${slot}_`));
+  const assemblies = [];
+  const lanes = variants('lane');
+  for (const lane of lanes) {
+    assemblies.push({
+      name: `${lane} beside ${lane}`,
+      places: [
+        [lane, [0, 0, 0], 0],
+        [lane, [LOT, 0, 0], 0],
+        [lane, [0, 0, LOT], 0],
+      ],
+    });
+    for (const mark of variants('mark')) {
+      assemblies.push({
+        name: `${mark} on ${lane}`,
+        places: [
+          [lane, [0, 0, 0], 0],
+          [mark, [0, 0, 0], 0],
+        ],
+      });
+    }
+  }
+  for (const median of variants('median')) {
+    assemblies.push({
+      name: `${median} beside ${median}`,
+      places: [
+        [median, [0, 0, 0], 0],
+        [median, [LOT, 0, 0], 0],
+      ],
+    });
+    if (lanes.length > 0) {
+      assemblies.push({
+        name: `${median} on ${lanes[0]}`,
+        places: [
+          [lanes[0], [0, 0, -2], Math.PI],
+          [lanes[0], [0, 0, 2], 0],
+          [median, [0, 0, 0], 0],
+        ],
+      });
+    }
+  }
+  for (const verge of variants('verge')) {
+    assemblies.push({
+      name: `${verge} beside ${verge}`,
+      places: [
+        [verge, [0, 0, 0], 0],
+        [verge, [LOT, 0, 0], 0],
+      ],
+    });
+    if (lanes.length > 0) {
+      assemblies.push({
+        name: `${verge} beside ${lanes[0]}`,
+        places: [
+          [lanes[0], [0, 0, 0], 0],
+          [verge, [0, 0, 3], Math.PI],
+        ],
+      });
+    }
+  }
+  const junctions = variants('junction');
+  for (const junction of junctions) {
+    assemblies.push({
+      name: `${junction} beside ${junction}`,
+      places: [
+        [junction, [0, 0, 0], 0],
+        [junction, [LOT, 0, 0], 0],
+        [junction, [0, 0, LOT], 0],
+      ],
+    });
+    for (const crossing of variants('crossing')) {
+      assemblies.push({
+        name: `${crossing} on ${junction}`,
+        places: [
+          [junction, [0, 0, 0], 0],
+          [crossing, [0, 0, 0], 0],
+        ],
+      });
+    }
+    for (const corner of variants('kerb_corner')) {
+      assemblies.push({
+        name: `${corner} beside ${junction}`,
+        places: [
+          [junction, [0, 0, 0], 0],
+          [corner, [LOT, 0, LOT], 0],
+        ],
+      });
+    }
+    for (const island of variants('island')) {
+      assemblies.push({
+        name: `${island} on ${junction}`,
+        places: [
+          [junction, [0, 0, 0], 0],
+          [island, [0, 0, 0], 0],
+        ],
+      });
+    }
+  }
+  for (const corner of variants('kerb_corner')) {
+    for (const verge of variants('verge')) {
+      const offset = corner.endsWith('_b') ? [6, 0, 3] : [LOT, 0, 1];
+      assemblies.push({
+        name: `${corner} with ${verge}`,
+        places: [
+          [corner, [0, 0, 0], 0],
+          [verge, offset, 0],
+        ],
+      });
+    }
+  }
+  return assemblies;
+}
+
+export function riverAssemblies(parts) {
+  const required = ['deck_a', 'pylon_a', 'ramp_a'];
+  if (!required.every((part) => parts.includes(part))) return [];
+  return [
+    {
+      name: 'sail bridge with ramps',
+      places: [
+        ['ramp_a', [-16, 0, 0], 0],
+        ['deck_a', [0, 0, 0], 0],
+        ['pylon_a', [0, 0, 0], 0],
+        ['ramp_a', [16, 0, 0], Math.PI],
+      ],
+    },
+  ];
+}
+
 export function kitOverlaps(gltf, bin, parts, assemblies = []) {
   const cache = new Map();
   const trianglesOf = (name) => {

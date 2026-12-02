@@ -1,8 +1,15 @@
 import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
-import { extname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { extname, isAbsolute, join, relative, resolve } from 'node:path';
 import { hasGlbHeader, loadConfig, outputFiles } from './lib.mjs';
 
-const SERVED_FOLDERS = new Set(['library', 'exported', 'runtime', 'recipes', 'blocks']);
+const SERVED_FOLDERS = new Set([
+  'library',
+  'exported',
+  'runtime',
+  'recipes',
+  'blocks',
+  'city-maps',
+]);
 const MODEL_FOLDERS = ['exported', 'library/models'];
 const PILOT_MODELS = ['library/models/bot-d1.glb', 'library/models/human-hoodie.glb'];
 const RUNTIME_FOLDER = 'runtime';
@@ -33,7 +40,7 @@ export function resolveRequestPath(root, requestUrl) {
   const target = resolve(root, `.${pathname}`);
   const inside = relative(root, target);
   if (inside.startsWith('..') || isAbsolute(inside)) return null;
-  if (!ROOT_FILES.has(inside) && !SERVED_FOLDERS.has(inside.split(sep)[0])) return null;
+  if (!ROOT_FILES.has(inside) && !SERVED_FOLDERS.has(inside.split(/[\\/]/)[0])) return null;
   return inside === 'library' ? join(target, 'index.html') : target;
 }
 
@@ -77,6 +84,7 @@ export function copyLibrary(root, target) {
   });
   cpSync(join(root, RECIPE_FOLDER), join(target, RECIPE_FOLDER), { recursive: true });
   cpSync(join(root, BLOCK_FOLDER), join(target, BLOCK_FOLDER), { recursive: true });
+  cpSync(join(root, 'city-maps'), join(target, 'city-maps'), { recursive: true });
   for (const file of ROOT_FILES) copyFileSync(join(root, file), join(target, file));
   return [];
 }

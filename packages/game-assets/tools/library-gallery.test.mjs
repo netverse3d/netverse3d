@@ -54,7 +54,17 @@ test('mỗi mục của thư viện có tên riêng, tiêu đề, mô tả và m
 test('thư viện chia mục theo loại tài sản, đúng thứ tự đã chốt, Lưu trữ đứng cuối', () => {
   assert.deepEqual(
     SECTIONS.map((section) => section.id),
-    ['overview', 'characters', 'parts', 'rooms', 'street', 'shops', 'checks', 'archive'],
+    [
+      'overview',
+      'characters',
+      'parts',
+      'rooms',
+      'street',
+      'shops',
+      'lighting',
+      'checks',
+      'archive',
+    ],
   );
 });
 

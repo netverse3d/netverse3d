@@ -43,7 +43,9 @@ Bảng màu đi theo ảnh định hướng ở trang tiêu chí: nền tối ng
 
 - Component dùng chung nằm ở `packages/ui`: nút, hộp thoại, spinner, skeleton, thông báo nhanh, banner, lỗi tại chỗ.
 - Component riêng của game nằm ở `apps/web-3d/src/ui/` và dùng lại component của `packages/ui`: gợi ý ngồi máy, desktop khi thuê máy, hộp thư, màn tạo nhân vật. Component riêng của trang quản trị nằm ở `apps/admin` theo cùng luật.
-- Component cần phím mũi tên, giữ focus hay định vị lớp nổi (menu, tooltip, ô chọn, tab, công tắc, vùng thông báo) dựng trên primitive Radix headless; hình dáng vẫn do CSS của `packages/ui`. Mã ứng dụng không import `@radix-ui/*` ([ADR-0042](../../decisions/ADR-0042-radix-headless-behaviour.md)).
+- Component cần phím mũi tên, giữ focus hay định vị lớp nổi (menu, tooltip, ô chọn, tab, công tắc) dựng trên primitive Radix headless; hình dáng vẫn do CSS của `packages/ui`. Mã ứng dụng không import `@radix-ui/*` ([ADR-0042](../../decisions/ADR-0042-radix-headless-behaviour.md)).
+- `ToastStack` không dùng Radix Toast: Radix chỉ trao Escape cho lớp mở sau cùng, nên một thông báo hiện ra sẽ giữ mất Escape của ô chọn, menu, ngăn kéo đang mở. Vùng thông báo là danh sách `aria-live`, lỗi dùng `role="alert"`, Escape chỉ đóng thông báo khi focus nằm trong nó.
+- Icon lấy từ bộ Phosphor, độ đậm `bold`, qua `Icon` của `packages/ui`; thêm icon là thêm một dòng ánh xạ trong `react/icon.tsx`, không vẽ tay ([ADR-0043](../../decisions/ADR-0043-phosphor-icons.md)).
 - Logic trạng thái của component (khi nào tắt, khi nào báo bận, khi nào được đóng) viết thành hàm TypeScript thuần cạnh component để test bằng `node --test`; phần JSX chỉ vẽ theo kết quả của hàm đó.
 - Component gửi lệnh thì nhận trạng thái tương tác `idle`, `pending`, `confirmed`, `denied` hoặc `error` từ kho trạng thái. Đang `pending` thì không gửi thêm; `confirmed` chỉ do phòng hoặc server đặt.
 
@@ -60,7 +62,8 @@ Thêm một component:
 
 ## Dùng component trong màn hình
 
-- Import từ `@netverse/ui/react`: `Button`, `IconButton`, `Panel`, `Dialog`, `TextField`, `SelectField`, `Text`, `Heading`, `Alert`, `Toast`, `Badge`, `ListItem`… Danh sách đủ là bảng sổ đăng ký trong Thư viện giao diện.
+- Import từ `@netverse/ui/react`: `Button`, `IconButton`, `Panel`, `Dialog`, `TextField`, `Textarea`, `SearchField`, `Select`, `Switch`, `RadioGroup`, `Tooltip`, `TooltipGroup`, `DropdownMenu`, `Popover`, `Tabs`, `Pagination`, `TextLink`, `Chip`, `Skeleton`, `ProgressBar`, `EmptyState`, `Divider`, `ToastStack`, `NotificationBell`, `ColorSwatch`, `ItemGrid`, `Slider`, `NumberStepper`, `Drawer`, `Accordion`, `Table`, `Breadcrumb`, `Text`, `Heading`, `Alert`, `Toast`, `Badge`, `ListItem`… Danh sách đủ là bảng sổ đăng ký trong Thư viện giao diện.
+- Nhiều nút có tooltip đứng cạnh nhau (thanh công cụ, hàng biểu tượng) bọc chung trong `TooltipGroup`: rê từ nút này sang nút kế bên thì tooltip hiện ngay, không chờ lại độ trễ.
 - Tham số có kiểu sinh từ sổ đăng ký (`packages/ui/react/variants.generated.ts`); truyền giá trị ngoài sổ thì `tsc` báo lỗi. Đổi sổ đăng ký thì chạy `pnpm --filter @netverse/ui types`; test của `packages/ui` đỏ nếu quên.
 - CSS của component nằm trong `@layer netverse-components`, nên quy tắc dàn trang trong `.module.css` của màn hình luôn thắng mà không cần tăng độ ưu tiên.
 - Component nhận `className` để màn hình đặt vị trí, cùng mọi thuộc tính `data-*`, `aria-*`, `role` và sự kiện. Không nhận `style`.

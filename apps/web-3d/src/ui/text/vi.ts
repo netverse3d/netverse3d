@@ -6,7 +6,19 @@ export const vi = {
   },
   pwa: {
     install: 'Cài ứng dụng',
-    update: 'Cập nhật ứng dụng',
+  },
+  notices: {
+    label: 'Thông báo nhanh',
+    close: 'Đóng thông báo nhanh',
+    messages: {
+      'seat-timeout': 'Phòng chưa phản hồi yêu cầu của bạn. Thử lại sau giây lát.',
+      'session-expired': 'Phiên thuê đã hết giờ, máy đã được trả lại.',
+      'session-left': 'Bạn đã kết thúc phiên thuê, máy đã được trả lại.',
+      'app-update': 'Đã có bản ứng dụng mới.',
+    },
+    actions: {
+      'apply-update': 'Cập nhật ứng dụng',
+    },
   },
   inbox: {
     title: 'Thông báo',
@@ -17,6 +29,7 @@ export const vi = {
     readAll: 'Đọc tất cả',
     loading: 'Đang tải thông báo…',
     empty: 'Bạn chưa có thông báo nào.',
+    emptyHint: 'Thư từ tiệm và bạn bè sẽ hiện ở đây.',
     loadError: 'Chưa tải được thông báo.',
     markError: 'Chưa cập nhật được trạng thái đã đọc.',
     retry: 'Thử lại',
@@ -41,6 +54,8 @@ export const vi = {
     backToLogin: 'Về đăng nhập',
     resend: 'Gửi lại mã',
     logoutError: 'Đã đăng xuất trên tab này. Máy chủ chưa xác nhận kết thúc phiên.',
+    logoutNotSaved:
+      'Chưa kết thúc được phiên trên máy chủ và không thể lưu yêu cầu thử lại. Khi tải lại, phiên có thể xuất hiện; hãy kết nối mạng và đăng xuất lại.',
     titles: {
       login: 'Đăng nhập',
       register: 'Tạo tài khoản',
@@ -63,6 +78,8 @@ export const vi = {
     },
     errors: {
       'CLIENT.UNAVAILABLE': 'Chưa kết nối được với dịch vụ tài khoản. Vui lòng thử lại.',
+      'CLIENT.BROWSER_STORAGE_REQUIRED':
+        'Không thể tạo định danh trình duyệt. Hãy cho phép lưu trữ của trang và dùng kết nối HTTPS để đăng nhập.',
       'COMMON.VALIDATION': 'Kiểm tra lại thông tin bạn đã nhập.',
       'COMMON.RATE_LIMITED': 'Bạn đã gửi quá nhiều yêu cầu. Hãy đợi một lúc rồi thử lại.',
       'COMMON.UNAUTHENTICATED': 'Phiên đã hết hạn. Vui lòng đăng nhập lại.',
@@ -102,8 +119,6 @@ export const vi = {
     cancel: 'Hủy',
     sessionLabel: 'Phiên đang mở',
     endSession: 'Kết thúc phiên',
-    expiredNotice: 'Phiên thuê đã hết giờ, máy đã được trả lại.',
-    leftNotice: 'Bạn đã kết thúc phiên thuê, máy đã được trả lại.',
     machine: (seatId: string) => `Máy ${seatId.replace(/^seat-/, '')}`,
     desktopLabel: (machine: string) => `Màn hình điều khiển ${machine}`,
     minimizeDesktop: 'Thu nhỏ màn hình điều khiển',

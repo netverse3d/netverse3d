@@ -46,6 +46,14 @@
     "title": "Component",
     "intro": "Phong cách lai Neon Arcade × Saigon Soft-Future: góc cắt chéo, viền neon sáng dần về góc có quầng phát sáng, nền kính mềm. Mọi tham số đổi được ở bàn thử bên dưới.",
     "scene": "Ghép như trong game",
+    "iconSet": "Bộ icon",
+    "iconSetIntro": "Phosphor Icons (MIT). Ba độ đậm cạnh nhau để chọn; hàng có dấu \"đang dùng\" là độ đậm mọi component đang vẽ.",
+    "iconWeights": {
+      "regular": "Thường",
+      "bold": "Đậm",
+      "duotone": "Hai lớp"
+    },
+    "iconWeightInUse": "đang dùng",
     "player": "netplayer",
     "level": "Lv. 12",
     "quests": "Nhiệm vụ",
@@ -86,6 +94,154 @@
     "passwordError": "Mật khẩu chưa đúng, thử lại.",
     "signup": "Tạo tài khoản",
     "forgot": "Quên mật khẩu?",
+    "inputs": "Ô nhập và chọn",
+    "inputsTitle": "Cài đặt",
+    "overlays": "Lớp nổi",
+    "overlaysIntro": "Di chuột hoặc Tab tới nút chuông để thấy tooltip; ba nút kế bên chung một nhóm nên rê qua lại thì tooltip hiện ngay. Enter mở menu và popover, mũi tên chọn mục, Esc đóng và focus quay về nút mở.",
+    "tooltipSample": "Thông báo mới",
+    "menuTrigger": "Thao tác",
+    "menuLabel": "Thao tác với máy",
+    "menuItems": {
+      "sit": "Ngồi vào máy",
+      "invite": "Mời bạn ngồi cạnh",
+      "report": "Báo máy hỏng"
+    },
+    "popoverTrigger": "Khu VIP",
+    "popoverTitle": "Khu VIP",
+    "popoverBody": "Ghế đua, màn 240 Hz, phòng cách âm. Còn ba máy trống.",
+    "navigation": "Điều hướng",
+    "tabsLabel": "Hồ sơ người chơi",
+    "tabs": {
+      "stats": "Chỉ số",
+      "items": "Túi đồ",
+      "friends": "Bạn bè"
+    },
+    "tabsBody": {
+      "stats": "Cấp 12 · 340 giờ chơi · 18 trận thắng.",
+      "items": "Tai nghe neon, áo khoác Sài Gòn, thẻ VIP.",
+      "friends": "Ba bạn đang trực tuyến trong tiệm."
+    },
+    "segmentedLabel": "Chế độ xem",
+    "segments": {
+      "day": "Ngày",
+      "week": "Tuần",
+      "month": "Tháng"
+    },
+    "pagesLabel": "Các trang",
+    "previous": "Trang trước",
+    "next": "Trang sau",
+    "pageOf": "Trang {page} / {total}",
+    "linkSample": "Quên mật khẩu?",
+    "display": "Hiển thị",
+    "displayTitle": "Tải bản đồ khu phố",
+    "chips": {
+      "open": "Đang mở",
+      "vip": "Khu VIP",
+      "friends": "Có bạn bè"
+    },
+    "removeChip": "Bỏ bộ lọc",
+    "progressLabel": "Tải bản đồ khu phố",
+    "waitingLabel": "Đang chờ phòng xác nhận",
+    "dividerStart": "Tiệm net",
+    "dividerEnd": "Quán cà phê",
+    "emptyTitle": "Chưa có thông báo",
+    "emptyMessage": "Thư từ tiệm và bạn bè sẽ hiện ở đây.",
+    "emptyAction": "Dạo khu phố",
+    "notices": "Thông báo nhanh",
+    "noticesIntro": "Một chỗ duy nhất trên màn: lỗi lên đầu, tối đa ba cái, tự ẩn đúng hạn. Escape trong thông báo đóng thông báo đó và không lấy phím của ô chọn, menu, ngăn kéo đang mở.",
+    "toastStackLabel": "Thông báo nhanh",
+    "toastSamples": {
+      "error": "Phòng chưa phản hồi yêu cầu ngồi máy. Thử lại sau giây lát.",
+      "warning": "Phiên thuê máy đã hết giờ.",
+      "info": "Đã có bản ứng dụng mới."
+    },
+    "toastAction": "Cập nhật ứng dụng",
+    "toastClose": "Đóng thông báo",
+    "toastReset": "Hiện lại thông báo",
+    "bellLabel": "Thông báo, 3 chưa đọc",
+    "pickers": "Chọn trong game",
+    "pickersTitle": "Tạo nhân vật",
+    "swatchLabel": "Màu áo",
+    "swatches": {
+      "magenta": "Hồng neon",
+      "cyan": "Xanh ngọc",
+      "accent": "Màu tiệm",
+      "peach": "Cam đào",
+      "mint": "Bạc hà"
+    },
+    "itemsLabel": "Trang phục",
+    "items": {
+      "hoodie": "Áo hoodie",
+      "bag": "Balo neon",
+      "headset": "Tai nghe",
+      "camera": "Máy ảnh"
+    },
+    "lockedLabel": "chưa mở khoá",
+    "sliderLabel": "Chiều cao",
+    "sliderUnit": "cm",
+    "stepperLabel": "Số giờ thuê",
+    "decrease": "Giảm một",
+    "layoutData": "Bố cục và dữ liệu",
+    "layoutIntro": "Bảng máy của chủ tiệm; Enter trên nút \"Chi tiết máy\" mở ngăn kéo cạnh màn, Esc đóng và focus quay về nút.",
+    "breadcrumbLabel": "Vị trí trang",
+    "breadcrumbItems": {
+      "district": "Quận 1",
+      "shop": "Netverse Cybercafé",
+      "machines": "Danh sách máy"
+    },
+    "tableCaption": "Máy trong tiệm",
+    "tableEmpty": "Tiệm chưa có máy nào.",
+    "tableColumns": {
+      "machine": "Máy",
+      "zone": "Khu",
+      "state": "Trạng thái",
+      "hours": "Giờ hôm nay"
+    },
+    "tableRows": [
+      {
+        "id": "pc-01",
+        "zone": "Thường",
+        "state": "Đang dùng",
+        "hours": "6,5"
+      },
+      {
+        "id": "pc-02",
+        "zone": "Thường",
+        "state": "Trống",
+        "hours": "2,0"
+      },
+      {
+        "id": "vip-01",
+        "zone": "VIP",
+        "state": "Đang dùng",
+        "hours": "9,0"
+      },
+      {
+        "id": "vip-02",
+        "zone": "VIP",
+        "state": "Bảo trì",
+        "hours": "0,0"
+      }
+    ],
+    "drawerTrigger": "Chi tiết máy",
+    "drawerTitle": "Máy VIP-01",
+    "drawerDescription": "Khu VIP · đang có người dùng.",
+    "drawerClose": "Đóng chi tiết máy",
+    "accordionItems": {
+      "specs": {
+        "title": "Cấu hình",
+        "body": "Card đồ hoạ tầm trung, màn 240 Hz, ghế đua."
+      },
+      "history": {
+        "title": "Lịch sử thuê",
+        "body": "Chín giờ thuê hôm nay, không có báo hỏng."
+      },
+      "rules": {
+        "title": "Giá và quy định",
+        "body": "Chủ tiệm đặt giá theo giờ cho từng khu."
+      }
+    },
+    "increase": "Tăng một",
     "playground": "Bàn thử tham số",
     "playgroundTarget": "Component",
     "props": {
@@ -106,6 +262,15 @@
     "textSample": "Tiệm mở cửa tới 23:00 tối nay.",
     "selectLabel": "Chất lượng",
     "selectOptions": ["Thấp", "Vừa", "Cao"],
+    "switchLabel": "Nhạc nền trong tiệm",
+    "radioLabel": "Góc máy",
+    "radioOptions": ["Góc thứ ba", "Góc thứ nhất", "Tự do"],
+    "textareaLabel": "Lời nhắn cho chủ tiệm",
+    "textareaPlaceholder": "Viết vài dòng…",
+    "searchLabel": "Tìm tiệm",
+    "searchPlaceholder": "Tên tiệm hoặc hẻm",
+    "searchSample": "Biển",
+    "clear": "Xoá ô tìm",
     "badgeSample": "3",
     "alertSample": "Chưa tải được thông báo.",
     "toastSample": "Phiên thuê máy còn 5 phút.",

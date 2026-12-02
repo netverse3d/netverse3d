@@ -17,12 +17,28 @@ from hero_river import (
 
 OUTPUT = sys.argv[sys.argv.index('--') + 1]
 COLLISIONS = {
-    'quay_a': ((0.0, -1.05, 2.125), (2.0, 0.18, 0.525)),
-    'quaystep_a': ((0.0, 0.25, 1.0), (2.0, 1.5, 1.0)),
-    'pier_a': ((0.0, 3.3, 0.45), (3.0, 0.35, 0.45)),
-    'deck_a': ((0.0, 0.0, 1.2), (8.0, 3.4, 0.6)),
-    'pylon_a': ((3.8, 2.2, 1.1), (2.3, 1.5, 1.1)),
-    'ramp_a': ((0.0, 0.0, 0.7), (8.0, 3.4, 0.7)),
+    'quay_a': (('collision_main', (0.0, -1.05, 2.125), (2.0, 0.18, 0.525)),),
+    'quaystep_a': (
+        ('collision_left', (-1.75, 0.25, 0.90), (0.25, 1.45, 0.90)),
+        ('collision_right', (1.75, 0.25, 0.90), (0.25, 1.45, 0.90)),
+    ),
+    'pier_a': (('collision_main', (0.0, 3.3, 0.45), (3.0, 0.35, 0.45)),),
+    'deck_a': (
+        ('collision_left', (0.0, -6.60, 1.85), (8.0, 0.04, 0.65)),
+        ('collision_main', (0.0, 0.0, 1.85), (8.0, 0.60, 0.65)),
+        ('collision_right', (0.0, 6.60, 1.85), (8.0, 0.04, 0.65)),
+    ),
+    'pylon_a': (('collision_main', (0.0, 0.0, 1.10), (1.20, 0.54, 1.10)),),
+    'ramp_a': (
+        ('collision_left_0', (-7.0, -6.0375, 0.70), (0.04, 0.04, 0.55)),
+        ('collision_left_1', (-3.0, -6.1875, 1.00), (0.04, 0.04, 0.55)),
+        ('collision_left_2', (1.0, -6.3375, 1.30), (0.04, 0.04, 0.55)),
+        ('collision_left_3', (5.0, -6.4875, 1.60), (0.04, 0.04, 0.55)),
+        ('collision_right_0', (-7.0, 6.0375, 0.70), (0.04, 0.04, 0.55)),
+        ('collision_right_1', (-3.0, 6.1875, 1.00), (0.04, 0.04, 0.55)),
+        ('collision_right_2', (1.0, 6.3375, 1.30), (0.04, 0.04, 0.55)),
+        ('collision_right_3', (5.0, 6.4875, 1.60), (0.04, 0.04, 0.55)),
+    ),
 }
 
 
@@ -51,8 +67,9 @@ def main():
         ob = finish_hero(part, collection, materials)
         built[part.name] = ob
 
-    for name, (location, scale) in COLLISIONS.items():
-        anchor(built[name], 'collision_main', collection, location, scale)
+    for name, boxes in COLLISIONS.items():
+        for label, location, scale in boxes:
+            anchor(built[name], label, collection, location, scale)
 
     bake_isolated(
         scene,

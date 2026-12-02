@@ -232,7 +232,22 @@ def build_signal():
     box(countdown, (cd_x, lens_y + 0.008, cd_z), (0.22, 0.016, 0.31), GLOW_KEY_COUNTDOWN[0])
     set_key_u(countdown, GLOW_KEY_COUNTDOWN[1])
 
-    return signal, [bulb_red, bulb_yellow, bulb_green, countdown]
+    countdown_face = HeroPart('signal_a_countdown_face')
+    face_y = lens_y - 0.004
+    face_half_x = 0.095
+    face_half_z = 0.14
+    countdown_face.image_rect(
+        [
+            (cd_x - face_half_x, face_y, cd_z - face_half_z),
+            (cd_x + face_half_x, face_y, cd_z - face_half_z),
+            (cd_x + face_half_x, face_y, cd_z + face_half_z),
+            (cd_x - face_half_x, face_y, cd_z + face_half_z),
+        ],
+        'display',
+        (0.0, 0.0, 1.0, 1.0),
+    )
+
+    return signal, [bulb_red, bulb_yellow, bulb_green, countdown, countdown_face]
 
 
 def add_walk_figure_stop(part, y_back, z_center, row):
@@ -485,7 +500,7 @@ def build_roadsign_rect():
     return sign
 
 
-def led_luminaire_head(part, cx, cy, cz, yaw=0.0, tilt_deg=8.0):
+def led_luminaire_head(part, led, cx, cy, cz, yaw=0.0, tilt_deg=8.0):
     rot_z = Matrix.Rotation(yaw, 4, 'Z')
     tilt = Matrix.Rotation(math.radians(tilt_deg), 4, 'X')
     xform = Matrix.Translation(Vector((cx, cy, cz))) @ rot_z @ tilt
@@ -509,9 +524,8 @@ def led_luminaire_head(part, cx, cy, cz, yaw=0.0, tilt_deg=8.0):
     glow_z = -hh - 0.003
     gw, gd = 0.11, 0.25
     glow_pts = [tuple(xform @ Vector(p)) for p in [(-gw, -gd, glow_z), (gw, -gd, glow_z), (gw, gd, glow_z), (-gw, gd, glow_z)]]
-    part.oriented_poly(glow_pts, tuple(rot_z @ tilt @ Vector((0, 0, -1))), GLOW_KEY_LAMP[0])
-    part.bm.faces.ensure_lookup_table()
-    part.bm.faces[-1][part.key_layer] = GLOW_KEY_LAMP[1]
+    led.oriented_poly(glow_pts, tuple(rot_z @ tilt @ Vector((0, 0, -1))), GLOW_KEY_LAMP[0])
+    set_key_u(led, GLOW_KEY_LAMP[1])
 
 
 def build_streetlight_single():
@@ -542,8 +556,9 @@ def build_streetlight_single():
         'metal',
         sides=6,
     )
-    led_luminaire_head(lamp, 0.0, -2.06, 8.98, yaw=0.0, tilt_deg=-8.0)
-    return lamp
+    led = HeroPart('streetlight_a_led')
+    led_luminaire_head(lamp, led, 0.0, -2.06, 8.98, yaw=0.0, tilt_deg=-8.0)
+    return lamp, [led]
 
 
 def build_streetlight_double():
@@ -565,6 +580,7 @@ def build_streetlight_double():
     )
     hand_hole_door(lamp, 0.118, 0.55)
     box(lamp, (0.0, 0.0, 8.2), (0.20, 0.20, 0.16), 'metal')
+    led = HeroPart('streetlight_b_led')
     for side in (-1, 1):
         lamp.tube([(side * 0.05, 0.0, 7.90), (side * 0.55, 0.0, 8.70)], 0.022, 'metal', sides=4)
         sweep_arm(
@@ -575,8 +591,8 @@ def build_streetlight_double():
             'metal',
             sides=6,
         )
-        led_luminaire_head(lamp, side * 1.88, 0.0, 8.96, yaw=side * math.pi / 2, tilt_deg=-8.0)
-    return lamp
+        led_luminaire_head(lamp, led, side * 1.88, 0.0, 8.96, yaw=side * math.pi / 2, tilt_deg=-8.0)
+    return lamp, [led]
 
 
 def add_camera_pod(part, cx, cy, cz, yaw_deg=0.0, pitch_deg=-14.0):

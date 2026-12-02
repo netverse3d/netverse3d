@@ -1,4 +1,5 @@
-import { EMISSIVE_SCALE } from './lighting.mjs';
+import { EMISSIVE_SCALE, applyHeightFog } from './lighting.mjs';
+import { createFacadeMaterial } from './facade-look.mjs';
 import { instanceGroups, paletteImage } from './shop-look.mjs';
 
 export { EMISSIVE_SCALE };
@@ -55,6 +56,8 @@ export function shopMaterials(
     lightmap = null,
     lightmapIntensity = 1,
     legends = null,
+    facade = null,
+    facadeRatio = 1 / 3,
   } = {},
 ) {
   const palette = paletteTexture(THREE, paletteImage(rows, recipe.palette));
@@ -71,7 +74,9 @@ export function shopMaterials(
   const glow = new THREE.MeshBasicMaterial({ map: palette, toneMapped: false });
   glow.color.setScalar(glowBoost);
   const display = new THREE.MeshBasicMaterial({ color: '#0a0a14', toneMapped: false });
-  const decal = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0 });
+  const decal = facade
+    ? createFacadeMaterial(THREE, facade, palette, rows, { litRatio: facadeRatio })
+    : new THREE.MeshBasicMaterial({ transparent: true, opacity: 0 });
   const legendMap = legends?.isTexture ? legends : (legends?.map ?? null);
   const legendGlow = legends?.emissive ?? null;
   const legend = new THREE.MeshStandardMaterial({
@@ -89,6 +94,9 @@ export function shopMaterials(
     ...(lightmap ? { aoMap: lightmap, aoMapIntensity: lightmapIntensity } : {}),
   });
   if (lightmap) legend.onBeforeCompile = occludeDirectLight;
+  if (facade?.name?.startsWith('facade-index-atlas-landmark')) {
+    for (const material of [surface, glow, display, decal, legend]) applyHeightFog(material);
+  }
   return { surface, glow, display, decal, legend };
 }
 

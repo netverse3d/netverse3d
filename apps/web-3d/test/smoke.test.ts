@@ -100,6 +100,21 @@ type BrowserSession = Awaited<ReturnType<typeof launchChrome>> & {
   waitFor(expression: string, timeout?: number): Promise<void>;
 };
 
+const HUD_PANEL = `document.querySelector('[data-hud-stat]')?.closest('[role="status"]')`;
+const SEAT_DESKTOP = `document.querySelector('[data-seat-desktop]')`;
+const DESKTOP_RESTORE = `document.querySelector('[data-desktop-restore]')`;
+const PWA_BUTTON = `[...document.querySelectorAll('button')].find((button) => /^(Cài ứng dụng|Cập nhật ứng dụng)$/.test(button.textContent?.trim() ?? ''))`;
+
+async function overlapArea(browser: BrowserSession, first: string, second: string) {
+  return browser.evaluate<number>(`(() => {
+    const a = (${first})?.getBoundingClientRect();
+    const b = (${second})?.getBoundingClientRect();
+    if (!a || !b) return -1;
+    return Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) *
+      Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+  })()`);
+}
+
 async function renderPage(
   path: string,
   settled: (state: StageState) => boolean,
@@ -155,8 +170,10 @@ function browserReady(context: TestContext, needsModels = true): boolean {
   return true;
 }
 
+const KEY_CODES: Record<string, number> = { Enter: 13, Escape: 27, ArrowUp: 38, ArrowDown: 40 };
+
 async function pressKey(browser: BrowserSession, code: string, key: string, hold = 40) {
-  const keyCode = key === 'Enter' ? 13 : key === 'Escape' ? 27 : key.toUpperCase().charCodeAt(0);
+  const keyCode = KEY_CODES[key] ?? key.toUpperCase().charCodeAt(0);
   await browser.send('Input.dispatchKeyEvent', {
     type: 'keyDown',
     key,
@@ -172,6 +189,31 @@ async function pressKey(browser: BrowserSession, code: string, key: string, hold
     windowsVirtualKeyCode: keyCode,
     nativeVirtualKeyCode: keyCode,
   });
+}
+
+async function chooseOption(browser: BrowserSession, field: string, value: string) {
+  const focused = await browser.evaluate<boolean>(`(() => {
+    const trigger = document.querySelector('${field} [role="combobox"]');
+    if (!trigger) return false;
+    trigger.focus();
+    return document.activeElement === trigger;
+  })()`);
+  if (!focused) return false;
+  await pressKey(browser, 'Enter', 'Enter');
+  for (const direction of ['ArrowDown', 'ArrowUp']) {
+    for (let step = 0; step < 12; step += 1) {
+      await sleep(80);
+      const current = await browser.evaluate<string | null>(
+        'document.activeElement?.getAttribute("data-value") ?? null',
+      );
+      if (current === value) {
+        await pressKey(browser, 'Enter', 'Enter');
+        return true;
+      }
+      await pressKey(browser, direction, direction);
+    }
+  }
+  return false;
 }
 
 const SEAT_ROUTES = [
@@ -276,6 +318,27 @@ test('trang thử có canvas và nhân vật có mặt, không lỗi console', a
   assert.deepEqual(page.consoleErrors, []);
 });
 
+test('HUD không xê dịch khi số FPS đổi số chữ số', async (context) => {
+  if (!browserReady(context)) return;
+  let positions: number[] = [];
+  await renderPage(
+    '/',
+    (state) => state.ready === 'true' && Number(state.frames) >= 1,
+    async (browser) => {
+      positions = await browser.evaluate<number[]>(`(() => {
+        const fps = document.querySelector('[data-hud-stat="fps"] strong');
+        const calls = document.querySelector('[data-hud-stat="calls"]');
+        return ['9', '120', '60'].map((digits) => {
+          fps.textContent = digits;
+          return calls.getBoundingClientRect().left;
+        });
+      })()`);
+    },
+  );
+  assert.equal(positions.length, 3);
+  assert.equal(new Set(positions).size, 1, `mép trái ô lệnh vẽ: ${positions.join(', ')}`);
+});
+
 test('recipe không tồn tại quay về tiệm mặc định và preset shop-neon', async (context) => {
   if (!browserReady(context)) return;
   const page = await renderPage(
@@ -321,30 +384,19 @@ test('đổi tiệm cập nhật preset ánh sáng theo cả hai chiều', async
       (state) => state.ready === 'true' && Number(state.frames) >= 1,
     );
     assert.equal(initial.lighting, 'shop-neon');
-    const selected = await browser.evaluate(`(() => {
-      const select = [...document.querySelectorAll('select')].find((item) =>
-        [...item.options].some((option) => option.value === 'bien-sau'),
-      );
-      if (!select) return null;
-      select.value = 'bien-sau';
-      select.dispatchEvent(new Event('change', { bubbles: true }));
-      return select.value;
-    })()`);
-    assert.equal(selected, 'bien-sau');
+    assert.equal(await chooseOption(browser, '[data-hud-shop]', 'bien-sau'), true);
+    await sleep(200);
+    assert.equal(
+      await browser.evaluate(
+        'document.activeElement?.closest("[data-hud-shop]") ? "select" : null',
+      ),
+      null,
+    );
     const dim = await waitForStage(
       (state) => state.recipe === 'bien-sau' && state.lighting === 'shop-dim',
     );
     assert.equal(dim.ready, 'true', JSON.stringify(dim));
-    const restored = await browser.evaluate(`(() => {
-      const select = [...document.querySelectorAll('select')].find((item) =>
-        [...item.options].some((option) => option.value === 'tim-neon'),
-      );
-      if (!select) return null;
-      select.value = 'tim-neon';
-      select.dispatchEvent(new Event('change', { bubbles: true }));
-      return select.value;
-    })()`);
-    assert.equal(restored, 'tim-neon');
+    assert.equal(await chooseOption(browser, '[data-hud-shop]', 'tim-neon'), true);
     const neon = await waitForStage(
       (state) => state.recipe === 'tim-neon' && state.lighting === 'shop-neon',
     );
@@ -374,6 +426,7 @@ test('mất ngữ cảnh WebGL rồi khôi phục thì cảnh dựng lại, khô
 
 test('đăng ký, xác minh, vào tiệm, đọc thông báo và đặt lại mật khẩu', async (context) => {
   if (!browserReady(context, false)) return;
+  identityCalls.length = 0;
   const realModels = !modelsArePointers();
   const page = await renderPage(
     '/',
@@ -430,13 +483,37 @@ test('đăng ký, xác minh, vào tiệm, đọc thông báo và đặt lại m�
       );
       await submit({ password: 'test-password-1' });
       await waitFor(`${accountButton}?.textContent === 'Đăng xuất' && !${dialog}`);
-      await waitFor(
-        `sessionStorage.getItem('netverse.identity.refresh') === 'browser-test-refresh-2'`,
+      let cookies: { name: string; value: string; httpOnly: boolean; secure: boolean }[] = [];
+      for (let attempt = 0; attempt < 100; attempt += 1) {
+        cookies = ((await browser.send('Network.getAllCookies')) as { cookies: typeof cookies })
+          .cookies;
+        if (cookies.some((cookie) => cookie.value === 'browser-test-refresh-2')) break;
+        await sleep(100);
+      }
+      assert.ok(
+        cookies.some(
+          (cookie) =>
+            cookie.name === '__Host-nv-refresh' &&
+            cookie.value === 'browser-test-refresh-2' &&
+            cookie.httpOnly &&
+            cookie.secure,
+        ),
       );
+      assert.equal(
+        await browser.evaluate(`sessionStorage.getItem('netverse.identity.refresh')`),
+        null,
+      );
+      assert.equal(await browser.evaluate(`document.cookie.includes('__Host-nv-refresh')`), false);
 
       await browser.send('Page.reload');
-      await waitFor(
-        `${accountButton}?.textContent === 'Đăng xuất' && sessionStorage.getItem('netverse.identity.refresh') === 'browser-test-refresh-3'`,
+      await waitFor(`${accountButton}?.textContent === 'Đăng xuất'`);
+      cookies = ((await browser.send('Network.getAllCookies')) as { cookies: typeof cookies })
+        .cookies;
+      assert.ok(
+        cookies.some(
+          (cookie) =>
+            cookie.name === '__Host-nv-refresh' && cookie.value === 'browser-test-refresh-3',
+        ),
       );
       await waitFor(`${inboxButton}?.ariaLabel === 'Thông báo, 2 chưa đọc'`);
       await click(inboxButton);
@@ -509,22 +586,24 @@ test('đăng ký, xác minh, vào tiệm, đọc thông báo và đặt lại m�
     },
   );
   assert.match(page.dom, /<canvas[^>]*id="gl"/);
-  assert.deepEqual(identityCalls, [
+  for (const path of [
     'auth/register',
     'auth/resend-verification',
     'auth/verify-email',
-    'auth/verify-email',
-    'auth/login',
-    'me',
-    'auth/refresh',
-    'auth/refresh',
-    'me',
-    'auth/logout',
+    'auth/browser/login',
+    'auth/browser/csrf',
+    'auth/browser/refresh',
+    'auth/browser/revoke',
     'auth/password/forgot',
     'auth/password/reset',
-    'auth/login',
     'me',
-  ]);
+  ]) {
+    assert.ok(identityCalls.includes(path), path);
+  }
+  assert.equal(identityCalls.filter((path) => path === 'auth/verify-email').length, 2);
+  assert.equal(identityCalls.filter((path) => path === 'auth/browser/login').length, 2);
+  assert.ok(identityCalls.filter((path) => path === 'auth/browser/refresh').length >= 2);
+  assert.equal(identityCalls.includes('auth/refresh'), false);
 });
 
 test('không mở hộp thuê khi room session chưa khả dụng', async (context) => {
@@ -551,6 +630,52 @@ test('không mở hộp thuê khi room session chưa khả dụng', async (conte
     },
   );
   assert.deepEqual(page.consoleErrors, []);
+});
+
+test('nút tài khoản không bị desktop máy che', async (context) => {
+  if (process.env.NEXT_PUBLIC_ROOM !== 'fake') {
+    context.skip('cần bản build development với room giả');
+    return;
+  }
+  if (!browserReady(context)) return;
+  await renderPage(
+    '/',
+    (state) => state.ready === 'true' && Number(state.frames) >= 1,
+    async (browser) => {
+      await browser.waitFor(`document.querySelector('#stage')?.dataset.roomAvailable === 'true'`);
+      await walkToNearbySeat(browser);
+      await pressKey(browser, 'KeyE', 'e');
+      await browser.waitFor(
+        `document.querySelector('[data-rental-confirmation] button[type="submit"]')`,
+      );
+      await browser.evaluate(
+        `document.querySelector('[data-rental-confirmation] button[type="submit"]').click()`,
+      );
+      await browser.waitFor(`document.querySelector('[data-seat-desktop]')`);
+      for (const [width, height] of [
+        [1280, 720],
+        [390, 844],
+        [844, 390],
+      ] as const) {
+        await browser.send('Emulation.setDeviceMetricsOverride', {
+          width,
+          height,
+          deviceScaleFactor: 1,
+          mobile: width < 1000,
+        });
+        await sleep(300);
+        assert.equal(
+          await browser.evaluate<boolean>(`(() => {
+        const button = document.querySelector('[aria-label="Tài khoản"] button');
+        const rect = button?.getBoundingClientRect();
+        return Boolean(rect && button?.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)));
+      })()`),
+          true,
+          `nút tài khoản phải nhận tương tác tại ${width}×${height}`,
+        );
+      }
+    },
+  );
 });
 
 test('thuê miễn phí cần xác nhận, đồng hồ chạy và kết thúc trả máy', async (context) => {
@@ -644,6 +769,15 @@ test('thuê miễn phí cần xác nhận, đồng hồ chạy và kết thúc t
       );
       await browser.waitFor(`document.querySelector('#stage')?.dataset.seatReady === 'true'`);
       await browser.waitFor(`document.querySelector('[data-seat-desktop]')`);
+      assert.equal(
+        await browser.evaluate<boolean>(`(() => {
+          const button = document.querySelector('[aria-label="Tài khoản"] button');
+          const rect = button?.getBoundingClientRect();
+          return Boolean(rect && button?.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)));
+        })()`),
+        true,
+        'nút tài khoản vẫn nhận được tương tác khi desktop trong game đang mở',
+      );
       const desktop = await browser.evaluate<{
         seat: string;
         label: string;
@@ -749,6 +883,11 @@ test('thuê miễn phí cần xác nhận, đồng hồ chạy và kết thúc t
       assert.ok(mobileLayout.buttonHeight >= 44);
       assert.equal(mobileLayout.pwaPresent, true);
       assert.equal(mobileLayout.pwaOverlapArea, 0);
+      assert.equal(
+        await overlapArea(browser, SEAT_DESKTOP, HUD_PANEL),
+        0,
+        'bảng desktop che HUD ở khổ 390px',
+      );
       await capture('04-mobile-active-session');
       await pressKey(browser, 'Escape', 'Escape');
       await browser.waitFor(`document.querySelector('[data-desktop-restore]')`);
@@ -764,15 +903,44 @@ test('thuê miễn phí cần xác nhận, đồng hồ chạy và kết thúc t
       );
       assert.ok(minimizedBounds.left >= mobileLayout.width / 2);
       assert.ok(minimizedBounds.height >= 44);
+      assert.equal(
+        await overlapArea(browser, DESKTOP_RESTORE, HUD_PANEL),
+        0,
+        'nút mở lại che HUD ở khổ 390px',
+      );
       await browser.evaluate(`document.querySelector('[data-desktop-restore]')?.click()`);
       await browser.waitFor(`document.querySelector('[data-seat-desktop]')`);
+      for (const [width, height] of [
+        [844, 390],
+        [667, 375],
+      ] as const) {
+        await browser.send('Emulation.setDeviceMetricsOverride', {
+          width,
+          height,
+          deviceScaleFactor: 1,
+          mobile: true,
+        });
+        await sleep(300);
+        const size = `${width}×${height}`;
+        const desktopBottom = await browser.evaluate<number>(
+          `${SEAT_DESKTOP}?.getBoundingClientRect().bottom ?? Infinity`,
+        );
+        assert.ok(desktopBottom <= height, `bảng desktop tràn khỏi màn hình ở khổ ${size}`);
+        assert.equal(
+          await overlapArea(browser, SEAT_DESKTOP, HUD_PANEL),
+          0,
+          `bảng desktop che HUD ở khổ ${size}`,
+        );
+        assert.equal(
+          await overlapArea(browser, SEAT_DESKTOP, PWA_BUTTON),
+          0,
+          `bảng desktop che nút ứng dụng ở khổ ${size}`,
+        );
+      }
       await browser.send('Emulation.clearDeviceMetricsOverride');
       await browser.send('Emulation.setTouchEmulationEnabled', { enabled: false });
       await browser.evaluate(`document.querySelector('[data-end-session]')?.click()`);
-      await browser.waitFor(
-        `document.querySelector('#stage')?.dataset.sessionNoticeReason === 'left'`,
-      );
-      await browser.waitFor(`document.querySelector('[data-session-notice]')`);
+      await browser.waitFor(`document.querySelector('[data-notice="session-left"]')`);
       const endedState = await browser.evaluate<{
         stage: Record<string, string>;
         timerVisible: boolean;
@@ -780,7 +948,6 @@ test('thuê miễn phí cần xác nhận, đồng hồ chạy và kết thúc t
         stage: { ...(document.querySelector('#stage')?.dataset ?? {}) },
         timerVisible: Boolean(document.querySelector('[data-session-timer]')),
       })`);
-      assert.equal(endedState.stage.sessionNoticeReason, 'left', JSON.stringify(endedState));
       const endedNotice = await browser.evaluate<{
         text: string;
         top: number;
@@ -790,7 +957,7 @@ test('thuê miễn phí cần xác nhận, đồng hồ chạy và kết thúc t
         visibility: string;
         opacity: string;
       }>(`(() => {
-        const notice = document.querySelector('[data-session-notice]');
+        const notice = document.querySelector('[data-notice^="session-"]');
         const bounds = notice?.getBoundingClientRect();
         const style = notice ? getComputedStyle(notice) : null;
         return {
@@ -812,7 +979,7 @@ test('thuê miễn phí cần xác nhận, đồng hồ chạy và kết thúc t
       assert.equal(endedState.stage.sessionSeat, '');
       assert.equal(endedState.timerVisible, false);
       await capture('03-session-ended-notice');
-      await browser.waitFor(`!document.querySelector('[data-session-notice]')`, 4000);
+      await browser.waitFor(`!document.querySelector('[data-notice^="session-"]')`, 4000);
       await capture('06-session-ended-actor-standing');
       await pressKey(browser, 'KeyE', 'e');
       await browser.waitFor(`Boolean(${dialog})`);
@@ -846,10 +1013,10 @@ test('hết giờ theo đồng hồ phòng thì máy trống, actor đứng dậ
       await browser.waitFor(`document.querySelector('#stage')?.dataset.seatReady === 'true'`);
       await browser.waitFor(`document.querySelector('[data-session-timer]')`);
       assert.equal(
-        await browser.evaluate<string>(
-          `document.querySelector('#stage')?.dataset.sessionNoticeReason ?? ''`,
+        await browser.evaluate<boolean>(
+          `Boolean(document.querySelector('[data-notice^="session-"]'))`,
         ),
-        '',
+        false,
       );
       assert.match(
         await browser.evaluate<string>(
@@ -857,7 +1024,7 @@ test('hết giờ theo đồng hồ phòng thì máy trống, actor đứng dậ
         ),
         /timerWarning/,
       );
-      await browser.waitFor(`document.querySelector('[data-session-notice]')`, 25000);
+      await browser.waitFor(`document.querySelector('[data-notice^="session-"]')`, 25000);
       const result = await browser.evaluate<{
         seat: string;
         notice: string;
@@ -865,7 +1032,7 @@ test('hết giờ theo đồng hồ phòng thì máy trống, actor đứng dậ
         desktopVisible: boolean;
       }>(`(() => ({
         seat: document.querySelector('#stage')?.dataset.sessionSeat ?? '',
-        notice: document.querySelector('[data-session-notice]')?.textContent?.trim() ?? '',
+        notice: document.querySelector('[data-notice^="session-"]')?.textContent?.trim() ?? '',
         timerVisible: Boolean(document.querySelector('[data-session-timer]')),
         desktopVisible: Boolean(document.querySelector('[data-seat-desktop]')),
       }))()`);
@@ -883,7 +1050,9 @@ test('hết giờ theo đồng hồ phòng thì máy trống, actor đứng dậ
       writeFileSync(join(directory, '05-session-expired.png'), Buffer.from(data, 'base64'));
       await sleep(1400);
       assert.equal(
-        await browser.evaluate<boolean>(`Boolean(document.querySelector('[data-session-notice]'))`),
+        await browser.evaluate<boolean>(
+          `Boolean(document.querySelector('[data-notice^="session-"]'))`,
+        ),
         false,
       );
     },
@@ -930,6 +1099,29 @@ test('bản PWA cài được, cập nhật theo yêu cầu và báo mất kết
       const updateButton = `[...document.querySelectorAll('button')].find(button => button.textContent === 'Cập nhật ứng dụng')`;
       await browser.waitFor(updateButton);
       assert.equal(await browser.evaluate('window.__pwaTestPage'), true);
+      for (const [width, height] of [
+        [390, 844],
+        [844, 390],
+        [1100, 700],
+      ] as const) {
+        await browser.send('Emulation.setDeviceMetricsOverride', {
+          width,
+          height,
+          deviceScaleFactor: 1,
+          mobile: true,
+        });
+        await sleep(300);
+        assert.equal(
+          await overlapArea(
+            browser,
+            `document.querySelector('[data-notice="app-update"]')`,
+            HUD_PANEL,
+          ),
+          0,
+          `thông báo che HUD ở khổ ${width}×${height}`,
+        );
+      }
+      await browser.send('Emulation.clearDeviceMetricsOverride');
       assert.equal(
         await browser.evaluate(
           'navigator.serviceWorker.ready.then(registration => registration.waiting?.state)',

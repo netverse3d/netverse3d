@@ -76,6 +76,36 @@ test('đang gõ trong ô nhập hay ô chọn thì phím không điều khiển 
   }
 });
 
+test('đang chọn trong danh sách thả xuống hay nhóm lựa chọn thì phím không điều khiển nhân vật', () => {
+  const { keys, surface } = stage();
+  const controls = createControls(surface, keys);
+  for (const role of ['option', 'combobox', 'radio', 'switch']) {
+    const target = {
+      tagName: 'DIV',
+      closest: (selector: string) => (selector.includes(`[role="${role}"]`) ? {} : null),
+    };
+    const event = key('keydown', 'ArrowDown', target);
+    keys.dispatchEvent(event);
+    assert.deepEqual(controls.intent(), STILL, role);
+    assert.equal(event.defaultPrevented, false, role);
+  }
+});
+
+test('phím đã được nút mở menu hay lớp nổi xử lý thì không điều khiển nhân vật', () => {
+  const { keys, surface } = stage();
+  const controls = createControls(surface, keys);
+  const opener = key('keydown', 'ArrowDown', { tagName: 'BUTTON', closest: () => null });
+  opener.preventDefault();
+  keys.dispatchEvent(opener);
+  assert.deepEqual(controls.intent(), STILL);
+  const insideLayer = key('keydown', 'KeyW', {
+    tagName: 'DIV',
+    closest: (selector: string) => (selector.includes('.nv-popover') ? {} : null),
+  });
+  keys.dispatchEvent(insideLayer);
+  assert.deepEqual(controls.intent(), STILL);
+});
+
 test('cửa sổ mất tiêu điểm thì nhả hết phím, nhân vật không tự đi mãi', () => {
   const { keys, surface } = stage();
   const controls = createControls(surface, keys);

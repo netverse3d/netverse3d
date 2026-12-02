@@ -20,7 +20,7 @@ Nhóm đã thử nhiều hướng trên một bản phác dựng bằng mã, đ�
 **Bối cảnh**
 
 - Thế giới là TP.HCM phiên bản cyber về đêm: hẻm, nhà ống, ban công, dây điện, biển hiệu tiếng Việt, mưa.
-- Công trình nổi tiếng chỉ gợi hình, không chép chính xác, không dùng tên hay thương hiệu của công trình tư nhân.
+- Công trình nổi tiếng chỉ gợi hình, không chép chính xác, không dùng tên hay thương hiệu của công trình tư nhân. Cập nhật 2026-11-29: mức gợi hình là "nhìn là nhận ra", tỷ lệ theo số liệu công khai, theo [ADR-0044](./ADR-0044-recognizable-landmarks-and-city-art-review.md).
 
 **Mỹ thuật môi trường**
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { Panel, SelectField, Text } from '@netverse/ui/react';
+import { Panel, Select, Text } from '@netverse/ui/react';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   QUALITY_LEVELS,
@@ -38,19 +38,19 @@ export default function Hud() {
       duo="magenta"
     >
       <div className={styles.stats}>
-        <Text as="span" variant="meta">
+        <Text as="span" variant="meta" data-hud-stat="fps">
           {vi.hud.fps}{' '}
-          <Text as="strong" variant="value">
+          <Text as="strong" variant="value" className={styles.counter}>
             {stats.fps}
           </Text>
         </Text>
-        <Text as="span" variant="meta">
+        <Text as="span" variant="meta" data-hud-stat="calls">
           {vi.hud.calls}{' '}
-          <Text as="strong" variant="value">
+          <Text as="strong" variant="value" className={styles.counter}>
             {stats.calls}
           </Text>
         </Text>
-        <Text as="span" variant="meta">
+        <Text as="span" variant="meta" data-hud-stat="triangles">
           {vi.hud.triangles}{' '}
           <Text as="strong" variant="value">
             {stats.triangles.toLocaleString('vi-VN')}
@@ -58,22 +58,25 @@ export default function Hud() {
         </Text>
       </div>
       <div className={styles.fields}>
-        <SelectField
+        <Select
           label={vi.hud.shop}
           value={scene.recipeId}
           options={recipes.map((recipe) => ({ value: recipe.id, label: recipe.name }))}
-          onChange={(event) => {
-            dispatch(recipeRequested(event.target.value));
-            event.target.blur();
+          onValueChange={(value) => {
+            dispatch(recipeRequested(value));
           }}
+          returnFocus={false}
+          data-hud-shop
         />
-        <SelectField
+        <Select
           label={vi.hud.quality}
           value={scene.quality}
           options={QUALITY_LEVELS.map((level) => ({ value: level, label: vi.quality[level] }))}
-          onChange={(event) => {
-            if (isQualityLevel(event.target.value)) dispatch(qualityRequested(event.target.value));
+          onValueChange={(value) => {
+            if (isQualityLevel(value)) dispatch(qualityRequested(value));
           }}
+          returnFocus={false}
+          data-hud-quality
         />
       </div>
       <Text variant="meta" tone={warn ? 'error' : 'info'}>

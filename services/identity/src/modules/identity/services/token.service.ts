@@ -35,7 +35,16 @@ export class TokenService {
     private readonly sessions: SessionRepository,
   ) {}
 
-  async startSession(principal: PrincipalRow, tenantId: string | null): Promise<TokenPairDto> {
+  async startSession(
+    principal: PrincipalRow,
+    tenantId: string | null,
+    options: {
+      verifiedPasswordHash?: string;
+      sourceSessionId?: string;
+      sourceVersion?: number;
+      browserHash?: string;
+    } = {},
+  ): Promise<TokenPairDto> {
     this.assertActive(principal);
     const access = await this.resolveAccess(principal, tenantId);
     const context = currentRequestContext();
@@ -43,6 +52,52 @@ export class TokenService {
     const expiresAt = new Date(Date.now() + this.config.tokens.refreshTtlDays * DAY_MS);
 
     const session = await this.principals.transaction(async (transaction) => {
+      await transaction.$queryRaw`SELECT id FROM principals WHERE id = ${principal.id}::uuid FOR UPDATE`;
+      const current = await transaction.principal.findUnique({ where: { id: principal.id } });
+      if (!current || current.tokenVersion !== principal.tokenVersion) {
+        throw new AppException(IdentityErrorCode.SESSION_REVOKED);
+      }
+      this.assertActive(current);
+      if (options.sourceSessionId) {
+        const source = await transaction.session.updateMany({
+          where: {
+            id: options.sourceSessionId,
+            principalId: current.id,
+            revokedAt: null,
+            expiresAt: { gt: new Date() },
+          },
+          data: { lastUsedAt: new Date() },
+        });
+        if (source.count !== 1 || options.sourceVersion !== current.tokenVersion) {
+          throw new AppException(IdentityErrorCode.SESSION_REVOKED);
+        }
+      }
+      if (options.verifiedPasswordHash) {
+        if (
+          current.passwordHash !== options.verifiedPasswordHash ||
+          (current.lockedUntil !== null && current.lockedUntil > new Date())
+        ) {
+          throw new AppException(IdentityErrorCode.INVALID_CREDENTIALS);
+        }
+        await transaction.principal.update({
+          where: { id: principal.id },
+          data: { failedLogins: 0, lockedUntil: null },
+        });
+      }
+      if (options.browserHash) {
+        await transaction.$executeRaw`INSERT INTO browser_session_bindings (browser_hash, expires_at)
+          VALUES (${options.browserHash}, ${expiresAt})
+          ON CONFLICT (browser_hash) DO UPDATE SET expires_at = EXCLUDED.expires_at`;
+        const binding = await transaction.browserSessionBinding.findUniqueOrThrow({
+          where: { browserHash: options.browserHash },
+        });
+        if (binding.sessionId) {
+          await transaction.session.updateMany({
+            where: { id: binding.sessionId, revokedAt: null },
+            data: { revokedAt: new Date() },
+          });
+        }
+      }
       const created = await this.sessions.createSession(
         {
           principalId: principal.id,
@@ -59,6 +114,12 @@ export class TokenService {
         expiresAt,
         transaction,
       );
+      if (options.browserHash) {
+        await transaction.browserSessionBinding.update({
+          where: { browserHash: options.browserHash },
+          data: { sessionId: created.id, expiresAt },
+        });
+      }
       return created;
     });
     return this.toTokenPair(principal, access, session.id, refreshToken);
@@ -83,6 +144,9 @@ export class TokenService {
 
     await this.principals.transaction(async (transaction: DbTransaction) => {
       const now = new Date();
+      if (!(await this.sessions.touchActive(session.id, now, transaction))) {
+        throw new AppException(IdentityErrorCode.REFRESH_INVALID);
+      }
       if (!(await this.sessions.markRefreshUsed(stored.id, now, transaction))) {
         throw new AppException(IdentityErrorCode.REFRESH_INVALID);
       }
@@ -92,7 +156,6 @@ export class TokenService {
         session.expiresAt,
         transaction,
       );
-      await this.sessions.touch(session.id, now, transaction);
     });
     return this.toTokenPair(session.principal, access, session.id, nextToken);
   }
@@ -102,6 +165,47 @@ export class TokenService {
     if (stored) {
       await this.sessions.revokeById(stored.sessionId);
     }
+  }
+
+  async revokeBrowserSession(sessionId: string): Promise<void> {
+    await this.sessions.revokeById(sessionId);
+  }
+
+  async browserSessionInactive(sessionId: string): Promise<boolean> {
+    const session = await this.sessions.findById(sessionId);
+    return !session || session.revokedAt !== null || session.expiresAt <= new Date();
+  }
+
+  async browserSessionId(
+    presented: string,
+    allowUsed = false,
+    allowGrace = false,
+  ): Promise<string> {
+    return (await this.browserSessionState(presented, allowUsed, allowGrace)).sessionId;
+  }
+
+  async browserSessionState(
+    presented: string,
+    allowUsed = false,
+    allowGrace = false,
+  ): Promise<{ sessionId: string; rotationPending: boolean }> {
+    const stored = await this.sessions.findRefresh(hashToken(presented));
+    const now = new Date();
+    if (
+      !stored ||
+      (stored.usedAt &&
+        !allowUsed &&
+        (!allowGrace ||
+          now.getTime() - stored.usedAt.getTime() >
+            this.config.tokens.refreshReuseGraceSeconds * 1000)) ||
+      stored.expiresAt <= now ||
+      stored.session.revokedAt ||
+      stored.session.expiresAt <= now ||
+      stored.session.principal.status !== 'ACTIVE'
+    ) {
+      throw new AppException(IdentityErrorCode.REFRESH_INVALID);
+    }
+    return { sessionId: stored.sessionId, rotationPending: stored.usedAt !== null };
   }
 
   async resolveAccess(principal: PrincipalRow, tenantId: string | null): Promise<TenantAccess> {

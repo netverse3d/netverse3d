@@ -24,6 +24,11 @@ spec:
             group: traefik.io
             kind: Middleware
             name: web-headers
+        - type: ExtensionRef
+          extensionRef:
+            group: traefik.io
+            kind: Middleware
+            name: strip-cookies
       backendRefs:
         - name: api-docs
           port: 8080

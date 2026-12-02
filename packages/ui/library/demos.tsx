@@ -1,29 +1,56 @@
 import { useState, type ReactNode } from 'react';
 import {
+  Accordion,
   ActionButton,
   Alert,
   Avatar,
   Badge,
+  Breadcrumb,
   Button,
   Checkbox,
+  Chip,
+  ColorSwatch,
   Dialog,
+  Divider,
+  Drawer,
+  DropdownMenu,
+  EmptyState,
   Heading,
+  ItemGrid,
   IconButton,
   KeyHint,
   Keycap,
   ListItem,
+  NotificationBell,
+  NumberStepper,
   Meter,
   Overlay,
+  Pagination,
   Panel,
   PlayerBadge,
-  SelectField,
+  Popover,
+  ProgressBar,
+  RadioGroup,
+  SearchField,
+  SegmentedControl,
+  Select,
   ShopCard,
+  Skeleton,
+  Slider,
   Spinner,
   Status,
+  Switch,
+  Table,
+  Tabs,
   Text,
+  TextLink,
+  Textarea,
   TextField,
   Tile,
   Toast,
+  ToastStack,
+  Tooltip,
+  TooltipGroup,
 } from '../react/index.ts';
 import { Icon } from '../react/icon.tsx';
 import { componentProps } from '../src/registry.mjs';
@@ -32,7 +59,7 @@ import type libraryText from './text.json';
 
 export type ComponentText = (typeof libraryText)['components'];
 export type DemoValues = Record<string, string>;
-export type DemoProps = { text: ComponentText; values: DemoValues };
+export type DemoProps = { text: ComponentText; values: DemoValues; closed?: boolean };
 export type RegistryEntry = {
   id: string;
   demo: string;
@@ -118,10 +145,24 @@ export function LoginForm({ text }: { text: ComponentText }) {
         {text.login}
       </Button>
       <div className="nv-dialog__links">
-        <a href="#components">{text.signup}</a>
-        <a href="#components">{text.forgot}</a>
+        <TextLink href="#components">{text.signup}</TextLink>
+        <TextLink href="#components">{text.forgot}</TextLink>
       </div>
     </>
+  );
+}
+
+function SearchDemo({ text, values }: DemoProps) {
+  const [query, setQuery] = useState(text.searchSample);
+  return (
+    <SearchField
+      {...variants(values)}
+      label={text.searchLabel}
+      placeholder={text.searchPlaceholder}
+      value={query}
+      onValueChange={setQuery}
+      clearLabel={text.clear}
+    />
   );
 }
 
@@ -141,6 +182,108 @@ function DialogDemo({ text, values }: DemoProps) {
         <LoginForm text={text} />
       </Dialog>
     </>
+  );
+}
+
+const MENU_ICONS = { sit: 'monitor', invite: 'friends', report: 'gear' } as const;
+
+function MenuDemo({ text, closed }: DemoProps) {
+  const [chosen, setChosen] = useState<string | null>(null);
+  return (
+    <DropdownMenu
+      defaultOpen={!closed}
+      label={text.menuLabel}
+      trigger={<Button size="sm">{chosen ?? text.menuTrigger}</Button>}
+      items={Object.entries(MENU_ICONS).map(([id, icon]) => ({
+        id,
+        icon,
+        label: text.menuItems[id as keyof typeof MENU_ICONS],
+        onSelect: () => setChosen(text.menuItems[id as keyof typeof MENU_ICONS]),
+      }))}
+    />
+  );
+}
+
+const TAB_KEYS = ['stats', 'items', 'friends'] as const;
+const SEGMENT_KEYS = ['day', 'week', 'month'] as const;
+const DEMO_PAGES = 5;
+
+function PaginationDemo({ text }: DemoProps) {
+  const [page, setPage] = useState(1);
+  return (
+    <Pagination
+      page={page}
+      totalPages={DEMO_PAGES}
+      onPageChange={setPage}
+      label={text.pagesLabel}
+      previousLabel={text.previous}
+      nextLabel={text.next}
+      pageLabel={(current, total) =>
+        text.pageOf.replace('{page}', String(current)).replace('{total}', String(total))
+      }
+    />
+  );
+}
+
+const TOAST_TONES = ['error', 'warning', 'info'] as const;
+
+function ToastStackDemo({ text }: DemoProps) {
+  const [shown, setShown] = useState<readonly string[]>(TOAST_TONES);
+  return (
+    <div className="nv-demo-toasts">
+      <ToastStack
+        label={text.toastStackLabel}
+        closeLabel={text.toastClose}
+        onDismiss={(id) => setShown(shown.filter((tone) => tone !== id))}
+        items={TOAST_TONES.filter((tone) => shown.includes(tone)).map((tone) => ({
+          id: tone,
+          tone,
+          message: text.toastSamples[tone],
+          action:
+            tone === 'info'
+              ? {
+                  label: text.toastAction,
+                  onAction: () => setShown(shown.filter((t) => t !== tone)),
+                }
+              : undefined,
+        }))}
+      />
+      <Button size="sm" surface="ghost" onClick={() => setShown(TOAST_TONES)}>
+        {text.toastReset}
+      </Button>
+    </div>
+  );
+}
+
+const SWATCH_COLORS = {
+  magenta: 'var(--ui-neon-magenta)',
+  cyan: 'var(--ui-neon-cyan)',
+  accent: 'var(--ui-accent)',
+  peach: 'var(--ui-highlight)',
+  mint: 'var(--ui-success)',
+} as const;
+
+const OUTFIT = [
+  { id: 'hoodie', icon: 'run' },
+  { id: 'bag', icon: 'bag' },
+  { id: 'headset', icon: 'chat', locked: true },
+  { id: 'camera', icon: 'camera', locked: true },
+] as const;
+
+const ACCORDION_KEYS = ['specs', 'history', 'rules'] as const;
+const BREADCRUMB_KEYS = ['district', 'shop', 'machines'] as const;
+const TABLE_KEYS = ['machine', 'zone', 'state', 'hours'] as const;
+
+function MachineDetails({ text }: { text: ComponentText }) {
+  return (
+    <Accordion
+      defaultValue={['specs']}
+      items={ACCORDION_KEYS.map((key) => ({
+        value: key,
+        title: text.accordionItems[key].title,
+        content: text.accordionItems[key].body,
+      }))}
+    />
   );
 }
 
@@ -184,11 +327,208 @@ export const DEMOS: Record<string, (props: DemoProps) => ReactNode> = {
   heading: ({ text, values }) => <Heading {...variants(values)}>{text.headingSample}</Heading>,
   text: ({ text, values }) => <Text {...variants(values)}>{text.textSample}</Text>,
   select: ({ text, values }) => (
-    <SelectField
+    <Select
       {...variants(values)}
       label={text.selectLabel}
+      defaultValue={text.selectOptions[1]}
       options={text.selectOptions.map((option) => ({ value: option, label: option }))}
     />
+  ),
+  switch: ({ text, values }) => (
+    <Switch {...variants(values)} label={text.switchLabel} defaultChecked />
+  ),
+  'radio-group': ({ text, values }) => (
+    <RadioGroup
+      {...variants(values)}
+      label={text.radioLabel}
+      defaultValue={text.radioOptions[0]}
+      options={text.radioOptions.map((option) => ({ value: option, label: option }))}
+    />
+  ),
+  textarea: ({ text, values }) => (
+    <Textarea
+      {...variants(values)}
+      label={text.textareaLabel}
+      placeholder={text.textareaPlaceholder}
+      message={values.state === 'error' ? text.passwordError : undefined}
+    />
+  ),
+  search: (props) => <SearchDemo {...props} />,
+  tooltip: ({ text, closed }) => (
+    <Tooltip content={text.tooltipSample} defaultOpen={!closed}>
+      <IconButton icon="bell" label={text.icons.bell} />
+    </Tooltip>
+  ),
+  'tooltip-group': ({ text }) => (
+    <TooltipGroup>
+      {(['friends', 'bag', 'gear'] as const).map((icon) => (
+        <Tooltip key={icon} content={text.icons[icon]}>
+          <IconButton icon={icon} label={text.icons[icon]} />
+        </Tooltip>
+      ))}
+    </TooltipGroup>
+  ),
+  'dropdown-menu': (props) => <MenuDemo {...props} />,
+  tabs: ({ text }) => (
+    <Tabs
+      label={text.tabsLabel}
+      items={TAB_KEYS.map((key) => ({
+        value: key,
+        label: text.tabs[key],
+        content: <Text>{text.tabsBody[key]}</Text>,
+      }))}
+    />
+  ),
+  'segmented-control': ({ text }) => (
+    <SegmentedControl
+      label={text.segmentedLabel}
+      defaultValue="week"
+      options={SEGMENT_KEYS.map((key) => ({ value: key, label: text.segments[key] }))}
+    />
+  ),
+  pagination: (props) => <PaginationDemo {...props} />,
+  'toast-stack': (props) => <ToastStackDemo {...props} />,
+  'color-swatch': ({ text }) => (
+    <ColorSwatch
+      label={text.swatchLabel}
+      defaultValue="cyan"
+      options={Object.entries(SWATCH_COLORS).map(([value, color]) => ({
+        value,
+        color,
+        label: text.swatches[value as keyof typeof SWATCH_COLORS],
+      }))}
+    />
+  ),
+  'item-grid': ({ text, values }) => (
+    <ItemGrid
+      {...variants(values)}
+      label={text.itemsLabel}
+      lockedLabel={text.lockedLabel}
+      items={OUTFIT.map((item) => ({
+        id: item.id,
+        icon: item.icon,
+        locked: 'locked' in item,
+        label: text.items[item.id],
+      }))}
+    />
+  ),
+  slider: ({ text }) => (
+    <Slider
+      label={text.sliderLabel}
+      min={150}
+      max={190}
+      defaultValue={168}
+      valueText={(value) => `${value} ${text.sliderUnit}`}
+    />
+  ),
+  drawer: ({ text, values, closed }) => (
+    <Drawer
+      {...variants(values)}
+      defaultOpen={!closed}
+      title={text.drawerTitle}
+      description={text.drawerDescription}
+      closeLabel={text.drawerClose}
+      trigger={
+        <Button size="sm" surface="glass" tone="cyan" data-drawer-trigger>
+          {text.drawerTrigger}
+        </Button>
+      }
+    >
+      <MachineDetails text={text} />
+    </Drawer>
+  ),
+  accordion: ({ text }) => <MachineDetails text={text} />,
+  table: ({ text, values }) => (
+    <Table
+      {...variants(values)}
+      caption={text.tableCaption}
+      empty={text.tableEmpty}
+      rows={text.tableRows}
+      rowKey={(row) => row.id}
+      columns={TABLE_KEYS.map((key) => ({
+        key,
+        header: text.tableColumns[key],
+        align: key === 'hours' ? ('end' as const) : undefined,
+        cell: (row: (typeof text.tableRows)[number]) =>
+          key === 'machine' ? row.id.toUpperCase() : row[key],
+      }))}
+    />
+  ),
+  breadcrumb: ({ text }) => (
+    <Breadcrumb
+      label={text.breadcrumbLabel}
+      items={BREADCRUMB_KEYS.map((key, index) => ({
+        label: text.breadcrumbItems[key],
+        href: index < BREADCRUMB_KEYS.length - 1 ? '#components' : undefined,
+      }))}
+    />
+  ),
+  'number-stepper': ({ text }) => (
+    <NumberStepper
+      label={text.stepperLabel}
+      min={1}
+      max={8}
+      defaultValue={2}
+      decreaseLabel={text.decrease}
+      increaseLabel={text.increase}
+    />
+  ),
+  'notification-bell': ({ text }) => (
+    <NotificationBell count={3} label={text.bellLabel} aria-haspopup="dialog" />
+  ),
+  chip: ({ text, values }) => (
+    <Chip {...variants(values)} icon="monitor">
+      {text.chips.open}
+    </Chip>
+  ),
+  skeleton: ({ values }) => (
+    <div className="nv-demo-skeleton" data-variant={values.variant}>
+      <Skeleton {...variants(values)} />
+    </div>
+  ),
+  'progress-bar': ({ text, values }) => (
+    <ProgressBar {...variants(values)} label={text.progressLabel} value={64} />
+  ),
+  'empty-state': ({ text }) => (
+    <EmptyState
+      icon="mail"
+      title={text.emptyTitle}
+      message={text.emptyMessage}
+      action={
+        <Button size="sm" surface="glass" tone="cyan">
+          {text.emptyAction}
+        </Button>
+      }
+    />
+  ),
+  divider: ({ text, values }) => (
+    <div className="nv-demo-divider" data-orientation={values.orientation}>
+      <Text as="span" variant="meta">
+        {text.dividerStart}
+      </Text>
+      <Divider {...variants(values)} />
+      <Text as="span" variant="meta">
+        {text.dividerEnd}
+      </Text>
+    </div>
+  ),
+  'text-link': ({ text, values }) => (
+    <TextLink {...variants(values)} href="#components">
+      {text.linkSample}
+    </TextLink>
+  ),
+  popover: ({ text, closed }) => (
+    <Popover
+      defaultOpen={!closed}
+      title={text.popoverTitle}
+      trigger={
+        <Button size="sm" surface="ghost">
+          {text.popoverTrigger}
+        </Button>
+      }
+    >
+      {text.popoverBody}
+    </Popover>
   ),
   badge: ({ text, values }) => <Badge {...variants(values)}>{text.badgeSample}</Badge>,
   alert: ({ text, values }) => <Alert {...variants(values)}>{text.alertSample}</Alert>,

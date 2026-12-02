@@ -1,4 +1,4 @@
-import { Alert, Button, Dialog, Text, TextField } from '@netverse/ui/react';
+import { Alert, Button, Dialog, Text, TextField, TextLink } from '@netverse/ui/react';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { vi } from './text/vi.ts';
 import styles from './account-panel.module.css';
@@ -8,6 +8,7 @@ type Fields = { email: string; password: string; code: string; displayName: stri
 type Actions = Record<Mode, (fields: Fields) => Promise<unknown>>;
 
 type Props = {
+  desktopActive: boolean;
   checking: boolean;
   account: { label: string } | null;
   sessionError: string | null;
@@ -33,6 +34,7 @@ function messageFor(error: unknown) {
 }
 
 export default function AccountPanel({
+  desktopActive,
   checking,
   account,
   sessionError,
@@ -118,8 +120,12 @@ export default function AccountPanel({
     setPending(true);
     try {
       await logout();
-    } catch {
-      setError(text.logoutError);
+    } catch (reason) {
+      setError(
+        reason instanceof Error && reason.message === 'CLIENT.LOGOUT_NOT_SAVED'
+          ? text.logoutNotSaved
+          : text.logoutError,
+      );
     } finally {
       setPending(false);
     }
@@ -128,11 +134,13 @@ export default function AccountPanel({
   const needsCode = mode === 'verify' || mode === 'reset';
   const needsNewPassword = mode === 'register' || mode === 'reset';
 
-  const linkProps = { size: 'sm', surface: 'ghost', tone: 'cyan' } as const;
-
   return (
     <>
-      <div className={styles.accountBar} role="group" aria-label={text.accountLabel}>
+      <div
+        className={`${styles.accountBar} ${desktopActive ? styles.duringSeat : ''}`}
+        role="group"
+        aria-label={text.accountLabel}
+      >
         {account && (
           <Text as="span" variant="meta" className={styles.accountName}>
             {account.label}
@@ -231,27 +239,27 @@ export default function AccountPanel({
         <div className={styles.links}>
           {mode === 'login' ? (
             <>
-              <Button {...linkProps} disabled={pending} onClick={() => changeMode('register')}>
+              <TextLink disabled={pending} onClick={() => changeMode('register')}>
                 {text.actions.register}
-              </Button>
-              <Button {...linkProps} disabled={pending} onClick={() => changeMode('forgot')}>
+              </TextLink>
+              <TextLink disabled={pending} onClick={() => changeMode('forgot')}>
                 {text.titles.forgot}
-              </Button>
+              </TextLink>
             </>
           ) : (
-            <Button {...linkProps} disabled={pending} onClick={() => changeMode('login')}>
+            <TextLink disabled={pending} onClick={() => changeMode('login')}>
               {text.backToLogin}
-            </Button>
+            </TextLink>
           )}
           {mode === 'verify' && (
-            <Button {...linkProps} disabled={pending} onClick={resendCode}>
+            <TextLink disabled={pending} onClick={resendCode}>
               {text.resend}
-            </Button>
+            </TextLink>
           )}
           {mode === 'reset' && (
-            <Button {...linkProps} disabled={pending} onClick={() => changeMode('forgot')}>
+            <TextLink disabled={pending} onClick={() => changeMode('forgot')}>
               {text.resend}
-            </Button>
+            </TextLink>
           )}
         </div>
       </Dialog>
