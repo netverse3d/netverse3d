@@ -9,7 +9,7 @@ import { AppException } from '@netverse/nest-kit';
 import { PaymentErrorCode } from '@app/modules/payments/payment-error-codes';
 import { PrismaDb } from '@app/infrastructure/prisma/transaction-runner';
 import { AuditService } from '@netverse/nest-kit';
-import { PaymentOutboxRepository } from '@app/modules/outbox/repositories/payment-outbox.repository';
+import { PaymentEventWriter } from '@app/modules/outbox/services/payment-event-writer.service';
 import { PaymentAttemptRepository } from '@app/modules/payments/repositories/payment-attempt.repository';
 import { PaymentIntentRepository } from '@app/modules/payments/repositories/payment-intent.repository';
 import {
@@ -58,7 +58,7 @@ export class ProviderEventProcessorService {
   constructor(
     private readonly intentRepository: PaymentIntentRepository,
     private readonly attemptRepository: PaymentAttemptRepository,
-    private readonly outboxRepository: PaymentOutboxRepository,
+    private readonly outboxWriter: PaymentEventWriter,
     private readonly auditService: AuditService,
   ) {}
 
@@ -256,12 +256,12 @@ export class ProviderEventProcessorService {
     attempt: payment_attempts | null,
     failure: boolean,
   ) {
-    return this.outboxRepository.create(
+    return this.outboxWriter.record(
       {
-        aggregate_type: 'payment_intent',
-        aggregate_id: intent.id,
-        event_type: eventType,
-        payload_json: {
+        aggregateType: 'payment_intent',
+        aggregateId: intent.id,
+        eventType: eventType,
+        payload: {
           paymentIntentId: intent.id,
           publicId: intent.public_id,
           merchantReference: intent.merchant_reference,
@@ -278,8 +278,8 @@ export class ProviderEventProcessorService {
           failureCode: failure ? (input.normalized.failureCode ?? null) : null,
           failureMessage: failure ? (input.normalized.failureMessage ?? null) : null,
         } as InputJson,
-        tenants: { connect: { id: intent.tenant_id } },
-        payment_intents: { connect: { id: intent.id } },
+        tenantId: intent.tenant_id,
+        paymentIntentId: intent.id,
       },
       tx,
     );

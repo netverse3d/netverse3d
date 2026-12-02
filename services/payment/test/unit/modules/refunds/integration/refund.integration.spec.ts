@@ -15,6 +15,7 @@ import { AuditService } from '@netverse/nest-kit';
 import { IdempotencyRepository } from '@app/modules/idempotency/repositories/idempotency.repository';
 import { IdempotencyService } from '@app/modules/idempotency/services/idempotency.service';
 import { PaymentOutboxRepository } from '@app/modules/outbox/repositories/payment-outbox.repository';
+import { PaymentEventWriter } from '@app/modules/outbox/services/payment-event-writer.service';
 import { OutboxService } from '@app/modules/outbox/services/outbox.service';
 import { PaymentIntentRepository } from '@app/modules/payments/repositories/payment-intent.repository';
 import { ProviderAccountRepository } from '@app/modules/provider-accounts/repositories/provider-account.repository';
@@ -72,7 +73,7 @@ describeIntegration('RefundService — tích hợp Postgres', () => {
       new RefundProcessorService(
         refundRepository,
         intentRepository,
-        new PaymentOutboxRepository(db),
+        new PaymentEventWriter(new PaymentOutboxRepository(db)),
         new AuditService(new PaymentAuditLogRepository(db)),
       ),
       new TransactionRunner(db),
@@ -162,6 +163,35 @@ describeIntegration('RefundService — tích hợp Postgres', () => {
     });
     expect(s.refunds[0]!.request_payload).toMatchObject({ isFullRefund: true });
     expect(s.outbox.map((e) => e.event_type)).toEqual(['payment.refunded']);
+    expect(s.outbox[0]).toMatchObject({ tenant_id: tenant.tenantId, payment_intent_id: intentId });
+  });
+
+  it('lỗi ghi outbox hoàn tác trạng thái hoàn tiền và payment intent', async () => {
+    const writer = jest
+      .spyOn(PaymentEventWriter.prototype, 'record')
+      .mockImplementationOnce(async (_event, transaction) => {
+        expect(
+          (await transaction.payment_intents.findUniqueOrThrow({ where: { id: intentId } })).status,
+        ).toBe('refunded');
+        expect(
+          (await transaction.refunds.findFirstOrThrow({ where: { payment_intent_id: intentId } }))
+            .status,
+        ).toBe('succeeded');
+        throw new Error('outbox unavailable');
+      });
+    try {
+      await expect(newService().create(tenant, PUBLIC_ID, 'rf-outbox-error', {})).rejects.toThrow(
+        'outbox unavailable',
+      );
+      const s = await snapshot();
+      expect(s.intent.status).toBe('succeeded');
+      expect(s.refunds).toHaveLength(1);
+      expect(s.refunds[0]!.status).toBe('pending');
+      expect(s.outbox).toHaveLength(0);
+      expect(createCalls).toBe(1);
+    } finally {
+      writer.mockRestore();
+    }
   });
 
   it('hai lần hoàn MỘT PHẦN -> partially_refunded rồi refunded', async () => {

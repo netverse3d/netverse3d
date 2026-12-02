@@ -4,7 +4,7 @@ import { AppException } from '@netverse/nest-kit';
 import { PaymentErrorCode } from '@app/modules/payments/payment-error-codes';
 import { PrismaDb } from '@app/infrastructure/prisma/transaction-runner';
 import { AuditService } from '@netverse/nest-kit';
-import { PaymentOutboxRepository } from '@app/modules/outbox/repositories/payment-outbox.repository';
+import { PaymentEventWriter } from '@app/modules/outbox/services/payment-event-writer.service';
 import { PaymentIntentRepository } from '@app/modules/payments/repositories/payment-intent.repository';
 import { decideIntentTransition } from '@app/modules/payments/state/payment-state-machine';
 import { ProviderRefundState } from '@app/modules/providers/contracts/payment-provider.contract';
@@ -34,7 +34,7 @@ export class RefundProcessorService {
   constructor(
     private readonly refundRepository: RefundRepository,
     private readonly intentRepository: PaymentIntentRepository,
-    private readonly outboxRepository: PaymentOutboxRepository,
+    private readonly outboxWriter: PaymentEventWriter,
     private readonly auditService: AuditService,
   ) {}
 
@@ -150,12 +150,12 @@ export class RefundProcessorService {
     intentStatus: payment_intent_status,
     refundedTotal?: bigint,
   ) {
-    const event = await this.outboxRepository.create(
+    const event = await this.outboxWriter.record(
       {
-        aggregate_type: aggregateType,
-        aggregate_id: aggregateId,
-        event_type: eventType,
-        payload_json: {
+        aggregateType: aggregateType,
+        aggregateId: aggregateId,
+        eventType: eventType,
+        payload: {
           paymentIntentId: intent.id,
           publicId: intent.public_id,
           status: intentStatus,
@@ -170,8 +170,8 @@ export class RefundProcessorService {
           refundAmountMinor: refund.amount_minor.toString(),
           refundedTotalMinor: refundedTotal?.toString() ?? null,
         } as InputJson,
-        tenants: { connect: { id: intent.tenant_id } },
-        payment_intents: { connect: { id: intent.id } },
+        tenantId: intent.tenant_id,
+        paymentIntentId: intent.id,
       },
       tx,
     );

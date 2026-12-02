@@ -12,6 +12,7 @@ import { TransactionRunner } from '@app/infrastructure/prisma/transaction-runner
 import { PaymentAuditLogRepository } from '@app/modules/audit/repositories/audit-log.repository';
 import { AuditService } from '@netverse/nest-kit';
 import { PaymentOutboxRepository } from '@app/modules/outbox/repositories/payment-outbox.repository';
+import { PaymentEventWriter } from '@app/modules/outbox/services/payment-event-writer.service';
 import { OutboxService } from '@app/modules/outbox/services/outbox.service';
 import { PaymentAttemptRepository } from '@app/modules/payments/repositories/payment-attempt.repository';
 import { PaymentReconciliationQueue } from '@app/modules/payments/services/payment-reconciliation-queue.service';
@@ -76,7 +77,7 @@ describeIntegration('ReconciliationService — tích hợp Postgres', () => {
     const processor = new ProviderEventProcessorService(
       intentRepository,
       attemptRepository,
-      new PaymentOutboxRepository(db),
+      new PaymentEventWriter(new PaymentOutboxRepository(db)),
       new AuditService(new PaymentAuditLogRepository(db)),
     );
     const recorder = new ProviderEventRecorder(

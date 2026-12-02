@@ -15,6 +15,7 @@ import { AuditService } from '@netverse/nest-kit';
 import { IdempotencyRepository } from '@app/modules/idempotency/repositories/idempotency.repository';
 import { IdempotencyService } from '@app/modules/idempotency/services/idempotency.service';
 import { PaymentOutboxRepository } from '@app/modules/outbox/repositories/payment-outbox.repository';
+import { PaymentEventWriter } from '@app/modules/outbox/services/payment-event-writer.service';
 import { OutboxService } from '@app/modules/outbox/services/outbox.service';
 import { PaymentAttemptRepository } from '@app/modules/payments/repositories/payment-attempt.repository';
 import { PaymentIntentRepository } from '@app/modules/payments/repositories/payment-intent.repository';
@@ -111,7 +112,7 @@ export async function buildFlowHarness(providers: PaymentProvider[]): Promise<Fl
     new ProviderEventProcessorService(
       intentRepository,
       attemptRepository,
-      new PaymentOutboxRepository(db),
+      new PaymentEventWriter(new PaymentOutboxRepository(db)),
       new AuditService(new PaymentAuditLogRepository(db)),
     ),
     new TransactionRunner(db),
