@@ -12,6 +12,7 @@ import { PaymentOutboxRepository } from '@app/modules/outbox/repositories/paymen
 import { OutboxService } from '@app/modules/outbox/services/outbox.service';
 import { PaymentAttemptRepository } from '@app/modules/payments/repositories/payment-attempt.repository';
 import { PaymentIntentRepository } from '@app/modules/payments/repositories/payment-intent.repository';
+import { WebhookPaymentResolver } from '@app/modules/payments/services/webhook-payment-resolver.service';
 import { randomBytes } from 'crypto';
 import {
   ProviderCredentialCipher,
@@ -65,8 +66,7 @@ describeIntegration('ProviderWebhookService — tích hợp Postgres', () => {
     );
     service = new ProviderWebhookService(
       new PaymentProviderRegistry([new FakePaymentProvider()], []),
-      intentRepository,
-      attemptRepository,
+      new WebhookPaymentResolver(intentRepository, attemptRepository),
       new ProviderAccountResolver(
         new ProviderAccountRepository(db),
         cipher as ProviderCredentialCryptoService,

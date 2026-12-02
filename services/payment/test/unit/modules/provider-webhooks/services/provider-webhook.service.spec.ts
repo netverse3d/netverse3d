@@ -11,6 +11,7 @@ import {
 import { PaymentProviderRegistry } from '@app/modules/providers/registry/payment-provider.registry';
 import { PaymentAttemptRepository } from '@app/modules/payments/repositories/payment-attempt.repository';
 import { PaymentIntentRepository } from '@app/modules/payments/repositories/payment-intent.repository';
+import { WebhookPaymentResolver } from '@app/modules/payments/services/webhook-payment-resolver.service';
 import { OutboxService } from '@app/modules/outbox/services/outbox.service';
 import { ProviderAccountResolver } from '@app/modules/provider-accounts/services/provider-account-resolver.service';
 import { PaymentWebhookEventRepository } from '@app/modules/provider-webhooks/repositories/payment-webhook-event.repository';
@@ -109,8 +110,10 @@ function buildService(
         ],
         [],
       ),
-    intentRepo as unknown as PaymentIntentRepository,
-    attemptRepo as unknown as PaymentAttemptRepository,
+    new WebhookPaymentResolver(
+      intentRepo as unknown as PaymentIntentRepository,
+      attemptRepo as unknown as PaymentAttemptRepository,
+    ),
     providerAccountRepo as unknown as ProviderAccountResolver,
     recorder,
   );
