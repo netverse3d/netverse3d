@@ -20,3 +20,6 @@ jobs:
         with:
           node-version-file: .nvmrc
       - run: node packages/game-assets/tools/check.mjs --require-content
+      - run: node --test packages/game-assets/runtime/tower-budget.test.mjs packages/game-assets/tools/data-textures.test.mjs
+      - run: python3 -m unittest discover -s packages/game-assets/pipeline -p facade_layout_test.py
+      - run: node --test packages/game-assets/tools/landmark-proportions.test.mjs

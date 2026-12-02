@@ -426,6 +426,7 @@ test('mất ngữ cảnh WebGL rồi khôi phục thì cảnh dựng lại, khô
 
 test('đăng ký, xác minh, vào tiệm, đọc thông báo và đặt lại mật khẩu', async (context) => {
   if (!browserReady(context, false)) return;
+  identityCalls.length = 0;
   const realModels = !modelsArePointers();
   const page = await renderPage(
     '/',
@@ -482,13 +483,37 @@ test('đăng ký, xác minh, vào tiệm, đọc thông báo và đặt lại m�
       );
       await submit({ password: 'test-password-1' });
       await waitFor(`${accountButton}?.textContent === 'Đăng xuất' && !${dialog}`);
-      await waitFor(
-        `sessionStorage.getItem('netverse.identity.refresh') === 'browser-test-refresh-2'`,
+      let cookies: { name: string; value: string; httpOnly: boolean; secure: boolean }[] = [];
+      for (let attempt = 0; attempt < 100; attempt += 1) {
+        cookies = ((await browser.send('Network.getAllCookies')) as { cookies: typeof cookies })
+          .cookies;
+        if (cookies.some((cookie) => cookie.value === 'browser-test-refresh-2')) break;
+        await sleep(100);
+      }
+      assert.ok(
+        cookies.some(
+          (cookie) =>
+            cookie.name === '__Host-nv-refresh' &&
+            cookie.value === 'browser-test-refresh-2' &&
+            cookie.httpOnly &&
+            cookie.secure,
+        ),
       );
+      assert.equal(
+        await browser.evaluate(`sessionStorage.getItem('netverse.identity.refresh')`),
+        null,
+      );
+      assert.equal(await browser.evaluate(`document.cookie.includes('__Host-nv-refresh')`), false);
 
       await browser.send('Page.reload');
-      await waitFor(
-        `${accountButton}?.textContent === 'Đăng xuất' && sessionStorage.getItem('netverse.identity.refresh') === 'browser-test-refresh-3'`,
+      await waitFor(`${accountButton}?.textContent === 'Đăng xuất'`);
+      cookies = ((await browser.send('Network.getAllCookies')) as { cookies: typeof cookies })
+        .cookies;
+      assert.ok(
+        cookies.some(
+          (cookie) =>
+            cookie.name === '__Host-nv-refresh' && cookie.value === 'browser-test-refresh-3',
+        ),
       );
       await waitFor(`${inboxButton}?.ariaLabel === 'Thông báo, 2 chưa đọc'`);
       await click(inboxButton);
@@ -561,22 +586,24 @@ test('đăng ký, xác minh, vào tiệm, đọc thông báo và đặt lại m�
     },
   );
   assert.match(page.dom, /<canvas[^>]*id="gl"/);
-  assert.deepEqual(identityCalls, [
+  for (const path of [
     'auth/register',
     'auth/resend-verification',
     'auth/verify-email',
-    'auth/verify-email',
-    'auth/login',
-    'me',
-    'auth/refresh',
-    'auth/refresh',
-    'me',
-    'auth/logout',
+    'auth/browser/login',
+    'auth/browser/csrf',
+    'auth/browser/refresh',
+    'auth/browser/revoke',
     'auth/password/forgot',
     'auth/password/reset',
-    'auth/login',
     'me',
-  ]);
+  ]) {
+    assert.ok(identityCalls.includes(path), path);
+  }
+  assert.equal(identityCalls.filter((path) => path === 'auth/verify-email').length, 2);
+  assert.equal(identityCalls.filter((path) => path === 'auth/browser/login').length, 2);
+  assert.ok(identityCalls.filter((path) => path === 'auth/browser/refresh').length >= 2);
+  assert.equal(identityCalls.includes('auth/refresh'), false);
 });
 
 test('không mở hộp thuê khi room session chưa khả dụng', async (context) => {
@@ -603,6 +630,52 @@ test('không mở hộp thuê khi room session chưa khả dụng', async (conte
     },
   );
   assert.deepEqual(page.consoleErrors, []);
+});
+
+test('nút tài khoản không bị desktop máy che', async (context) => {
+  if (process.env.NEXT_PUBLIC_ROOM !== 'fake') {
+    context.skip('cần bản build development với room giả');
+    return;
+  }
+  if (!browserReady(context)) return;
+  await renderPage(
+    '/',
+    (state) => state.ready === 'true' && Number(state.frames) >= 1,
+    async (browser) => {
+      await browser.waitFor(`document.querySelector('#stage')?.dataset.roomAvailable === 'true'`);
+      await walkToNearbySeat(browser);
+      await pressKey(browser, 'KeyE', 'e');
+      await browser.waitFor(
+        `document.querySelector('[data-rental-confirmation] button[type="submit"]')`,
+      );
+      await browser.evaluate(
+        `document.querySelector('[data-rental-confirmation] button[type="submit"]').click()`,
+      );
+      await browser.waitFor(`document.querySelector('[data-seat-desktop]')`);
+      for (const [width, height] of [
+        [1280, 720],
+        [390, 844],
+        [844, 390],
+      ] as const) {
+        await browser.send('Emulation.setDeviceMetricsOverride', {
+          width,
+          height,
+          deviceScaleFactor: 1,
+          mobile: width < 1000,
+        });
+        await sleep(300);
+        assert.equal(
+          await browser.evaluate<boolean>(`(() => {
+        const button = document.querySelector('[aria-label="Tài khoản"] button');
+        const rect = button?.getBoundingClientRect();
+        return Boolean(rect && button?.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)));
+      })()`),
+          true,
+          `nút tài khoản phải nhận tương tác tại ${width}×${height}`,
+        );
+      }
+    },
+  );
 });
 
 test('thuê miễn phí cần xác nhận, đồng hồ chạy và kết thúc trả máy', async (context) => {
@@ -696,6 +769,15 @@ test('thuê miễn phí cần xác nhận, đồng hồ chạy và kết thúc t
       );
       await browser.waitFor(`document.querySelector('#stage')?.dataset.seatReady === 'true'`);
       await browser.waitFor(`document.querySelector('[data-seat-desktop]')`);
+      assert.equal(
+        await browser.evaluate<boolean>(`(() => {
+          const button = document.querySelector('[aria-label="Tài khoản"] button');
+          const rect = button?.getBoundingClientRect();
+          return Boolean(rect && button?.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)));
+        })()`),
+        true,
+        'nút tài khoản vẫn nhận được tương tác khi desktop trong game đang mở',
+      );
       const desktop = await browser.evaluate<{
         seat: string;
         label: string;

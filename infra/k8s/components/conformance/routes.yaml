@@ -14,6 +14,11 @@ spec:
             type: PathPrefix
             value: /ws/_probe
       filters:
+        - type: ExtensionRef
+          extensionRef:
+            group: traefik.io
+            kind: Middleware
+            name: strip-cookies
         - type: URLRewrite
           urlRewrite:
             path:

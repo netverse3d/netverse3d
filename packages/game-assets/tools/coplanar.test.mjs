@@ -10,6 +10,7 @@ import {
   partTriangles,
   placeTriangles,
   facadeAssemblies,
+  riverAssemblies,
   roadAssemblies,
   roomAssemblies,
 } from './coplanar.mjs';
@@ -205,10 +206,17 @@ test('bộ phòng thật không có mặt trùng phẳng chồng nhau, kể cả
   assert.deepEqual(errors, []);
 });
 
-test('bộ đường lớn sinh ra đủ cụm ghép làn đường, vạch kẻ, dải phân cách và vỉa hè trên lưới 4 m', () => {
-  const names = roadAssemblies(['lane_a', 'median_a', 'verge_a', 'mark_a']).map(
-    (item) => item.name,
-  );
+test('bộ đường lớn sinh ra đủ cụm ghép đường thẳng và nút giao trên lưới 4 m', () => {
+  const names = roadAssemblies([
+    'lane_a',
+    'median_a',
+    'verge_a',
+    'mark_a',
+    'junction_a',
+    'crossing_a',
+    'kerb_corner_a',
+    'island_a',
+  ]).map((item) => item.name);
   assert.deepEqual(names, [
     'lane_a beside lane_a',
     'mark_a on lane_a',
@@ -216,6 +224,26 @@ test('bộ đường lớn sinh ra đủ cụm ghép làn đường, vạch kẻ
     'median_a on lane_a',
     'verge_a beside verge_a',
     'verge_a beside lane_a',
+    'junction_a beside junction_a',
+    'crossing_a on junction_a',
+    'kerb_corner_a beside junction_a',
+    'island_a on junction_a',
+    'kerb_corner_a with verge_a',
   ]);
   assert.deepEqual(roadAssemblies(['wall_a']), []);
+});
+
+test('bộ sông sinh cụm Cầu Cánh Buồm nối hai đoạn dẫn', () => {
+  assert.deepEqual(riverAssemblies(['deck_a', 'pylon_a', 'ramp_a']), [
+    {
+      name: 'sail bridge with ramps',
+      places: [
+        ['ramp_a', [-16, 0, 0], 0],
+        ['deck_a', [0, 0, 0], 0],
+        ['pylon_a', [0, 0, 0], 0],
+        ['ramp_a', [16, 0, 0], Math.PI],
+      ],
+    },
+  ]);
+  assert.deepEqual(riverAssemblies(['deck_a', 'ramp_a']), []);
 });

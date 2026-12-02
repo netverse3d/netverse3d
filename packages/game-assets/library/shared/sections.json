@@ -31,7 +31,7 @@
     "summary": "Mọi món của bàn máy và góc console, đủ các biến thể: đổi bộ màu tiệm, bộ màu phím và LED, lọc theo bộ, xem số tam giác so với mức trần.",
     "href": "catalog.html?section=parts",
     "state": "rebuilt",
-    "kits": ["station-parts.glb", "lounge-parts.glb"],
+    "kits": ["station-parts.glb", "lounge-parts.glb", "lighting-probes.glb"],
     "pages": [
       {
         "title": "Soi từng món",
@@ -74,7 +74,8 @@
       "park-parts.glb",
       "landmark-parts.glb",
       "alley-parts.glb",
-      "road-parts.glb"
+      "road-parts.glb",
+      "tower-parts.glb"
     ],
     "pages": [
       {
@@ -103,6 +104,13 @@
         "href": "showcase.html"
       }
     ]
+  },
+  {
+    "id": "lighting",
+    "title": "Ánh sáng",
+    "summary": "Xem mọi thành phần dưới các bộ đèn chung của game, cạnh nhân vật và cầu tham chiếu; thử bóng, bloom và sương, chia sẻ đúng lựa chọn bằng đường dẫn.",
+    "href": "lighting.html",
+    "state": "rebuilt"
   },
   {
     "id": "checks",

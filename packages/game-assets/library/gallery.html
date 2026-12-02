@@ -180,6 +180,7 @@
       import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
       import { paletteRows } from '../runtime/shop-look.mjs';
       import { createStreetLampLook } from '../runtime/signal-look.mjs';
+      import { kitFacadeTexture } from '../runtime/facade-look.mjs';
       import { kitLightmap, shopMaterials } from '../runtime/three-shop.mjs';
       import { legendTextures } from '../runtime/keyboard-legends.mjs';
       import { studioLights } from './shared/studio.mjs';
@@ -278,6 +279,7 @@
             shopMaterials(THREE, recipes[state.recipeId], rows, {
               glowBoost: 1.1,
               lightmap: kitLightmap(gltf.scene),
+              facade: kitFacadeTexture(gltf.scene),
               lightmapIntensity: state.ao ? 1 : 0,
               legends,
             }),

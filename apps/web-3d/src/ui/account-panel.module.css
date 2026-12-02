@@ -16,6 +16,11 @@
   white-space: nowrap;
 }
 
+.duringSeat {
+  top: auto;
+  bottom: var(--ui-space-3);
+}
+
 .form {
   display: grid;
   gap: var(--ui-space-3);

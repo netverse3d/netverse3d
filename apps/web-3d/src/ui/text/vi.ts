@@ -54,6 +54,8 @@ export const vi = {
     backToLogin: 'Về đăng nhập',
     resend: 'Gửi lại mã',
     logoutError: 'Đã đăng xuất trên tab này. Máy chủ chưa xác nhận kết thúc phiên.',
+    logoutNotSaved:
+      'Chưa kết thúc được phiên trên máy chủ và không thể lưu yêu cầu thử lại. Khi tải lại, phiên có thể xuất hiện; hãy kết nối mạng và đăng xuất lại.',
     titles: {
       login: 'Đăng nhập',
       register: 'Tạo tài khoản',
@@ -76,6 +78,8 @@ export const vi = {
     },
     errors: {
       'CLIENT.UNAVAILABLE': 'Chưa kết nối được với dịch vụ tài khoản. Vui lòng thử lại.',
+      'CLIENT.BROWSER_STORAGE_REQUIRED':
+        'Không thể tạo định danh trình duyệt. Hãy cho phép lưu trữ của trang và dùng kết nối HTTPS để đăng nhập.',
       'COMMON.VALIDATION': 'Kiểm tra lại thông tin bạn đã nhập.',
       'COMMON.RATE_LIMITED': 'Bạn đã gửi quá nhiều yêu cầu. Hãy đợi một lúc rồi thử lại.',
       'COMMON.UNAUTHENTICATED': 'Phiên đã hết hạn. Vui lòng đăng nhập lại.',

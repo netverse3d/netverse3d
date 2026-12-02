@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { parseAllDocuments, parse } from 'yaml';
 import {
   GENERATED_HEADER,
+  renderAll,
   STATIC_CONFIG_FILES,
   findMissingBackends,
   findUntrustedBackends,
@@ -13,6 +14,17 @@ import {
   validateRoutes,
   validateStaticConfig,
 } from './lib.mjs';
+
+test('cấu hình HTTPS kế thừa bảo vệ gateway và chỉ bật TLS trên cổng web', () => {
+  const files = renderAll(baseDoc([identity]));
+  const config = parse(files['infra/gateway/compose/traefik-https.yaml'] ?? '{}');
+  assert.deepEqual(config.entryPoints?.web.http?.tls, {});
+  assert.equal(config.entryPoints.storage.http?.tls, undefined);
+  assert.equal(config.providers.file.filename, undefined);
+  assert.equal(config.providers.file.directory, '/etc/traefik/https');
+  assert.deepEqual(validateStaticConfig(config), []);
+  assert.equal(config.accessLog.fields.headers.defaultMode, 'drop');
+});
 
 function baseDoc(routes) {
   return {
@@ -213,6 +225,22 @@ test('Compose dev gắn UI và route, Compose gốc không gắn tài liệu', (
   assert.equal(dev.services['api-docs'].profiles.includes('apps'), true);
   assert.equal(prodRoutes.http.routers['api-docs'], undefined);
   assert.equal(devRoutes.http.routers['api-docs'].service, 'api-docs');
+});
+
+test('cookie phiên không tới upstream ngoài Identity ở Compose và Kubernetes', () => {
+  const doc = parse(readFileSync('infra/gateway/routes.yaml', 'utf8'));
+  const compose = parse(renderCompose(doc));
+  assert.equal(compose.http.middlewares['strip-cookies'].headers.customRequestHeaders.Cookie, '');
+  for (const route of doc.routes.filter((item) => item.backend.service !== 'identity')) {
+    assert.ok(route.policies.includes('strip-cookies'), route.id);
+  }
+  for (const route of doc.routes.filter((item) => item.backend.service === 'identity')) {
+    assert.equal(route.policies.includes('strip-cookies'), false, route.id);
+  }
+  const middleware = parseAllDocuments(renderKubernetesMiddlewares(doc))
+    .map((item) => item.toJS())
+    .find((item) => item.metadata.name === 'strip-cookies');
+  assert.equal(middleware.spec.headers.customRequestHeaders.Cookie, '');
 });
 
 test('HTTPRoute cắt tiền tố bằng ReplacePrefixMatch giữ /v1', () => {

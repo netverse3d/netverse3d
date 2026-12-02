@@ -67,6 +67,35 @@ describe('định dạng log', () => {
 });
 
 describe('cấu hình môi trường', () => {
+  it('phiên browser chỉ bật khi có origin HTTPS và khoá CSRF', () => {
+    expect(parseEnv(valid).BROWSER_SESSION_ENABLED).toBe(false);
+    expect(() => parseEnv({ ...valid, BROWSER_SESSION_ENABLED: 'true' })).toThrow('BROWSER_ORIGIN');
+    expect(() =>
+      parseEnv({
+        ...valid,
+        BROWSER_SESSION_ENABLED: 'true',
+        BROWSER_ORIGIN: 'http://example.test',
+        BROWSER_CSRF_SECRET: 'x'.repeat(32),
+      }),
+    ).toThrow('BROWSER_ORIGIN');
+    expect(() =>
+      parseEnv({
+        ...production,
+        BROWSER_SESSION_ENABLED: 'true',
+        BROWSER_ORIGIN: 'https://example.test',
+        BROWSER_CSRF_SECRET: SAMPLE_PHRASE,
+      }),
+    ).toThrow('BROWSER_CSRF_SECRET');
+    expect(
+      parseEnv({
+        ...valid,
+        BROWSER_SESSION_ENABLED: 'true',
+        BROWSER_ORIGIN: 'https://example.test',
+        BROWSER_CSRF_SECRET: 'x'.repeat(32),
+      }).BROWSER_SESSION_ENABLED,
+    ).toBe(true);
+  });
+
   it('chỉ bật swagger ngoài production dù biến cấu hình yêu cầu bật', () => {
     expect(new AppConfig(parseEnv(valid)).swagger.enabled).toBe(true);
     expect(new AppConfig(parseEnv(production)).swagger.enabled).toBe(false);

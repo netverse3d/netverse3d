@@ -21,7 +21,8 @@ function tokens() {
   generation += 1;
   refreshToken = `browser-test-refresh-${generation}`;
   return {
-    refreshToken,
+    sessionId: 'browser-test-session',
+    revocationProof: 'browser-test-proof',
     accessToken: `browser-test-access-${generation}`,
     expiresIn: generation === 1 ? 3 : 900,
   };
@@ -69,22 +70,65 @@ export async function serveIdentityFixture(request: IncomingMessage, response: S
         }
         verified = true;
         break;
-      case 'auth/login':
+      case 'auth/browser/login':
+        assert.match(String(request.headers['x-netverse-browser']), /^[A-Za-z0-9_-]{43}$/);
         if (!verified || body.email !== email || body.password !== password) {
           fail(response, 401, 'IDENTITY.INVALID_CREDENTIALS');
           return;
         }
-        success(response, tokens());
+        {
+          const result = tokens();
+          response.setHeader(
+            'Set-Cookie',
+            `__Host-nv-refresh=${refreshToken}; Path=/; HttpOnly; Secure; SameSite=Strict`,
+          );
+          success(response, result);
+        }
         return;
-      case 'auth/refresh':
-        if (!refreshToken || body.refreshToken !== refreshToken) {
+      case 'auth/browser/csrf':
+        if (
+          !refreshToken ||
+          !request.headers.cookie?.includes(`__Host-nv-refresh=${refreshToken}`)
+        ) {
           fail(response, 401, 'IDENTITY.REFRESH_INVALID');
           return;
         }
-        success(response, tokens());
+        success(response, {
+          sessionId: 'browser-test-session',
+          csrfToken: 'browser-test-csrf',
+          revocationProof: 'browser-test-proof',
+          rotationPending: false,
+        });
         return;
-      case 'auth/logout':
-        assert.equal(body.refreshToken, refreshToken);
+      case 'auth/browser/refresh':
+        if (
+          !refreshToken ||
+          !request.headers.cookie?.includes(`__Host-nv-refresh=${refreshToken}`)
+        ) {
+          fail(response, 401, 'IDENTITY.REFRESH_INVALID');
+          return;
+        }
+        assert.equal(request.headers['x-csrf-token'], 'browser-test-csrf');
+        {
+          const result = tokens();
+          response.setHeader(
+            'Set-Cookie',
+            `__Host-nv-refresh=${refreshToken}; Path=/; HttpOnly; Secure; SameSite=Strict`,
+          );
+          success(response, result);
+        }
+        return;
+      case 'auth/browser/logout':
+        assert.equal(request.headers['x-csrf-token'], 'browser-test-csrf');
+        assert.ok(request.headers.cookie?.includes(`__Host-nv-refresh=${refreshToken}`));
+        response.setHeader(
+          'Set-Cookie',
+          '__Host-nv-refresh=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0',
+        );
+        refreshToken = '';
+        break;
+      case 'auth/browser/revoke':
+        assert.deepEqual(body, { proof: 'browser-test-proof' });
         refreshToken = '';
         break;
       case 'auth/password/reset':

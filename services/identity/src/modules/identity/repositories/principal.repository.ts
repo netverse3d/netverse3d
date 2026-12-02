@@ -64,19 +64,15 @@ export class PrincipalRepository {
     return (transaction ?? this.prisma).principal.update({ where: { id }, data });
   }
 
-  registerFailedLogin(
-    id: string,
-    failedLogins: number,
-    lockedUntil: Date | null,
-  ): Promise<PrincipalRow> {
-    return this.prisma.principal.update({ where: { id }, data: { failedLogins, lockedUntil } });
-  }
-
-  resetFailedLogins(id: string): Promise<PrincipalRow> {
-    return this.prisma.principal.update({
-      where: { id },
-      data: { failedLogins: 0, lockedUntil: null },
-    });
+  async registerFailedLogin(id: string, maxFailures: number, lockedUntil: Date): Promise<void> {
+    const now = new Date();
+    await this.prisma.$executeRaw`
+      UPDATE principals
+      SET failed_logins = CASE WHEN failed_logins + 1 >= ${maxFailures} THEN 0 ELSE failed_logins + 1 END,
+          locked_until = CASE WHEN failed_logins + 1 >= ${maxFailures} THEN ${lockedUntil} ELSE locked_until END,
+          updated_at = ${now}
+      WHERE id = ${id}::uuid AND (locked_until IS NULL OR locked_until <= ${now})
+    `;
   }
 
   findExternal(

@@ -325,15 +325,38 @@
         vacancyNoticeMaterial,
       } from '../runtime/alley-look.mjs';
       import { applyLighting, lightingFor } from '../runtime/lighting.mjs';
+      import { TOWER_EXAMPLES, MIDRISE_EXAMPLES, towerPlan } from '../runtime/tower-plan.mjs';
       import { PARK_EXHIBIT } from '../runtime/park-look.mjs';
       import { kitAnchors, paletteRows } from '../runtime/shop-look.mjs';
       import { kitLightmap, previewKitFiles, shopMaterials } from '../runtime/three-shop.mjs';
       import { legendTextures } from '../runtime/keyboard-legends.mjs';
       import { createStreetLampLook } from '../runtime/signal-look.mjs';
+      import { createWaterLook } from '../runtime/water-look.mjs';
 
       const $ = (id) => document.getElementById(id);
       const UP = new THREE.Vector3(0, 1, 0);
       const SETS = {
+        'Ba toà nhà tầm trung': [
+          ...MIDRISE_EXAMPLES.flatMap((recipe) =>
+            towerPlan(recipe).map((placement) => [...placement, recipe.palette]),
+          ),
+          ['player', [-12, 0, -4], 0],
+        ],
+        ...Object.fromEntries(
+          ['Tháp 20 tầng trên đế 3 tầng', 'Hai tháp chung khối đế', 'Tháp góc bo'].map(
+            (name, index) => [
+              name,
+              [
+                ...towerPlan(TOWER_EXAMPLES[index]),
+                ['shopfront_a', [-8, 0, 4], 0],
+                ['storey_a', [-8, 3.8, 4], 0],
+                ['storey_b', [-8, 7.6, 4], 0],
+                ['roof_a', [-8, 11.4, 4], 0],
+                ['player', [-5, 0, -4], 0],
+              ],
+            ],
+          ),
+        ),
         'Góc tường': [
           ['corner_a', [0, 0, 0], 0],
           ['wall_a', [2, 0, 0], 0],
@@ -498,7 +521,15 @@
           ['deck_a', [0, 0, 0], Math.PI / 2],
           ['pylon_a', [0, 0, 0], Math.PI / 2],
           ['ramp_a', [0, 0, 16], Math.PI / 2],
-          ['player', [2.7, 1.35, 2.0], Math.PI / 2],
+          ['lane_a', [-2, 0, -26], Math.PI / 2],
+          ['lane_c', [2, 0, -26], -Math.PI / 2],
+          ['verge_a', [-5, 0, -26], Math.PI / 2],
+          ['verge_a', [5, 0, -26], -Math.PI / 2],
+          ['lane_a', [-2, 0, 26], -Math.PI / 2],
+          ['lane_c', [2, 0, 26], Math.PI / 2],
+          ['verge_a', [-5, 0, 26], Math.PI / 2],
+          ['verge_a', [5, 0, 26], -Math.PI / 2],
+          ['player', [3.0, 1.35, 2.0], Math.PI / 2],
           ['player', [-6, 0.4, -4.5], 0],
         ],
         'Công viên 16 m': PARK_EXHIBIT,
@@ -596,6 +627,93 @@
           ['sidewalk_a', [2.5, 0, -12], Math.PI / 2],
           ['player', [2.6, 0.15, 8.6], Math.PI],
         ],
+        'Ngã tư đại lộ': [
+          ['junction_a', [-6, 0, -2], 0],
+          ['junction_b', [-2, 0, -2], 0],
+          ['junction_a', [2, 0, -2], 0],
+          ['junction_b', [6, 0, -2], Math.PI],
+          ['junction_b', [-6, 0, 2], Math.PI / 2],
+          ['junction_a', [-2, 0, 2], Math.PI],
+          ['junction_b', [2, 0, 2], -Math.PI / 2],
+          ['junction_a', [6, 0, 2], Math.PI],
+          ['crossing_a', [-10, 0, -2], 0],
+          ['crossing_a', [-10, 0, 2], 0],
+          ['crossing_a', [10, 0, -2], 0],
+          ['crossing_a', [10, 0, 2], 0],
+          ['crossing_a', [-6, 0, -6], Math.PI / 2],
+          ['crossing_a', [-2, 0, -6], Math.PI / 2],
+          ['crossing_a', [2, 0, -6], Math.PI / 2],
+          ['crossing_a', [6, 0, -6], Math.PI / 2],
+          ['crossing_a', [-6, 0, 6], Math.PI / 2],
+          ['crossing_a', [-2, 0, 6], Math.PI / 2],
+          ['crossing_a', [2, 0, 6], Math.PI / 2],
+          ['crossing_a', [6, 0, 6], Math.PI / 2],
+          ['kerb_corner_a', [-10, 0, 6], -Math.PI / 2],
+          ['kerb_corner_a', [10, 0, 6], 0],
+          ['kerb_corner_a', [-10, 0, -6], Math.PI],
+          ['kerb_corner_a', [10, 0, -6], Math.PI / 2],
+          ['lane_a', [-18, 0, -2], 0],
+          ['lane_c', [-18, 0, 2], Math.PI],
+          ['lane_a', [-14, 0, -2], 0],
+          ['lane_c', [-14, 0, 2], Math.PI],
+          ['lane_c', [14, 0, -2], 0],
+          ['lane_a', [14, 0, 2], Math.PI],
+          ['lane_c', [18, 0, -2], 0],
+          ['lane_a', [18, 0, 2], Math.PI],
+          ['verge_a', [-18, 0, 5], Math.PI],
+          ['verge_a', [-14, 0, 5], Math.PI],
+          ['verge_a', [14, 0, 5], Math.PI],
+          ['verge_a', [18, 0, 5], Math.PI],
+          ['verge_a', [-18, 0, -5], 0],
+          ['verge_a', [-14, 0, -5], 0],
+          ['verge_a', [14, 0, -5], 0],
+          ['verge_a', [18, 0, -5], 0],
+          ['lane_c', [-6, 0, -14], Math.PI / 2],
+          ['lane_a', [-2, 0, -14], Math.PI / 2],
+          ['lane_a', [2, 0, -14], -Math.PI / 2],
+          ['lane_c', [6, 0, -14], -Math.PI / 2],
+          ['lane_c', [-6, 0, -10], Math.PI / 2],
+          ['lane_a', [-2, 0, -10], Math.PI / 2],
+          ['lane_a', [2, 0, -10], -Math.PI / 2],
+          ['lane_c', [6, 0, -10], -Math.PI / 2],
+          ['lane_a', [-6, 0, 10], -Math.PI / 2],
+          ['lane_c', [-2, 0, 10], -Math.PI / 2],
+          ['lane_c', [2, 0, 10], Math.PI / 2],
+          ['lane_a', [6, 0, 10], Math.PI / 2],
+          ['lane_a', [-6, 0, 14], -Math.PI / 2],
+          ['lane_c', [-2, 0, 14], -Math.PI / 2],
+          ['lane_c', [2, 0, 14], Math.PI / 2],
+          ['lane_a', [6, 0, 14], Math.PI / 2],
+          ['verge_a', [-9, 0, -14], Math.PI / 2],
+          ['verge_a', [-9, 0, -10], Math.PI / 2],
+          ['verge_a', [-9, 0, 10], Math.PI / 2],
+          ['verge_a', [-9, 0, 14], Math.PI / 2],
+          ['verge_a', [9, 0, -14], -Math.PI / 2],
+          ['verge_a', [9, 0, -10], -Math.PI / 2],
+          ['verge_a', [9, 0, 10], -Math.PI / 2],
+          ['verge_a', [9, 0, 14], -Math.PI / 2],
+          ['median_a', [0, 0, -14], Math.PI / 2],
+          ['median_b', [0, 0, -10], Math.PI / 2],
+          ['median_b', [0, 0, 10], Math.PI / 2],
+          ['median_a', [0, 0, 14], Math.PI / 2],
+          ['mark_c', [-12.2, 0, -2], 0],
+          ['mark_c', [12.2, 0, 2], 0],
+          ['mark_c', [-6, 0, -8.2], Math.PI / 2],
+          ['mark_c', [-2, 0, -8.2], Math.PI / 2],
+          ['mark_c', [2, 0, 8.2], Math.PI / 2],
+          ['mark_c', [6, 0, 8.2], Math.PI / 2],
+          ['signal_a', [-13.2, 0.15, 4.55], -Math.PI / 2],
+          ['walk_a', [-12.55, 0.15, 5.15], -Math.PI / 2],
+          ['signal_a', [13.2, 0.15, 4.55], Math.PI],
+          ['walk_a', [12.55, 0.15, 5.15], Math.PI],
+          ['signal_a', [-13.2, 0.15, -4.55], 0],
+          ['walk_a', [-12.55, 0.15, -5.15], 0],
+          ['signal_a', [13.2, 0.15, -4.55], Math.PI / 2],
+          ['walk_a', [12.55, 0.15, -5.15], Math.PI / 2],
+          ['streetlight_a', [-14.4, 0.15, 5.35], -Math.PI / 2],
+          ['streetlight_b', [14.4, 0.15, -5.35], Math.PI / 2],
+          ['player', [9.55, 0.15, 6.9], Math.PI],
+        ],
       };
 
       const canvas = $('gl');
@@ -675,7 +793,11 @@
         new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }),
       );
       composer.addPass(new RenderPass(scene, camera));
-      const studioPreset = lightingFor('studio');
+      const studioPreset = lightingFor(
+        new URLSearchParams(location.search).get('lighting') === 'street-night'
+          ? 'street-night'
+          : 'studio',
+      );
       const bloom = new UnrealBloomPass(
         new THREE.Vector2(1, 1),
         studioPreset.bloom.strength,
@@ -724,6 +846,7 @@
       let materials = null;
       let materialSets = {};
       let lampLooks = [];
+      let waterLooks = [];
       let display = null;
       let decal = null;
       const roadsignDecals = {};
@@ -832,6 +955,18 @@
           ]),
         );
         applyLandmarkGlow(materialSets['landmark-parts.glb']?.glow, rows);
+        for (const recipe of MIDRISE_EXAMPLES) {
+          const set = shopMaterials(THREE, recipes[recipe.palette], rows, {
+            glowBoost: kitGlowBoost('tower-parts.glb', state.glow),
+            lightmap: kitLightmap(kits['tower-parts.glb'].scene),
+            lightmapIntensity: state.ao ? 1 : 0,
+            legends,
+          });
+          materialSets['tower-parts.glb:' + recipe.palette] = set;
+        }
+        for (const [key, set] of Object.entries(materialSets)) {
+          if (key.startsWith('tower-parts.glb')) applyLandmarkGlow(set.glow, rows);
+        }
         materials = Object.values(materialSets)[0];
         display = materials.display;
         decal = materials.decal;
@@ -840,7 +975,7 @@
         });
       }
 
-      function partClone(name) {
+      function partClone(name, palette) {
         if (name === 'player') {
           actor.scene.position.set(0, 0, 0);
           actor.scene.rotation.set(0, 0, 0);
@@ -849,7 +984,7 @@
         for (const [file, gltf] of Object.entries(kits)) {
           const source = gltf.scene.getObjectByName(name);
           if (!source) continue;
-          const set = materialSets[file];
+          const set = materialSets[palette ? file + ':' + palette : file] ?? materialSets[file];
           const clone = source.clone(true);
           clone.traverse((mesh) => {
             if (!mesh.isMesh) return;
@@ -864,6 +999,7 @@
             mesh.frustumCulled = false;
           });
           lampLooks.push(createStreetLampLook(THREE, clone));
+          waterLooks.push(createWaterLook(THREE, clone));
           return clone;
         }
         throw new Error(`kit has no part ${name}`);
@@ -964,16 +1100,43 @@
 
       function show() {
         for (const look of lampLooks) look.dispose();
+        for (const look of waterLooks) look.dispose();
         lampLooks = [];
+        waterLooks = [];
+        for (const child of stageGroup.children) {
+          if (child.userData.towerBuilding) disposeTower(child);
+        }
         disposeGroup(stageGroup);
         stageGroup.rotation.y = 0;
-        for (const [name, position, yaw] of placements()) {
-          const model = partClone(name);
+        const midrise =
+          state.selection.kind === 'set' && state.selection.name === 'Ba toà nhà tầm trung';
+        $('towerMeter').hidden = !midrise;
+        if (midrise) {
+          const kit = config.kits.find(({ file }) => file === 'tower-parts.glb');
+          for (const recipe of MIDRISE_EXAMPLES) {
+            const building = buildTower(
+              THREE,
+              kits[kit.file].scene,
+              recipe,
+              materialSets[kit.file + ':' + recipe.palette],
+              {
+                slots: kit.slots,
+                mergeGeometries,
+                lod: ['near', 'far'].includes(query.get('lod')) ? query.get('lod') : 'auto',
+              },
+            );
+            building.userData.towerBuilding = true;
+            stageGroup.add(building);
+          }
+        }
+        for (const [name, position, yaw, palette] of placements()) {
+          if (midrise && name.startsWith('tower_')) continue;
+          const model = partClone(name, palette);
           const lod = state.selection.kind === 'set' ? slotOf[name]?.spec.lod : null;
           const clone = lod ? new THREE.LOD() : model;
           if (lod) {
             clone.addLevel(model, 0);
-            clone.addLevel(partClone(`${name}_${lod.suffix}`), lod.distance, 0.05);
+            clone.addLevel(partClone(`${name}_${lod.suffix}`, palette), lod.distance, 0.05);
           }
           clone.position.set(...position);
           clone.rotation.y = yaw;
@@ -1076,6 +1239,7 @@
               'park-parts.glb': park,
               'alley-parts.glb': alley,
               'landmark-parts.glb': landmark,
+              'tower-parts.glb': landmark,
             }[info.kit] ?? lounge;
           list.append(button);
         }
@@ -1112,7 +1276,7 @@
         glow: (v) => {
           state.glow = v;
           for (const [file, set] of Object.entries(materialSets))
-            set.glow.color.setScalar(kitGlowBoost(file, v));
+            set.glow.color.setScalar(kitGlowBoost(file.split(':')[0], v));
         },
         bloomStrength: (v) => lightingHandle.update({ bloom: { strength: v } }),
         bloomThreshold: (v) => lightingHandle.update({ bloom: { threshold: v } }),

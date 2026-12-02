@@ -1,8 +1,12 @@
 # Tài sản 3D
 
+Hai tháp #479 dùng hệ mặt tiền chung, LOD và sương theo chiều cao; nguồn số đo và giới hạn kiểm chứng nằm ở [Tỷ lệ và mặt tiền hai tháp](./landmark-proportions.md).
+
 Nhân vật và đồ vật nằm ở `packages/game-assets`. Lý do chọn cách làm này ở [ADR-0015](../../decisions/ADR-0015-blender-sources-as-master.md).
 
 Ngân sách cho hẻm và khu thành phố, phép đo instancing và quy ước LOD nằm ở [ngân sách hiệu năng thành phố](./performance-budget.md). Tiêu chí mỹ thuật cho hình khối, vật liệu, ánh sáng, mặt đường, xe và thời tiết nằm ở [tiêu chí mỹ thuật thành phố](../product/art-criteria.md) (kèm bảng kiểm duyệt mô hình và cảnh).
+
+Hàm dựng khung, cửa kính lõm và lam dọc dùng chung, vật liệu kính cùng atlas cho LOD xa nằm ở [mặt tiền dùng chung](./facades.md). Cách nướng hiện tại được ghi rõ là tạm trong lúc #237 chốt chuẩn cho công trình.
 
 ## Xem những gì đã có
 
@@ -50,7 +54,7 @@ Trang cũ nhiều tab giờ là `library/studio.html`. Tab Hành động của n
 | `parts-traffic.blend`   | Bộ giao thông: `signal`, `walk`, `roadsign` (`a`, `b`, `c`), `streetlight` (`a`, `b`), `camera`                    | Sửa hoặc thêm hạ tầng giao thông (REQ-042)              |
 | `parts-furniture.blend` | Bộ tiện ích phố: `shelter`, `bench`, `railing`, `bollard`, `binpair`, `cabinet`, `hydrant`, `manhole`, `adpillar`  | Sửa hoặc thêm tiện ích đường phố lớn (REQ-042)          |
 | `parts-river.blend`     | Bộ sông và cầu: `water`, `quay`, `quaystep`, `pier`, `deck`, `pylon`, `ramp`                                       | Sửa hoặc thêm hạ tầng sông và cầu (REQ-042, Issue #254) |
-| `parts-road.blend`      | Bộ đường lớn: `lane` (`a`, `b`, `c`), `median` (`a`, `b`), `verge` (`a`), `mark` (`a`, `b`, `c`, `d`)              | Sửa hoặc thêm đường lớn nhiều làn (REQ-042, Issue #247) |
+| `parts-road.blend`      | Bộ đường lớn và nút giao: `lane`, `median`, `verge`, `mark`, `junction`, `crossing`, `kerb_corner`, `island`       | Sửa đường lớn hoặc nút giao (REQ-042, Issue #247, #248) |
 
 Đối tượng tên `guide_...` là khung dây để canh khoảng cách. Chúng không được xuất ra.
 
@@ -78,6 +82,16 @@ Thêm cờ `--preview` để bỏ bước nướng AO khi đang tìm dáng một
 ## Bộ ô đồ và bộ màu
 
 Để mỗi tiệm có bản sắc riêng (REQ-040), bàn máy và phòng không còn là một khối. Chúng ghép từ các món rời khai trong `kits` của `assets.config.json`, và mọi món đổi màu qua một bộ màu chung thay vì mang màu riêng.
+
+### Module toà nhà
+
+Bộ `tower-parts.glb` sinh từ `pipeline/make_tower_kit.py` và `hero_towers.py`, nguồn trung gian `source/parts-tower.blend`. Module rộng, sâu và cao theo bước 4 m. Sảnh, cửa hàng và góc đế lắp dưới các tầng kính, tầng lam, tầng kỹ thuật và góc vuông hoặc bo; sân mái có ô trong, mép và góc lan can, tum có khung biển và đèn báo không. Tất cả dùng bộ màu chung, AO nướng và hộp `collision_main`.
+
+`towerPlan({ podium, towers, origin, litRatio })` trong `runtime/tower-plan.mjs` sinh cùng định dạng placement với `buildShop`. Gốc `origin` nằm tại tâm ô đầu tiên ở chân đế. Kích thước đế, vị trí và kích thước thân tháp tính bằng ô 4 m; số tầng thân tính riêng với tầng đế. Hàm từ chối tháp vượt đế hoặc chồng nhau. Trường cũ `litRatio` từ 0 đến 1 chọn biến thể mẫu cửa `a/b` bằng vị trí và tầng, giữ kết quả ổn định qua các lần lắp. Với hệ mặt tiền #478, cả hai biến thể đều có mẫu cửa sáng riêng; tỷ lệ ô sáng và hạt giống nằm trong `facade_grid`, không dùng trường này như công tắc tắt hết/sáng hết. Cửa sáng dùng hàng `screen` và một số ô lấy sắc `warm_lamp`, cùng thang phát sáng cửa sổ của `lighting.mjs`.
+
+Ba bộ ghép trong lab là “Tháp 20 tầng trên đế 3 tầng”, “Hai tháp chung khối đế” và “Tháp góc bo”, có nhà ống và nhân vật để so tỉ lệ. Mỗi module có bản `_low` chuyển ở 48 m theo LOD hiện có của lab. Khối xám đã được An chốt tỉ lệ ngày 29/11/2026, trước bước chi tiết. Bộ này là nền dùng chung cho các toà chung cư và văn phòng của #252.
+
+Ba công thức nhà tầm trung ở `MIDRISE_EXAMPLES` cũng gọi `towerPlan`: 6 tầng dùng Cam Retro, 9 tầng dùng Biển Sâu và 12 tầng dùng Tím Neon. Các ô `tower_apartment`, `tower_office`, `tower_garage` và `tower_housing_roof` nằm trong cùng bộ `tower-parts.glb`. Hình học chung cư, văn phòng, hầm xe, bồn nước, giàn nóng và sân phơi nằm ở `pipeline/hero_tower_housing.py`, được gọi từ cùng generator. Bộ ghép “Ba toà nhà tầm trung” giữ ba màu riêng và có nhân vật để so tỉ lệ. Bản nhẹ bỏ các thanh nhỏ và giảm số ô kính, nan phơi, cạnh bồn nước.
 
 ### Ô đồ và biến thể
 
@@ -211,36 +225,32 @@ Bộ ô đồ `road-parts.glb` (sinh từ `pipeline/make_road_kit.py` và `hero_
 
 Toàn bộ bộ đường lớn dùng năm vật liệu dùng chung và các hàng màu sẵn có trong palette (không thêm hàng mới), đồng thời các ô mặt đường `lane_*` được nhận diện qua `isRoadSurfacePart` (`runtime/street-look.mjs`) để chỉ riêng mặt nhựa đường nhận độ nhám ướt từ `calculateRoadRoughness` (từ 0,85 xuống 0,15 khi trời mưa), giữ nguyên bề mặt nhám lì cho dải phân cách cây xanh và bó vỉa. Trong `library/lab.html` có hai bộ ghép kiểm chứng trên lưới 4 m: `"Đường hai làn 8 m"` và `"Đại lộ 16 m có dải phân cách"`, cả hai đều nối thẳng với hẻm hai ô `road_a` và hai vỉa hè `sidewalk_a` khít mép sau `verge_a` kèm nhân vật `player` để soi tỷ lệ.
 
+**Nút giao.** Cùng bộ `road-parts.glb` có thêm `junction` (mặt nhựa 4 × 4 m, biến thể `a`, `b`, trần 300 tam giác), `crossing` (vạch qua đường 4 × 4 m nổi 2 mm trên mặt đường, trần 250 tam giác), `kerb_corner` (góc vỉa hè bo bán kính 2 m và 4 m, mặt trên cao đúng `SIDEWALK_TOP = 0,15 m`, bó vỉa bê tông uốn theo cùng tiết diện với `verge_a`, đoạn hạ bó vỉa còn 0,02 m và dốc sâu 1,2 m có trường thanh lát cảnh báo, mặt lát chia mạch cùng chỗ phẳng đặt chân cột đèn, trần 600 tam giác), và `island` (đảo dẫn hướng có bó viền vát tròn, cụm tán lá nhỏ cao thấp theo `median_b` và `collision_main`, trần 500 tam giác). Ghép bốn ô `junction_*` thành mặt 8 × 8 m; ghép mười sáu ô thành mặt 16 × 16 m; nút chữ T dùng cùng các ô mặt nhựa cho phần giao nhau, đóng nhánh thiếu bằng `kerb_corner_*` hoặc `island_a` và nối các nhánh còn lại bằng `lane_*`. Xoay `crossing_a` theo cạnh đường rồi nối một ô cho mỗi làn để các thanh sơn tiếp tục đúng nhịp; `mark_c` đặt trước vạch qua đường làm vạch dừng. Cảnh `"Ngã tư đại lộ"` trong lab minh hoạ đại lộ 16 m có dải phân cách cắt đường hai làn 8 m, bốn góc bo, bốn vùng qua đường, vỉa hè `verge_a` liên tục dọc hai bên của cả bốn nhánh, đèn xe, đèn đi bộ và đèn đường đặt trên vùng phẳng của từng góc. `junction_*` đi chung đường nhận độ nhám ướt qua `isRoadSurfacePart`; vạch sơn, vỉa hè và đảo dẫn hướng giữ độ nhám vật liệu riêng.
+
 ### Bộ sông và cầu
 
 Bộ ô đồ `river-parts.glb` (sinh từ `pipeline/make_river_kit.py` và `hero_river.py`, tệp nguồn `source/parts-river.blend`) bổ sung hạ tầng sông nước, bờ kè, bến thuyền và cầu dây văng hiện đại cho REQ-042 (Issue #254) và thuộc mục Phố trong thư viện 3D. Để đảm bảo tính độc nhất của tên ô đồ trong toàn bộ dự án (ô `bridge` đã thuộc bộ `skyline-parts.glb`), bảy ô đồ của bộ mang tên kỹ thuật riêng biệt:
 
-- `water` (mặt nước: tấm phẳng module 16 m, đặt trên hàng `floor` tối màu của vật liệu `surface`, trần 400 tam giác).
+- `water` (mặt nước: tấm phẳng module 16 m, đặt trên các hàng `body` và `floor` của vật liệu `surface`, được `runtime/water-look.mjs` chuyển sang bề mặt phản chiếu lúc chạy, trần 400 tam giác).
 - `quay` (bờ kè sông: module 4 m gồm tường kè đá vát xiên, vỉa hè đi dạo, lan can an toàn và cặp đèn bollard inox gắn bu lông phát sáng hàng `accent`, trần 1.800 tam giác).
 - `quaystep` (bậc bến sông: module 4 m hạ độ cao từ bờ kè xuống mặt nước với khối bậc thang đúc liền, mũi bậc chống trượt kim loại, tường cánh hai bên tích hợp đèn rãnh hắt sáng hàng `strip` và lan can dốc, trần 1.800 tam giác).
 - `pier` (bến thuyền: sàn pontoon nổi với hệ đệm cao su D-fender giảm chấn, cọc bích buộc tàu đôi, hai trụ dẫn hướng hoa tiêu có đèn báo hiệu đỉnh hàng `accent` và trạm phao cứu sinh, trần 2.000 tam giác).
-- `deck` (nhịp cầu dây văng: dầm hộp khí động học module 16 m gồm 4 m làn xe cơ giới khớp cao độ và bề rộng `road_a`, vỉa hè người đi bộ hai bên rộng 1,25 m khớp cao độ `sidewalk_a`, lan can hai bên có dải LED gầm hàng `strip`, gờ phân cách bê tông và các vấu neo cáp chịu lực, trần 2.800 tam giác).
-- `pylon` (trụ tháp cầu: một thân tháp đơn liền khối vuốt thon nghiêng 13 độ ngả về phía sau nhịp chính, cao 28 m với tiết diện bát giác vát mép, bệ móng trụ đặc đặt dưới lòng sông, đỉnh tháp có đài tựa yên cáp và cột thu lôi đèn báo hiệu hàng không hàng `strip`, hệ cáp văng rẻ quạt gồm 4 dây văng tới các đế neo trên gờ dầm cầu và 4 dây neo giữ về khối neo móng sau bờ sông, trần 4.500 tam giác).
-- `ramp` (đoạn dẫn lên cầu: dầm dốc 16 m độ dốc 7,5% chuyển tiếp liên tục không bậc từ cao độ mặt đường Z = 0 lên cao độ dầm cầu Z = 1,20 m cho làn xe và từ Z = 0,15 m lên Z = 1,35 m cho vỉa hè hai bên, lan can nối tiếp liền mạch ở cao độ Z = 1,20 m đến Z = 2,40 m, trần 2.800 tam giác).
+- `deck` (nhịp Cầu Cánh Buồm: dầm hộp khí động học module 16 m tách quanh khe giữa rộng 1,2 m; mỗi bên giữ nguyên một làn xe rộng 4 m và vỉa hè ngoài rộng 2 m, lan can có dải LED hàng `strip`; tám bệ neo cáp nằm trên sống dầm giữa tại X = ±1,5 m, ±3,5 m, ±5,5 m, ±7,5 m, trần 2.800 tam giác).
+- `pylon` (trụ tháp Cầu Cánh Buồm: một thân tháp vát cạnh cao 28 m đứng trên móng giữa sông, xuyên qua khe giữa của mặt cầu và nghiêng 12° về nhịp sau để tạo dáng cánh buồm; bốn dây văng hàng `strip` nằm trong mặt phẳng giữa, toả đều đến neo X = 1,5 m, 3,5 m, 5,5 m, 7,5 m của nhịp chính và được cân bằng bằng cụm bốn neo nhịp sau quanh X = -7,5 m, trần 4.500 tam giác).
+- `ramp` (đoạn dẫn lên cầu: dầm dốc 16 m độ dốc 7,5% chuyển tiếp liên tục không bậc từ cao độ mặt đường Z = 0 lên cao độ dầm cầu Z = 1,20 m cho làn xe và từ Z = 0,15 m lên Z = 1,35 m cho vỉa hè; mặt cắt giữ làn xe 4 m và vỉa hè 2 m mỗi bên, mở dần khe giữa từ 0 lên 1,2 m để nối khít cả road kit lẫn `deck_a`, trần 2.800 tam giác).
 
-Mọi món đặt gốc toạ độ tại chân đế (Z = 0) và các món cản trở di chuyển đều mang hộp va chạm `collision_main`.
+Mọi món đặt gốc toạ độ tại chân đế (Z = 0). Hộp va chạm chỉ ôm vật thực sự chặn đường: lan can ngoài dùng các hộp `collision_left*` và `collision_right*`, sống dầm giữa và móng trụ dùng `collision_main`, còn mặt làn xe, vỉa hè, dốc và bậc thang không bị hộp va chạm phủ lên. Cảnh `Sông và cầu` ghép hai ramp, deck và pylon cùng trục; đầu thấp của mỗi ramp tiếp tục đúng bề rộng và cao độ của `lane_*` cùng `verge_a` ở hai bờ, kèm `player` để kiểm tỷ lệ.
 
 **Mức phát sáng và chiếu sáng**: Các nguồn sáng tuân thủ nghiêm ngặt chuẩn `runtime/lighting.mjs` và [ADR-0019](../../decisions/ADR-0019-registered-parts-and-one-render-standard.md):
 
 - Cáp dây văng và dải LED gầm lan can sử dụng hàng `strip` tuân theo thang `neon` (mặc định 2,2; cho phép 1,8 – 2,8), đủ rực rỡ tạo vệt sáng phản chiếu trong sương đêm mà không làm mờ chi tiết kim loại.
 - Đèn bollard bờ kè và đèn hoa tiêu/phao bến thuyền sử dụng hàng `accent` tuân theo thang `streetLamp` (mặc định 3,0; cho phép 2,5 – 3,5).
 
-**Đề xuất thông số phản chiếu mặt nước (Water Reflection Proposal)**:
-Theo tiêu chuẩn mỹ thuật một chuẩn render và năm vật liệu chung ([ADR-0019](../../decisions/ADR-0019-registered-parts-and-one-render-standard.md)), tấm mặt nước `water_a` hiện dùng vật liệu `surface` với hàng `floor` tối màu nhất trong palette hiện có (không bổ sung hàng màu hay vật liệu riêng lúc xuất). Để nâng cao chất lượng thị giác cho mặt nước trong tương lai khi mở rộng shader thành phố, đề xuất bộ thông số phản chiếu mặt nước như sau:
+**Phản chiếu mặt nước**: `runtime/water-look.mjs` chỉ nhận part `water_a`, nhân màu bề mặt với sắc `#8fb6d6`, đặt `roughness = 0,06`, `metalness = 0` và `envMapIntensity = 1,35`. Vì preset ngoài trời cung cấp PMREM từ bầu trời đêm, nước phản chiếu môi trường và ánh sáng cầu mà không cần thêm vật liệu hay hàng palette. Trang lab và danh mục cùng áp look này và giải phóng vật liệu clone khi dựng lại. Các giá trị đã chốt nằm trong [chuẩn ánh sáng dùng chung](./lighting.md).
 
-1. Độ nhám bề mặt (`roughness`): 0,05 – 0,08 (bề mặt nước phẳng lặng ban đêm).
-2. Hệ số phản xạ gương (`metalness`): 0,1, kết hợp phản xạ Fresnel F0 = 0,02 (chiết suất nước n = 1,333).
-3. Bản đồ sóng động (`normal map`): Bản đồ pháp tuyến gợn sóng lăn tăn hai lớp (flow-map với chu kỳ sóng 4,2 s và biên độ 0,02 m) trượt ngược chiều nhẹ để mô phỏng dòng chảy sông Sài Gòn.
-4. Nguồn phản chiếu: Tận dụng bản đồ môi trường PMREM của bầu trời đêm kết hợp Screen-Space Reflections (SSR) hoặc Planar Reflection từ camera gương phụ để phản chiếu quầng sáng neon của cầu dây văng và bờ kè lên mặt sông.
+**Tên gọi cầu**: Tên hiển thị đã chốt là **Cầu Cánh Buồm**; mã dùng khi cần định danh riêng là `sail_bridge`. Các slot kỹ thuật `deck`, `pylon` và `ramp` được giữ nguyên để không phá hợp đồng thư viện.
 
-**Tên gọi cầu**: Hiện tại mô hình sử dụng định danh kỹ thuật `deck` cho nhịp cầu và tên hiển thị tiếng Việt trung tính "Cầu dây văng" trong `library/shared/text.json`. Tên thương hiệu riêng của Netverse đang chờ mentor phê duyệt.
-
-Bộ ghép "Sông và cầu" trong `library/lab.html` tái hiện khúc sông dài 48 m (3 tấm `water_a` 16 m) với bờ kè hai bên (gồm cả bậc bến và bến thuyền) cùng cầu dây văng vắt ngang (đoạn dẫn nam, nhịp cầu, trụ tháp, đoạn dẫn bắc) và nhân vật `player` để đối chiếu tỷ lệ.
+Bộ ghép "Sông và cầu" trong `library/lab.html` tái hiện khúc sông dài 48 m với bờ kè hai bên, bậc bến, bến thuyền và Cầu Cánh Buồm. Hai đầu thấp của `ramp_a` nối trực tiếp với hai ô `lane_*` rộng 4 m và `verge_a` hai bên ở cao độ 0/0,15 m; hai đầu cao nối `deck_a` ở cao độ 1,20/1,35 m. Cảnh có `player` để đối chiếu tỷ lệ, còn `tools/coplanar.mjs` và `tools/river-kit.test.mjs` kiểm các mối ghép không chồng mặt đồng phẳng.
 
 `park-parts.glb` có ô 4 m cho cỏ, lối lát và bó viền, hai cỡ cây, bụi cây, bồn hoa, ghế, đèn thấp, cổng, đài phun và cầu trượt. Bảng màu chung dùng `grass` cho cỏ, `foliage` cho lá, `warm_lamp` cho đèn thấp và `cool_water` cho điểm sáng quanh đài phun. Các hàng thêm nằm xen giữa tâm UV cũ, nên bộ phố và các bộ khác giữ nguyên tọa độ màu. `hero_vegetation.py` dựng tán và thân dùng chung với cây phố của #224. Mặt nước tĩnh của đài phun dùng hàng `body` như bộ sông. Mẫu 16 m trong lab dùng lại `bin_a` từ bộ phố và có nhân vật để so tỉ lệ. Cổng giữ hai hộp va chạm riêng ở trụ để chừa lối đi giữa.
 

@@ -35,6 +35,8 @@ configMapGenerator:
     literals:
       - NODE_ENV=production
       - SWAGGER_ENABLED=false
+      - BROWSER_SESSION_ENABLED=true
+      - BROWSER_ORIGIN=https://web.staging.invalid
   - name: notification-config
     namespace: netverse
     behavior: merge
@@ -48,6 +50,14 @@ configMapGenerator:
       - NODE_ENV=production
       - SWAGGER_ENABLED=false
 patches:
+  - target:
+      group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: (identity-auth|identity|media|notification|payment-webhooks|web)
+    patch: |-
+      - op: replace
+        path: /spec/parentRefs/0/sectionName
+        value: websecure
   - target:
       group: gateway.networking.k8s.io
       kind: Gateway

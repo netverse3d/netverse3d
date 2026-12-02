@@ -20,6 +20,8 @@ const GUARDED_NAMES = [
   'ZALO_APP_SECRET',
   'KEY_ENCRYPTION_SECRET',
   'OTP_HASH_SECRET',
+  'BROWSER_CSRF_SECRET',
+  'BROWSER_CSRF_PREVIOUS_SECRET',
   'OTP_WEBHOOK_SECRET',
   'BOOTSTRAP_ADMIN_PASSWORD',
 ];
@@ -65,6 +67,10 @@ export const envSchema = z
     SERVICE_TOKEN_TTL_SECONDS: z.coerce.number().int().min(30).max(900).default(300),
     REFRESH_TOKEN_TTL_DAYS: positiveInt(30),
     REFRESH_REUSE_GRACE_SECONDS: positiveInt(10),
+    BROWSER_SESSION_ENABLED: booleanFlag.default(false),
+    BROWSER_ORIGIN: z.url().optional(),
+    BROWSER_CSRF_SECRET: z.string().min(32).optional(),
+    BROWSER_CSRF_PREVIOUS_SECRET: z.string().min(32).optional(),
     KEY_ENCRYPTION_SECRET: z
       .string()
       .regex(/^[0-9a-fA-F]{64}$/, 'must be 64 hexadecimal characters'),
@@ -116,6 +122,16 @@ export const envSchema = z
   .superRefine((env, context) => {
     const missing = (path: string, message: string) =>
       context.addIssue({ code: 'custom', path: [path], message });
+    if (env.BROWSER_SESSION_ENABLED) {
+      if (!env.BROWSER_ORIGIN) missing('BROWSER_ORIGIN', 'required for browser sessions');
+      else {
+        const origin = new URL(env.BROWSER_ORIGIN);
+        if (origin.origin !== env.BROWSER_ORIGIN || origin.protocol !== 'https:') {
+          missing('BROWSER_ORIGIN', 'must be an HTTPS origin without a path');
+        }
+      }
+      if (!env.BROWSER_CSRF_SECRET) missing('BROWSER_CSRF_SECRET', 'required for browser sessions');
+    }
     if (env.NODE_ENV === 'production') {
       if (env.KAFKA_BROKERS.length === 0) {
         context.addIssue({

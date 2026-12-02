@@ -71,7 +71,7 @@ export const STREET_CELL = 4;
 export const STOREY_HEIGHT = 3.8;
 export const LOT_CELLS = 2;
 export const SIDEWALK_TOP = 0.15;
-const ROAD_SURFACE_PATTERN = /^(road|lane)_[abc](?:_\d+(?:_\d+)?)?$/;
+const ROAD_SURFACE_PATTERN = /^(road|lane|junction)_[abc](?:_\d+(?:_\d+)?)?$/;
 
 export function isRoadSurfacePart(name) {
   return ROAD_SURFACE_PATTERN.test(name ?? '');

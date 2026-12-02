@@ -39,6 +39,16 @@ spec:
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
 metadata:
+  name: strip-cookies
+  namespace: netverse
+spec:
+  headers:
+    customRequestHeaders:
+      Cookie: ''
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
   name: web-headers
   namespace: netverse
 spec:

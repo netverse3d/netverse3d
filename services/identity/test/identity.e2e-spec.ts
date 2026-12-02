@@ -1,8 +1,11 @@
-import { randomUUID } from 'node:crypto';
+import { createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { decodeJwt, decodeProtectedHeader } from 'jose';
 import request from 'supertest';
 import { PrismaService } from '../src/infrastructure/prisma/prisma.service';
 import { IdentityCleanupJob } from '../src/modules/identity/jobs/identity-cleanup.job';
+import { PasswordService } from '../src/modules/identity/services/password.service';
+import { SessionRepository } from '../src/modules/identity/repositories/session.repository';
+import { TokenService } from '../src/modules/identity/services/token.service';
 import {
   APPLE_CLIENT,
   APPLE_ISSUER,
@@ -190,6 +193,23 @@ describe('identity', () => {
       await http().post('/v1/auth/verify-email').send({ email: address, code }).expect(400);
     });
 
+    it('mã đúng nhưng đã hết hạn không xác minh tài khoản', async () => {
+      const address = email();
+      await register(address);
+      const code = codeFor(address);
+      const { id } = await principalOf(address);
+      await prisma.otpCode.updateMany({
+        where: { principalId: id },
+        data: { expiresAt: new Date(Date.now() - 1000) },
+      });
+      const response = await http()
+        .post('/v1/auth/verify-email')
+        .send({ email: address, code })
+        .expect(400);
+      expect(response.body.code).toBe('IDENTITY.INVALID_OTP');
+      expect((await principalOf(address)).emailVerifiedAt).toBeNull();
+    });
+
     it('gửi đồng thời cùng một mã chỉ một request thành công', async () => {
       const address = email();
       await register(address);
@@ -214,6 +234,232 @@ describe('identity', () => {
   });
 
   describe('đăng nhập', () => {
+    it('hai login đồng thời của cùng browser chỉ còn một phiên có hiệu lực', async () => {
+      const first = await registerVerified();
+      const second = await registerVerified();
+      const browserId = randomBytes(32).toString('base64url');
+      const headers = {
+        origin: 'https://game.example.test',
+        'x-netverse-request': '1',
+        'x-netverse-browser': browserId,
+      };
+      const results = await Promise.all(
+        [first, second].map((email) =>
+          http().post('/v1/auth/browser/login').set(headers).send({ email, password: PASSWORD }),
+        ),
+      );
+      expect(results.every((result) => [200, 401].includes(result.status))).toBe(true);
+      const successful = results.filter((result) => result.status === 200);
+      expect(successful.length).toBeGreaterThan(0);
+      const statuses = await Promise.all(
+        successful.map((result) =>
+          http().get('/v1/me').set('Authorization', `Bearer ${result.body.result.accessToken}`),
+        ),
+      );
+      expect(statuses.filter((result) => result.status === 200)).toHaveLength(1);
+    });
+    it('đổi tài khoản thu hồi phiên cookie cũ sau khi đăng nhập thành công', async () => {
+      const firstAddress = await registerVerified();
+      const secondAddress = await registerVerified();
+      const headers = {
+        origin: 'https://game.example.test',
+        'x-netverse-request': '1',
+        'x-netverse-browser': randomBytes(32).toString('base64url'),
+      };
+      await http()
+        .post('/v1/auth/browser/login')
+        .set(headers)
+        .type('form')
+        .send({ email: firstAddress, password: PASSWORD })
+        .expect(403);
+      const first = await http()
+        .post('/v1/auth/browser/login')
+        .set(headers)
+        .send({ email: firstAddress, password: PASSWORD })
+        .expect(200);
+      await http()
+        .post('/v1/auth/browser/login')
+        .set({ origin: headers.origin, 'x-netverse-request': '1' })
+        .send({ email: firstAddress, password: PASSWORD })
+        .expect(403);
+      const cookie =
+        ((first.headers['set-cookie'] as unknown as string[])[0] ?? '').split(';')[0] ?? '';
+      await http()
+        .post('/v1/auth/browser/login')
+        .set(headers)
+        .set('Cookie', cookie)
+        .send({ email: secondAddress, password: 'wrong-password' })
+        .expect(401);
+      await http()
+        .get('/v1/me')
+        .set('Authorization', `Bearer ${first.body.result.accessToken}`)
+        .expect(200);
+      const second = await http()
+        .post('/v1/auth/browser/login')
+        .set(headers)
+        .set('Cookie', cookie)
+        .send({ email: secondAddress, password: PASSWORD })
+        .expect(200);
+      await http()
+        .get('/v1/me')
+        .set('Authorization', `Bearer ${first.body.result.accessToken}`)
+        .expect(401);
+      await http()
+        .get('/v1/me')
+        .set('Authorization', `Bearer ${second.body.result.accessToken}`)
+        .expect(200);
+      const [secondId, secondExpiry] = (second.body.result.revocationProof as string).split('.');
+      const oldPayload = `${secondId}.${secondExpiry}`;
+      const oldSignature = createHmac('sha256', 'f'.repeat(32))
+        .update(`revoke:${oldPayload}`)
+        .digest('base64url');
+      await http()
+        .post('/v1/auth/browser/revoke')
+        .set(headers)
+        .send({ proof: `${oldPayload}.${oldSignature}` })
+        .expect(200);
+      await http()
+        .get('/v1/me')
+        .set('Authorization', `Bearer ${second.body.result.accessToken}`)
+        .expect(401);
+    });
+    it('bằng chứng chỉ thu hồi đúng phiên và thử lại không cần cookie', async () => {
+      const address = await registerVerified();
+      const headers = {
+        origin: 'https://game.example.test',
+        'x-netverse-request': '1',
+        'x-netverse-browser': randomBytes(32).toString('base64url'),
+      };
+      const login = await http()
+        .post('/v1/auth/browser/login')
+        .set(headers)
+        .send({ email: address, password: PASSWORD })
+        .expect(200);
+      const proof = login.body.result.revocationProof as string;
+      expect(proof).toEqual(expect.any(String));
+      const expiredPayload = `${login.body.result.sessionId}.${Math.floor(Date.now() / 1000) - 1}`;
+      const expiredSignature = createHmac('sha256', 'e'.repeat(32))
+        .update(`revoke:${expiredPayload}`)
+        .digest('base64url');
+      const expiredProof = `${expiredPayload}.${expiredSignature}`;
+      await http()
+        .post('/v1/auth/browser/revoke')
+        .set(headers)
+        .send({ proof: expiredProof })
+        .expect(403);
+      const secondAddress = await registerVerified();
+      const second = await http()
+        .post('/v1/auth/browser/login')
+        .set({ ...headers, 'x-netverse-browser': randomBytes(32).toString('base64url') })
+        .send({ email: secondAddress, password: PASSWORD })
+        .expect(200);
+      const parts = proof.split('.');
+      parts[0] = second.body.result.sessionId as string;
+      await http()
+        .post('/v1/auth/browser/revoke')
+        .set(headers)
+        .send({ proof: parts.join('.') })
+        .expect(403);
+      await http()
+        .post('/v1/auth/browser/revoke')
+        .set(headers)
+        .send({ proof: `${proof}x` })
+        .expect(403);
+      await http()
+        .post('/v1/auth/browser/revoke')
+        .set({ ...headers, origin: 'https://evil.example.test' })
+        .send({ proof })
+        .expect(403);
+      await http().get('/v1/me').set('Authorization', `Bearer ${proof}`).expect(401);
+      await http().post('/v1/auth/browser/revoke').set(headers).send({ proof }).expect(200);
+      await http().post('/v1/auth/browser/revoke').set(headers).send({ proof }).expect(200);
+      await http()
+        .post('/v1/auth/browser/revoke')
+        .set(headers)
+        .send({ proof: expiredProof })
+        .expect(200);
+      await http()
+        .get('/v1/me')
+        .set('Authorization', `Bearer ${second.body.result.accessToken}`)
+        .expect(200);
+      await http()
+        .get('/v1/me')
+        .set('Authorization', `Bearer ${login.body.result.accessToken}`)
+        .expect(401);
+    });
+    it('phiên browser dùng cookie HttpOnly và từ chối CSRF', async () => {
+      const address = await registerVerified();
+      const browserHeaders = {
+        origin: 'https://game.example.test',
+        'x-netverse-request': '1',
+        'x-netverse-browser': randomBytes(32).toString('base64url'),
+      };
+      await http()
+        .post('/v1/auth/browser/login')
+        .set({ ...browserHeaders, origin: 'https://evil.example.test' })
+        .send({ email: address, password: PASSWORD })
+        .expect(403);
+      const loggedIn = await http()
+        .post('/v1/auth/browser/login')
+        .set(browserHeaders)
+        .send({ email: address, password: PASSWORD })
+        .expect(200);
+      expect(loggedIn.body.result.refreshToken).toBeUndefined();
+      const setCookie = (loggedIn.headers['set-cookie'] as string[] | undefined)?.[0] ?? '';
+      expect(setCookie).toMatch(/__Host-nv-refresh=/);
+      expect(setCookie).toMatch(/HttpOnly/i);
+      expect(setCookie).toMatch(/Secure/i);
+      expect(setCookie).toMatch(/SameSite=Strict/i);
+      expect(setCookie).toMatch(/Path=\//i);
+      const cookie = setCookie.split(';')[0] ?? '';
+      const boot = await http()
+        .post('/v1/auth/browser/csrf')
+        .set(browserHeaders)
+        .set('Cookie', cookie)
+        .expect(200);
+      const csrf = boot.body.result.csrfToken as string;
+      await http()
+        .post('/v1/auth/browser/refresh')
+        .set(browserHeaders)
+        .set('Cookie', cookie)
+        .set('x-csrf-token', 'bad')
+        .expect(403);
+      const rotated = await http()
+        .post('/v1/auth/browser/refresh')
+        .set(browserHeaders)
+        .set('Cookie', cookie)
+        .set('x-csrf-token', csrf)
+        .expect(200);
+      expect(rotated.body.result.refreshToken).toBeUndefined();
+      const nextCookie =
+        ((rotated.headers['set-cookie'] as string[] | undefined)?.[0] ?? '').split(';')[0] ?? '';
+      expect(nextCookie).not.toBe(cookie);
+      const concurrentBootstrap = await http()
+        .post('/v1/auth/browser/csrf')
+        .set(browserHeaders)
+        .set('Cookie', cookie)
+        .expect(200);
+      expect(concurrentBootstrap.body.result.rotationPending).toBe(true);
+      await http()
+        .post('/v1/auth/browser/refresh')
+        .set(browserHeaders)
+        .set('Cookie', cookie)
+        .set('x-csrf-token', concurrentBootstrap.body.result.csrfToken as string)
+        .expect(401);
+      await http()
+        .post('/v1/auth/browser/logout')
+        .set(browserHeaders)
+        .set('Cookie', nextCookie)
+        .set('x-csrf-token', csrf)
+        .expect(200);
+      await http()
+        .post('/v1/auth/browser/refresh')
+        .set(browserHeaders)
+        .set('Cookie', nextCookie)
+        .set('x-csrf-token', csrf)
+        .expect(401);
+    });
+
     it('sai mật khẩu và không có tài khoản trả cùng một lỗi', async () => {
       const address = await registerVerified();
       const wrong = await http()
@@ -239,6 +485,60 @@ describe('identity', () => {
       }
       await http().post('/v1/auth/login').send({ email: address, password: PASSWORD }).expect(401);
       expect((await principalOf(address)).lockedUntil).not.toBeNull();
+    });
+
+    it('khoá tạm sau các lần nhập sai đồng thời', async () => {
+      const address = await registerVerified();
+      const results = await Promise.all(
+        Array.from({ length: 3 }, () =>
+          http().post('/v1/auth/login').send({ email: address, password: 'wrong-password' }),
+        ),
+      );
+      expect(results.map((result) => result.status)).toEqual([401, 401, 401]);
+      expect((await principalOf(address)).lockedUntil).not.toBeNull();
+      await http().post('/v1/auth/login').send({ email: address, password: PASSWORD }).expect(401);
+    });
+
+    it('không cấp phiên khi tài khoản bị khoá trong lúc kiểm mật khẩu', async () => {
+      const address = await registerVerified();
+      const passwords = subject.app.get(PasswordService);
+      const compare = passwords.matches.bind(passwords);
+      let release!: () => void;
+      let signal!: () => void;
+      const waiting = new Promise<void>((resolve) => {
+        signal = resolve;
+      });
+      const gate = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      const spy = jest.spyOn(passwords, 'matches').mockImplementation(async (password, hash) => {
+        const valid = await compare(password, hash);
+        if (password === PASSWORD) {
+          signal();
+          await gate;
+        }
+        return valid;
+      });
+      try {
+        const loginAttempt = http()
+          .post('/v1/auth/login')
+          .send({ email: address, password: PASSWORD })
+          .then((result) => result);
+        await waiting;
+        await Promise.all(
+          Array.from({ length: 3 }, () =>
+            http().post('/v1/auth/login').send({ email: address, password: 'wrong-password' }),
+          ),
+        );
+        release();
+        expect((await loginAttempt).status).toBe(401);
+        expect(
+          await prisma.session.count({ where: { principalId: (await principalOf(address)).id } }),
+        ).toBe(0);
+      } finally {
+        release();
+        spy.mockRestore();
+      }
     });
 
     it('đăng nhập đúng xoá bộ đếm sai', async () => {
@@ -375,6 +675,44 @@ describe('identity', () => {
       await refresh('x'.repeat(43)).expect(401);
     });
 
+    it('không làm mới phiên đã bị thu hồi sau khi đọc token', async () => {
+      const address = await registerVerified();
+      const tokens = await login(address);
+      const repository = subject.app.get(SessionRepository);
+      const find = repository.findRefresh.bind(repository);
+      let release!: () => void;
+      let signal!: () => void;
+      const waiting = new Promise<void>((resolve) => {
+        signal = resolve;
+      });
+      const gate = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      let first = true;
+      const spy = jest.spyOn(repository, 'findRefresh').mockImplementation(async (hash) => {
+        const result = await find(hash);
+        if (first) {
+          first = false;
+          signal();
+          await gate;
+        }
+        return result;
+      });
+      try {
+        const attempt = refresh(tokens.refreshToken).then((result) => result);
+        await waiting;
+        await http()
+          .post('/v1/auth/logout')
+          .send({ refreshToken: tokens.refreshToken })
+          .expect(200);
+        release();
+        expect((await attempt).status).toBe(401);
+      } finally {
+        release();
+        spy.mockRestore();
+      }
+    });
+
     it('đăng xuất làm access token và refresh token hết hiệu lực ngay', async () => {
       const tokens = await login(await registerVerified());
       await http().post('/v1/auth/logout').send({ refreshToken: tokens.refreshToken }).expect(200);
@@ -453,6 +791,24 @@ describe('identity', () => {
       });
       await subject.app.get(IdentityCleanupJob, { strict: false }).runOnce();
       expect(await prisma.session.findUnique({ where: { id: sid } })).toBeNull();
+    });
+
+    it('dọn liên kết browser đã hết hạn và giữ liên kết còn hiệu lực', async () => {
+      const expired = randomBytes(32).toString('hex');
+      const active = randomBytes(32).toString('hex');
+      await prisma.browserSessionBinding.createMany({
+        data: [
+          { browserHash: expired, expiresAt: new Date(Date.now() - 1000) },
+          { browserHash: active, expiresAt: new Date(Date.now() + 60000) },
+        ],
+      });
+      await subject.app.get(IdentityCleanupJob, { strict: false }).runOnce();
+      expect(
+        await prisma.browserSessionBinding.findUnique({ where: { browserHash: expired } }),
+      ).toBeNull();
+      expect(
+        await prisma.browserSessionBinding.findUnique({ where: { browserHash: active } }),
+      ).not.toBeNull();
     });
   });
 
@@ -555,6 +911,45 @@ describe('identity', () => {
         tenant_id: tenant,
         roles: ['editor'],
       });
+    });
+
+    it('không chuyển tenant khi phiên nguồn bị thu hồi trong lúc xử lý', async () => {
+      const address = await registerVerified();
+      const tenant = await createTenant();
+      await addMember(tenant, address);
+      const tokens = await login(address);
+      const service = subject.app.get(TokenService);
+      const start = service.startSession.bind(service);
+      let release!: () => void;
+      let signal!: () => void;
+      const waiting = new Promise<void>((resolve) => {
+        signal = resolve;
+      });
+      const gate = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      const spy = jest.spyOn(service, 'startSession').mockImplementation(async (...args) => {
+        signal();
+        await gate;
+        return start(...args);
+      });
+      try {
+        const attempt = http()
+          .post('/v1/auth/switch-tenant')
+          .set(bearer(tokens.accessToken))
+          .send({ tenantId: tenant })
+          .then((result) => result);
+        await waiting;
+        await http()
+          .post('/v1/auth/logout')
+          .send({ refreshToken: tokens.refreshToken })
+          .expect(200);
+        release();
+        expect((await attempt).status).toBe(401);
+      } finally {
+        release();
+        spy.mockRestore();
+      }
     });
 
     it('bị gỡ khỏi tenant thì phiên trong tenant đó chấm dứt', async () => {
@@ -731,6 +1126,43 @@ describe('identity', () => {
         emailVerified: true,
         hasPassword: false,
       });
+    });
+
+    it('không cấp phiên mạng xã hội sau khi tài khoản bị đình chỉ', async () => {
+      const value = profile();
+      const credential = await googleToken(value);
+      const first = await social('GOOGLE', credential).expect(200);
+      const principalId = decodeJwt(first.body.result.accessToken).sub as string;
+      const administrator = await adminToken();
+      const service = subject.app.get(TokenService);
+      const start = service.startSession.bind(service);
+      let release!: () => void;
+      let signal!: () => void;
+      const waiting = new Promise<void>((resolve) => {
+        signal = resolve;
+      });
+      const gate = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      const spy = jest.spyOn(service, 'startSession').mockImplementation(async (...args) => {
+        signal();
+        await gate;
+        return start(...args);
+      });
+      try {
+        const attempt = social('GOOGLE', credential).then((result) => result);
+        await waiting;
+        await http()
+          .post(`/v1/admin/principals/${principalId}/suspend`)
+          .set(bearer(administrator))
+          .expect(204);
+        release();
+        expect((await attempt).status).toBe(401);
+        expect(await prisma.session.count({ where: { principalId, revokedAt: null } })).toBe(0);
+      } finally {
+        release();
+        spy.mockRestore();
+      }
     });
 
     it('đăng nhập lần hai vào đúng tài khoản cũ', async () => {

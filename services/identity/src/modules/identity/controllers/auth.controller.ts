@@ -158,6 +158,7 @@ export class AuthController {
     return this.tokens.startSession(
       await this.credentials.requirePrincipal(actor.subject),
       dto.tenantId,
+      { sourceSessionId: actor.sessionId, sourceVersion: actor.tokenVersion },
     );
   }
 }

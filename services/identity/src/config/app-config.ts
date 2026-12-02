@@ -34,6 +34,12 @@ export class AppConfig extends KitConfig {
     keyRetireGraceHours: number;
   };
   readonly password: { bcryptCost: number; maxFailures: number; lockMinutes: number };
+  readonly browser: {
+    enabled: boolean;
+    origin?: string;
+    csrfSecret?: string;
+    previousCsrfSecret?: string;
+  };
   readonly otp: {
     ttlMinutes: number;
     maxAttempts: number;
@@ -106,6 +112,12 @@ export class AppConfig extends KitConfig {
       bcryptCost: env.PASSWORD_BCRYPT_COST,
       maxFailures: env.LOGIN_MAX_FAILURES,
       lockMinutes: env.LOGIN_LOCK_MINUTES,
+    };
+    this.browser = {
+      enabled: env.BROWSER_SESSION_ENABLED,
+      origin: env.BROWSER_ORIGIN,
+      csrfSecret: env.BROWSER_CSRF_SECRET,
+      previousCsrfSecret: env.BROWSER_CSRF_PREVIOUS_SECRET,
     };
     this.otp = {
       ttlMinutes: env.OTP_TTL_MINUTES,

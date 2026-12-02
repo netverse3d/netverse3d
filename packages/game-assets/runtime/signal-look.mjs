@@ -89,44 +89,33 @@ export function streetLampStyle(name) {
     : null;
 }
 
-function countdownDisplay(THREE, object, createCanvas) {
+function countdownDisplay(THREE, face, createCanvas) {
   const canvas = createCanvas();
   canvas.width = COUNTDOWN_CANVAS.width;
   canvas.height = COUNTDOWN_CANVAS.height;
   const context = canvas.getContext('2d');
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
-  object.geometry.computeBoundingBox();
-  const bounds = object.geometry.boundingBox;
-  const size = bounds.getSize(new THREE.Vector3());
-  const centre = bounds.getCenter(new THREE.Vector3());
-  const plane = new THREE.Mesh(
-    new THREE.PlaneGeometry(size.x * 0.92, size.y * 0.92),
-    new THREE.MeshBasicMaterial({
-      map: texture,
-      transparent: true,
-      depthWrite: false,
-      toneMapped: false,
-    }),
-  );
-  plane.name = `${COUNTDOWN}_digits`;
-  plane.position.set(centre.x, centre.y, bounds.max.z + 0.002);
-  plane.visible = false;
-  plane.userData.digits = '';
-  object.add(plane);
+  const material = face.material;
+  material.map = texture;
+  material.transparent = true;
+  material.depthWrite = false;
+  material.toneMapped = false;
+  material.needsUpdate = true;
+  face.visible = false;
+  face.userData.digits = '';
   return {
     show(style) {
-      plane.visible = style.digits !== '';
-      plane.material.color.set(style.color).multiplyScalar(style.intensity);
-      if (style.digits === plane.userData.digits) return;
-      plane.userData.digits = style.digits;
+      face.visible = style.digits !== '';
+      material.color.set(style.color).multiplyScalar(style.intensity);
+      if (style.digits === face.userData.digits) return;
+      face.userData.digits = style.digits;
       paintCountdown(context, style.digits, canvas.width, canvas.height);
       texture.needsUpdate = true;
     },
     dispose() {
-      plane.removeFromParent();
-      plane.geometry.dispose();
-      plane.material.dispose();
+      material.map = null;
+      material.needsUpdate = true;
       texture.dispose();
     },
   };
@@ -153,7 +142,9 @@ export function createSignalLook(
     object.material = material;
     if (object.userData.ownedMaterial) previous.dispose();
     const display =
-      object.name === COUNTDOWN ? countdownDisplay(THREE, object, createCanvas) : null;
+      object.name === COUNTDOWN
+        ? countdownDisplay(THREE, root.getObjectByName(`${COUNTDOWN}_face`), createCanvas)
+        : null;
     bulbs.push({ object, material, display });
   }
   return {

@@ -1,9 +1,11 @@
 'use client';
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useSelector } from 'react-redux';
 import { identityApi } from '../src/net/identity-api.ts';
 import { createIdentitySession } from '../src/net/identity-session.ts';
 import { createInboxClient } from '../src/net/notification-inbox.ts';
+import type { RootState } from '../src/state/store.ts';
 import AccountPanel from '../src/ui/account-panel.tsx';
 import InboxPanel from '../src/ui/inbox-panel.tsx';
 import { vi } from '../src/ui/text/vi.ts';
@@ -16,6 +18,10 @@ export default function AccountEntry() {
     session.serverSnapshot,
   );
   const subject = profile?.id;
+  const desktopActive = useSelector((state: RootState) => {
+    const { scene, session, seating } = state.shop;
+    return Boolean(scene.seatReady && session && seating.seated === session.seatId);
+  });
   const inbox = useMemo(
     () =>
       subject ? createInboxClient((operation) => session.authorized(subject, operation)) : null,
@@ -32,6 +38,7 @@ export default function AccountEntry() {
 
   return (
     <AccountPanel
+      desktopActive={desktopActive}
       checking={checking}
       account={
         profile ? { label: profile.displayName || profile.email || vi.account.signedIn } : null
