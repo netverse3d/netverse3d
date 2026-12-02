@@ -57,6 +57,7 @@
     "tv": "a",
     "road": "c",
     "sidewalk": "a",
+    "kerb": "a",
     "pole": "a",
     "wires": "a",
     "lamp": "a",

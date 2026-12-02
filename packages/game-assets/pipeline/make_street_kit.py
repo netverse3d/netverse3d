@@ -6,7 +6,7 @@ import bpy
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from hero_kit import anchor, bake_isolated, finish_hero
 from hero_facade import build_roof, build_shopfront, build_storey_a, build_storey_b
-from hero_street import build_bin, build_lamp, build_planter, build_pole, build_road_a, build_road_b, build_road_c, build_board, build_sidewalk, build_wires
+from hero_street import build_bin, build_lamp, build_planter, build_pole, build_road_a, build_road_b, build_road_c, build_road_d, build_board, build_sidewalk, build_sidewalk_b, build_kerb, build_wires
 
 OUTPUT = sys.argv[sys.argv.index('--') + 1]
 COLLISIONS = {
@@ -32,7 +32,7 @@ def main():
     for material in materials:
         material.use_nodes = True
     built = {}
-    for builder in (build_road_a, build_road_b, build_road_c, build_sidewalk, build_pole, build_wires, build_lamp, build_bin, build_planter, build_board, build_shopfront, build_storey_a, build_storey_b, build_roof):
+    for builder in (build_road_a, build_road_b, build_road_c, build_road_d, build_sidewalk, build_sidewalk_b, build_kerb, build_pole, build_wires, build_lamp, build_bin, build_planter, build_board, build_shopfront, build_storey_a, build_storey_b, build_roof):
         part = builder()
         built[part.name] = finish_hero(part, collection, materials)
     for name, (location, scale) in COLLISIONS.items():

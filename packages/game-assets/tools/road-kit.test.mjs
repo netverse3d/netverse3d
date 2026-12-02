@@ -218,8 +218,10 @@ test('bốn góc vỉa hè trong ngã tư khớp đúng tiết diện với verg
 
 test('phòng lab có đủ hai bộ ghép đường hai làn 8 m và đại lộ 16 m nối hẻm kèm nhân vật', () => {
   const sets = labSets(readFileSync(join(ROOT, 'library/lab.html'), 'utf8'));
-  const entries = Object.values(sets).filter((items) =>
-    items.some(([name]) => name.startsWith('lane_')),
+  const entries = Object.values(sets).filter(
+    (items) =>
+      items.some(([name]) => name.startsWith('lane_')) &&
+      items.some(([name]) => name.startsWith('mark_')),
   );
   assert.ok(entries.length >= 2, 'expected two road lab assemblies');
 
@@ -393,8 +395,10 @@ test('bộ đường lớn xuất ra đạt kích thước, cao độ vỉa hè,
   const trafficBin = readGlbBinary(trafficBuffer);
 
   const sets = labSets(readFileSync(join(ROOT, 'library/lab.html'), 'utf8'));
-  const roadSets = Object.entries(sets).filter(([, items]) =>
-    items.some(([name]) => name.startsWith('lane_')),
+  const roadSets = Object.entries(sets).filter(
+    ([, items]) =>
+      items.some(([name]) => name.startsWith('lane_')) &&
+      items.some(([name]) => name.startsWith('mark_')),
   );
   for (const [name, items] of roadSets) {
     const placements = items

@@ -71,13 +71,13 @@ export const STREET_CELL = 4;
 export const STOREY_HEIGHT = 3.8;
 export const LOT_CELLS = 2;
 export const SIDEWALK_TOP = 0.15;
-const ROAD_SURFACE_PATTERN = /^(road|lane|junction)_[abc](?:_\d+(?:_\d+)?)?$/;
+const ROAD_SURFACE_PATTERN = /^(?:road_[abcd]|(?:lane|junction)_[abc])(?:_\d+(?:_\d+)?)?$/;
 
 export function isRoadSurfacePart(name) {
   return ROAD_SURFACE_PATTERN.test(name ?? '');
 }
 const SIDEWALK_DEPTH = 1;
-const ROAD_VARIANT = { straight: 'a', corner: 'b', tee: 'c' };
+const ROAD_VARIANT = { straight: 'a', corner: 'b', tee: 'c', cross: 'd' };
 const OUTWARD = { south: [0, 1], north: [0, -1], east: [1, 0], west: [-1, 0] };
 const ALONG = { south: [1, 0], north: [-1, 0], east: [0, -1], west: [0, 1] };
 const OPPOSITE = { south: 'north', north: 'south', east: 'west', west: 'east' };

@@ -238,3 +238,9 @@ declare module '@netverse/game-assets/runtime/actor-look.mjs' {
     options?: { createCanvas?: () => HTMLCanvasElement; toonGradient?: Texture | null },
   ): ActorLook;
 }
+
+declare module '@netverse/game-assets/runtime/model-source.mjs' {
+  type ModelConfig = { kits: { file: string }[]; character: { file: string; lodFile: string } };
+  export function kitByName(config: ModelConfig, kit: string): { file: string } | undefined;
+  export function modelUrl(name: string, options: { config: ModelConfig; base: string }): string;
+}

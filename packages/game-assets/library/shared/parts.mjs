@@ -8,6 +8,7 @@ import { paletteRows } from '../../runtime/shop-look.mjs';
 import { createStreetLampLook } from '../../runtime/signal-look.mjs';
 import { kitFacadeTexture } from '../../runtime/facade-look.mjs';
 import { kitLightmap, previewKitFiles, shopMaterials } from '../../runtime/three-shop.mjs';
+import { createWaterLook } from '../../runtime/water-look.mjs';
 import { catalogSection, pageHref, sectionKits } from './catalog.mjs';
 import {
   budgetUse,
@@ -197,10 +198,13 @@ async function main() {
 
   let materialSets = {};
   let lampLooks = [];
+  let waterLooks = [];
   const vacantNotice = kits['alley-parts.glb'] ? vacancyNoticeMaterial(THREE) : null;
   function paint() {
     for (const look of lampLooks) look.dispose();
+    for (const look of waterLooks) look.dispose();
     lampLooks = [];
+    waterLooks = [];
     for (const set of Object.values(materialSets)) {
       for (const material of Object.values(set)) {
         material.map?.dispose();
@@ -234,6 +238,7 @@ async function main() {
           row === 'decal' && card.slot === 'notice' ? vacantNotice : (set[row] ?? set.surface);
       });
       lampLooks.push(createStreetLampLook(THREE, card.group));
+      waterLooks.push(createWaterLook(THREE, card.group));
       card.node.dataset.chosen = String(chosen[card.slot] === card.variant);
     }
     stale = true;

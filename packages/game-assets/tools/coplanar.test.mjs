@@ -10,6 +10,7 @@ import {
   partTriangles,
   placeTriangles,
   facadeAssemblies,
+  riverAssemblies,
   roadAssemblies,
   roomAssemblies,
 } from './coplanar.mjs';
@@ -230,4 +231,19 @@ test('bộ đường lớn sinh ra đủ cụm ghép đường thẳng và nút 
     'kerb_corner_a with verge_a',
   ]);
   assert.deepEqual(roadAssemblies(['wall_a']), []);
+});
+
+test('bộ sông sinh cụm Cầu Cánh Buồm nối hai đoạn dẫn', () => {
+  assert.deepEqual(riverAssemblies(['deck_a', 'pylon_a', 'ramp_a']), [
+    {
+      name: 'sail bridge with ramps',
+      places: [
+        ['ramp_a', [-16, 0, 0], 0],
+        ['deck_a', [0, 0, 0], 0],
+        ['pylon_a', [0, 0, 0], 0],
+        ['ramp_a', [16, 0, 0], Math.PI],
+      ],
+    },
+  ]);
+  assert.deepEqual(riverAssemblies(['deck_a', 'ramp_a']), []);
 });

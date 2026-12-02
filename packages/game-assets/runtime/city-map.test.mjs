@@ -785,28 +785,18 @@ test('ô ngã ba hẻm xoay kín về từng hướng thiếu', () => {
   }
 });
 
-test('ngã tư hẻm cần road_d đăng ký hoặc khai đang chờ', () => {
+test('ngã tư hẻm dùng road_d đã đăng ký', () => {
   const city = structuredClone(map);
   const d = city.districts[0];
   d.roads.push({ id: 'r', tier: 'alley', from: [10, 10], to: [11, 10] });
   d.junctions.push({ id: 'j', at: [11, 10], kind: 'cross', arms: [] });
-  assert.ok(
-    cityMapIssues(city, { blocks, config }).some(
-      (item) => item.code === 'unregistered' && item.path.includes('junctions'),
-    ),
-  );
-  city.pending = [{ kit: 'street-parts', slot: 'road', variant: 'd', issue: 218 }];
   assert.equal(
     cityMapIssues(city, { blocks, config }).some(
       (item) => item.code === 'unregistered' && item.path.includes('junctions'),
     ),
     false,
   );
-  assert.ok(
-    cityPlan(city, { blocks }).pendingPlacements.some(
-      (item) => item.part === 'road_d' && item.issue === 218,
-    ),
-  );
+  assert.ok(cityPlan(city, { blocks }).placements.some((item) => item.part === 'road_d'));
 });
 
 test('hai hẻm vuông góc gặp nhau dùng ô góc mở đúng hướng', () => {
@@ -927,16 +917,15 @@ test('ô nút giao thay ô đường của khối cùng vị trí', () => {
   assert.equal(tiles[0].yaw, Math.PI / 2);
 });
 
-test('ô đường đang chờ không bị lặp giữa hai khu', () => {
+test('ô đường ngã tư không bị lặp giữa hai khu', () => {
   const city = structuredClone(map);
   const district = city.districts[0];
   district.blocks = [];
   district.roads = [{ id: 'r', tier: 'alley', from: [0, 0], to: [1, 0] }];
   district.junctions = [{ id: 'j', at: [1, 0], kind: 'cross', arms: [] }];
   city.districts.push(structuredClone(district));
-  city.pending = [{ kit: 'street-parts', slot: 'road', variant: 'd', issue: 218 }];
   assert.equal(
-    cityPlan(city, { blocks }).pendingPlacements.filter((item) => item.part === 'road_d').length,
+    cityPlan(city, { blocks }).placements.filter((item) => item.part === 'road_d').length,
     1,
   );
 });

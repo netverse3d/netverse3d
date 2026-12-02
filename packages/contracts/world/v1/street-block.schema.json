@@ -91,8 +91,8 @@
           "$ref": "#/$defs/cell"
         },
         "kind": {
-          "description": "straight có rãnh hai mép, corner có rãnh hai mép kề, tee có rãnh một mép.",
-          "enum": ["straight", "corner", "tee"]
+          "description": "straight có rãnh hai mép, corner có rãnh hai mép kề, tee có rãnh một mép, cross là ngã tư hẻm không có rãnh ngang lòng đường.",
+          "enum": ["straight", "corner", "tee", "cross"]
         },
         "facing": {
           "$ref": "#/$defs/facing"

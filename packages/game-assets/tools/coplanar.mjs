@@ -443,6 +443,22 @@ export function roadAssemblies(parts) {
   return assemblies;
 }
 
+export function riverAssemblies(parts) {
+  const required = ['deck_a', 'pylon_a', 'ramp_a'];
+  if (!required.every((part) => parts.includes(part))) return [];
+  return [
+    {
+      name: 'sail bridge with ramps',
+      places: [
+        ['ramp_a', [-16, 0, 0], 0],
+        ['deck_a', [0, 0, 0], 0],
+        ['pylon_a', [0, 0, 0], 0],
+        ['ramp_a', [16, 0, 0], Math.PI],
+      ],
+    },
+  ];
+}
+
 export function kitOverlaps(gltf, bin, parts, assemblies = []) {
   const cache = new Map();
   const trianglesOf = (name) => {

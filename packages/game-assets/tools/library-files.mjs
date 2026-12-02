@@ -1,6 +1,7 @@
 import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
-import { extname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { extname, isAbsolute, join, relative, resolve } from 'node:path';
 import { hasGlbHeader, loadConfig, outputFiles } from './lib.mjs';
+import { PILOT_MODELS } from '../runtime/model-source.mjs';
 
 const SERVED_FOLDERS = new Set([
   'library',
@@ -11,7 +12,6 @@ const SERVED_FOLDERS = new Set([
   'city-maps',
 ]);
 const MODEL_FOLDERS = ['exported', 'library/models'];
-const PILOT_MODELS = ['library/models/bot-d1.glb', 'library/models/human-hoodie.glb'];
 const RUNTIME_FOLDER = 'runtime';
 const RECIPE_FOLDER = 'recipes';
 const BLOCK_FOLDER = 'blocks';
@@ -40,7 +40,7 @@ export function resolveRequestPath(root, requestUrl) {
   const target = resolve(root, `.${pathname}`);
   const inside = relative(root, target);
   if (inside.startsWith('..') || isAbsolute(inside)) return null;
-  if (!ROOT_FILES.has(inside) && !SERVED_FOLDERS.has(inside.split(sep)[0])) return null;
+  if (!ROOT_FILES.has(inside) && !SERVED_FOLDERS.has(inside.split(/[\\/]/)[0])) return null;
   return inside === 'library' ? join(target, 'index.html') : target;
 }
 
@@ -60,7 +60,7 @@ export function listLibraryModels(root) {
 
 function requiredModels(root) {
   const exported = outputFiles(loadConfig(root)).map((file) => `exported/${file}`);
-  return [...exported, ...PILOT_MODELS];
+  return [...exported, ...PILOT_MODELS.map((name) => `library/models/${name}`)];
 }
 
 export function findUnusableModels(root) {
