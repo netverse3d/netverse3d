@@ -2,6 +2,8 @@ import { findViolations } from './lib.mjs';
 import { RULES } from './rules.mjs';
 import {
   findCrossModuleRepositoryViolations,
+  findGuardRepositoryViolations,
+  findNestRepositoryExports,
   findServiceControllerViolations,
   findServicePersistenceViolations,
   serviceBoundaryInventory,
@@ -12,6 +14,8 @@ const violations = [
   ...findViolations(process.cwd(), RULES),
   ...findServiceControllerViolations(process.cwd()),
   ...findCrossModuleRepositoryViolations(process.cwd()),
+  ...findGuardRepositoryViolations(process.cwd()),
+  ...findNestRepositoryExports(process.cwd()),
   ...findServicePersistenceViolations(process.cwd()),
 ];
 if (inventory.services === 0 || inventory.controllers === 0 || inventory.moduleFiles === 0) {

@@ -555,3 +555,218 @@ export function serviceBoundaryInventory(root) {
   details.sort((left, right) => left.name.localeCompare(right.name));
   return { services, controllers, moduleFiles, details };
 }
+
+function resolvesRepository(file, specifier, names, serviceRoot, visited = new Set()) {
+  const target = modulePath(file, specifier, serviceRoot);
+  if (!target) return false;
+  const normalized = target.split(sep).join('/');
+  if (/\/repositories(?:\/|$)|\.(?:repository|repo)(?:\.[cm]?[jt]s)?$/.test(normalized))
+    return true;
+  const next = sourceFile(target);
+  if (!next) return false;
+  const key = `${next}:${names ? [...names].sort().join(',') : '*'}`;
+  if (visited.has(key)) return false;
+  visited.add(key);
+  if (exportsRepository(next, names)) return true;
+  return moduleEdges(next, true, names).some((edge) =>
+    resolvesRepository(next, edge.specifier, edge.names, serviceRoot, visited),
+  );
+}
+
+export function findNestRepositoryExports(root) {
+  const directory = join(root, 'services');
+  if (!existsSync(directory)) return [];
+  const violations = [];
+  for (const service of readdirSync(directory, { withFileTypes: true })) {
+    if (!service.isDirectory()) continue;
+    const serviceRoot = join(directory, service.name);
+    for (const file of filesUnder(join(serviceRoot, 'src', 'modules'), false)) {
+      const source = parse(file);
+      const repositories = new Set();
+      const namespaces = new Map();
+      const moduleNames = new Set(['Module']);
+      const nestNamespaces = new Set();
+      const arrays = new Map();
+      for (const node of source.statements) {
+        if (ts.isVariableStatement(node))
+          for (const declaration of node.declarationList.declarations) {
+            if (
+              ts.isIdentifier(declaration.name) &&
+              declaration.initializer &&
+              ts.isArrayLiteralExpression(declaration.initializer)
+            )
+              arrays.set(declaration.name.text, declaration.initializer);
+          }
+        if (!ts.isImportDeclaration(node) || !ts.isStringLiteral(node.moduleSpecifier)) continue;
+        const bindings = node.importClause?.namedBindings;
+        if (
+          node.moduleSpecifier.text === '@nestjs/common' &&
+          bindings &&
+          ts.isNamespaceImport(bindings)
+        )
+          nestNamespaces.add(bindings.name.text);
+        if (
+          node.moduleSpecifier.text === '@nestjs/common' &&
+          bindings &&
+          ts.isNamedImports(bindings)
+        ) {
+          for (const item of bindings.elements)
+            if ((item.propertyName ?? item.name).text === 'Module') moduleNames.add(item.name.text);
+        }
+        if (!bindings) continue;
+        if (ts.isNamespaceImport(bindings))
+          namespaces.set(bindings.name.text, node.moduleSpecifier.text);
+        if (ts.isNamedImports(bindings))
+          for (const item of bindings.elements) {
+            const original = (item.propertyName ?? item.name).text;
+            if (
+              resolvesRepository(file, node.moduleSpecifier.text, new Set([original]), serviceRoot)
+            )
+              repositories.add(item.name.text);
+          }
+      }
+      function containsRepository(value, seen = new Set(), tokens = new Set()) {
+        if (tokens.has(value.getText(source))) return true;
+        if (ts.isIdentifier(value)) return repositories.has(value.text);
+        if (ts.isPropertyAccessExpression(value) && ts.isIdentifier(value.expression)) {
+          const specifier = namespaces.get(value.expression.text);
+          return specifier
+            ? resolvesRepository(file, specifier, new Set([value.name.text]), serviceRoot)
+            : false;
+        }
+        if (ts.isSpreadElement(value) && ts.isIdentifier(value.expression)) {
+          const name = value.expression.text;
+          if (seen.has(name) || !arrays.has(name)) return false;
+          seen.add(name);
+          return arrays
+            .get(name)
+            .elements.some((element) => containsRepository(element, seen, tokens));
+        }
+        return false;
+      }
+      function inspect(node) {
+        const decorator =
+          ts.isDecorator(node) && ts.isCallExpression(node.expression) ? node.expression : null;
+        const callee = decorator?.expression;
+        if (
+          decorator &&
+          callee &&
+          ((ts.isIdentifier(callee) && moduleNames.has(callee.text)) ||
+            (ts.isPropertyAccessExpression(callee) &&
+              ts.isIdentifier(callee.expression) &&
+              nestNamespaces.has(callee.expression.text) &&
+              callee.name.text === 'Module'))
+        ) {
+          const metadata = decorator.arguments[0];
+          if (metadata && ts.isObjectLiteralExpression(metadata)) {
+            const repositoryTokens = new Set();
+            function collectProviders(value, seen = new Set()) {
+              if (ts.isSpreadElement(value)) return collectProviders(value.expression, seen);
+              if (ts.isIdentifier(value) && arrays.has(value.text) && !seen.has(value.text)) {
+                seen.add(value.text);
+                return collectProviders(arrays.get(value.text), seen);
+              }
+              if (ts.isArrayLiteralExpression(value)) {
+                for (const element of value.elements) collectProviders(element, seen);
+              } else if (ts.isObjectLiteralExpression(value)) {
+                const properties = value.properties.filter(ts.isPropertyAssignment);
+                const token = properties.find((item) => item.name.getText(source) === 'provide');
+                const implementation = properties.find((item) =>
+                  ['useClass', 'useExisting'].includes(item.name.getText(source)),
+                );
+                if (token && implementation && containsRepository(implementation.initializer))
+                  repositoryTokens.add(token.initializer.getText(source));
+              }
+            }
+            for (const item of metadata.properties) {
+              if (
+                ts.isPropertyAssignment(item) &&
+                ts.isIdentifier(item.name) &&
+                item.name.text === 'providers'
+              )
+                collectProviders(item.initializer);
+            }
+            for (const item of metadata.properties) {
+              if (
+                !ts.isPropertyAssignment(item) ||
+                !ts.isIdentifier(item.name) ||
+                item.name.text !== 'exports'
+              )
+                continue;
+              const values = ts.isArrayLiteralExpression(item.initializer)
+                ? item.initializer
+                : ts.isIdentifier(item.initializer)
+                  ? arrays.get(item.initializer.text)
+                  : undefined;
+              if (!values) continue;
+              for (const value of values.elements)
+                if (containsRepository(value, new Set(), repositoryTokens))
+                  violations.push(
+                    `${relative(root, file)} exports repository '${value.getText(source)}'`,
+                  );
+            }
+          }
+        }
+        ts.forEachChild(node, inspect);
+      }
+      inspect(source);
+    }
+  }
+  return violations;
+}
+
+export function findGuardRepositoryViolations(root) {
+  const services = join(root, 'services');
+  if (!existsSync(services)) return [];
+  const violations = [];
+  for (const entry of readdirSync(services, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const serviceRoot = join(services, entry.name);
+    for (const guard of filesUnder(join(serviceRoot, 'src', 'modules'), false)) {
+      if (
+        !/\.guard\.(?:[mc]?ts|tsx)$/.test(guard) &&
+        !parse(guard).statements.some(
+          (node) =>
+            ts.isClassDeclaration(node) &&
+            ((node.name && /Guard$/.test(node.name.text)) ||
+              node.heritageClauses?.some((clause) =>
+                clause.types.some((type) => type.expression.getText().endsWith('CanActivate')),
+              )),
+        )
+      )
+        continue;
+      const visited = new Set();
+      function inspect(file, exportsOnly, wanted = null) {
+        const key = `${file}:${wanted ? [...wanted].sort().join(',') : '*'}`;
+        if (visited.has(key)) return;
+        visited.add(key);
+        for (const { specifier, names } of moduleEdges(file, exportsOnly, wanted)) {
+          const target = modulePath(file, specifier, serviceRoot);
+          if (specifier === '@prisma/client' || specifier.startsWith('@prisma/client/')) {
+            violations.push(
+              `${relative(root, guard)} imports '${specifier}' via ${relative(root, file)}`,
+            );
+            continue;
+          }
+          if (!target) continue;
+          const normalized = target.split(sep).join('/');
+          const next = sourceFile(target);
+          if (
+            /\/(?:repositories|infrastructure\/prisma|generated\/prisma)(?:\/|$)|\.(?:repository|repo)(?:\.[cm]?[jt]s)?$/.test(
+              normalized,
+            ) ||
+            (next && exportsRepository(next, names))
+          ) {
+            violations.push(
+              `${relative(root, guard)} imports '${specifier}' via ${relative(root, file)}`,
+            );
+            continue;
+          }
+          if (next) inspect(next, true, names);
+        }
+      }
+      inspect(guard, false);
+    }
+  }
+  return violations;
+}

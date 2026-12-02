@@ -5,6 +5,8 @@ import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import {
   findCrossModuleRepositoryViolations,
+  findGuardRepositoryViolations,
+  findNestRepositoryExports,
   findServicePersistenceViolations,
   serviceBoundaryInventory,
   findServiceControllerViolations,
@@ -457,4 +459,132 @@ test('nhận lớp service ngoài tệp hậu tố service', () => {
       "import { PrismaClient } from '@prisma/client'; export class FooService { private db = new PrismaClient(); }",
   });
   assert.equal(findServicePersistenceViolations(root).length, 1);
+});
+
+test('module không được export repository kể cả khi import đổi tên', () => {
+  const root = fixture({
+    'services/sample/src/modules/orders/orders.module.ts':
+      "import { OrderRepository as Store } from './repositories/order.repository'; @Module({providers:[Store], exports:[Store]}) class Orders {}",
+  });
+  assert.equal(findNestRepositoryExports(root).length, 1);
+});
+
+test('module được giữ repository nội bộ và export service', () => {
+  const root = fixture({
+    'services/sample/src/modules/orders/orders.module.ts':
+      "import { OrderRepository } from './repositories/order.repository'; @Module({providers:[OrderRepository], exports:[OrderService]}) class Orders {}",
+  });
+  assert.deepEqual(findNestRepositoryExports(root), []);
+});
+
+test('guard không được phụ thuộc repository trực tiếp hoặc qua barrel', () => {
+  for (const [importPath, barrel] of [
+    ['../repositories/session.repository', undefined],
+    ['../public', "export { SessionRepository } from './repositories/session.repository';"],
+  ]) {
+    const files = {
+      'services/sample/src/modules/auth/guards/session.guard.ts': `import { SessionRepository } from '${importPath}';`,
+    };
+    if (barrel) files['services/sample/src/modules/auth/public.ts'] = barrel;
+    assert.equal(findGuardRepositoryViolations(fixture(files)).length, 1);
+  }
+});
+
+test('guard được gọi service kiểm trạng thái phiên', () => {
+  const root = fixture({
+    'services/sample/src/modules/auth/guards/session.guard.ts':
+      "import { SessionService } from '../services/session.service';",
+  });
+  assert.deepEqual(findGuardRepositoryViolations(root), []);
+});
+
+test('chặn repository được export qua barrel và decorator Module đổi tên', () => {
+  const root = fixture({
+    'services/sample/src/modules/orders/orders.module.ts':
+      "import { Module as Feature } from '@nestjs/common'; import { Repo } from './public'; @Feature({exports:[Repo]}) class Orders {}",
+    'services/sample/src/modules/orders/public.ts':
+      "export { Repo } from './repositories/order.repository';",
+  });
+  assert.equal(findNestRepositoryExports(root).length, 1);
+});
+
+test('chặn repository export qua namespace và danh sách spread', () => {
+  for (const metadata of ['exports:[data.Repo]', 'exports:[...providers]']) {
+    const root = fixture({
+      'services/sample/src/modules/orders/orders.module.ts': `import * as data from './repositories/order.repository'; const providers = [data.Repo]; @Module({${metadata}}) class Orders {}`,
+    });
+    assert.equal(findNestRepositoryExports(root).length, 1);
+  }
+});
+
+test('tìm guard có decorator trong tệp không theo hậu tố', () => {
+  const root = fixture({
+    'services/sample/src/modules/auth/protect.ts':
+      "import { Injectable } from '@nestjs/common'; import { Repo } from './repositories/session.repository'; @Injectable() class AccessGuard {}",
+  });
+  assert.equal(findGuardRepositoryViolations(root).length, 1);
+});
+
+test('namespace module chỉ export service không bị nhầm với repository khác', () => {
+  const root = fixture({
+    'services/sample/src/modules/orders/orders.module.ts':
+      "import * as data from './public'; @Module({exports:[data.Service]}) class Orders {}",
+    'services/sample/src/modules/orders/public.ts':
+      "export { Repo } from './repositories/order.repository'; export { Service } from './services/order.service';",
+  });
+  assert.deepEqual(findNestRepositoryExports(root), []);
+});
+
+test('phát hiện Module qua namespace Nest và exports là biến mảng', () => {
+  for (const source of [
+    "import * as nest from '@nestjs/common'; import { Repo } from './repositories/order.repository'; @nest.Module({exports:[Repo]}) class Orders {}",
+    "import { Repo } from './repositories/order.repository'; const providers=[Repo]; @Module({exports:providers}) class Orders {}",
+  ]) {
+    const root = fixture({ 'services/sample/src/modules/orders/orders.module.ts': source });
+    assert.equal(findNestRepositoryExports(root).length, 1);
+  }
+});
+
+test('guard không được import Prisma trực tiếp', () => {
+  for (const path of ['@prisma/client', '@app/infrastructure/prisma/prisma.service']) {
+    const root = fixture({
+      'services/sample/src/modules/auth/guards/auth.guard.ts': `import { PrismaClient } from '${path}';`,
+    });
+    assert.equal(findGuardRepositoryViolations(root).length, 1);
+  }
+});
+
+test('không export repository thông qua token của custom provider', () => {
+  for (const token of ["'STORE'", 'STORE']) {
+    const root = fixture({
+      'services/sample/src/modules/orders/orders.module.ts': `import { Repo } from './repositories/order.repository'; const STORE = Symbol('store'); @Module({providers:[{provide:${token},useClass:Repo}],exports:[${token}]}) class Orders {}`,
+    });
+    assert.equal(findNestRepositoryExports(root).length, 1);
+  }
+});
+
+test('chặn export token repository qua mảng spread hoặc useExisting', () => {
+  for (const source of [
+    "import { Repo } from './repositories/order.repository'; const TOKEN='STORE'; const exposed=[TOKEN]; @Module({providers:[{provide:TOKEN,useClass:Repo}],exports:[...exposed]}) class Orders {}",
+    "import { Repo } from './repositories/order.repository'; @Module({providers:[{provide:'STORE',useExisting:Repo}],exports:['STORE']}) class Orders {}",
+  ]) {
+    const root = fixture({ 'services/sample/src/modules/orders/orders.module.ts': source });
+    assert.equal(findNestRepositoryExports(root).length, 1);
+  }
+});
+
+test('nhận Nest module ngoài tệp hậu tố module', () => {
+  const root = fixture({
+    'services/sample/src/modules/orders/composition.ts':
+      "import { Repo } from './repositories/order.repository'; @Module({providers:[Repo],exports:[Repo]}) class Orders {}",
+  });
+  assert.equal(findNestRepositoryExports(root).length, 1);
+});
+
+test('nhận guard implements CanActivate dù tên lớp khác quy ước', () => {
+  const root = fixture({
+    'services/sample/src/modules/auth/protect.ts':
+      "import { CanActivate } from '@nestjs/common'; import { Repo } from './repositories/session.repository'; export class Auth implements CanActivate { canActivate(){ return true } }",
+  });
+  assert.equal(findGuardRepositoryViolations(root).length, 1);
 });
