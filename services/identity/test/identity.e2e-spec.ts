@@ -234,6 +234,42 @@ describe('identity', () => {
   });
 
   describe('đăng nhập', () => {
+    it('lỗi lưu refresh token hoàn tác thay thế phiên browser cũ', async () => {
+      const address = await registerVerified();
+      const browserId = randomBytes(32).toString('base64url');
+      const headers = {
+        origin: 'https://game.example.test',
+        'x-netverse-request': '1',
+        'x-netverse-browser': browserId,
+      };
+      const previous = await http()
+        .post('/v1/auth/browser/login')
+        .set(headers)
+        .send({ email: address, password: PASSWORD })
+        .expect(200);
+      const sessionId = previous.body.result.sessionId as string;
+      const principal = await principalOf(address);
+      const before = await prisma.session.count({ where: { principalId: principal.id } });
+      const sessions = subject.app.get(SessionRepository);
+      const failure = jest
+        .spyOn(sessions, 'createRefreshToken')
+        .mockRejectedValueOnce(new Error('refresh insert failed'));
+      try {
+        await http()
+          .post('/v1/auth/browser/login')
+          .set(headers)
+          .send({ email: address, password: PASSWORD })
+          .expect(500);
+      } finally {
+        failure.mockRestore();
+      }
+      expect(await prisma.session.count({ where: { principalId: principal.id } })).toBe(before);
+      expect(
+        (await prisma.session.findUniqueOrThrow({ where: { id: sessionId } })).revokedAt,
+      ).toBeNull();
+      await http().get('/v1/me').set(bearer(previous.body.result.accessToken)).expect(200);
+    });
+
     it('hai login đồng thời của cùng browser chỉ còn một phiên có hiệu lực', async () => {
       const first = await registerVerified();
       const second = await registerVerified();
