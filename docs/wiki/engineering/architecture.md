@@ -104,6 +104,12 @@ Traefik là cổng chung cho web, API và WebSocket theo [ADR-0034](../../decisi
 - Dữ liệu cá nhân chỉ nằm ở service cần nó.
 - Mỗi thành phần triển khai được phát hành riêng; thay đổi schema và hợp đồng phải chạy được với bản liền trước của bên còn lại. Xem [nhánh và phát hành](./branching-and-release.md).
 
+### Ranh giới bên trong service NestJS
+
+Controller nhận và trả dữ liệu giao thức, uỷ quyền ca sử dụng cho service; không trực tiếp gọi repository, Prisma hay tự thực hiện mật mã. Service giữ chính sách và điều phối, repository giữ truy cập dữ liệu; các thao tác phải nguyên tử tiếp tục dùng chung transaction. Module khác đi qua API nội bộ của module sở hữu, không tự truy cập chi tiết lưu trữ của module đó.
+
+`pnpm boundaries:check` tự tìm controller trong `services/*/src` và kiểm import tĩnh, import động và `require` có đường dẫn chữ, kể cả alias `@app/` và export lại. Bộ kiểm hiện chặn controller phụ thuộc repository, hạ tầng Prisma và gói mật mã Node. Nó không chứng minh được toàn bộ logic nghiệp vụ đã đúng tầng, không phân tích import động tính lúc chạy hay mọi alias do TypeScript cấu hình; review vẫn phải kiểm service, job, adapter, transaction và ranh giới giữa module.
+
 ## Hạ tầng dev
 
 `pnpm infra:up` chạy PostgreSQL, Redis, Kafka, object storage, Prometheus, Grafana, Loki và OpenTelemetry Collector bằng Docker Compose. Stack ứng dụng trong Compose dùng cổng web `http://localhost:58080` và cổng storage `http://localhost:58334`. Object storage ở dev là SeaweedFS, nói giao thức S3, theo [ADR-0023](../../decisions/ADR-0023-media-service-origin-and-object-storage.md).
