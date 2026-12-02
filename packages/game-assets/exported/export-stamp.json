@@ -1,5 +1,5 @@
 {
-  "config": "c5f50e1f50a92fee4c4526a5a0bc9f436105c63290516f3243c86517bed8fa79",
+  "config": "be5e87f1ef840e8091a486e832ba43786c4b321ec4041427ebb9fd16b7b68553",
   "sources": {
     "character-base.blend": "d95d6a4244635eb30bb06af70a11946ba1091dce9676af811f9d910123f1b445",
     "clips.blend": "99383511e93e0cab91a401957c879dd4889c5ebd1c446689319f28de676cddfb",
@@ -11,7 +11,7 @@
     "parts-lounge.blend": "93f9076ecc3f7046470819015a7d193eb409353285dff7b32a7ab1a4da2d6964",
     "parts-signs.blend": "00f170d65cf74291ee8da52753fde9c2f0a9a679e33f5a043c15403624671c5a",
     "parts-stall.blend": "177610002c4f98e4270f07f38719049f40809a482051fc573b9545956a1841aa",
-    "parts-street.blend": "347c9a175c87a71767120ad1d9571d4722a6b90d27781779eae1481243af82a3",
+    "parts-street.blend": "6d8f485580561fe63a30fc34a59d7d65f9bf18456a77a184142cdc1bfa091f58",
     "parts-skyline.blend": "1afe48889818a4109d61980a8df0695709275296b1ad65f81dec1f45d0f1ff82",
     "parts-vehicles.blend": "dd19218b47c9c9060d1968bab1f6bf406cc3b1d88b648a4f81e4e046c0dc32dd",
     "parts-traffic.blend": "31ddb15f5fa73adeeb5e67ace3a5cee319eeef32b04d9a2ce1ac7a05662b5e02",
@@ -35,7 +35,7 @@
     "lounge-parts.glb": "304eb974f98585d8c31fe592cf085bf691079580d207f1e5a2225d682a2bb23a",
     "sign-parts.glb": "72a4d0f555db9bd783f9f1a34b5540700da3c5f05da0ce322cc8db6f3b39bdd2",
     "stall-parts.glb": "019fa3a93fb5a107b174fcc499672771cb85a44835f63b7f0e8f72e85c69634d",
-    "street-parts.glb": "18c9599675307e73fbc7402132cc93e1991e0c748e7f571620a92d95053cb8e0",
+    "street-parts.glb": "2c8fdcd6079debc4b30404aa07ad8d4a95c7268770e1fdda0359351891221428",
     "skyline-parts.glb": "ef66294c5d55458cd92361bf9f034e7fb60f5560ce996b285392f3ff5e2ddb67",
     "vehicle-parts.glb": "92a92c2b6697dbd1aeec3a313dcfb6b9ad8196e65e23db163aa56e795027cabb",
     "traffic-parts.glb": "de56728a8caaf7516ce9e4b45460af56c30405cfb888644b762d3f4f4771b5b6",

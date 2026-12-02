@@ -168,6 +168,9 @@
       "probe_ground": "Mặt đất chuẩn"
     },
     "variantNames": {
+      "shopfront_b": "Tầng trệt kính và cửa trượt",
+      "storey_c": "Tầng lam chắn nắng",
+      "roof_b": "Sân thượng kính và pin mặt trời",
       "road_d": "Ngã tư hẻm",
       "sidewalk_b": "Vỉa hè hạ lề",
       "kerb_a": "Góc bó vỉa bo tròn",

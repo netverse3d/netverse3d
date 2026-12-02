@@ -437,8 +437,12 @@
           ['shopfront_a', [4, 0, 0], 0],
           ['storey_b', [4, 3.8, 0], 0],
           ['roof_a', [4, 7.6, 0], 0],
+          ['shopfront_b', [8, 0, 0], 0],
+          ['storey_c', [8, 3.8, 0], 0],
+          ['roof_b', [8, 7.6, 0], 0],
           ['sidewalk_a', [0, 0, 0.65], 0],
           ['sidewalk_a', [4, 0, 0.65], 0],
+          ['sidewalk_a', [8, 0, 0.65], 0],
         ],
         'Dây đèn nối đôi': [
           ['festoon_a', [-2, 0, 0], 0],
@@ -1130,7 +1134,6 @@
         stageGroup.rotation.y = 0;
         const midrise =
           state.selection.kind === 'set' && state.selection.name === 'Ba toà nhà tầm trung';
-        $('towerMeter').hidden = !midrise;
         if (midrise) {
           const kit = config.kits.find(({ file }) => file === 'tower-parts.glb');
           for (const recipe of MIDRISE_EXAMPLES) {
