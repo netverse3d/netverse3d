@@ -147,7 +147,7 @@ describeIntegration('OutboxDeliveryService — tích hợp Postgres + HTTP', () 
     const mark = jest
       .spyOn(PaymentOutboxRepository.prototype, 'markFannedOut')
       .mockImplementationOnce((async (
-        ...[_, hasDeliveries, transaction]: Parameters<PaymentOutboxRepository['markFannedOut']>
+        ...[, hasDeliveries, transaction]: Parameters<PaymentOutboxRepository['markFannedOut']>
       ) => {
         expect(hasDeliveries).toBe(true);
         expect(await transaction.payment_outbox_deliveries.count()).toBe(1);
