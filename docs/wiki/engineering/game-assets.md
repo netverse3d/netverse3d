@@ -172,6 +172,8 @@ Bộ ô đồ `sign-parts.glb` (sinh từ `pipeline/make_sign_kit.py` và `hero_
 
 ### Bộ phố
 
+Trong `street-block.v1`, mỗi đồ của khối hoặc của lô có thể khai `kit` bằng tên bộ không có đuôi `.glb`, như `alley-parts`. Bỏ `kit` thì dùng `street-parts` như trước. Kế hoạch đặt món giữ tên bộ trên từng món; bộ kiểm đối chiếu `slot` và biến thể với đúng bộ đã đăng ký trong `assets.config.json`. Trang Hẻm mẫu nạp các bộ mà khối dùng và báo tên bộ hoặc món thiếu. Lô có `kind: empty` giữ vị trí 2 × 2 ô, không dựng trệt, tầng và mái, nhưng vẫn đặt đồ của lô theo mép phố; bỏ `kind` thì lô là nhà phố như trước. Khối `hem-mau` để lô thứ hai trống và đặt thùng, bảng từ `alley-parts` để soi việc ghép nhiều bộ.
+
 Bộ hẻm có thêm `road_d`: ô ngã tư 4 × 4 m không có rãnh chạy ngang lòng đường, nắp cống ở tâm, dùng `kind: cross` trong `street-block.v1`. `sidewalk_b` là dải 4 × 1 m có đoạn hạ lề rộng 2 m ở giữa: mép ngoài hạ xuống 0,02 m, phần trong vẫn cao 0,15 m. `kerb_a` lấp góc vuông 1 × 1 m giữa hai dải vỉa hè vuông góc, bo góc ngoài; xoay món này để ghép đủ bốn góc. Bộ ghép **Ngã tư hẻm** trong phòng lab đặt bốn góc, các dải vỉa hè và một nhân vật cạnh mối nối để soi khe hở và tỷ lệ. Ba món dùng chung bảng màu và năm vật liệu của bộ phố.
 
 Ảnh kiểm trong phòng lab: [góc chéo](./assets/issue-218/iso.png), [góc trước](./assets/issue-218/front.png), [góc trên](./assets/issue-218/top.png), [bộ ánh sáng phố đêm](./assets/issue-218/night.png). Ảnh phố đêm rất tối khi bộ ghép không có đèn; cần soi mối nối ở ba ảnh còn lại và duyệt trực tiếp trong lab.

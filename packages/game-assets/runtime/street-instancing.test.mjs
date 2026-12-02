@@ -11,6 +11,7 @@ import {
 
 test('hộp đếm ngược giữ lưới riêng để đổi sáng theo pha', () => {
   assert.equal(streetPrimitiveMode('signal_a', 'signal_a_countdown'), 'individual');
+  assert.equal(streetPrimitiveMode('signal_a', 'signal_a_countdown_face'), 'individual');
 });
 
 const primitives = {
