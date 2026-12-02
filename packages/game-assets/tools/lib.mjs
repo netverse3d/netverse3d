@@ -470,6 +470,25 @@ export function checkModel(file, gltf, expected, bin) {
       fail(message);
   }
   if (expected.lightmap) checkLightmap(gltf, fail);
+  for (const message of checkDataTextures(gltf, bin, expected.dataTextures ?? [])) fail(message);
+  return errors;
+}
+
+export function checkDataTextures(gltf, bin, names) {
+  const errors = [];
+  const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+  for (const name of names) {
+    const image = (gltf.images ?? []).find((image) => image.name === name);
+    const view = gltf.bufferViews?.[image?.bufferView];
+    if (!image || !view) {
+      errors.push(`data texture ${name} is missing or not embedded`);
+      continue;
+    }
+    const bytes = bin?.subarray(view.byteOffset ?? 0, (view.byteOffset ?? 0) + view.byteLength);
+    if (image.mimeType !== 'image/png' || !bytes?.subarray(0, 8).equals(signature)) {
+      errors.push(`data texture ${name} must use lossless PNG`);
+    }
+  }
   return errors;
 }
 
@@ -524,6 +543,7 @@ function kitExpectation(kit, palette) {
     file: kit.file,
     kit: true,
     lightmap: kit.lightmap === true,
+    dataTextures: kit.dataTextures ?? [],
     meshes: perPart((spec) => spec.maxTriangles),
     attributes: kit.lightmap === true ? perPart(() => [LIGHTMAP_ATTRIBUTE]) : {},
     anchors: perPart((spec) => spec.anchors ?? []),

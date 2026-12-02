@@ -14,6 +14,7 @@ import { applyBenchLighting, REFERENCE_MATERIALS } from '../../runtime/lighting-
 import { applyLighting, createBloomPass, lightingFor } from '../../runtime/lighting.mjs';
 import { paletteRows } from '../../runtime/shop-look.mjs';
 import { createStreetLampLook } from '../../runtime/signal-look.mjs';
+import { kitFacadeTexture } from '../../runtime/facade-look.mjs';
 import { kitLightmap, shopMaterials } from '../../runtime/three-shop.mjs';
 import { PRESET_LABELS, benchSearch, benchState, lightingChoices } from './lighting-data.mjs';
 import { element, loadShell, mountPageHead, readJson } from './shell.mjs';
@@ -203,6 +204,7 @@ async function main() {
         modelMaterials = shopMaterials(THREE, recipe, rows, {
           glowBoost: kitGlowBoost(choice.file),
           lightmap: kitLightmap(gltf.scene),
+          facade: kitFacadeTexture(gltf.scene),
           legends,
         });
         if (/^(tower_|crescent_|bundled_)/.test(choice.part ?? ''))

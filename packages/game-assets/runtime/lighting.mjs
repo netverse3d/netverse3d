@@ -14,6 +14,45 @@ export const NIGHT_SKY = {
   nadir: '#0c0a18',
 };
 
+export const HEIGHT_FOG = { base: 24, top: 160, near: 120, far: 1200 };
+
+export function applyHeightFog(material) {
+  const previous = material.onBeforeCompile;
+  const previousKey = material.customProgramCacheKey();
+  material.onBeforeCompile = (shader, renderer) => {
+    previous?.call(material, shader, renderer);
+    shader.uniforms.cityHeightFog = {
+      value: [HEIGHT_FOG.base, HEIGHT_FOG.top, HEIGHT_FOG.near, HEIGHT_FOG.far],
+    };
+    shader.vertexShader = `varying float vCityFogHeight;\n${shader.vertexShader}`.replace(
+      '#include <fog_vertex>',
+      `#include <fog_vertex>
+vec4 cityFogPosition = vec4(transformed, 1.0);
+#ifdef USE_INSTANCING
+cityFogPosition = instanceMatrix * cityFogPosition;
+#endif
+vCityFogHeight = (modelMatrix * cityFogPosition).y;`,
+    );
+    shader.fragmentShader =
+      `varying float vCityFogHeight;\nuniform vec4 cityHeightFog;\n${shader.fragmentShader}`.replace(
+        '#include <fog_fragment>',
+        `#ifdef USE_FOG
+float cityHeightBlend = smoothstep(cityHeightFog.x, cityHeightFog.y, vCityFogHeight);
+#ifdef FOG_EXP2
+float cityFogDepth = vFogDepth / mix(1.0, 12.0, cityHeightBlend);
+float fogFactor = 1.0 - exp(-fogDensity * fogDensity * cityFogDepth * cityFogDepth);
+#else
+float cityFogNear = mix(fogNear, max(fogNear, cityHeightFog.z), cityHeightBlend);
+float cityFogFar = mix(fogFar, max(fogFar, cityHeightFog.w), cityHeightBlend);
+float fogFactor = smoothstep(cityFogNear, cityFogFar, vFogDepth);
+#endif
+gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, fogFactor);
+#endif`,
+      );
+  };
+  material.customProgramCacheKey = () => `${previousKey}:height-fog-v1`;
+}
+
 export const OUTDOOR_LIGHTING = {
   sky: NIGHT_SKY,
   fog: {

@@ -1103,9 +1103,34 @@
         for (const look of waterLooks) look.dispose();
         lampLooks = [];
         waterLooks = [];
+        for (const child of stageGroup.children) {
+          if (child.userData.towerBuilding) disposeTower(child);
+        }
         disposeGroup(stageGroup);
         stageGroup.rotation.y = 0;
+        const midrise =
+          state.selection.kind === 'set' && state.selection.name === 'Ba toà nhà tầm trung';
+        $('towerMeter').hidden = !midrise;
+        if (midrise) {
+          const kit = config.kits.find(({ file }) => file === 'tower-parts.glb');
+          for (const recipe of MIDRISE_EXAMPLES) {
+            const building = buildTower(
+              THREE,
+              kits[kit.file].scene,
+              recipe,
+              materialSets[kit.file + ':' + recipe.palette],
+              {
+                slots: kit.slots,
+                mergeGeometries,
+                lod: ['near', 'far'].includes(query.get('lod')) ? query.get('lod') : 'auto',
+              },
+            );
+            building.userData.towerBuilding = true;
+            stageGroup.add(building);
+          }
+        }
         for (const [name, position, yaw, palette] of placements()) {
+          if (midrise && name.startsWith('tower_')) continue;
           const model = partClone(name, palette);
           const lod = state.selection.kind === 'set' ? slotOf[name]?.spec.lod : null;
           const clone = lod ? new THREE.LOD() : model;

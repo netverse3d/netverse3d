@@ -24,6 +24,7 @@
   },
   "keyboard": { "colorway": "neon", "led": "rainbow" },
   "variants": {
+    "tower_facade": "a",
     "tree": "a",
     "pit": "a",
     "plot": "a",

@@ -56,6 +56,40 @@ Một ô trong `assets.config.json` có thể khai `"lod": { "suffix": "low", "d
 
 Ở chất lượng thấp, tắt A5 (quầng mềm và tia sáng qua khe nhà), M1 (phản chiếu mặt đường ướt) và T1 (hạt mưa xiên nhìn thấy; trạng thái thời tiết vẫn đổi). Giữ trạng thái thời tiết và tín hiệu giao thông để người cùng khu vẫn thấy cùng logic.
 
+## Tòa tầm trung (#480)
+
+`runtime/tower-assembly.mjs` lắp ba công thức `MIDRISE_EXAMPLES` từ các module của `tower-parts.glb`. Tầng, góc, ban công và cửa sổ lặp đi theo primitive của module thành `InstancedMesh`; phần đế và mái được gộp theo vật liệu trong từng tòa. Ba tòa giữ ba bộ màu riêng. Hình học gộp có chủ sở hữu riêng, được hủy khi đổi bộ ghép; hình học nguồn, AO và vật liệu dùng chung được giữ lại.
+
+Script sinh chỉ tạo mặt hướng ra ngoài cho các lớp mặt tiền, giữ vát mép ở bản gần và bỏ mặt lưng áp tường, mặt dưới sàn. Bản xa bỏ chi tiết lồng phơi và bề dày khuất; giữ vị trí, nhịp tầng, ban công và đường bao mái. Hình học vẫn sinh từ `pipeline/`, qua `.blend` và lệnh xuất hiện có.
+
+Mốc sau #480 (`06382df`), trước khi thay mặt tiền ở #478. Đếm primitive trong GLB và kế hoạch ghép bằng `node packages/game-assets/tools/measure-towers.mjs`:
+
+| Tòa     | Gần trước | Gần sau | Xa trước | Xa sau | Lần vẽ trước | Lần vẽ sau |
+| ------- | --------: | ------: | -------: | -----: | -----------: | ---------: |
+| 6 tầng  |    26.076 |  10.752 |   11.352 |  1.726 |           67 |          6 |
+| 9 tầng  |    42.464 |  17.184 |   17.952 |  2.490 |          132 |          9 |
+| 12 tầng |    60.176 |  24.000 |   27.936 |  4.050 |          159 |          9 |
+| Tổng    |   128.716 |  51.936 |   57.240 |  8.266 |          358 |         24 |
+
+Các cột tam giác chỉ tính ba tòa, không tính nhân vật, lưới sàn, pass hậu xử lý hoặc LOD ẩn. Đây là chi phí bộ ghép trước khi cắt theo khung nhìn; số đo pass cảnh có thể thấp hơn khi camera chỉ thấy một phần bộ ghép. Bộ đếm lab cũ hiện 225.816 vì cộng cả hai LOD và cả các món nhân vật đã ẩn. Ở bản gần, số tam giác thực của ba tòa giảm khoảng 59,6%, số lần vẽ giảm 93,3%. Các số này không phải phép đo FPS; chưa đo hiệu năng trên điện thoại thật.
+
+Trang `library/lab.html?set=Ba%20to%C3%A0%20nh%C3%A0%20t%E1%BA%A7m%20trung&spin=0` dùng bộ lắp mới. Thêm `lod=near` hoặc `lod=far` để cố định mức khi đối chiếu ảnh; mặc định tự chuyển theo khoảng cách 48 m đã khai trong registry. Khoảng cách được tính tới hộp bao của tòa để camera gần mái vẫn thấy bản gần; khi tiến lại, bản xa được giữ đến 45,6 m để tránh nhấp nháy ở ngưỡng. Mỗi module vẫn dùng bản `*_low` đã đăng ký. Thêm `lighting=street-night` để xem dưới preset phố đêm dùng chung.
+
+Bộ đếm góc dưới chỉ lấy pass cảnh, không cộng hậu xử lý. Dòng **ba tòa** tách riêng chi phí của bộ ghép; bảng **Tam giác** chỉ cộng mesh đang hiện và nhân số bản sao của `InstancedMesh`. `runtime/tower-budget.test.mjs` chặn trên GLB thật khi một tòa vượt 25.000 tam giác gần, 5.000 tam giác xa hoặc 12 lần vẽ. Workflow `assets` tải Git LFS thật và chạy ca này; job test không có nội dung LFS chỉ bỏ qua ca hình học đó.
+
+## Sau khi áp mặt tiền #478
+
+[Hệ mặt tiền dùng chung](./facades.md) thêm cửa lõm, kính nhận môi trường và atlas cho bản xa. Các tầng kỹ thuật xuất hiện ít được gộp vào phần cố định theo vật liệu, thay vì thêm một nhóm instance ít phần tử cho mỗi biến thể. Các module lặp chính vẫn dùng instancing.
+
+| Tòa     | Tam giác gần | Tam giác xa | Lần vẽ |
+| ------- | -----------: | ----------: | -----: |
+| 6 tầng  |        9.672 |       1.030 |      9 |
+| 9 tầng  |       16.848 |         942 |      9 |
+| 12 tầng |       22.788 |       2.442 |      9 |
+| Tổng    |       49.308 |       4.414 |     27 |
+
+Các số vẫn chỉ tính bộ ghép trước cắt theo khung nhìn, không phải số FPS. Cả hai LOD tiếp tục nằm dưới trần của #480; công cụ đo hiện tại trả về bảng này. Atlas chỉ số dùng chung 512×1024, không mip, chiếm 2 MiB RGBA; mật độ nướng tạm và việc chuyển sang chuẩn #237 được ghi trong trang mặt tiền.
+
 ## Tải khu theo vị trí người chơi cho #242
 
 Chia bản đồ theo hợp đồng `city-map.v1` thành khu và khối phố có hộp giới hạn; `mapBounds(map, { blocks })` tính giới hạn từ dữ liệu bản đồ và kích thước khối. Client nạp trước khu đang đứng cùng các khối tiếp giáp trong bán kính nhìn; khi người chơi tiến gần rìa, nạp khu kế trước khi qua ranh. Giữ vùng đệm khi rời khu để tránh tải lại liên tục. Khi khu ra ngoài vùng đệm, huỷ instance, vật liệu riêng của xe và tài nguyên không còn tham chiếu; ảnh và hình học dùng chung chỉ huỷ khi không khu nào dùng. Tính ngân sách theo tổng khu đang resident, ưu tiên giảm LOD và hiệu ứng trước khi hoãn nạp khối xa. Cần đo thời gian nạp, bộ nhớ và giật khung trên điện thoại trong #242.

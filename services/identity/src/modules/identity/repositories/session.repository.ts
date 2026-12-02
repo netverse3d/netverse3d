@@ -40,14 +40,18 @@ export class SessionRepository {
 
   async markRefreshUsed(id: string, now: Date, transaction: DbTransaction): Promise<boolean> {
     const { count } = await transaction.refreshToken.updateMany({
-      where: { id, usedAt: null },
+      where: { id, usedAt: null, expiresAt: { gt: now } },
       data: { usedAt: now },
     });
     return count === 1;
   }
 
-  async touch(sessionId: string, now: Date, transaction: DbTransaction): Promise<void> {
-    await transaction.session.update({ where: { id: sessionId }, data: { lastUsedAt: now } });
+  async touchActive(sessionId: string, now: Date, transaction: DbTransaction): Promise<boolean> {
+    const { count } = await transaction.session.updateMany({
+      where: { id: sessionId, revokedAt: null, expiresAt: { gt: now } },
+      data: { lastUsedAt: now },
+    });
+    return count === 1;
   }
 
   findById(id: string): Promise<SessionRow | null> {
@@ -91,9 +95,10 @@ export class SessionRepository {
   }
 
   async deleteExpired(before: Date): Promise<number> {
-    const { count } = await this.prisma.session.deleteMany({
-      where: { expiresAt: { lt: before } },
-    });
-    return count;
+    const [sessions, bindings] = await Promise.all([
+      this.prisma.session.deleteMany({ where: { expiresAt: { lt: before } } }),
+      this.prisma.browserSessionBinding.deleteMany({ where: { expiresAt: { lt: before } } }),
+    ]);
+    return sessions.count + bindings.count;
   }
 }

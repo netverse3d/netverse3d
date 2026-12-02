@@ -2,19 +2,29 @@ from math import cos, pi, sin
 
 from mathutils import Matrix, Vector
 
+from facade_grid import facade_grid
 from hero_kit import HeroPart
 from hero_solid import rbox
+from hero_tower_geometry import facade_box, remove_floor_bottoms
 
 
 def face(part, kind, lit, low, side=False):
     rotation = Matrix.Rotation(pi / 2, 3, 'Z') if side else None
+    if kind not in ('shop', 'lobby'):
+        origin = Vector((0, 1.95, 0.02))
+        facade_grid(part, 3.9, 3.96, 3, 1,
+                    style='fins' if kind in ('technical', 'louver') else 'curtain',
+                    seed=91 if lit else 17, origin=rotation @ origin if side else origin,
+                    rotation=rotation, low=low)
+        return
 
     def box(center, size, row, bevel=0.015):
         if side:
             center = (center[0] * 0.97, center[1] - 0.017, center[2] + 0.013)
             size = (size[0] * 0.97, size[1], size[2])
         point = rotation @ Vector(center) if side else center
-        rbox(part, point, size, row, radius=0 if low else bevel, rot=rotation)
+        facade_box(part, point, size, row, radius=bevel, low=low, rot=rotation,
+                   caps=size[1] >= 0.1)
 
     box((0, 1.77, 2), (3.92, 0.18, 3.96), 'wall')
     for z in (0.16, 3.8):
@@ -50,7 +60,7 @@ def face(part, kind, lit, low, side=False):
 
 
 def rounded_corner(part, low):
-    segments = 3 if low else 8
+    segments = 8
     outline = [(2, -2), (2, 2), (0, 2)]
     outline.extend((-2 * sin(pi * step / (2 * segments)),
                     2 * cos(pi * step / (2 * segments)))
@@ -63,13 +73,16 @@ def rounded_corner(part, low):
     for step in range(segments):
         a = pi * step / (2 * segments)
         b = pi * (step + 1) / (2 * segments)
-        points = [(-1.94 * sin(angle), 1.94 * cos(angle), z)
-                  for angle, z in ((a, 0.3), (b, 0.3), (b, 3.7), (a, 3.7))]
-        part.poly(points, 'soft')
+        middle = (a + b) / 2
+        origin = (-0.97 * (sin(a) + sin(b)), 0.97 * (cos(a) + cos(b)), 0.3)
+        facade_grid(part, 3.88 * sin((b - a) / 2), 3.4, 1, 3,
+                    frame_depth=0.07, seed=17 + step * 13, origin=origin,
+                    rotation=Matrix.Rotation(middle, 3, 'Z'), low=low)
     for x, y in ((0, 1.96), (-1.96, 0)):
         rbox(part, (x, y, 2), (0.06, 0.06, 3.5), 'metal')
-    rbox(part, (1, 1.9, 2), (1.9, 0.18, 3.4), 'soft')
-    rbox(part, (-1.9, -1, 2), (0.18, 1.9, 3.4), 'soft')
+    facade_grid(part, 1.9, 3.4, 2, 2, seed=173, origin=(1, 1.95, 0.3), low=low)
+    facade_grid(part, 1.9, 3.4, 2, 2, seed=191, origin=(-1.95, -1, 0.3),
+                rotation=Matrix.Rotation(pi / 2, 3, 'Z'), low=low)
 
 
 def facade_module(slot, variant, low):
@@ -82,11 +95,26 @@ def facade_module(slot, variant, low):
     if slot in ('corner', 'podium_corner'):
         face(part, 'glass', False, low, side=True)
     rbox(part, (0, 0, 0.1), (3.93, 3.93, 0.2), 'floor')
+    remove_floor_bottoms(part, low=low)
     return part
 
 
 def roof_module(slot, variant, low):
     part = HeroPart(f'tower_{slot}_{variant}' + ('_low' if low else ''))
+    if low and slot == 'terrace':
+        part.poly([(-1.99, -1.99, 0.24), (1.99, -1.99, 0.24),
+                   (1.99, 1.99, 0.24), (-1.99, 1.99, 0.24)], 'top')
+        part.poly([(-1.35, -0.7, 0.33), (1.35, -0.7, 0.33),
+                   (1.35, 0.7, 0.33), (-1.35, 0.7, 0.33)], 'grass')
+        for side in range(2 if variant == 'c' else 1 if variant == 'b' else 0):
+            rotation = Matrix.Rotation(side * pi / 2, 3, 'Z')
+            for height in (0.4, 1.21):
+                facade_box(part, rotation @ Vector((0, 1.9, height + side * 0.023)),
+                           (3.85, 0.08, 0.08), 'metal', low=True, rot=rotation)
+            for x in ((-1.73, 0.03, 1.76) if side else (-1.8, 0, 1.8)):
+                facade_box(part, rotation @ Vector((x, 1.9, 0.77)),
+                           (0.065, 0.06, 0.88), 'metal', low=True, rot=rotation)
+        return part
     rbox(part, (0, 0, 0.12), (3.98, 3.98, 0.24), 'top')
     if slot == 'terrace':
         rbox(part, (0, 0, 0.28), (2.7, 1.4, 0.1), 'grass')

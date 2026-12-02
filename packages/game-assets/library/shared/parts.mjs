@@ -6,6 +6,7 @@ import { COLORWAYS, LED_MODES, keyboardOptions } from '../../runtime/keyboard-st
 import { applyLandmarkGlow, kitGlowBoost } from '../../runtime/landmark-look.mjs';
 import { paletteRows } from '../../runtime/shop-look.mjs';
 import { createStreetLampLook } from '../../runtime/signal-look.mjs';
+import { kitFacadeTexture } from '../../runtime/facade-look.mjs';
 import { kitLightmap, previewKitFiles, shopMaterials } from '../../runtime/three-shop.mjs';
 import { createWaterLook } from '../../runtime/water-look.mjs';
 import { catalogSection, pageHref, sectionKits } from './catalog.mjs';
@@ -219,6 +220,7 @@ async function main() {
         shopMaterials(THREE, recipe, rows, {
           glowBoost: kitGlowBoost(file),
           lightmap: kitLightmap(gltf.scene),
+          facade: kitFacadeTexture(gltf.scene),
           lightmapIntensity: state.occlusion ? 1 : 0,
           legends,
         }),

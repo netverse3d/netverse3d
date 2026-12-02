@@ -6,6 +6,7 @@ import { ServiceClientService } from '../service-clients/services/service-client
 import { OutboxModule } from '@netverse/nest-kit';
 import { createOtpSender } from './adapters/otp-senders';
 import { AuthController } from './controllers/auth.controller';
+import { BrowserAuthController } from './controllers/browser-auth.controller';
 import { MeController } from './controllers/me.controller';
 import { SessionStateGuard } from './guards/session-state.guard';
 import { IdentityCleanupJob } from './jobs/identity-cleanup.job';
@@ -26,7 +27,7 @@ import { SocialProviderRegistry } from './social/social-provider.registry';
 @Global()
 @Module({
   imports: [KeysModule, OutboxModule, ServiceClientsModule],
-  controllers: [AuthController, MeController],
+  controllers: [AuthController, BrowserAuthController, MeController],
   providers: [
     PrincipalRepository,
     SessionRepository,

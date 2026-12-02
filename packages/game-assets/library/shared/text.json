@@ -49,6 +49,7 @@
       "lighting-probes.glb": "Tham chiếu ánh sáng"
     },
     "slots": {
+      "tower_facade": "Mặt tiền dùng chung",
       "lane": "Làn đường lớn",
       "median": "Dải phân cách",
       "verge": "Vỉa hè đường lớn",
@@ -166,6 +167,9 @@
       "probe_ground": "Mặt đất chuẩn"
     },
     "variantNames": {
+      "tower_facade_a": "Ô kính liên tục",
+      "tower_facade_b": "Cửa sổ lõm",
+      "tower_facade_c": "Lam dọc",
       "cart_a": "Xe bánh mì",
       "cart_b": "Xe nước",
       "stool_a": "Ghế đẩu nhựa vuông",

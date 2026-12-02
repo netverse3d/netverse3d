@@ -25,7 +25,7 @@ test('mọi ô nằm trên lưới 4 m, không đặt trùng module cùng cao đ
   }
 });
 
-test('tỉ lệ cửa sáng có hai biên tắt hết và sáng hết', () => {
+test('tỉ lệ chọn mẫu cửa có hai biên chỉ dùng biến thể a hoặc b', () => {
   const recipe = TOWER_EXAMPLES[0];
   for (const [litRatio, variant] of [
     [0, 'a'],

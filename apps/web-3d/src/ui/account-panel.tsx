@@ -8,6 +8,7 @@ type Fields = { email: string; password: string; code: string; displayName: stri
 type Actions = Record<Mode, (fields: Fields) => Promise<unknown>>;
 
 type Props = {
+  desktopActive: boolean;
   checking: boolean;
   account: { label: string } | null;
   sessionError: string | null;
@@ -33,6 +34,7 @@ function messageFor(error: unknown) {
 }
 
 export default function AccountPanel({
+  desktopActive,
   checking,
   account,
   sessionError,
@@ -118,8 +120,12 @@ export default function AccountPanel({
     setPending(true);
     try {
       await logout();
-    } catch {
-      setError(text.logoutError);
+    } catch (reason) {
+      setError(
+        reason instanceof Error && reason.message === 'CLIENT.LOGOUT_NOT_SAVED'
+          ? text.logoutNotSaved
+          : text.logoutError,
+      );
     } finally {
       setPending(false);
     }
@@ -130,7 +136,11 @@ export default function AccountPanel({
 
   return (
     <>
-      <div className={styles.accountBar} role="group" aria-label={text.accountLabel}>
+      <div
+        className={`${styles.accountBar} ${desktopActive ? styles.duringSeat : ''}`}
+        role="group"
+        aria-label={text.accountLabel}
+      >
         {account && (
           <Text as="span" variant="meta" className={styles.accountName}>
             {account.label}

@@ -21,6 +21,7 @@
   },
   "keyboard": { "colorway": "graphite", "led": "single" },
   "variants": {
+    "tower_facade": "a",
     "tree": "b",
     "pit": "a",
     "plot": "a",

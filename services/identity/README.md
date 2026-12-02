@@ -21,6 +21,8 @@ Tên vai trò `platform_admin` dành riêng cho nền tảng: tenant không tạ
 
 ## Đăng nhập
 
+Web dùng API cookie theo [ADR-0045](../../docs/decisions/ADR-0045-browser-session-cookie.md). Cấu hình HTTPS Compose, secret Kubernetes, thứ tự triển khai và rollback nằm trong [runbook phiên trình duyệt](../../docs/runbooks/browser-session.md).
+
 | Cách              | Endpoint                         | Ghi chú                                                                    |
 | ----------------- | -------------------------------- | -------------------------------------------------------------------------- |
 | Email và mật khẩu | `POST /v1/auth/login`            | Phải xác minh email trước; tự khoá tạm lúc sai nhiều lần                   |
@@ -33,6 +35,10 @@ Email từ nhà cung cấp chỉ được dùng để nối tài khoản lúc đ
 Access token ký RS256, có `sub`, `tenant_id` nếu đã chọn tenant, `roles`, `permissions`, `sid`, `ver`. `TOKEN_AUDIENCES` khai các audience được cấp. `POST /v1/auth/switch-tenant` đổi sang token gắn một tenant mà tài khoản là thành viên.
 
 Refresh token xoay vòng mỗi lần dùng. Dùng lại token cũ sau thời gian ân hạn sẽ thu hồi cả phiên. Các route của chính service này kiểm thêm trạng thái phiên, nên đăng xuất có hiệu lực ngay; ở service khác token còn dùng được tới lúc hết hạn, mặc định 15 phút.
+
+Theo [ADR-0045](../../docs/decisions/ADR-0045-browser-session-cookie.md), các endpoint `/v1/auth/browser/*` dùng cookie HttpOnly và mặc định chưa bật. Để bật, đặt `BROWSER_SESSION_ENABLED=true`, `BROWSER_ORIGIN` bằng HTTPS origin chính xác của web và `BROWSER_CSRF_SECRET` bằng khoá ngẫu nhiên riêng có ít nhất 32 ký tự. Cấp khoá qua secret của môi trường, không ghi vào image hay kho mã. Identity từ chối khởi động nếu bật mà thiếu cấu hình hợp lệ. Web dùng các endpoint này nên môi trường chạy web cần cấu hình Identity và TLS tương ứng trước khi triển khai; HTTP Compose mặc định chưa đáp ứng điều kiện đó.
+
+Khi xoay khoá CSRF, `BROWSER_CSRF_PREVIOUS_SECRET` cho phép xác minh bằng chứng thu hồi đã cấp bằng khoá ngay trước đó; token CSRF vẫn chỉ dùng khoá mới. Phải giữ khoá cũ cho đến khi các bằng chứng đang chờ đã được xử lý. Cấu hình hiện chỉ hỗ trợ một khoá trước đó; không xoay tiếp hoặc loại khoá cũ khi còn bằng chứng cần xác nhận.
 
 Khoá ký được mã hoá trong cơ sở dữ liệu bằng `KEY_ENCRYPTION_SECRET`, một chuỗi 64 ký tự hex. Mất khoá này thì mọi khoá ký không dùng được nữa. Quản trị nền tảng xoay khoá bằng `POST /v1/keys/rotate`; khoá cũ còn xác minh được trong thời gian chuyển.
 

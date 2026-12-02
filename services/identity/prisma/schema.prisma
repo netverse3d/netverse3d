@@ -221,6 +221,15 @@ model RefreshToken {
   @@map("refresh_tokens")
 }
 
+model BrowserSessionBinding {
+  browserHash String   @id @map("browser_hash") @db.VarChar(64)
+  sessionId   String?  @map("session_id") @db.Uuid
+  expiresAt   DateTime @map("expires_at") @db.Timestamptz
+
+  @@index([expiresAt])
+  @@map("browser_session_bindings")
+}
+
 model OtpCode {
   id          String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   principalId String     @map("principal_id") @db.Uuid

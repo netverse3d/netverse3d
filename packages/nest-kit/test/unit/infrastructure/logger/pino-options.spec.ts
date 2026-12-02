@@ -69,4 +69,16 @@ describe('log có cấu trúc', () => {
     logger.info('hello');
     expect(JSON.parse(lines[0] ?? '{}').service).toBe('svc');
   });
+
+  it('che bằng chứng thu hồi phiên trong log', () => {
+    const { logger, lines } = capturedLogger();
+    logger.info({
+      revocationProof: 'proof-top',
+      body: { proof: 'proof-nested', revocationProof: 'proof-response' },
+    });
+    const output = lines.join('');
+    expect(output).not.toContain('proof-top');
+    expect(output).not.toContain('proof-nested');
+    expect(output).not.toContain('proof-response');
+  });
 });

@@ -7,6 +7,7 @@ export const COMPOSE_FILE = 'infra/compose/compose.yaml';
 export const OUTPUTS = {
   compose: 'infra/gateway/compose/dynamic.yaml',
   composeDev: 'infra/gateway/compose/dynamic-dev.yaml',
+  composeHttps: 'infra/gateway/compose/traefik-https.yaml',
   k8sRoutes: 'infra/k8s/base/gateway/routes.yaml',
   k8sMiddlewares: 'infra/k8s/base/gateway/middlewares.yaml',
   k8sConformanceRoutes: 'infra/k8s/components/conformance/routes.yaml',
@@ -132,6 +133,9 @@ function composeRule(prefix) {
 }
 
 function traefikMiddleware(policy) {
+  if (policy.stripCookies) {
+    return { headers: { customRequestHeaders: { Cookie: '' } } };
+  }
   if (policy.rateLimit) {
     return {
       rateLimit: {
@@ -268,7 +272,11 @@ export function renderKubernetesMiddlewares(doc) {
 }
 
 export function renderAll(doc) {
+  const https = parse(readFileSync('infra/gateway/compose/traefik.yaml', 'utf8'));
+  https.entryPoints.web.http = { ...https.entryPoints.web.http, tls: {} };
+  https.providers.file = { directory: '/etc/traefik/https', watch: true };
   return {
+    [OUTPUTS.composeHttps]: withHeader(stringify(https, YAML_OPTIONS)),
     [OUTPUTS.compose]: renderCompose(doc),
     [OUTPUTS.composeDev]: renderCompose(doc, { environment: 'compose-dev' }),
     [OUTPUTS.k8sRoutes]: renderKubernetes(doc, { environment: 'k8s' }),
