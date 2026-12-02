@@ -1,5 +1,7 @@
 # Tài sản 3D
 
+Người thêm một món hoặc biến thể mới bắt đầu ở [Thêm một thành phần 3D](./add-component.md); trang đó có thứ tự khai báo, xuất, soi và bảng kiểm trước PR.
+
 Hai tháp #479 dùng hệ mặt tiền chung, LOD và sương theo chiều cao; nguồn số đo và giới hạn kiểm chứng nằm ở [Tỷ lệ và mặt tiền hai tháp](./landmark-proportions.md).
 
 Nhân vật và đồ vật nằm ở `packages/game-assets`. Lý do chọn cách làm này ở [ADR-0015](../../decisions/ADR-0015-blender-sources-as-master.md).

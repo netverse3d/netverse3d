@@ -506,6 +506,7 @@
           ['manhole_a', [-1.1, 0.15, -2.5], 0],
           ['player', [-0.4, 0.15, -2.4], 0],
           ['bollard_a', [0.3, 0.15, -2.1], 0],
+          ['bollard_b', [0.7, 0.15, -2.1], 0],
           ['bench_a', [1.2, 0.15, -2.6], 0],
           ['hydrant_a', [2.5, 0.15, -2.15], 0],
           ['binpair_a', [3.8, 0.15, -2.6], 0],
@@ -1130,7 +1131,6 @@
         stageGroup.rotation.y = 0;
         const midrise =
           state.selection.kind === 'set' && state.selection.name === 'Ba toà nhà tầm trung';
-        $('towerMeter').hidden = !midrise;
         if (midrise) {
           const kit = config.kits.find(({ file }) => file === 'tower-parts.glb');
           for (const recipe of MIDRISE_EXAMPLES) {

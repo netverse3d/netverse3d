@@ -174,6 +174,18 @@ def build_bollard():
     return bollard
 
 
+def build_bollard_b():
+    bollard = HeroPart('bollard_b')
+    bollard.rounded_box((0, 0, 0.04), (0.27, 0.27, 0.08), 'metal', radius=0.012, segments=1)
+    bollard.rounded_box((0, 0, 0.45), (0.18, 0.18, 0.78), 'body', radius=0.014, segments=1)
+    bollard.rounded_box((0, 0, 0.84), (0.23, 0.23, 0.08), 'metal', radius=0.016, segments=1)
+    for z in (0.63, 0.72):
+        bollard.rounded_box((0, -0.094, z), (0.12, 0.012, 0.025), 'strip', radius=0.003, segments=1)
+        bollard.rounded_box((0, 0.094, z), (0.12, 0.012, 0.025), 'strip', radius=0.003, segments=1)
+    bollard.rounded_box((0, -0.095, 0.35), (0.105, 0.008, 0.3), 'metal', radius=0.005, segments=1)
+    return bollard
+
+
 def build_binpair():
     binpair = HeroPart('binpair_a')
     base_flange(binpair, 0, 0, 0.34, 0.26, 0.025, 0.0, 'metal')

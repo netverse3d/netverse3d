@@ -599,7 +599,7 @@
           "anchors": ["collision_main"]
         },
         "bollard": {
-          "variants": ["a"],
+          "variants": ["a", "b"],
           "maxTriangles": 650,
           "size": [0.35, 1.0, 0.35],
           "anchors": ["collision_main"]

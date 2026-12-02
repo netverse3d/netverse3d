@@ -1,5 +1,5 @@
 {
-  "config": "c5f50e1f50a92fee4c4526a5a0bc9f436105c63290516f3243c86517bed8fa79",
+  "config": "58528c26873a750e4c011d31b660b23fa4e5c277b7f136b42ae7fdc3654ae8bb",
   "sources": {
     "character-base.blend": "d95d6a4244635eb30bb06af70a11946ba1091dce9676af811f9d910123f1b445",
     "clips.blend": "99383511e93e0cab91a401957c879dd4889c5ebd1c446689319f28de676cddfb",
@@ -15,7 +15,7 @@
     "parts-skyline.blend": "1afe48889818a4109d61980a8df0695709275296b1ad65f81dec1f45d0f1ff82",
     "parts-vehicles.blend": "dd19218b47c9c9060d1968bab1f6bf406cc3b1d88b648a4f81e4e046c0dc32dd",
     "parts-traffic.blend": "31ddb15f5fa73adeeb5e67ace3a5cee319eeef32b04d9a2ce1ac7a05662b5e02",
-    "parts-furniture.blend": "fded667995683536135f9729f025410fc5c28e0e761a5ed714a5f9949b8643f7",
+    "parts-furniture.blend": "b11ba69f9d2efa6a115a0b0890d3b6e5156229297e9e5bc92044949661b30775",
     "parts-river.blend": "6b3bad0e9d1be0aeffaec3044ba1d93cf263b97a696ea2e8267f315402e65d39",
     "parts-park.blend": "da2eeb395c20a95900504101ebfe275752c74263142fd7b8802a49ca1167c2b9",
     "parts-landmark.blend": "b6b75a81e38a47f3e325336370e375f7d651d15ba92cf11718949f13bb87f260",
@@ -39,7 +39,7 @@
     "skyline-parts.glb": "ef66294c5d55458cd92361bf9f034e7fb60f5560ce996b285392f3ff5e2ddb67",
     "vehicle-parts.glb": "92a92c2b6697dbd1aeec3a313dcfb6b9ad8196e65e23db163aa56e795027cabb",
     "traffic-parts.glb": "de56728a8caaf7516ce9e4b45460af56c30405cfb888644b762d3f4f4771b5b6",
-    "furniture-parts.glb": "f6b960480c79d71e4a61a3c497fd682ff97bbca7cb43bb2e5f8818c8c7e469a7",
+    "furniture-parts.glb": "c81404baf2b58d6bb5f38587327b2714b817e2f7a2454e7d5d2299faa3f96a63",
     "river-parts.glb": "031e772614bc22c8f13c1eff1fc929d94abe1c2d9945a87b6f9a62c7660e5539",
     "park-parts.glb": "30207ce21cae206f4c7b03ff04665554d3d69587c26d7eb68a0f7ce09faae3c7",
     "landmark-parts.glb": "f32ae0bc1212d9b03be23245e3c2db1fe8ca6ab620cd8f037c4052ddea58d1fa",
