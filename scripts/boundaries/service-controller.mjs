@@ -723,14 +723,34 @@ export function findGuardRepositoryViolations(root) {
     if (!entry.isDirectory()) continue;
     const serviceRoot = join(services, entry.name);
     for (const guard of filesUnder(join(serviceRoot, 'src', 'modules'), false)) {
+      const source = parse(guard);
+      const guardTypes = new Set(['CanActivate']);
+      for (const statement of source.statements) {
+        if (
+          !ts.isImportDeclaration(statement) ||
+          !ts.isStringLiteral(statement.moduleSpecifier) ||
+          statement.moduleSpecifier.text !== '@nestjs/common'
+        )
+          continue;
+        const bindings = statement.importClause?.namedBindings;
+        if (bindings && ts.isNamedImports(bindings))
+          for (const item of bindings.elements) {
+            if ((item.propertyName ?? item.name).text === 'CanActivate')
+              guardTypes.add(item.name.text);
+          }
+      }
       if (
         !/\.guard\.(?:[mc]?ts|tsx)$/.test(guard) &&
-        !parse(guard).statements.some(
+        !source.statements.some(
           (node) =>
             ts.isClassDeclaration(node) &&
             ((node.name && /Guard$/.test(node.name.text)) ||
               node.heritageClauses?.some((clause) =>
-                clause.types.some((type) => type.expression.getText().endsWith('CanActivate')),
+                clause.types.some(
+                  (type) =>
+                    guardTypes.has(type.expression.getText()) ||
+                    type.expression.getText().endsWith('.CanActivate'),
+                ),
               )),
         )
       )

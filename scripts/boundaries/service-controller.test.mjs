@@ -588,3 +588,11 @@ test('nhận guard implements CanActivate dù tên lớp khác quy ước', () =
   });
   assert.equal(findGuardRepositoryViolations(root).length, 1);
 });
+
+test('nhận guard implements CanActivate được import với bí danh', () => {
+  const root = fixture({
+    'services/sample/src/modules/auth/protect.ts':
+      "import { CanActivate as Gate } from '@nestjs/common'; import { Repo } from './repositories/session.repository'; export class Auth implements Gate { canActivate(){ return true } }",
+  });
+  assert.equal(findGuardRepositoryViolations(root).length, 1);
+});
