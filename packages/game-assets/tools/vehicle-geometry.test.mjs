@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { readGlb } from './lib.mjs';
 
-const root = new URL('../', import.meta.url).pathname.replace(/^\//, '');
+const root = fileURLToPath(new URL('../', import.meta.url));
 const gltf = readGlb(readFileSync(join(root, 'exported/vehicle-parts.glb')));
 
 function triangleCount(mesh) {
