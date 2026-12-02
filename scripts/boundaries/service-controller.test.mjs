@@ -3,7 +3,12 @@ import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import { findServiceControllerViolations } from './service-controller.mjs';
+import {
+  findCrossModuleRepositoryViolations,
+  findServicePersistenceViolations,
+  serviceBoundaryInventory,
+  findServiceControllerViolations,
+} from './service-controller.mjs';
 
 function fixture(files) {
   const root = mkdtempSync(join(tmpdir(), 'service-boundary-'));
@@ -138,4 +143,289 @@ test('chặn controller nhập Prisma client sinh trong service', () => {
     [controller]: "import { PrismaClient } from '../../../../generated/prisma/client';",
   });
   assert.equal(findServiceControllerViolations(root).length, 1);
+});
+
+test('module không được nhập trực tiếp repository nội bộ của module khác', () => {
+  const root = fixture({
+    'services/sample/src/modules/refunds/services/refund.service.ts':
+      "import { Repo } from '@app/modules/payments/repositories/payment.repository';",
+  });
+  assert.equal(findCrossModuleRepositoryViolations(root).length, 1);
+});
+
+test('module được dùng repository của chính nó và service của module khác', () => {
+  const root = fixture({
+    'services/sample/src/modules/refunds/services/refund.service.ts':
+      "import { Repo } from '../repositories/refund.repository'; import { PaymentService } from '@app/modules/payments/services/payment.service';",
+  });
+  assert.deepEqual(findCrossModuleRepositoryViolations(root), []);
+});
+
+test('chặn module nhập repository khác qua barrel và alias', () => {
+  const root = fixture({
+    'services/sample/src/modules/refunds/services/refund.service.ts':
+      "import { Repo } from '@app/modules/payments/public';",
+    'services/sample/src/modules/payments/public.ts':
+      "export { Repo } from './repositories/payment.repository';",
+  });
+  assert.equal(findCrossModuleRepositoryViolations(root).length, 1);
+});
+
+test('không báo service hợp lệ khi barrel cũng export repository khác', () => {
+  const root = fixture({
+    'services/sample/src/modules/refunds/services/refund.service.ts':
+      "import { Service } from '@app/modules/payments/public';",
+    'services/sample/src/modules/payments/public.ts':
+      "export { Service } from './services/service'; export { Repo } from './repositories/payment.repository';",
+  });
+  assert.deepEqual(findCrossModuleRepositoryViolations(root), []);
+});
+
+test('chặn import equals require tới repository module khác', () => {
+  const root = fixture({
+    'services/sample/src/modules/refunds/refund.ts':
+      "import Repo = require('../payments/repositories/payment.repository');",
+  });
+  assert.equal(findCrossModuleRepositoryViolations(root).length, 1);
+});
+
+test('chặn repository tên repo ngoài thư mục repositories', () => {
+  const root = fixture({
+    'services/sample/src/modules/refunds/refund.ts':
+      "import { Repo } from '../payments/payment.repo';",
+  });
+  assert.equal(findCrossModuleRepositoryViolations(root).length, 1);
+});
+
+test('chặn tệp tsx nhập repository của module khác', () => {
+  const root = fixture({
+    'services/sample/src/modules/refunds/refund.tsx':
+      "import { Repo } from '../payments/repositories/payment.repository';",
+  });
+  assert.equal(findCrossModuleRepositoryViolations(root).length, 1);
+});
+
+test('service không được truy cập bảng trực tiếp qua transaction hay bí danh transaction', () => {
+  for (const body of [
+    'async function run(tx: PrismaDb) { return tx.payment_intents.findUnique({}); }',
+    'async function run(database: DbTransaction) { return database.session.updateMany({}); }',
+    'async function run(transaction: Prisma.TransactionClient) { return transaction.$queryRaw`SELECT 1`; }',
+  ]) {
+    const root = fixture({ 'services/sample/src/modules/orders/services/orders.service.ts': body });
+    assert.equal(findServicePersistenceViolations(root).length, 1);
+  }
+});
+
+test('service được truyền transaction cho repository mà không trực tiếp truy cập bảng', () => {
+  const root = fixture({
+    'services/sample/src/modules/orders/services/orders.service.ts':
+      'async function run(tx: PrismaDb) { return repository.save(order, tx); }',
+  });
+  assert.deepEqual(findServicePersistenceViolations(root), []);
+});
+
+test('chặn import equals được xuất lại qua barrel', () => {
+  const root = fixture({
+    'services/sample/src/modules/refunds/refund.ts': "import { Repo } from '../payments/public';",
+    'services/sample/src/modules/payments/public.ts':
+      "import Repo = require('./repositories/payment.repository'); export { Repo };",
+  });
+  assert.equal(findCrossModuleRepositoryViolations(root).length, 1);
+});
+
+test('kiểm import repository xuyên module trong tệp mts và cts', () => {
+  for (const extension of ['mts', 'cts']) {
+    const root = fixture({
+      [`services/sample/src/modules/refunds/refund.${extension}`]:
+        "import Repo from '../payments/repositories/payment.repository';",
+    });
+    assert.equal(findCrossModuleRepositoryViolations(root).length, 1);
+  }
+});
+
+test('theo barrel index tsx và ánh xạ mjs tới mts', () => {
+  for (const [entry, barrel, repository] of [
+    ['../payments/public', 'public/index.tsx', '../repositories/payment.repository'],
+    ['../payments/public.mjs', 'public.mts', './repositories/payment.repository'],
+  ]) {
+    const root = fixture({
+      'services/sample/src/modules/refunds/refund.ts': `import { Repo } from '${entry}';`,
+      [`services/sample/src/modules/payments/${barrel}`]: `export { Repo } from '${repository}';`,
+    });
+    assert.equal(findCrossModuleRepositoryViolations(root).length, 1);
+  }
+});
+
+test('không nhầm đối tượng tx hay import kiểu với truy cập Prisma', () => {
+  for (const code of [
+    'function run(tx: Message) { return tx.customer.create(); }',
+    "import type { PrismaClient } from '@prisma/client'; let client: PrismaClient;",
+  ]) {
+    const root = fixture({ 'services/sample/src/modules/orders/services/orders.service.ts': code });
+    assert.deepEqual(findServicePersistenceViolations(root), []);
+  }
+});
+
+test('chặn transaction suy luận, truy cập động và tách model', () => {
+  for (const code of [
+    'function run() { return repo.transaction(async (database) => database.user.findMany()); }',
+    "function run(tx: PrismaDb) { return tx['user'].findMany(); }",
+    'function run(tx: PrismaDb) { const { user } = tx; return user.findMany(); }',
+    "import * as P from '@prisma/client'; const prisma = new P.PrismaClient();",
+  ]) {
+    const root = fixture({ 'services/sample/src/modules/orders/services/orders.service.ts': code });
+    assert.equal(findServicePersistenceViolations(root).length, 1);
+  }
+});
+
+test('nhận repository theo tên lớp dù tệp không theo quy ước', () => {
+  const root = fixture({
+    'services/sample/src/modules/refunds/refund.ts':
+      "import { PaymentRepository } from '../payments/storage/prisma-payments';",
+    'services/sample/src/modules/payments/storage/prisma-payments.ts':
+      'export class PaymentRepository {}',
+  });
+  assert.equal(findCrossModuleRepositoryViolations(root).length, 1);
+});
+
+test('chặn repository được xuất thành instance qua barrel', () => {
+  const root = fixture({
+    'services/sample/src/modules/refunds/refund.ts':
+      "import { repository } from '../payments/public';",
+    'services/sample/src/modules/payments/public.ts':
+      "import { Repo } from './repositories/payment.repository'; export const repository = new Repo();",
+  });
+  assert.equal(findCrossModuleRepositoryViolations(root).length, 1);
+});
+
+test('service bắt model alias, method truy cập bằng ngoặc và tệp tsx', () => {
+  for (const [file, code] of [
+    [
+      'a.service.ts',
+      'function run(tx: PrismaDb) { const user = tx.user; return user.findMany(); }',
+    ],
+    ['a.service.ts', "function run(tx: PrismaDb) { return tx.user['findMany'](); }"],
+    ['a.service.tsx', 'function run(tx: PrismaDb) { return tx.user.findMany(); }'],
+  ]) {
+    const root = fixture({ [`services/sample/src/modules/orders/services/${file}`]: code });
+    assert.equal(findServicePersistenceViolations(root).length, 1);
+  }
+});
+
+test('không nhầm kiểu transaction hoặc import PrismaService không liên quan', () => {
+  for (const code of [
+    'function run(db: AuditTransactionClient) { return db.customer.create(); }',
+    "import { PrismaService } from './types'; export const value = PrismaService;",
+    'function a(db: PrismaDb) { return repo.save(db); } function b(db: Message) { return db.customer.create(); }',
+  ]) {
+    const root = fixture({ 'services/sample/src/modules/orders/services/orders.service.ts': code });
+    assert.deepEqual(findServicePersistenceViolations(root), []);
+  }
+});
+
+test('nhận lớp repository được xuất dưới tên khác hoặc mặc định', () => {
+  for (const [statement, source] of [
+    [
+      "import { Data } from '../payments/storage/db';",
+      'class PaymentRepository {} export { PaymentRepository as Data };',
+    ],
+    ["import Data from '../payments/storage/db';", 'export default class PaymentRepository {}'],
+  ]) {
+    const root = fixture({
+      'services/sample/src/modules/refunds/refund.ts': statement,
+      'services/sample/src/modules/payments/storage/db.ts': source,
+    });
+    assert.equal(findCrossModuleRepositoryViolations(root).length, 1);
+  }
+});
+
+test('nhận repository được trả từ hàm export của barrel', () => {
+  const root = fixture({
+    'services/sample/src/modules/refunds/refund.ts':
+      "import { getRepo } from '../payments/public';",
+    'services/sample/src/modules/payments/public.ts':
+      "import { Repo } from './repositories/payment.repository'; export function getRepo() { return new Repo(); }",
+  });
+  assert.equal(findCrossModuleRepositoryViolations(root).length, 1);
+});
+
+test('nhận transaction qua thuộc tính, phép gán và callback', () => {
+  for (const code of [
+    'class S { constructor(private db: PrismaDb) {} go() { return this.db.user.findMany(); } }',
+    'function run(db: PrismaDb) { let q; q = db; return q.user.findMany(); }',
+    'function run() { return withTransaction(async db => db.user.findMany()); }',
+  ]) {
+    const root = fixture({ 'services/sample/src/modules/orders/services/orders.service.ts': code });
+    assert.equal(findServicePersistenceViolations(root).length, 1);
+  }
+});
+
+test('không nhầm biến che transaction trong block là Prisma', () => {
+  const root = fixture({
+    'services/sample/src/modules/orders/services/orders.service.ts':
+      'function run(db: PrismaDb) { { let db: Message; db.customer.create(); } return repo.save(db); }',
+  });
+  assert.deepEqual(findServicePersistenceViolations(root), []);
+});
+
+test('namespace không truy cập lớp repository không được export', () => {
+  const root = fixture({
+    'services/sample/src/modules/refunds/refund.ts':
+      "import * as payment from '../payments/storage/db';",
+    'services/sample/src/modules/payments/storage/db.ts':
+      'class PrivateRepository {} export class Service {}',
+  });
+  assert.deepEqual(findCrossModuleRepositoryViolations(root), []);
+});
+
+test('không nhầm tham số che import trong hàm barrel', () => {
+  const root = fixture({
+    'services/sample/src/modules/refunds/refund.ts':
+      "import { getName } from '../payments/public';",
+    'services/sample/src/modules/payments/public.ts':
+      "import { Repo } from './repositories/payment.repository'; export function getName(Repo: { name: string }) { return Repo.name; }",
+  });
+  assert.deepEqual(findCrossModuleRepositoryViolations(root), []);
+});
+
+test('không nhầm method trùng tên SQL trên logger với truy cập Prisma', () => {
+  const root = fixture({
+    'services/sample/src/modules/orders/services/orders.service.ts':
+      'function run(logger: Logger) { return logger.$queryRaw(); }',
+  });
+  assert.deepEqual(findServicePersistenceViolations(root), []);
+});
+
+test('controller không được nhập crypto hay repository qua import equals', () => {
+  for (const specifier of ['node:crypto', '../repositories/order.repository']) {
+    const root = fixture({ [controller]: `import dependency = require('${specifier}');` });
+    assert.equal(findServiceControllerViolations(root).length, 1);
+  }
+});
+
+test('kiểm kê nhận đủ service, controller và tệp module', () => {
+  const root = fixture({
+    [controller]: "import { Service } from '../services/order.service';",
+    'services/sample/src/modules/order/services/order.service.ts': 'export class Service {}',
+    'services/other/src/index.ts': 'export const value = 1;',
+    'services/empty/README.md': 'placeholder',
+  });
+  assert.deepEqual(serviceBoundaryInventory(root), {
+    services: 2,
+    controllers: 1,
+    moduleFiles: 2,
+    details: [
+      { name: 'other', controllers: 0, moduleFiles: 0 },
+      { name: 'sample', controllers: 1, moduleFiles: 2 },
+    ],
+  });
+});
+
+test('controller nhập service qua barrel không bị nhầm với repository khác', () => {
+  const root = fixture({
+    [controller]: "import { Service } from '../public';",
+    'services/sample/src/modules/order/public.ts':
+      "export { Service } from './services/service'; export { Repo } from './repositories/order.repository';",
+  });
+  assert.deepEqual(findServiceControllerViolations(root), []);
 });
