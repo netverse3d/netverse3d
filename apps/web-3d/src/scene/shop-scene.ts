@@ -1,3 +1,4 @@
+import { kitByName, modelUrl } from '@netverse/game-assets/runtime/model-source.mjs';
 import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -62,7 +63,11 @@ import { QUALITY_PRESETS, pixelRatioFor } from './quality.ts';
 import { createPlayer, type Player, type Spawn } from './player.ts';
 
 export interface ShopAssets {
-  config: { palette: PaletteConfig };
+  config: {
+    palette: PaletteConfig;
+    kits: { file: string }[];
+    character: { file: string; lodFile: string };
+  };
   ids: string[];
   recipes: Record<string, ShopRecipe>;
   station: GLTF;
@@ -119,12 +124,12 @@ export async function loadShopAssets(base: string): Promise<ShopAssets> {
     ),
   );
   const loader = new GLTFLoader();
-  const model = (file: string) => loader.loadAsync(`${base}/exported/${file}`);
+  const model = (file: string) => loader.loadAsync(modelUrl(file, { config, base }));
   const [station, room, signs, player] = await Promise.all([
-    model('station-parts.glb'),
-    model('room-kit.glb'),
-    model('sign-parts.glb'),
-    model('player.glb'),
+    model(kitByName(config, 'station-parts')!.file),
+    model(kitByName(config, 'room-kit')!.file),
+    model(kitByName(config, 'sign-parts')!.file),
+    model(config.character.file),
   ]);
   return {
     config,

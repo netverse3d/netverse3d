@@ -1,3 +1,4 @@
+import { kitByName } from './model-source.mjs';
 import { DEFAULT_STOP_OFFSET } from './traffic.mjs';
 import { streetPlan, blockIssues } from './street-look.mjs';
 import { YAW, snap } from './shop-look.mjs';
@@ -18,7 +19,7 @@ const scale = (p, factor) => [p[0] * factor, p[1] * factor];
 const blockFor = (blocks, ref) =>
   Array.isArray(blocks) ? blocks.find((block) => block.id === ref) : blocks[ref];
 const registered = (config, item) => {
-  const kit = config.kits.find((entry) => entry.file === `${item.kit}.glb`);
+  const kit = kitByName(config, item.kit);
   const slot = kit?.slots?.[item.slot];
   return Boolean(slot && (!item.variant || slot.variants.includes(item.variant)));
 };
@@ -84,7 +85,7 @@ export function cityMapIssues(map, { blocks, config }) {
       const block = blockFor(blocks, placement.ref);
       if (!block) report('block-missing', `${base}.blocks[${bi}].ref`);
       else {
-        const kit = config.kits.find((item) => item.file === 'street-parts.glb');
+        const kit = kitByName(config, 'street-parts');
         for (const issue of blockIssues(block, kit)) {
           const code = issue.includes('covers road')
             ? 'lot-on-road'

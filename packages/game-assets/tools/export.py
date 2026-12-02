@@ -223,7 +223,11 @@ def export_kit(kit):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     objects = append_objects(kit['source'])
     bpy.context.view_layer.update()
-    select_only(objects, objects[0])
+    selected = {ob.name: ob for ob in objects}
+    for ob in objects:
+        selected.update({child.name: child for child in ob.children_recursive})
+    selected = list(selected.values())
+    select_only(selected, selected[0])
     bpy.ops.export_scene.gltf(
         filepath=os.path.join(EXPORT_DIR, kit['file']),
         export_animations=False,

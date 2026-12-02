@@ -8,6 +8,8 @@ test('đèn tháp dùng đúng khoảng phát sáng neon ở lab và danh mục'
   assert.equal(kitGlowBoost('landmark-parts.glb'), scale.default);
   assert.equal(kitGlowBoost('landmark-parts.glb', 0.1), scale.min);
   assert.equal(kitGlowBoost('landmark-parts.glb', 10), scale.max);
+  assert.equal(kitGlowBoost('tower-parts.glb'), scale.default);
+  assert.equal(kitGlowBoost('tower-parts.glb', 10), scale.max);
   assert.equal(kitGlowBoost('street-parts.glb', 0.7), 0.7);
 });
 

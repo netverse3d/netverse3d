@@ -34,6 +34,15 @@ test('bản xuất traffic-parts.glb có đủ lưới con mà đèn tín hiệu
     const part = name.split('_').slice(0, 2).join('_');
     assert.equal(gltf.nodes[parentOf.get(index)]?.name, part, `${name} must hang under ${part}`);
   }
+  const faceIndex = gltf.nodes.findIndex((node) => node.name === 'signal_a_countdown_face');
+  assert.ok(faceIndex >= 0, 'signal_a_countdown_face is missing from traffic-parts.glb');
+  const face = gltf.nodes[faceIndex];
+  assert.ok(Number.isInteger(face.mesh), 'signal_a_countdown_face has no mesh');
+  const faceMaterials = gltf.meshes[face.mesh].primitives.map(
+    (primitive) => gltf.materials[primitive.material].name,
+  );
+  assert.deepEqual([...new Set(faceMaterials)], ['display']);
+  assert.equal(gltf.nodes[parentOf.get(faceIndex)]?.name, 'signal_a');
 });
 
 test('mọi trang thư viện dựng đèn đường từ bộ giao thông đều áp và giải phóng kiểu đèn đường', () => {
