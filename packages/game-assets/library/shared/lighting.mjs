@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { createContactShadowMaterial } from '../../runtime/contact-shadow.mjs';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -116,6 +117,7 @@ async function main() {
   const rows = paletteRows(config.palette);
   let model = null;
   let modelMaterials = null;
+  let shadowMaterial = null;
   let modelMixer = null;
   let lampLook = null;
   let extent = 3;
@@ -187,6 +189,8 @@ async function main() {
       }
     }
     modelMaterials = null;
+    shadowMaterial?.dispose();
+    shadowMaterial = null;
     model = null;
   }
 
@@ -204,7 +208,15 @@ async function main() {
       const source = choice.part ? gltf.scene.getObjectByName(choice.part) : gltf.scene;
       if (!source) throw new Error(`Thiếu ${choice.part} trong tệp đã đăng ký.`);
       model = clone(source);
-      if (choice.kind === 'character') {
+      referenceMaterials.probe_ground_a.color.set(
+        choice.part === 'contact_shadow_a' ? '#a0a0a0' : 0x404040,
+      );
+      if (choice.part === 'contact_shadow_a') {
+        shadowMaterial = createContactShadowMaterial(THREE);
+        model.traverse((node) => {
+          if (node.isMesh) node.material = shadowMaterial;
+        });
+      } else if (choice.kind === 'character') {
         actorLook.dress(model);
         modelMixer = new THREE.AnimationMixer(model);
         const clip = gltf.animations.find(({ name }) => name === 'idle');

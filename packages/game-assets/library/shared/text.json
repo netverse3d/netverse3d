@@ -46,7 +46,8 @@
       "alley-parts.glb": "Đồ hẻm",
       "road-parts.glb": "Đường lớn",
       "tower-parts.glb": "Module toà nhà",
-      "lighting-probes.glb": "Tham chiếu ánh sáng"
+      "lighting-probes.glb": "Tham chiếu ánh sáng",
+      "contact-shadow.glb": "Bóng tiếp đất"
     },
     "slots": {
       "tower_facade": "Mặt tiền dùng chung",
@@ -165,7 +166,8 @@
       "tower_housing_roof": "Mái chung cư và văn phòng",
       "probe_gray": "Cầu xám chuẩn",
       "probe_chrome": "Cầu kim loại chuẩn",
-      "probe_ground": "Mặt đất chuẩn"
+      "probe_ground": "Mặt đất chuẩn",
+      "contact_shadow": "Bóng tiếp đất"
     },
     "variantNames": {
       "road_d": "Ngã tư hẻm",

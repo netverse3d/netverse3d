@@ -329,6 +329,7 @@
       import { PARK_EXHIBIT } from '../runtime/park-look.mjs';
       import { kitAnchors, paletteRows } from '../runtime/shop-look.mjs';
       import { kitLightmap, previewKitFiles, shopMaterials } from '../runtime/three-shop.mjs';
+      import { createContactShadowMaterial } from '../runtime/contact-shadow.mjs';
       import { legendTextures } from '../runtime/keyboard-legends.mjs';
       import { createStreetLampLook } from '../runtime/signal-look.mjs';
       import { createWaterLook } from '../runtime/water-look.mjs';
@@ -836,6 +837,7 @@
         RoomEnvironment,
       });
       const key = lightingHandle.lights.find((light) => light.isDirectionalLight);
+      const shadowMaterial = createContactShadowMaterial(THREE);
       const floor = new THREE.Mesh(
         new THREE.CircleGeometry(12, 64),
         new THREE.MeshStandardMaterial({ color: '#17171c', roughness: 0.95, metalness: 0 }),
@@ -1009,7 +1011,10 @@
           clone.traverse((mesh) => {
             if (!mesh.isMesh) return;
             const matName = mesh.material.name;
-            if (matName === 'decal' && name.startsWith('roadsign_')) {
+            if (name === 'contact_shadow_a') {
+              mesh.material = shadowMaterial;
+              mesh.position.y += 0.012;
+            } else if (matName === 'decal' && name.startsWith('roadsign_')) {
               mesh.material = roadsignDecalMaterial(name);
             } else if (matName === 'decal' && name === 'notice_a') {
               mesh.material = vacantNotice;
@@ -1119,6 +1124,9 @@
       }
 
       function show() {
+        floor.material.color.set(
+          state.selection.name === 'contact_shadow_a' ? '#a0a0a0' : '#17171c',
+        );
         for (const look of lampLooks) look.dispose();
         for (const look of waterLooks) look.dispose();
         lampLooks = [];
@@ -1130,7 +1138,6 @@
         stageGroup.rotation.y = 0;
         const midrise =
           state.selection.kind === 'set' && state.selection.name === 'Ba toà nhà tầm trung';
-        $('towerMeter').hidden = !midrise;
         if (midrise) {
           const kit = config.kits.find(({ file }) => file === 'tower-parts.glb');
           for (const recipe of MIDRISE_EXAMPLES) {

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
+import type { FrameMeasurement } from '@netverse/game-assets/runtime/frame-measurement.mjs';
 import { detectQuality } from '../src/scene/quality.ts';
 import { createShopScene, loadShopAssets, type ShopScene } from '../src/scene/shop-scene.ts';
 import {
@@ -64,6 +65,11 @@ function pickRecipe(ids: string[], requested: string | null): string {
 
 export default function ShopView({ app }: { app: ReturnType<typeof createAppStore> }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const shopRef = useRef<ShopScene | null>(null);
+  const contactShadowsRef = useRef(true);
+  const [contactShadows, setContactShadows] = useState(true);
+  const [measuring, setMeasuring] = useState(false);
+  const [frameMetrics, setFrameMetrics] = useState<FrameMeasurement | null>(null);
   const scene = useSelector((state: RootState) => state.shop.scene);
   const nearbySeat = useSelector((state: RootState) => state.shop.nearbySeat);
   const seating = useSelector((state: RootState) => state.shop.seating);
@@ -157,12 +163,15 @@ export default function ShopView({ app }: { app: ReturnType<typeof createAppStor
           ),
         );
         const params = new URLSearchParams(window.location.search);
+        const measure = params.get('measure') === '1';
+        setMeasuring(measure);
         shop = createShopScene({
           canvas,
           assets,
           recipeId: pickRecipe(assets.ids, params.get('shop')),
           quality: 'medium',
           onStats: (stats) => store.dispatch(statsReported(stats)),
+          onFrameMetrics: measure ? setFrameMetrics : undefined,
           onState: (state) => store.dispatch(sceneChanged(state)),
           onError: (message) => store.dispatch(errorRaised(message)),
           onNearbySeat: (seatId) => store.dispatch(nearbySeatChanged(seatId)),
@@ -171,6 +180,8 @@ export default function ShopView({ app }: { app: ReturnType<typeof createAppStor
           },
           onLeaveRequest: () => store.dispatch(seatLeaveRequested()),
         });
+        shopRef.current = shop;
+        shop.setContactShadows(contactShadowsRef.current);
         setLightingId(shop.lightingPresetId());
         const requested = params.get('quality');
         shop.setQuality(
@@ -202,6 +213,7 @@ export default function ShopView({ app }: { app: ReturnType<typeof createAppStor
       session = null;
       shop?.dispose();
       shop = null;
+      shopRef.current = null;
     };
   }, [app]);
 
@@ -224,7 +236,16 @@ export default function ShopView({ app }: { app: ReturnType<typeof createAppStor
     >
       <canvas id="gl" className={styles.canvas} ref={canvasRef} aria-label={vi.app.stageLabel} />
       <div className={styles.corner}>
-        <Hud />
+        <Hud
+          contactShadows={contactShadows}
+          measuring={measuring}
+          frameMetrics={frameMetrics}
+          onContactShadowsChange={(enabled) => {
+            contactShadowsRef.current = enabled;
+            setContactShadows(enabled);
+            shopRef.current?.setContactShadows(enabled);
+          }}
+        />
         <SeatDesktop />
         <Notices />
       </div>

@@ -291,3 +291,46 @@ export function missingParts(plan, kit) {
   );
   return [...new Set(plan.map((item) => item.part))].filter((part) => !known.has(part));
 }
+
+export function referenceActorPosition(
+  block,
+  parkedVehicles = [],
+  vehicleKit = null,
+  streetKit = null,
+) {
+  const obstacles = [
+    ...propPlacements(block).map((prop) => ({
+      ...prop,
+      size: streetKit?.slots?.[prop.slot]?.size,
+    })),
+    ...parkedVehicles.map((vehicle) => ({
+      ...vehicle,
+      size: vehicleKit?.slots?.[vehicle.slot]?.size,
+    })),
+  ];
+  if (obstacles.some((item) => !item.size || !Number.isFinite(item.yaw))) return null;
+  const sidewalks = sidewalkPlacements(block).sort(
+    (a, b) => Math.hypot(a.position[0], a.position[2]) - Math.hypot(b.position[0], b.position[2]),
+  );
+  for (const sidewalk of sidewalks) {
+    for (const offset of [0, 1, -1]) {
+      const x = sidewalk.position[0] + Math.cos(sidewalk.yaw) * offset;
+      const z = sidewalk.position[2] - Math.sin(sidewalk.yaw) * offset;
+      if (
+        obstacles.every((item) => {
+          const dx = x - item.position[0];
+          const dz = z - item.position[2];
+          const cosine = Math.cos(item.yaw);
+          const sine = Math.sin(item.yaw);
+          const localX = cosine * dx - sine * dz;
+          const localZ = sine * dx + cosine * dz;
+          return (
+            Math.abs(localX) > item.size[0] / 2 + 0.3 || Math.abs(localZ) > item.size[2] / 2 + 0.3
+          );
+        })
+      )
+        return [x, SIDEWALK_TOP, z];
+    }
+  }
+  return null;
+}

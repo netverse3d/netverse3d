@@ -80,3 +80,9 @@ test('tỉ lệ điểm ảnh bị chặn theo mức và không vượt màn hì
   assert.equal(pixelRatioFor('high', 3), 2);
   assert.equal(pixelRatioFor('high', 1.25), 1.25);
 });
+
+test('mỗi mức giữ bóng tiếp đất và tắt shadow map khi chưa đo đạt', () => {
+  for (const level of QUALITY_LEVELS) {
+    assert.equal(QUALITY_PRESETS[level].shadowTechnique, 'contact');
+  }
+});
