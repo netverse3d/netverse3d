@@ -7,7 +7,6 @@ import { OperatorConfirmController } from './controllers/operator-confirm.contro
 import { ProviderWebhookController } from './controllers/provider-webhook.controller';
 import { PaymentWebhookEventRepository } from './repositories/payment-webhook-event.repository';
 import { OperatorConfirmService } from './services/operator-confirm.service';
-import { ProviderEventProcessorService } from './services/provider-event-processor.service';
 import { ProviderEventRecorder } from './services/provider-event-recorder.service';
 import { ProviderWebhookService } from './services/provider-webhook.service';
 
@@ -16,7 +15,6 @@ import { ProviderWebhookService } from './services/provider-webhook.service';
   controllers: [ProviderWebhookController, OperatorConfirmController],
   providers: [
     PaymentWebhookEventRepository,
-    ProviderEventProcessorService,
     ProviderEventRecorder,
     ProviderWebhookService,
     OperatorConfirmService,

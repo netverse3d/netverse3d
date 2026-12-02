@@ -20,7 +20,7 @@ import { PaymentIntentRepository } from '@app/modules/payments/repositories/paym
 import { ProviderAccountRepository } from '@app/modules/provider-accounts/repositories/provider-account.repository';
 import { ProviderAccountResolver } from '@app/modules/provider-accounts/services/provider-account-resolver.service';
 import { PaymentWebhookEventRepository } from '@app/modules/provider-webhooks/repositories/payment-webhook-event.repository';
-import { ProviderEventProcessorService } from '@app/modules/provider-webhooks/services/provider-event-processor.service';
+import { ProviderEventProcessorService } from '@app/modules/payments/services/provider-event-processor.service';
 import { ProviderEventRecorder } from '@app/modules/provider-webhooks/services/provider-event-recorder.service';
 import {
   PaymentProvider,

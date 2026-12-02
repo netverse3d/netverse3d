@@ -12,7 +12,7 @@ import { ProviderWebhookNormalization } from '@app/modules/providers/contracts/p
 import {
   ProviderEventInput,
   ProviderEventProcessorService,
-} from '@app/modules/provider-webhooks/services/provider-event-processor.service';
+} from '@app/modules/payments/services/provider-event-processor.service';
 
 const TX = { tx: true } as unknown as PrismaDb;
 

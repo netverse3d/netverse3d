@@ -1,4 +1,6 @@
 import { Module } from '@nestjs/common';
+import { OutboxModule } from '@app/modules/outbox/outbox.module';
+import { ProviderEventProcessorService } from './services/provider-event-processor.service';
 import { CustomersModule } from '@app/modules/customers/customers.module';
 import { IdempotencyModule } from '@app/modules/idempotency/idempotency.module';
 import { ProviderAccountsModule } from '@app/modules/provider-accounts/provider-accounts.module';
@@ -17,7 +19,13 @@ import { ManualTransferPaymentService } from './services/manual-transfer-payment
 import { PaymentReconciliationQueue } from './services/payment-reconciliation-queue.service';
 
 @Module({
-  imports: [CustomersModule, IdempotencyModule, ProviderAccountsModule, ProvidersModule],
+  imports: [
+    CustomersModule,
+    IdempotencyModule,
+    ProviderAccountsModule,
+    ProvidersModule,
+    OutboxModule,
+  ],
   controllers: [PaymentPublicController, PaymentAdminController, CheckoutMethodsController],
   providers: [
     PaymentIntentRepository,
@@ -28,6 +36,7 @@ import { PaymentReconciliationQueue } from './services/payment-reconciliation-qu
     WebhookPaymentResolver,
     ManualTransferPaymentService,
     PaymentReconciliationQueue,
+    ProviderEventProcessorService,
     CheckoutMethodsService,
   ],
   exports: [
@@ -38,6 +47,7 @@ import { PaymentReconciliationQueue } from './services/payment-reconciliation-qu
     WebhookPaymentResolver,
     ManualTransferPaymentService,
     PaymentReconciliationQueue,
+    ProviderEventProcessorService,
   ],
 })
 export class PaymentsModule {}
