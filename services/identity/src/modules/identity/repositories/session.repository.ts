@@ -18,6 +18,49 @@ export interface NewSession {
 export class SessionRepository {
   constructor(private readonly prisma: PrismaService) {}
 
+  async touchPrincipalSession(
+    sessionId: string,
+    principalId: string,
+    transaction: DbTransaction,
+  ): Promise<boolean> {
+    const { count } = await transaction.session.updateMany({
+      where: { id: sessionId, principalId, revokedAt: null, expiresAt: { gt: new Date() } },
+      data: { lastUsedAt: new Date() },
+    });
+    return count === 1;
+  }
+
+  async lockBrowserBinding(
+    browserHash: string,
+    expiresAt: Date,
+    transaction: DbTransaction,
+  ): Promise<void> {
+    await transaction.$executeRaw`INSERT INTO browser_session_bindings (browser_hash, expires_at)
+      VALUES (${browserHash}, ${expiresAt})
+      ON CONFLICT (browser_hash) DO UPDATE SET expires_at = EXCLUDED.expires_at`;
+    const binding = await transaction.browserSessionBinding.findUniqueOrThrow({
+      where: { browserHash },
+    });
+    if (binding.sessionId) {
+      await transaction.session.updateMany({
+        where: { id: binding.sessionId, revokedAt: null },
+        data: { revokedAt: new Date() },
+      });
+    }
+  }
+
+  async bindBrowserSession(
+    browserHash: string,
+    sessionId: string,
+    expiresAt: Date,
+    transaction: DbTransaction,
+  ): Promise<void> {
+    await transaction.browserSessionBinding.update({
+      where: { browserHash },
+      data: { sessionId, expiresAt },
+    });
+  }
+
   createSession(data: NewSession, transaction: DbTransaction): Promise<SessionRow> {
     return transaction.session.create({ data });
   }

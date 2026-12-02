@@ -44,6 +44,11 @@ export class PrincipalRepository {
     return this.prisma.principal.findUnique({ where: { id } });
   }
 
+  async lockAndFind(id: string, transaction: DbTransaction): Promise<PrincipalRow | null> {
+    await transaction.$queryRaw`SELECT id FROM principals WHERE id = ${id}::uuid FOR UPDATE`;
+    return transaction.principal.findUnique({ where: { id } });
+  }
+
   findByEmail(email: string): Promise<PrincipalRow | null> {
     return this.prisma.principal.findUnique({ where: { email } });
   }
