@@ -21,7 +21,8 @@ function meshesUnder(gltf, name) {
   const meshes = [];
   function visit(index) {
     const node = gltf.nodes[index];
-    if (node.mesh !== undefined) meshes.push([node.name, triangleCount(gltf, gltf.meshes[node.mesh])]);
+    if (node.mesh !== undefined)
+      meshes.push([node.name, triangleCount(gltf, gltf.meshes[node.mesh])]);
     for (const child of node.children ?? []) visit(child);
   }
   visit(rootIndex);
