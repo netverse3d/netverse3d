@@ -19,6 +19,7 @@ import { OutboxService } from '@app/modules/outbox/services/outbox.service';
 import { PaymentAttemptRepository } from '@app/modules/payments/repositories/payment-attempt.repository';
 import { PaymentIntentRepository } from '@app/modules/payments/repositories/payment-intent.repository';
 import { WebhookPaymentResolver } from '@app/modules/payments/services/webhook-payment-resolver.service';
+import { ManualTransferPaymentService } from '@app/modules/payments/services/manual-transfer-payment.service';
 import { PaymentAttemptService } from '@app/modules/payments/services/payment-attempt.service';
 import { ProviderAccountRepository } from '@app/modules/provider-accounts/repositories/provider-account.repository';
 import {
@@ -133,7 +134,7 @@ export async function buildFlowHarness(providers: PaymentProvider[]): Promise<Fl
       recorder,
     ),
     operator: new OperatorConfirmService(
-      attemptRepository,
+      new ManualTransferPaymentService(attemptRepository),
       registry,
       recorder,
       new AuditService(new PaymentAuditLogRepository(db)),
