@@ -10,6 +10,7 @@ import { BrowserAuthController } from './controllers/browser-auth.controller';
 import { MeController } from './controllers/me.controller';
 import { SessionStateGuard } from './guards/session-state.guard';
 import { IdentityCleanupJob } from './jobs/identity-cleanup.job';
+import { IdentityCleanupService } from './services/identity-cleanup.service';
 import { OtpSender } from './ports/otp-sender';
 import { OtpRepository } from './repositories/otp.repository';
 import { PrincipalRepository } from './repositories/principal.repository';
@@ -47,15 +48,10 @@ import { SocialProviderRegistry } from './social/social-provider.registry';
     ZaloProvider,
     GithubProvider,
     SessionStateGuard,
+    IdentityCleanupService,
     IdentityCleanupJob,
     { provide: OtpSender, useFactory: createOtpSender, inject: [AppConfig, ServiceClientService] },
   ],
-  exports: [
-    SessionStateGuard,
-    PrincipalRepository,
-    CredentialService,
-    TokenService,
-    SessionRepository,
-  ],
+  exports: [SessionStateGuard, CredentialService, TokenService],
 })
 export class IdentityModule {}

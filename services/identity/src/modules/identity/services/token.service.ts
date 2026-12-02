@@ -158,6 +158,17 @@ export class TokenService {
     await this.sessions.revokeById(sessionId);
   }
 
+  async assertSessionCurrent(sessionId: string, tokenVersion: number | undefined): Promise<void> {
+    const session = await this.sessions.findActiveWithPrincipal(sessionId);
+    if (
+      !session ||
+      session.principal.status !== 'ACTIVE' ||
+      session.principal.tokenVersion !== tokenVersion
+    ) {
+      throw new AppException(IdentityErrorCode.SESSION_REVOKED);
+    }
+  }
+
   async browserSessionInactive(sessionId: string): Promise<boolean> {
     const session = await this.sessions.findById(sessionId);
     return !session || session.revokedAt !== null || session.expiresAt <= new Date();

@@ -817,7 +817,7 @@ describe('identity', () => {
       ).toBe(1);
     });
 
-    it('dọn phiên và mã OTP đã hết hạn', async () => {
+    it('dọn phiên đã hết hạn', async () => {
       const address = await registerVerified();
       const tokens = await login(address);
       const sid = decodeJwt(tokens.accessToken).sid as string;
@@ -825,6 +825,56 @@ describe('identity', () => {
         where: { id: sid },
         data: { expiresAt: new Date(Date.now() - 1000) },
       });
+      await subject.app.get(IdentityCleanupJob, { strict: false }).runOnce();
+      expect(await prisma.session.findUnique({ where: { id: sid } })).toBeNull();
+    });
+
+    it('dọn OTP hết hạn và giữ OTP còn hiệu lực', async () => {
+      const expiredAddress = email();
+      const activeAddress = email();
+      await register(expiredAddress);
+      await register(activeAddress);
+      const expired = await principalOf(expiredAddress);
+      const active = await principalOf(activeAddress);
+      const marked = await prisma.otpCode.updateMany({
+        where: { principalId: expired.id },
+        data: { expiresAt: new Date(Date.now() - 1000) },
+      });
+      expect(marked.count).toBe(1);
+      await subject.app.get(IdentityCleanupJob, { strict: false }).runOnce();
+      expect(await prisma.otpCode.count({ where: { principalId: expired.id } })).toBe(0);
+      expect(await prisma.otpCode.count({ where: { principalId: active.id } })).toBe(1);
+    });
+
+    it('không dọn khi tiến trình khác giữ khóa, sau đó dọn được', async () => {
+      const address = await registerVerified();
+      const tokens = await login(address);
+      const sid = decodeJwt(tokens.accessToken).sid as string;
+      await prisma.session.update({
+        where: { id: sid },
+        data: { expiresAt: new Date(Date.now() - 1000) },
+      });
+      let acquired!: () => void;
+      let release!: () => void;
+      const locked = new Promise<void>((resolve) => {
+        acquired = resolve;
+      });
+      const wait = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      const blocking = prisma.$transaction(async (transaction) => {
+        await transaction.$queryRaw`SELECT pg_advisory_xact_lock(7202::bigint)::text`;
+        acquired();
+        await wait;
+      });
+      await locked;
+      try {
+        expect(await subject.app.get(IdentityCleanupJob, { strict: false }).runOnce()).toBe(0);
+        expect(await prisma.session.findUnique({ where: { id: sid } })).not.toBeNull();
+      } finally {
+        release();
+        await blocking;
+      }
       await subject.app.get(IdentityCleanupJob, { strict: false }).runOnce();
       expect(await prisma.session.findUnique({ where: { id: sid } })).toBeNull();
     });
