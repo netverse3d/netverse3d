@@ -1,18 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { InboxItem, Prisma } from '../../../infrastructure/prisma/client';
 import { PrismaService } from '../../../infrastructure/prisma/prisma.service';
+import { NewInboxItem } from '../domain/inbox-item';
 
 export type InboxItemRow = InboxItem;
 export type InboxOrderBy = Prisma.InboxItemOrderByWithRelationInput;
-
-export interface NewInboxItem {
-  tenantId: string;
-  subject: string;
-  deliveryId: string;
-  eventType: string;
-  title: string;
-  body: string;
-}
 
 @Injectable()
 export class InboxRepository {

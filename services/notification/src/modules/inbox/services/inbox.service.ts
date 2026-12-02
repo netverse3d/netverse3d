@@ -12,12 +12,17 @@ import {
   UnreadCountResponseDto,
 } from '../dto/inbox.dto';
 import { InboxRepository } from '../repositories/inbox.repository';
+import { NewInboxItem } from '../domain/inbox-item';
 
 const SORTABLE_FIELDS = ['createdAt'] as const;
 
 @Injectable()
 export class InboxService {
   constructor(private readonly repository: InboxRepository) {}
+
+  async store(item: NewInboxItem): Promise<string> {
+    return (await this.repository.store(item)).id;
+  }
 
   async list(query: InboxQueryDto, actor: Actor): Promise<PageResponseDto<InboxItemResponseDto>> {
     const orderBy = resolveSort(query.sort, SORTABLE_FIELDS, { createdAt: 'desc' });
