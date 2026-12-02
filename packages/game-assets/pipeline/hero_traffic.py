@@ -232,7 +232,22 @@ def build_signal():
     box(countdown, (cd_x, lens_y + 0.008, cd_z), (0.22, 0.016, 0.31), GLOW_KEY_COUNTDOWN[0])
     set_key_u(countdown, GLOW_KEY_COUNTDOWN[1])
 
-    return signal, [bulb_red, bulb_yellow, bulb_green, countdown]
+    countdown_face = HeroPart('signal_a_countdown_face')
+    face_y = lens_y - 0.004
+    face_half_x = 0.095
+    face_half_z = 0.14
+    countdown_face.image_rect(
+        [
+            (cd_x - face_half_x, face_y, cd_z - face_half_z),
+            (cd_x + face_half_x, face_y, cd_z - face_half_z),
+            (cd_x + face_half_x, face_y, cd_z + face_half_z),
+            (cd_x - face_half_x, face_y, cd_z + face_half_z),
+        ],
+        'display',
+        (0.0, 0.0, 1.0, 1.0),
+    )
+
+    return signal, [bulb_red, bulb_yellow, bulb_green, countdown, countdown_face]
 
 
 def add_walk_figure_stop(part, y_back, z_center, row):

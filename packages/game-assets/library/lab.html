@@ -216,7 +216,6 @@
         <div id="meter">
           <span>lời gọi vẽ<b id="mCalls">0</b></span>
           <span>tam giác vẽ<b id="mTris">0</b></span>
-          <span id="towerMeter" hidden>ba toà<b id="mTower">0</b></span>
         </div>
       </div>
       <aside id="panel">
@@ -309,8 +308,6 @@
       import * as THREE from 'three';
       import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
       import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-      import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-      import { buildTower, disposeTower, towerRenderStats } from '../runtime/tower-assembly.mjs';
       import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
       import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
       import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -331,32 +328,14 @@
       import { TOWER_EXAMPLES, MIDRISE_EXAMPLES, towerPlan } from '../runtime/tower-plan.mjs';
       import { PARK_EXHIBIT } from '../runtime/park-look.mjs';
       import { kitAnchors, paletteRows } from '../runtime/shop-look.mjs';
-      import { kitFacadeTexture } from '../runtime/facade-look.mjs';
       import { kitLightmap, previewKitFiles, shopMaterials } from '../runtime/three-shop.mjs';
       import { legendTextures } from '../runtime/keyboard-legends.mjs';
       import { createStreetLampLook } from '../runtime/signal-look.mjs';
+      import { createWaterLook } from '../runtime/water-look.mjs';
 
       const $ = (id) => document.getElementById(id);
       const UP = new THREE.Vector3(0, 1, 0);
       const SETS = {
-        'Ba kiểu mặt tiền': [
-          ['tower_facade_a', [-6, 0, 0], 0],
-          ['tower_facade_b', [0, 0, 0], 0],
-          ['tower_facade_c', [6, 0, 0], 0],
-          ['player', [-2.4, 0, -1.2], 0],
-        ],
-        'Mặt tiền kính': [
-          ['tower_facade_a', [0, 0, 0], 0],
-          ['player', [3, 0, -1], 0],
-        ],
-        'Mặt tiền cửa sổ lõm': [
-          ['tower_facade_b', [0, 0, 0], 0],
-          ['player', [3, 0, -1], 0],
-        ],
-        'Mặt tiền lam dọc': [
-          ['tower_facade_c', [0, 0, 0], 0],
-          ['player', [3, 0, -1], 0],
-        ],
         'Ba toà nhà tầm trung': [
           ...MIDRISE_EXAMPLES.flatMap((recipe) =>
             towerPlan(recipe).map((placement) => [...placement, recipe.palette]),
@@ -542,7 +521,15 @@
           ['deck_a', [0, 0, 0], Math.PI / 2],
           ['pylon_a', [0, 0, 0], Math.PI / 2],
           ['ramp_a', [0, 0, 16], Math.PI / 2],
-          ['player', [2.7, 1.35, 2.0], Math.PI / 2],
+          ['lane_a', [-2, 0, -26], Math.PI / 2],
+          ['lane_c', [2, 0, -26], -Math.PI / 2],
+          ['verge_a', [-5, 0, -26], Math.PI / 2],
+          ['verge_a', [5, 0, -26], -Math.PI / 2],
+          ['lane_a', [-2, 0, 26], -Math.PI / 2],
+          ['lane_c', [2, 0, 26], Math.PI / 2],
+          ['verge_a', [-5, 0, 26], Math.PI / 2],
+          ['verge_a', [5, 0, 26], -Math.PI / 2],
+          ['player', [3.0, 1.35, 2.0], Math.PI / 2],
           ['player', [-6, 0.4, -4.5], 0],
         ],
         'Công viên 16 m': PARK_EXHIBIT,
@@ -560,26 +547,16 @@
           ['player', [0.5, 0.15, 0], 0],
         ],
         'Hai tháp điểm nhấn': [
-          ['crescent_podium_a', [-60, 0, 0], 0],
-          ['crescent_shaft_a', [-60, 4.45, 0], 0],
-          ['bundled_podium_a', [60, 0, 0], 0],
-          ['bundled_shaft_a', [60, 4.45, 0], 0],
-          ['player', [-60, 0.36, 29], Math.PI],
-        ],
-        'Tháp Vành Mây': [
-          ['crescent_podium_a', [0, 0, 0], 0],
-          ['crescent_shaft_a', [0, 4.45, 0], 0],
-          ['player', [2, 0.36, 29], Math.PI],
-        ],
-        'Tháp Nhịp Trời': [
-          ['bundled_podium_a', [0, 0, 0], 0],
-          ['bundled_shaft_a', [0, 4.45, 0], 0],
-          ['player', [2, 0.36, 37], Math.PI],
+          ['crescent_podium_a', [-34, 0, 0], 0],
+          ['crescent_shaft_a', [-34, 4.45, 0], 0],
+          ['bundled_podium_a', [34, 0, 0], 0],
+          ['bundled_shaft_a', [34, 4.45, 0], 0],
+          ['player', [-34, 0.36, 18], Math.PI],
         ],
         'Chân tháp Vành Mây': [
           ['crescent_podium_a', [0, 0, 0], 0],
           ['crescent_shaft_a', [0, 4.45, 0], 0],
-          ['player', [2, 0.36, 29], Math.PI],
+          ['player', [2, 0.36, 17.5], Math.PI],
         ],
         'Vành Mây tầm trung': [
           ['crescent_podium_a', [0, 0, 0], 0],
@@ -588,7 +565,7 @@
         'Chân tháp Nhịp Trời': [
           ['bundled_podium_a', [0, 0, 0], 0],
           ['bundled_shaft_a', [0, 4.45, 0], 0],
-          ['player', [2, 0.36, 37], Math.PI],
+          ['player', [2, 0.36, 20.5], Math.PI],
         ],
         'Nhịp Trời tầm trung': [
           ['bundled_podium_a', [0, 0, 0], 0],
@@ -815,16 +792,7 @@
         renderer,
         new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }),
       );
-      const scenePass = new RenderPass(scene, camera);
-      const renderScene = scenePass.render.bind(scenePass);
-      let sceneCalls = 0;
-      let sceneTriangles = 0;
-      scenePass.render = (...args) => {
-        renderScene(...args);
-        sceneCalls = renderer.info.render.calls;
-        sceneTriangles = renderer.info.render.triangles;
-      };
-      composer.addPass(scenePass);
+      composer.addPass(new RenderPass(scene, camera));
       const studioPreset = lightingFor(
         new URLSearchParams(location.search).get('lighting') === 'street-night'
           ? 'street-night'
@@ -878,17 +846,11 @@
       let materials = null;
       let materialSets = {};
       let lampLooks = [];
+      let waterLooks = [];
       let display = null;
       let decal = null;
       const roadsignDecals = {};
       const vacantNotice = vacancyNoticeMaterial(THREE);
-      const reviewMode = new URLSearchParams(location.search).get('look');
-      const reviewMaterial =
-        reviewMode === 'graybox'
-          ? new THREE.MeshStandardMaterial({ color: '#a8a8a8', roughness: 1, metalness: 0 })
-          : reviewMode === 'silhouette'
-            ? new THREE.MeshBasicMaterial({ color: '#000000', toneMapped: false, fog: false })
-            : null;
 
       function roadsignDecalMaterial(name) {
         if (roadsignDecals[name]) return roadsignDecals[name];
@@ -987,7 +949,6 @@
             shopMaterials(THREE, recipes[state.recipeId], rows, {
               glowBoost: kitGlowBoost(file, state.glow),
               lightmap: kitLightmap(gltf.scene),
-              facade: kitFacadeTexture(gltf.scene),
               lightmapIntensity: state.ao ? 1 : 0,
               legends,
             }),
@@ -998,7 +959,6 @@
           const set = shopMaterials(THREE, recipes[recipe.palette], rows, {
             glowBoost: kitGlowBoost('tower-parts.glb', state.glow),
             lightmap: kitLightmap(kits['tower-parts.glb'].scene),
-            facade: kitFacadeTexture(kits['tower-parts.glb'].scene),
             lightmapIntensity: state.ao ? 1 : 0,
             legends,
           });
@@ -1029,9 +989,7 @@
           clone.traverse((mesh) => {
             if (!mesh.isMesh) return;
             const matName = mesh.material.name;
-            if (file === 'landmark-parts.glb' && reviewMaterial) {
-              mesh.material = reviewMaterial;
-            } else if (matName === 'decal' && name.startsWith('roadsign_')) {
+            if (matName === 'decal' && name.startsWith('roadsign_')) {
               mesh.material = roadsignDecalMaterial(name);
             } else if (matName === 'decal' && name === 'notice_a') {
               mesh.material = vacantNotice;
@@ -1041,13 +999,22 @@
             mesh.frustumCulled = false;
           });
           lampLooks.push(createStreetLampLook(THREE, clone));
+          waterLooks.push(createWaterLook(THREE, clone));
           return clone;
         }
         throw new Error(`kit has no part ${name}`);
       }
 
       function triangleCount(object) {
-        return towerRenderStats(object).triangles;
+        let total = 0;
+        object.traverse((mesh) => {
+          if (!mesh.isMesh) return;
+          const geometry = mesh.geometry;
+          total += geometry.index
+            ? geometry.index.count / 3
+            : geometry.attributes.position.count / 3;
+        });
+        return Math.round(total);
       }
 
       function placements() {
@@ -1133,7 +1100,9 @@
 
       function show() {
         for (const look of lampLooks) look.dispose();
+        for (const look of waterLooks) look.dispose();
         lampLooks = [];
+        waterLooks = [];
         for (const child of stageGroup.children) {
           if (child.userData.towerBuilding) disposeTower(child);
         }
@@ -1168,10 +1137,6 @@
           if (lod) {
             clone.addLevel(model, 0);
             clone.addLevel(partClone(`${name}_${lod.suffix}`, palette), lod.distance, 0.05);
-            clone.autoUpdate = !['near', 'far'].includes(query.get('lod'));
-            clone.levels.forEach(({ object }, index) => {
-              object.visible = index === (query.get('lod') === 'far' ? 1 : 0);
-            });
           }
           clone.position.set(...position);
           clone.rotation.y = yaw;
@@ -1200,8 +1165,6 @@
       const query = new URLSearchParams(location.search);
 
       function frame(view, keepZoom = false) {
-        const landmark = placements().some(([name]) => slotOf[name]?.kit === 'landmark-parts.glb');
-        camera.fov = view === 'top' && landmark ? 12 : 38;
         const box = new THREE.Box3().setFromObject(stageGroup);
         const size = box.getSize(new THREE.Vector3());
         const centre = box.getCenter(new THREE.Vector3());
@@ -1235,7 +1198,7 @@
         controls.maxDistance = camera.far * 0.95;
         const groundScale = Math.max(1, radius / 6);
         grid.scale.set(groundScale, 1, groundScale);
-        floor.scale.set(groundScale, groundScale, 1);
+        floor.scale.set(groundScale, 1, groundScale);
         controls.update();
         document
           .querySelectorAll('#views [data-view]')
@@ -1376,11 +1339,6 @@
       }
       show();
       if (query.get('view')) frame(query.get('view'));
-      if (reviewMode === 'silhouette') {
-        lightingHandle.update({ background: '#ffffff' });
-        floor.visible = false;
-        grid.visible = false;
-      }
 
       const clock = new THREE.Clock();
       renderer.setAnimationLoop(() => {
@@ -1392,23 +1350,8 @@
         controls.update();
         renderer.info.reset();
         composer.render();
-        $('mCalls').textContent = sceneCalls;
-        $('mTris').textContent = sceneTriangles.toLocaleString('vi-VN');
-        $('iTris').textContent = triangleCount(stageGroup).toLocaleString('vi-VN');
-        if (!$('towerMeter').hidden) {
-          const stats = stageGroup.children
-            .filter((child) => child.userData.towerBuilding)
-            .map(towerRenderStats)
-            .reduce(
-              (sum, item) => ({
-                triangles: sum.triangles + item.triangles,
-                calls: sum.calls + item.calls,
-              }),
-              { triangles: 0, calls: 0 },
-            );
-          $('mTower').textContent =
-            `${stats.triangles.toLocaleString('vi-VN')} tam giác · ${stats.calls} lần vẽ`;
-        }
+        $('mCalls').textContent = renderer.info.render.calls;
+        $('mTris').textContent = renderer.info.render.triangles.toLocaleString('vi-VN');
       });
     </script>
   </body>

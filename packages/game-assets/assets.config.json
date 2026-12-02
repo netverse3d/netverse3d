@@ -655,7 +655,7 @@
           "variants": ["a"],
           "maxTriangles": 1800,
           "size": [4.2, 2.7, 3.1],
-          "anchors": ["collision_main"]
+          "anchors": ["collision_left", "collision_right"]
         },
         "pier": {
           "variants": ["a"],
@@ -666,20 +666,29 @@
         "deck": {
           "variants": ["a"],
           "maxTriangles": 2800,
-          "size": [16.1, 2.6, 7.2],
-          "anchors": ["collision_main"]
+          "size": [16.1, 2.6, 13.4],
+          "anchors": ["collision_left", "collision_main", "collision_right"]
         },
         "pylon": {
           "variants": ["a"],
           "maxTriangles": 4500,
-          "size": [16.8, 28.5, 5.2],
+          "size": [16.8, 28.5, 1.4],
           "anchors": ["collision_main"]
         },
         "ramp": {
           "variants": ["a"],
           "maxTriangles": 2800,
-          "size": [16.1, 2.6, 7.2],
-          "anchors": ["collision_main"]
+          "size": [16.1, 2.6, 13.4],
+          "anchors": [
+            "collision_left_0",
+            "collision_left_1",
+            "collision_left_2",
+            "collision_left_3",
+            "collision_right_0",
+            "collision_right_1",
+            "collision_right_2",
+            "collision_right_3"
+          ]
         }
       }
     },
