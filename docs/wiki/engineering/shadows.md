@@ -1,6 +1,6 @@
 # Phân tích bóng đổ cho nhân vật, xe và đồ rời (#234)
 
-Trạng thái: **đang triển khai theo quyết định ưu tiên hiệu năng**, chưa hoàn tất nghiệm thu. [ADR-0019](../../decisions/ADR-0019-registered-parts-and-one-render-standard.md) yêu cầu game và thư viện dùng chung chuẩn ánh sáng; [REQ-004](../../requirements/registry.yaml) yêu cầu đo trên GPU thật và điện thoại. Phòng thử ánh sáng của #238 đã có công tắc bật bản đồ bóng của một đèn, nhưng game chưa bật bóng thời gian thực.
+Trạng thái: **đã áp bóng tiếp đất theo quyết định ưu tiên hiệu năng**; Bảo nghiệm thu trên iPhone ngày 02/12/2026. [ADR-0019](../../decisions/ADR-0019-registered-parts-and-one-render-standard.md) yêu cầu game và thư viện dùng chung chuẩn ánh sáng; [REQ-004](../../requirements/registry.yaml) yêu cầu đo trên GPU thật và điện thoại. Phòng thử ánh sáng của #238 đã có công tắc bật bản đồ bóng của một đèn, nhưng game chưa bật bóng thời gian thực.
 
 ## Hiện trạng đã kiểm tra
 
@@ -60,7 +60,7 @@ Môi trường: Chrome headless trên macOS, `ANGLE Metal Renderer: Apple M6`, 1
 
 Bộ `contact-shadow.glb` được sinh từ `pipeline/make_contact_shadow.py`: một mặt phẳng hai tam giác, được đăng ký trong thư viện. `runtime/contact-shadow.mjs` dùng mặt phẳng đó và vật liệu trong suốt tạo quầng mềm; mỗi bản sao sở hữu hình học và vật liệu riêng. Tiệm gắn bóng vào nhân vật và ghế, cập nhật vị trí bóng khi kéo ghế; trang hẻm gắn bóng vào xe đứng, xe chạy và nhân vật tham chiếu bản nhẹ trên vỉa hè; vị trí tránh đồ vật và khung xe đậu theo kích thước đã đăng ký. Các cảnh có công tắc tắt bóng tiếp đất. Hiện cả ba mức chất lượng dùng bóng tiếp đất, shadow map của game vẫn tắt. Các trang catalog, lab và phòng ánh sáng hiển thị cùng vật liệu bóng trên nền sáng để dễ quan sát.
 
-Chưa nghiệm thu xong nhân vật ngồi, ghế di chuyển và xe ngoài phố trên thiết bị thật. Ảnh chiều sâu đã có nguyên mẫu trong phòng thử nhưng chưa có số đo phân biệt được chi phí; các phương án bóng nhà chưa được dựng thử. Không coi bản này là bằng chứng đã hoàn tất #234.
+Bảo đã đo trên iPhone ngày 02/12/2026 và chấp nhận bản này để đóng #234. Ảnh chiều sâu có nguyên mẫu trong phòng thử nhưng chưa có số đo phân biệt được chi phí; các phương án bóng nhà chưa được dựng thử. Hai việc này là việc tiếp theo, không thuộc phần đã nghiệm thu.
 
 ## Đề xuất để chốt và phần còn thiếu
 
@@ -69,7 +69,7 @@ Chưa nghiệm thu xong nhân vật ngồi, ghế di chuyển và xe ngoài ph�
 3. Với nhà tĩnh, ưu tiên thử lightmap theo khối **chỉ khi bố cục không đổi**; dùng bản đồ bóng chia tầng nếu bóng phải thay đổi theo bố cục. Cần chốt cách xử lý khối phố do người chơi sửa.
 4. Đo tối thiểu ở tiệm và hẻm mẫu: nhân vật đứng/ngồi, ghế kéo ra, xe; cùng góc camera, độ phân giải, preset, số vật và 30 giây sau khi tải. Ghi thiết bị, Safari/Chrome, độ phân giải thực, trung vị và p95 thời gian khung hình, FPS và ảnh ở từng mức chất lượng. Máy Windows có RTX 3060 Laptop và AMD Radeon Graphics; phép đo GPU ở trên dùng AMD. Người dùng có iPhone và cần mở bài đo trên Safari để thu số điện thoại thật.
 
-**Còn phải xác định:** kỹ thuật cho mức trung bình, bóng nhà tĩnh có phải cập nhật khi thay bố cục không, và ngưỡng FPS/p95 chấp nhận được trên iPhone. Sau khi có đủ số đo, hoàn thiện test mức chất lượng và áp vào `runtime`, rồi chạy `pnpm verify`.
+**Việc tiếp theo sau #234:** kỹ thuật cho mức trung bình, bóng nhà tĩnh có phải cập nhật khi thay bố cục không, và ngưỡng FPS/p95 chấp nhận được trên iPhone. Sau khi có đủ số đo, hoàn thiện test mức chất lượng và áp vào `runtime`, rồi chạy `pnpm verify`.
 
 ## Thu số cảnh tiệm trên thiết bị thật
 
