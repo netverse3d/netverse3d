@@ -4,13 +4,13 @@ Cấu hình repo, Project và bộ issue đều nằm trong mã. Các script ch�
 
 ## Lệnh
 
-| Lệnh                                            | Việc                                                                                                                                                                                  |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `node scripts/github/setup-repo.mjs`            | Áp cấu hình repo, nhãn, ruleset, Environment, Pages rồi đọc lại để đối chiếu                                                                                                          |
-| `node scripts/github/setup-repo.mjs --check`    | Chỉ đối chiếu, báo khác biệt                                                                                                                                                          |
-| `node scripts/github/setup-project.mjs`         | Tạo Project, field; tạo hoặc đổi tên Milestone theo mã `Mx`                                                                                                                           |
-| `node scripts/github/seed-issues.mjs --dry-run` | In ra issue sẽ được viết lại thân, đặt field, dời Milestone hoặc tạo mới; không ghi gì                                                                                                |
-| `node scripts/github/seed-issues.mjs`           | Viết lại thân issue còn ở dạng sinh tự động cũ, đặt Priority và Effort, dời issue sang đúng Milestone, rồi tạo issue còn thiếu từ sổ yêu cầu và `docs/requirements/backlog-seed.yaml` |
+| Lệnh                                            | Việc                                                                                                                                                                                             |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `node scripts/github/setup-repo.mjs`            | Áp cấu hình repo, nhãn, ruleset, Environment, Pages rồi đọc lại để đối chiếu                                                                                                                     |
+| `node scripts/github/setup-repo.mjs --check`    | Chỉ đối chiếu, báo khác biệt                                                                                                                                                                     |
+| `node scripts/github/setup-project.mjs`         | Tạo Project, trạng thái, view; tạo hoặc đổi tên Milestone theo mã `Mx`. Không tạo field Project `Priority`, `Size`                                                                               |
+| `node scripts/github/seed-issues.mjs --dry-run` | In ra issue sẽ được viết lại thân, đặt field, dời Milestone hoặc tạo mới; không ghi gì                                                                                                           |
+| `node scripts/github/seed-issues.mjs`           | Viết lại thân issue còn ở dạng sinh tự động cũ, điền Priority và Effort còn trống, dời issue sang đúng Milestone, rồi tạo issue còn thiếu từ sổ yêu cầu và `docs/requirements/backlog-seed.yaml` |
 
 Cần quyền `gh auth refresh -s project`.
 
@@ -21,7 +21,7 @@ Sổ yêu cầu là nguồn duy nhất cho Milestone của issue do script sinh 
 1. Sửa `docs/requirements/milestones.yaml` và `registry.yaml` qua PR. Tiêu đề Milestone luôn bắt đầu bằng `Mx · `.
 2. Sau khi merge, chạy `setup-project.mjs` trước để đổi tên Milestone, rồi mới chạy `seed-issues.mjs`.
 3. `seed-issues.mjs` dời mọi issue đang mở do sổ yêu cầu sinh ra mà nằm sai Milestone. Dời bằng tay trên GitHub sẽ bị đảo lại ở lần chạy sau. Issue không có Milestone, issue đã đóng và issue tự tạo không bị đụng tới.
-4. Script đồng bộ Milestone, Priority và Effort. Thân issue chỉ được viết lại khi còn nguyên dạng script sinh ra trước đây; thân đã có người sửa tay thì không bị đụng. Các thay đổi sau phải sửa tay trên GitHub:
+4. Script dời Milestone theo mã `Mx` và chỉ điền Priority, Effort khi field trên issue còn trống; giá trị người đã đặt không bị ghi đè, và bản chạy thử chỉ in những field sẽ được điền. Thân issue chỉ được viết lại khi còn nguyên dạng script sinh ra trước đây; thân đã có người sửa tay thì không bị đụng. Các thay đổi sau phải sửa tay trên GitHub:
    - Đổi `area` của REQ: sửa nhãn `area:*` của issue REQ và các việc con.
    - Chuyển một việc sang REQ khác: sửa dòng `Yêu cầu: REQ-xxx` ở đầu body và chuyển issue cha.
    - Đổi tiêu đề một việc: đổi trên GitHub và trong `backlog-seed.yaml` cùng lúc, nếu không script sẽ tạo issue trùng.

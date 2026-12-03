@@ -175,12 +175,15 @@ export function planBodyUpdates(planned, existing) {
     .map(({ issue, existingIssue }) => ({ number: existingIssue.number, body: issue.body }));
 }
 
-export function planFieldUpdates(planned, existing) {
-  return openMatches(planned, existing).map(({ issue, existingIssue }) => ({
-    number: existingIssue.number,
-    priority: issue.priority,
-    ...(issue.effort ? { effort: issue.effort } : {}),
-  }));
+export function planFieldUpdates(planned, existing, currentFields = () => ({})) {
+  return openMatches(planned, existing).flatMap(({ issue, existingIssue }) => {
+    const current = currentFields(existingIssue.number) ?? {};
+    const update = {
+      ...(issue.priority && !current.Priority ? { priority: issue.priority } : {}),
+      ...(issue.effort && !current.Effort ? { effort: issue.effort } : {}),
+    };
+    return Object.keys(update).length > 0 ? [{ number: existingIssue.number, ...update }] : [];
+  });
 }
 
 const ISSUE_FIELD_NAMES = { priority: 'Priority', effort: 'Effort' };

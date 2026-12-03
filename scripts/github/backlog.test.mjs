@@ -336,6 +336,36 @@ test('issue mở sinh từ sổ yêu cầu nhận Priority và Effort, issue t�
   assert.deepEqual(updates, [{ number: 1, priority: 'High', effort: 'High' }]);
 });
 
+test('seed không ghi đè Priority đã có trên issue, kể cả khi khác giá trị seed', () => {
+  const seed = { tasks: [{ requirement: 'REQ-001', items: [{ title: 'Làm form', size: 'L' }] }] };
+  const { issues } = planBacklog([describedRequirement], seed, milestones);
+  const updates = planFieldUpdates(
+    issues,
+    [existingIssue(1, 'Làm form', 'Yêu cầu: REQ-001\n\nThuộc: Đăng nhập')],
+    () => ({ Priority: 'Urgent', Effort: 'Low' }),
+  );
+  assert.deepEqual(updates, []);
+});
+
+test('seed chỉ điền field còn trống của issue khớp', () => {
+  const seed = { tasks: [{ requirement: 'REQ-001', items: [{ title: 'Làm form', size: 'L' }] }] };
+  const { issues } = planBacklog([describedRequirement], seed, milestones);
+  const updates = planFieldUpdates(
+    issues,
+    [existingIssue(1, 'Làm form', 'Yêu cầu: REQ-001\n\nThuộc: Đăng nhập')],
+    () => ({ Priority: 'Urgent' }),
+  );
+  assert.deepEqual(updates, [{ number: 1, effort: 'High' }]);
+});
+
+test('setup-project không tạo và không đòi field Project Priority, Size cũ', () => {
+  const source = readFileSync('scripts/github/setup-project.mjs', 'utf8');
+  for (const legacy of ["'P0'", "'P3'", "'XS'", "'XL'", "name: 'Size'", "name: 'Priority'"]) {
+    assert.ok(!source.includes(legacy), `setup-project còn ${legacy}`);
+  }
+  assert.ok(!source.includes('field-create'), 'setup-project còn tạo field Project');
+});
+
 const issueFields = [
   {
     id: 'F1',
