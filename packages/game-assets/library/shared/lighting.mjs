@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { createContactShadowMaterial } from '../../runtime/contact-shadow.mjs';
+import { createContactShadow, createContactShadowMaterial } from '../../runtime/contact-shadow.mjs';
+import { createDepthContact } from '../../runtime/depth-contact.mjs';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -76,9 +77,10 @@ async function main() {
     }
     return loaded.get(file);
   }
-  const [probes, actor] = await Promise.all([
+  const [probes, actor, shadowKit] = await Promise.all([
     load(config.kits.find(({ slots }) => slots.probe_gray && slots.probe_chrome).file),
     load(config.character.file),
+    load(config.kits.find(({ slots }) => slots.contact_shadow).file),
   ]);
   const referenceMaterials = Object.fromEntries(
     Object.entries(REFERENCE_MATERIALS).map(([name, values]) => [
@@ -122,10 +124,17 @@ async function main() {
   let lampLook = null;
   let extent = 3;
   let generation = 0;
+  let contact = ['disc', 'depth'].includes(new URLSearchParams(location.search).get('contact'))
+    ? new URLSearchParams(location.search).get('contact')
+    : 'none';
+  if (contact !== 'none') state.shadows = false;
+  let contactPass = null;
+  let contactDisc = null;
 
   function remember() {
     const query = new URLSearchParams(benchSearch(state));
     if (measuring) query.set('measure', '1');
+    if (contact !== 'none') query.set('contact', contact);
     history.replaceState(null, '', `${location.pathname}?${query}`);
   }
 
@@ -175,7 +184,57 @@ async function main() {
     remember();
   }
 
+  function releaseContact() {
+    contactPass?.dispose();
+    contactPass = null;
+    if (contactDisc) {
+      contactDisc.removeFromParent();
+      contactDisc.geometry.dispose();
+      contactDisc.material.dispose();
+      contactDisc = null;
+    }
+  }
+
+  function updateContact() {
+    releaseContact();
+    byId('contact-technique').value = contact;
+    if (!model) return;
+    const choice = choices.find(({ id }) => id === state.asset);
+    if (choice.kind === 'scene' || choice.part === 'contact_shadow_a') {
+      contact = 'none';
+      byId('contact-technique').value = contact;
+      byId('contact-technique').disabled = true;
+      byId('contact-note').hidden = false;
+      return;
+    }
+    byId('contact-technique').disabled = false;
+    byId('contact-note').hidden = true;
+    if (contact === 'none') return;
+    if (contact === 'depth') {
+      contactPass = createDepthContact(THREE, {
+        scene,
+        caster: model,
+        kit: shadowKit.scene,
+        renderer,
+      });
+      scene.add(contactPass.shadow);
+    } else {
+      model.updateWorldMatrix(true, true);
+      const bounds = new THREE.Box3().setFromObject(model);
+      const size = bounds.getSize(new THREE.Vector3());
+      const center = bounds.getCenter(new THREE.Vector3());
+      contactDisc = createContactShadow(THREE, shadowKit.scene, {
+        width: Math.max(size.x, 0.1) * 1.4,
+        depth: Math.max(size.z, 0.1) * 1.4,
+      });
+      contactDisc.position.x = center.x;
+      contactDisc.position.z = center.z;
+      scene.add(contactDisc);
+    }
+  }
+
   function releaseModel() {
+    releaseContact();
     model?.removeFromParent();
     modelMixer?.stopAllAction();
     modelMixer = null;
@@ -247,6 +306,7 @@ async function main() {
       figure.position.set(size.x / 2 + 1.1, 0, 0);
       extent = Math.max(size.x + 6, size.z + 4, size.y, 3);
       ground.scale.set(Math.max(size.x + 7, 12) / 12, 1, Math.max(size.z + 6, 12) / 12);
+      updateContact();
       applyState();
       frame();
       byId('status').hidden = true;
@@ -273,6 +333,12 @@ async function main() {
     remember();
     void chooseAsset();
   });
+  byId('contact-technique').addEventListener('change', () => {
+    contact = byId('contact-technique').value;
+    if (contact !== 'none') state.shadows = false;
+    updateContact();
+    applyState();
+  });
   byId('preset').addEventListener('change', () => {
     state.preset = byId('preset').value;
     applyState();
@@ -280,6 +346,10 @@ async function main() {
   for (const key of ['shadows', 'bloom', 'fog', 'criteria']) {
     byId(key).addEventListener('change', () => {
       state[key] = byId(key).checked;
+      if (key === 'shadows' && state.shadows) {
+        contact = 'none';
+        updateContact();
+      }
       applyState();
     });
   }
@@ -295,6 +365,9 @@ async function main() {
   });
   window.addEventListener('popstate', () => {
     state = benchState(location.search, choices);
+    const requestedContact = new URLSearchParams(location.search).get('contact');
+    contact = ['disc', 'depth'].includes(requestedContact) ? requestedContact : 'none';
+    if (contact !== 'none') state.shadows = false;
     void chooseAsset();
   });
   function resize() {
@@ -326,6 +399,7 @@ async function main() {
     referenceMixer.update(delta);
     modelMixer?.update(delta);
     controls.update();
+    contactPass?.update();
     composer.render();
   });
   await chooseAsset();
