@@ -1,5 +1,7 @@
 import { LIGHTING_PRESETS } from '../../runtime/lighting.mjs';
 
+export { createFrameMeasurement } from '../../runtime/frame-measurement.mjs';
+
 export const PRESET_LABELS = {
   studio: 'Studio',
   'shop-neon': 'Tiệm neon',

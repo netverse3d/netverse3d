@@ -3,7 +3,7 @@ import { buildShop } from './three-shop.mjs';
 
 export const STREET_INDIVIDUAL_RULES = [
   { part: /^(car|motorbike)_/, primitive: /.*/ },
-  { part: /^signal_/, primitive: /(_bulb_|_countdown$)/ },
+  { part: /^signal_/, primitive: /(_bulb_|_countdown(?:_face)?$)/ },
   { part: /^walk_/, primitive: /_(stop|go)$/ },
 ];
 

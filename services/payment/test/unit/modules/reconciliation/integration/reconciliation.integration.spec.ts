@@ -12,13 +12,15 @@ import { TransactionRunner } from '@app/infrastructure/prisma/transaction-runner
 import { PaymentAuditLogRepository } from '@app/modules/audit/repositories/audit-log.repository';
 import { AuditService } from '@netverse/nest-kit';
 import { PaymentOutboxRepository } from '@app/modules/outbox/repositories/payment-outbox.repository';
+import { PaymentEventWriter } from '@app/modules/outbox/services/payment-event-writer.service';
 import { OutboxService } from '@app/modules/outbox/services/outbox.service';
 import { PaymentAttemptRepository } from '@app/modules/payments/repositories/payment-attempt.repository';
+import { PaymentReconciliationQueue } from '@app/modules/payments/services/payment-reconciliation-queue.service';
 import { PaymentIntentRepository } from '@app/modules/payments/repositories/payment-intent.repository';
 import { ProviderAccountRepository } from '@app/modules/provider-accounts/repositories/provider-account.repository';
 import { ProviderAccountResolver } from '@app/modules/provider-accounts/services/provider-account-resolver.service';
 import { PaymentWebhookEventRepository } from '@app/modules/provider-webhooks/repositories/payment-webhook-event.repository';
-import { ProviderEventProcessorService } from '@app/modules/provider-webhooks/services/provider-event-processor.service';
+import { ProviderEventProcessorService } from '@app/modules/payments/services/provider-event-processor.service';
 import { ProviderEventRecorder } from '@app/modules/provider-webhooks/services/provider-event-recorder.service';
 import {
   PaymentProvider,
@@ -75,7 +77,7 @@ describeIntegration('ReconciliationService — tích hợp Postgres', () => {
     const processor = new ProviderEventProcessorService(
       intentRepository,
       attemptRepository,
-      new PaymentOutboxRepository(db),
+      new PaymentEventWriter(new PaymentOutboxRepository(db)),
       new AuditService(new PaymentAuditLogRepository(db)),
     );
     const recorder = new ProviderEventRecorder(
@@ -94,14 +96,15 @@ describeIntegration('ReconciliationService — tích hợp Postgres', () => {
     const query = new PaymentQueryService(
       new PaymentIntentService(intentRepository, {} as CustomerService, {} as IdempotencyService),
     );
+    const config = testAppConfig();
     return new ReconciliationService(
-      attemptRepository,
+      new PaymentReconciliationQueue(attemptRepository, config),
       registry,
       accounts,
       recorder,
       refunds,
       query,
-      testAppConfig(),
+      config,
     );
   }
 

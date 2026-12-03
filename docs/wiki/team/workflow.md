@@ -22,7 +22,7 @@ flowchart LR
 5. **Làm việc:** commit nhỏ, viết test, cập nhật wiki nếu hành vi đổi.
 6. **Kiểm tra:** `pnpm verify`.
 7. **Mở PR** vào `staging`, mô tả có `Closes #<issue>` và REQ hoặc ADR. Mỗi PR đóng đúng một issue.
-8. **Đối chiếu trước khi merge:** người merge xác nhận mục "Xong khi nào" của issue đã đạt, thay đổi đáp ứng yêu cầu và toàn bộ check bắt buộc xanh. Không cần approval; review là tùy chọn.
+8. **Đối chiếu trước khi merge:** người merge xem bảng "Đối chiếu Xong khi nào" trong mô tả PR, kiểm bằng chứng của từng AC theo [ADR-0046](../../decisions/ADR-0046-issue-execution-contract.md), xác nhận thay đổi đáp ứng yêu cầu và toàn bộ check bắt buộc xanh. Không cần approval; review là tùy chọn.
 9. **Merge bằng squash,** nhánh tự xoá, issue tự đóng. Góp ý tùy chọn dùng review `COMMENT`. Nếu review `CHANGES_REQUESTED` đang chặn PR, người merge chỉ dismiss sau khi đã xác nhận issue và checks đạt; không cần reviewer approve.
 
 ## Issue
@@ -33,14 +33,14 @@ flowchart LR
 | Task    | Một việc làm được trong vài ngày                                      |
 | Bug     | Hành vi sai so với REQ                                                |
 
-Chọn mẫu phù hợp và điền Type, area, Milestone, Priority và Effort trong form issue. Workflow tự đồng bộ các câu trả lời vào metadata của issue khi tạo hoặc sửa. Task và Bug cần Effort; Feature không cần. Nếu dữ liệu thiếu hoặc không hợp lệ, workflow gắn `needs-triage`; sửa câu trả lời trong thân issue rồi lưu để workflow chạy lại. Khi hợp lệ, workflow đồng bộ metadata và gỡ nhãn này. Không tự điền Priority hoặc Effort cho issue cũ khi audit.
+Chọn mẫu phù hợp; mẫu đặt sẵn Type. Đặt nhãn `area:*`, Milestone, Priority và Effort ở thanh bên ngay lúc tạo, không ghi vào thân issue. Task và Bug cần Effort; Feature không cần. Workflow chỉ đọc thanh bên: thiếu thì gắn `needs-triage`, đủ thì gỡ, không ghi metadata nào. Theo [ADR-0047](../../decisions/ADR-0047-native-issue-metadata.md). Không tự điền Priority hoặc Effort cho issue cũ khi audit.
 
 Assignees, Start date và Target date phải có trước khi chuyển sang `Ready`. Priority, Effort và hai ngày là field của issue; Project chỉ giữ Status. PR đóng issue bị CI chặn nếu metadata bắt buộc còn thiếu hoặc vẫn có `needs-triage`. Chạy audit chỉ đọc bằng `pnpm issues:audit`; hướng dẫn xem preview và áp dụng thay đổi nhãn nằm trong [runbook chất lượng issue](../../runbooks/issue-quality.md). Thang đo và trách nhiệm từng vai nằm ở [hướng dẫn đóng góp](https://github.com/netverse3d/netverse3d/blob/staging/CONTRIBUTING.md).
 
 ## Khi nào một việc sẵn sàng làm
 
 - Gắn với REQ đã chốt hoặc có quyết định rõ.
-- Biết cách kiểm là xong, đã ghi ở mục "Xong khi nào" của issue.
+- Mục "Xong khi nào" của issue có các AC kèm dòng `Kiểm:`, mục Câu hỏi mở của issue đã hết câu chưa trả lời.
 - Có người nhận, ngày bắt đầu và hạn.
 - Không còn câu hỏi chặn trong [câu hỏi mở](../open-questions.md).
 

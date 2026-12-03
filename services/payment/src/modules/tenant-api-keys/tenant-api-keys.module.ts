@@ -8,6 +8,6 @@ import { TenantApiKeyService } from './services/tenant-api-key.service';
   imports: [TenantsModule],
   controllers: [TenantApiKeyAdminController],
   providers: [TenantApiKeyRepository, TenantApiKeyService],
-  exports: [TenantApiKeyRepository, TenantApiKeyService],
+  exports: [TenantApiKeyService],
 })
 export class TenantApiKeysModule {}

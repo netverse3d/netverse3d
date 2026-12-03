@@ -8,7 +8,7 @@ import { AppConfig } from '@app/config/app-config';
 import { TransactionRunner } from '@app/infrastructure/prisma/transaction-runner';
 import { IdempotencyService } from '@app/modules/idempotency/services/idempotency.service';
 import { OutboxService } from '@app/modules/outbox/services/outbox.service';
-import { PaymentIntentRepository } from '@app/modules/payments/repositories/payment-intent.repository';
+import { PaymentRefundService } from '@app/modules/payments/services/payment-refund.service';
 import { attemptProviderData } from '@app/modules/payments/views/payment.views';
 import { ProviderAccountResolver } from '@app/modules/provider-accounts/services/provider-account-resolver.service';
 import {
@@ -32,7 +32,7 @@ export class RefundService {
 
   constructor(
     private readonly refundRepository: RefundRepository,
-    private readonly intentRepository: PaymentIntentRepository,
+    private readonly payments: PaymentRefundService,
     private readonly providerRegistry: PaymentProviderRegistry,
     private readonly providerAccounts: ProviderAccountResolver,
     private readonly idempotencyService: IdempotencyService,
@@ -118,12 +118,12 @@ export class RefundService {
   }
 
   private async reserve(tenantId: string, publicId: string, dto: CreateRefundDto) {
-    const found = await this.intentRepository.findByPublicId(tenantId, publicId);
+    const found = await this.payments.findForTenant(tenantId, publicId);
     if (!found) throw new AppException(PaymentErrorCode.PAYMENT_INTENT_NOT_FOUND);
 
     return this.transactions.run(async (tx) => {
-      await this.intentRepository.lockForUpdate(found.id, tx);
-      const intent = (await this.intentRepository.findById(found.id, tx))!;
+      await this.payments.lockForRefund(found.id, tx);
+      const intent = (await this.payments.findForRefund(found.id, tx))!;
       if (intent.status !== 'succeeded' && intent.status !== 'partially_refunded') {
         throw new AppException(PaymentErrorCode.PAYMENT_INTENT_NOT_REFUNDABLE, {
           message: `Payment intent is ${intent.status} and cannot be refunded`,

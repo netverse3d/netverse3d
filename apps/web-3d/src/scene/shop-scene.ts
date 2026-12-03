@@ -1,4 +1,9 @@
 import { kitByName, modelUrl } from '@netverse/game-assets/runtime/model-source.mjs';
+import { createContactShadow } from '@netverse/game-assets/runtime/contact-shadow.mjs';
+import {
+  createFrameMeasurement,
+  type FrameMeasurement,
+} from '@netverse/game-assets/runtime/frame-measurement.mjs';
 import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -74,6 +79,7 @@ export interface ShopAssets {
   room: GLTF;
   signs: GLTF;
   player: GLTF;
+  contactShadow: GLTF;
   anchors: KitAnchors;
   rows: string[];
 }
@@ -81,6 +87,7 @@ export interface ShopAssets {
 export interface ShopScene {
   setRecipe(id: string): void;
   setQuality(level: QualityLevel): void;
+  setContactShadows(enabled: boolean): void;
   lightingPresetId(): string;
   rendererName(): string;
   simulateContextLoss(): boolean;
@@ -96,6 +103,7 @@ export interface ShopSceneOptions {
   recipeId: string;
   quality: QualityLevel;
   onStats?: (stats: SceneStats) => void;
+  onFrameMetrics?: (metrics: FrameMeasurement | null) => void;
   onState?: (state: SceneState) => void;
   onError?: (message: string) => void;
   onNearbySeat?: (seatId: string | null) => void;
@@ -125,11 +133,12 @@ export async function loadShopAssets(base: string): Promise<ShopAssets> {
   );
   const loader = new GLTFLoader();
   const model = (file: string) => loader.loadAsync(modelUrl(file, { config, base }));
-  const [station, room, signs, player] = await Promise.all([
+  const [station, room, signs, player, contactShadow] = await Promise.all([
     model(kitByName(config, 'station-parts')!.file),
     model(kitByName(config, 'room-kit')!.file),
     model(kitByName(config, 'sign-parts')!.file),
     model(config.character.file),
+    model(kitByName(config, 'contact-shadow')!.file),
   ]);
   return {
     config,
@@ -139,6 +148,7 @@ export async function loadShopAssets(base: string): Promise<ShopAssets> {
     room,
     signs,
     player,
+    contactShadow,
     anchors: { ...kitAnchors(station.parser.json), ...kitAnchors(room.parser.json) },
     rows: paletteRows(config.palette),
   };
@@ -218,6 +228,11 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
   const content = new THREE.Group();
   scene.add(content);
   const clock = new THREE.Clock();
+  const frameMeasurement = options.onFrameMetrics ? createFrameMeasurement() : null;
+  const resetFrameMetrics = () => {
+    frameMeasurement?.reset();
+    options.onFrameMetrics?.(null);
+  };
   const state: SceneState = {
     recipeId: options.recipeId,
     quality: options.quality,
@@ -246,6 +261,9 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
   let stationGroup: THREE.Object3D | null = null;
   let seatDrive: SeatDrive<Seat> | null = null;
   let chairOut = 0;
+  let chairShadows = new Map<string, THREE.Mesh>();
+  let contactShadowsEnabled = true;
+  const contactShadows = new Set<THREE.Mesh>();
   let standing: PlayerState = { x: 0, z: 0, yaw: 0 };
   let frames = 0;
   let elapsed = 0;
@@ -264,6 +282,7 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
   }
 
   function applyQuality(): void {
+    resetFrameMetrics();
     const preset = QUALITY_PRESETS[state.quality];
     const ratio = pixelRatioFor(state.quality, window.devicePixelRatio);
     renderer.setPixelRatio(ratio);
@@ -276,6 +295,10 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
       });
     }
     bloom.enabled = preset.bloom;
+    renderer.shadowMap.enabled = false;
+    for (const shadow of contactShadows) {
+      shadow.visible = contactShadowsEnabled && preset.shadowTechnique === 'contact';
+    }
     resize();
   }
 
@@ -295,9 +318,21 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
   function play(delta: number): void {
     if (!player) return;
     const turn = controls.takeTurn();
-    orbit = zoomOrbit(turnOrbit(orbit, turn.right, turn.down), controls.takeZoom());
+    const zoom = controls.takeZoom();
+    orbit = zoomOrbit(turnOrbit(orbit, turn.right, turn.down), zoom);
     driveSeat(delta);
     const frame = walk.advance(delta, controls.intent(), orbit.yaw);
+    if (
+      frameMeasurement &&
+      (turn.right !== 0 ||
+        turn.down !== 0 ||
+        zoom !== 0 ||
+        frame.player.x !== player.root.position.x ||
+        frame.player.z !== player.root.position.z ||
+        frame.player.yaw !== player.root.rotation.y)
+    ) {
+      resetFrameMetrics();
+    }
     player.moveTo(frame.player);
     if (frame.clip) player.playClip(frame.clip);
     if (!walk.held()) standing = frame.player;
@@ -345,6 +380,7 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
       const [dx, dz] = slideBack(yaw, frame.chair);
       const [x = 0, y = 0, z = 0] = position;
       placeInstance(THREE, stationGroup, part, index, [x + dx, y, z + dz], yaw);
+      chairShadows.get(frame.seat.seatId)?.position.set(x + dx, y + 0.012, z + dz);
       chairOut = frame.chair;
     }
   }
@@ -367,6 +403,8 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
     signs = null;
     player?.dispose();
     player = null;
+    chairShadows.clear();
+    contactShadows.clear();
     materialSets.forEach(disposeMaterials);
     materialSets = [];
     seats = [];
@@ -377,6 +415,7 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
   }
 
   function build(resume = false): void {
+    resetFrameMetrics();
     clearContent();
     const recipe = assets.recipes[state.recipeId];
     if (!recipe) throw new Error(`unknown recipe ${state.recipeId}`);
@@ -401,6 +440,20 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
     content.add(buildShop(THREE, assets.room.scene, room, materialsOf(assets.room)));
     stationGroup = buildShop(THREE, assets.station.scene, stations, materialsOf(assets.station));
     content.add(stationGroup);
+    chairShadows = new Map(
+      stationSeats.map((seat) => {
+        const shadow = createContactShadow(THREE, assets.contactShadow.scene, {
+          width: 0.9,
+          depth: 0.9,
+        });
+        const [x = 0, y = 0, z = 0] = seat.mount.position;
+        shadow.position.set(x, y + 0.012, z);
+        shadow.visible = contactShadowsEnabled;
+        contactShadows.add(shadow);
+        stationGroup!.add(shadow);
+        return [seat.seatId, shadow];
+      }),
+    );
     const signMaterials = materialsOf(assets.signs);
     signs = buildSigns(
       THREE,
@@ -415,6 +468,13 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
     }
     content.add(signs);
     player = createPlayer(THREE, assets.player, spawn);
+    const playerShadow = createContactShadow(THREE, assets.contactShadow.scene, {
+      width: 1.1,
+      depth: 0.8,
+    });
+    playerShadow.visible = contactShadowsEnabled;
+    contactShadows.add(playerShadow);
+    player.root.add(playerShadow);
     content.add(player.root);
     walk.place(spawn, obstacles);
     furniture = stationBoxes;
@@ -459,6 +519,10 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
     player?.update(delta);
     renderer.info.reset();
     composer.render();
+    if (frameMeasurement && !document.hidden) {
+      const measurement = frameMeasurement.sample(performance.now());
+      if (measurement) options.onFrameMetrics?.(measurement);
+    }
     frames += 1;
     elapsed += delta;
     state.frames += 1;
@@ -476,6 +540,7 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
 
   const onContextLost = (event: Event) => {
     event.preventDefault();
+    resetFrameMetrics();
     state.lost = true;
     state.ready = false;
     clearContent();
@@ -493,6 +558,7 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
     rebuild(true);
     renderer.setAnimationLoop(tick);
   };
+  document.addEventListener('visibilitychange', resetFrameMetrics);
   canvas.addEventListener('webglcontextlost', onContextLost);
   canvas.addEventListener('webglcontextrestored', onContextRestored);
 
@@ -502,6 +568,7 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
   function dispose(): void {
     renderer.setAnimationLoop(null);
     controls.dispose();
+    document.removeEventListener('visibilitychange', resetFrameMetrics);
     observer.disconnect();
     canvas.removeEventListener('webglcontextlost', onContextLost);
     canvas.removeEventListener('webglcontextrestored', onContextRestored);
@@ -528,6 +595,13 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
       if (!assets.recipes[id]) return;
       state.recipeId = id;
       rebuild();
+    },
+    setContactShadows(enabled) {
+      resetFrameMetrics();
+      contactShadowsEnabled = enabled;
+      for (const shadow of contactShadows) {
+        shadow.visible = enabled && QUALITY_PRESETS[state.quality].shadowTechnique === 'contact';
+      }
     },
     setQuality(level) {
       state.quality = level;

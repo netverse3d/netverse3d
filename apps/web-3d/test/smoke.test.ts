@@ -339,6 +339,120 @@ test('HUD không xê dịch khi số FPS đổi số chữ số', async (context
   assert.equal(new Set(positions).size, 1, `mép trái ô lệnh vẽ: ${positions.join(', ')}`);
 });
 
+test('công tắc bóng tiếp đất tắt và bật lại các lượt vẽ trong tiệm', async (context) => {
+  if (!browserReady(context)) return;
+  const browser = await launchChrome({ width: 1280, height: 720 });
+  try {
+    await browser.openPage(`${origin}/?quality=low`);
+    await browser.waitFor(
+      "document.querySelector('#stage')?.dataset.ready === 'true'",
+      PAGE_TIMEOUT,
+    );
+    await browser.waitFor(
+      "Number(document.querySelector('[data-hud-stat=calls] strong')?.textContent) > 0",
+      PAGE_TIMEOUT,
+    );
+    const calls = async () =>
+      Number(
+        await browser.evaluate(
+          "document.querySelector('[data-hud-stat=calls] strong')?.textContent",
+        ),
+      );
+    const selector = '[data-hud-contact-shadows]';
+    assert.equal(
+      await browser.evaluate(`document.querySelector('${selector}').getAttribute('aria-checked')`),
+      'true',
+    );
+    const withShadows = await calls();
+    await browser.evaluate(`document.querySelector('${selector}').click()`);
+    await browser.waitFor(
+      `document.querySelector('${selector}').getAttribute('aria-checked') === 'false'`,
+      PAGE_TIMEOUT,
+    );
+    await browser.waitFor(
+      `Number(document.querySelector('[data-hud-stat=calls] strong')?.textContent) < ${withShadows}`,
+      10000,
+    );
+    const withoutShadows = await calls();
+    assert.ok(withoutShadows < withShadows, `${withoutShadows} không thấp hơn ${withShadows}`);
+    await browser.evaluate(`document.querySelector('${selector}').click()`);
+    await browser.waitFor(
+      `document.querySelector('${selector}').getAttribute('aria-checked') === 'true'`,
+      PAGE_TIMEOUT,
+    );
+    await browser.waitFor(
+      `Number(document.querySelector('[data-hud-stat=calls] strong')?.textContent) > ${withoutShadows}`,
+      PAGE_TIMEOUT,
+    );
+    assert.ok((await calls()) > withoutShadows);
+    await browser.evaluate(`document.querySelector('${selector}').click()`);
+    await browser.waitFor(
+      `document.querySelector('${selector}').getAttribute('aria-checked') === 'false'`,
+      PAGE_TIMEOUT,
+    );
+    assert.equal(await chooseOption(browser, '[data-hud-quality]', 'high'), true);
+    await browser.waitFor(
+      "document.querySelector('#stage')?.dataset.quality === 'high'",
+      PAGE_TIMEOUT,
+    );
+    assert.equal(
+      await browser.evaluate(`document.querySelector('${selector}').getAttribute('aria-checked')`),
+      'false',
+    );
+    assert.equal(await chooseOption(browser, '[data-hud-quality]', 'low'), true);
+    await browser.waitFor(
+      "document.querySelector('#stage')?.dataset.quality === 'low'",
+      PAGE_TIMEOUT,
+    );
+    assert.equal(
+      await browser.evaluate(`document.querySelector('${selector}').getAttribute('aria-checked')`),
+      'false',
+    );
+    assert.deepEqual(consoleErrorsOf(browser.stderr), []);
+  } finally {
+    await browser.close();
+  }
+});
+
+test('chế độ đo xuất phân vị sau 30 giây và đặt lại khi tắt bóng', async (context) => {
+  if (!browserReady(context)) return;
+  const browser = await launchChrome({ width: 1280, height: 720 });
+  try {
+    await browser.openPage(`${origin}/?quality=low&measure=1`);
+    await browser.waitFor(
+      "document.querySelector('#stage')?.dataset.ready === 'true'",
+      PAGE_TIMEOUT,
+    );
+    await browser.waitFor(
+      "document.querySelector('[data-hud-frame-metrics]')?.textContent?.includes('p95')",
+      PAGE_TIMEOUT,
+    );
+    const result = (await browser.evaluate(
+      "document.querySelector('[data-hud-frame-metrics]').textContent",
+    )) as string;
+    assert.match(result, /trung vị .* ms · p95 .* ms · 30/);
+    await browser.evaluate("document.querySelector('[data-hud-contact-shadows]').click()");
+    await browser.waitFor(
+      "document.querySelector('[data-hud-frame-metrics]')?.textContent?.includes('Đang đo')",
+      PAGE_TIMEOUT,
+    );
+    await browser.waitFor(
+      "document.querySelector('[data-hud-frame-metrics]')?.textContent?.includes('p95')",
+      PAGE_TIMEOUT,
+    );
+    await browser.evaluate(
+      "document.querySelector('#gl').dispatchEvent(new WheelEvent('wheel', { deltaY: 120, bubbles: true }))",
+    );
+    await browser.waitFor(
+      "document.querySelector('[data-hud-frame-metrics]')?.textContent?.includes('Đang đo')",
+      PAGE_TIMEOUT,
+    );
+    assert.deepEqual(consoleErrorsOf(browser.stderr), []);
+  } finally {
+    await browser.close();
+  }
+});
+
 test('recipe không tồn tại quay về tiệm mặc định và preset shop-neon', async (context) => {
   if (!browserReady(context)) return;
   const page = await renderPage(
@@ -626,6 +740,60 @@ test('không mở hộp thuê khi room session chưa khả dụng', async (conte
         ),
         false,
         'không có room session thì không được mở xác nhận thuê',
+      );
+    },
+  );
+  assert.deepEqual(page.consoleErrors, []);
+});
+
+test('bóng tiếp đất vẫn bật tắt khi nhân vật đã ngồi', async (context) => {
+  if (process.env.NEXT_PUBLIC_ROOM !== 'fake') {
+    context.skip('cần bản build development với room giả');
+    return;
+  }
+  if (!browserReady(context)) return;
+  const page = await renderPage(
+    '/?quality=low',
+    (state) => state.ready === 'true' && Number(state.frames) >= 1,
+    async (browser) => {
+      await browser.waitFor(
+        "document.querySelector('#stage')?.dataset.roomAvailable === 'true'",
+        PAGE_TIMEOUT,
+      );
+      await walkToNearbySeat(browser);
+      await pressKey(browser, 'KeyE', 'e');
+      await browser.waitFor(
+        "document.querySelector('[data-rental-confirmation] button[type=submit]')",
+        PAGE_TIMEOUT,
+      );
+      await browser.evaluate(
+        "document.querySelector('[data-rental-confirmation] button[type=submit]').click()",
+      );
+      await browser.waitFor(
+        "document.querySelector('#stage')?.dataset.seatReady === 'true'",
+        PAGE_TIMEOUT,
+      );
+      await browser.waitFor(
+        "Number(document.querySelector('[data-hud-stat=calls] strong')?.textContent) > 0",
+        PAGE_TIMEOUT,
+      );
+      const withShadows = await browser.evaluate<number>(
+        "Number(document.querySelector('[data-hud-stat=calls] strong')?.textContent)",
+      );
+      await browser.evaluate("document.querySelector('[data-hud-contact-shadows]').click()");
+      await browser.waitFor(
+        `Number(document.querySelector('[data-hud-stat=calls] strong')?.textContent) < ${withShadows}`,
+        PAGE_TIMEOUT,
+      );
+      assert.equal(
+        await browser.evaluate("document.querySelector('#stage')?.dataset.seatReady"),
+        'true',
+      );
+      assert.equal(
+        await browser.evaluate(
+          "document.querySelector('[data-hud-contact-shadows]').getAttribute('aria-checked')",
+        ),
+        'false',
       );
     },
   );

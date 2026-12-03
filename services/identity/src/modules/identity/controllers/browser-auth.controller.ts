@@ -1,20 +1,24 @@
 import { Body, Controller, ForbiddenException, Headers, HttpCode, Post, Res } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ApiEnvelope, AuthThrottle, Public } from '@netverse/nest-kit';
-import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import type { Response } from 'express';
 import { AppConfig } from '../../../config/app-config';
 import { BrowserRevocationDto, LoginDto } from '../dto/identity-request.dto';
+import { AcceptedDto, BrowserCsrfDto, BrowserTokenDto } from '../dto/identity-response.dto';
 import {
-  AcceptedDto,
-  BrowserCsrfDto,
-  BrowserTokenDto,
-  TokenPairDto,
-} from '../dto/identity-response.dto';
-import { CredentialService } from '../services/credential.service';
-import { TokenService } from '../services/token.service';
+  BROWSER_REFRESH_COOKIE,
+  BrowserSecurityService,
+} from '../services/browser-security.service';
 
-const COOKIE = '__Host-nv-refresh';
+function setRefreshCookie(response: Response, refreshToken: string, ttlDays: number): void {
+  response.cookie(BROWSER_REFRESH_COOKIE, refreshToken, {
+    httpOnly: true,
+    secure: true,
+    sameSite: 'strict',
+    path: '/',
+    maxAge: ttlDays * 86_400_000,
+  });
+}
 
 @ApiTags('browser-auth')
 @ApiHeader({ name: 'Origin', required: true })
@@ -23,108 +27,8 @@ const COOKIE = '__Host-nv-refresh';
 export class BrowserAuthController {
   constructor(
     private readonly config: AppConfig,
-    private readonly credentials: CredentialService,
-    private readonly tokens: TokenService,
+    private readonly security: BrowserSecurityService,
   ) {}
-
-  private checkOrigin(
-    origin: string | undefined,
-    marker: string | undefined,
-    response: Response,
-  ): void {
-    response.setHeader('Cache-Control', 'no-store');
-    if (
-      !this.config.browser.enabled ||
-      !this.config.browser.csrfSecret ||
-      origin !== this.config.browser.origin ||
-      marker !== '1'
-    ) {
-      throw new ForbiddenException();
-    }
-  }
-
-  private refreshCookie(header: string | undefined): string {
-    const cookies = (header ?? '')
-      .split(';')
-      .map((part) => part.trim())
-      .filter((part) => part.startsWith(`${COOKIE}=`));
-    if (cookies.length !== 1) return '';
-    return cookies[0]?.slice(COOKIE.length + 1) ?? '';
-  }
-
-  private csrf(sessionId: string): string {
-    return createHmac('sha256', this.config.browser.csrfSecret as string)
-      .update(sessionId)
-      .digest('base64url');
-  }
-
-  private proof(sessionId: string): string {
-    const expires = Math.floor(Date.now() / 1000) + this.config.tokens.refreshTtlDays * 86400;
-    const payload = `${sessionId}.${expires}`;
-    const signature = createHmac('sha256', this.config.browser.csrfSecret as string)
-      .update(`revoke:${payload}`)
-      .digest('base64url');
-    return `${payload}.${signature}`;
-  }
-
-  private verifyProof(proof: string): { sessionId: string; expired: boolean } {
-    const parts = proof.split('.');
-    const [sessionId, expires, signature] = parts;
-    if (
-      parts.length !== 3 ||
-      !sessionId ||
-      !expires ||
-      !signature ||
-      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(sessionId) ||
-      !/^\d{1,12}$/.test(expires)
-    )
-      throw new ForbiddenException();
-    const actual = Buffer.from(signature);
-    const secrets = [this.config.browser.csrfSecret, this.config.browser.previousCsrfSecret];
-    const valid = secrets
-      .filter((secret): secret is string => Boolean(secret))
-      .some((secret) => {
-        const expected = Buffer.from(
-          createHmac('sha256', secret).update(`revoke:${sessionId}.${expires}`).digest('base64url'),
-        );
-        return expected.length === actual.length && timingSafeEqual(expected, actual);
-      });
-    if (!valid) throw new ForbiddenException();
-    return { sessionId, expired: Number(expires) <= Math.floor(Date.now() / 1000) };
-  }
-
-  private async authorize(
-    header: string | undefined,
-    supplied: string | undefined,
-    allowUsed = false,
-  ): Promise<string> {
-    const refresh = this.refreshCookie(header);
-    const sessionId = await this.tokens.browserSessionId(refresh, allowUsed);
-    const expected = Buffer.from(this.csrf(sessionId));
-    const actual = Buffer.from(supplied ?? '');
-    if (expected.length !== actual.length || !timingSafeEqual(expected, actual))
-      throw new ForbiddenException();
-    return refresh;
-  }
-
-  private async deliver(pair: TokenPairDto, response: Response): Promise<BrowserTokenDto> {
-    const sessionId = await this.tokens.browserSessionId(pair.refreshToken);
-    response.cookie(COOKIE, pair.refreshToken, {
-      httpOnly: true,
-      secure: true,
-      sameSite: 'strict',
-      path: '/',
-      maxAge: this.config.tokens.refreshTtlDays * 86_400_000,
-    });
-    return {
-      sessionId,
-      revocationProof: this.proof(sessionId),
-      accessToken: pair.accessToken,
-      tokenType: pair.tokenType,
-      expiresIn: pair.expiresIn,
-      tenantId: pair.tenantId,
-    };
-  }
 
   @Post('login')
   @HttpCode(200)
@@ -142,25 +46,13 @@ export class BrowserAuthController {
     @Headers('content-type') contentType: string | undefined,
     @Res({ passthrough: true }) response: Response,
   ): Promise<BrowserTokenDto> {
-    this.checkOrigin(origin, marker, response);
+    response.setHeader('Cache-Control', 'no-store');
+    this.security.checkOrigin(origin, marker);
     if (contentType?.split(';')[0]?.trim().toLowerCase() !== 'application/json')
       throw new ForbiddenException();
-    if (
-      !browserId ||
-      !/^[A-Za-z0-9_-]{43}$/.test(browserId) ||
-      Buffer.from(browserId, 'base64url').toString('base64url') !== browserId
-    )
-      throw new ForbiddenException();
-    const browserHash = createHash('sha256').update(browserId).digest('hex');
-    const pair = await this.credentials.login(
-      dto.email,
-      dto.password,
-      dto.tenantId ?? null,
-      browserHash,
-    );
-    const previous = this.refreshCookie(cookie);
-    if (previous) await this.tokens.revokeByRefreshToken(previous);
-    return this.deliver(pair, response);
+    const result = await this.security.login(dto, browserId, cookie);
+    setRefreshCookie(response, result.refreshToken, this.config.tokens.refreshTtlDays);
+    return result.token;
   }
 
   @Post('csrf')
@@ -176,13 +68,9 @@ export class BrowserAuthController {
     @Headers('cookie') cookie: string | undefined,
     @Res({ passthrough: true }) response: Response,
   ): Promise<BrowserCsrfDto> {
-    this.checkOrigin(origin, marker, response);
-    const state = await this.tokens.browserSessionState(this.refreshCookie(cookie), false, true);
-    return {
-      ...state,
-      csrfToken: this.csrf(state.sessionId),
-      revocationProof: this.proof(state.sessionId),
-    };
+    response.setHeader('Cache-Control', 'no-store');
+    this.security.checkOrigin(origin, marker);
+    return this.security.bootstrap(cookie);
   }
 
   @Post('revoke')
@@ -197,14 +85,9 @@ export class BrowserAuthController {
     @Headers('x-netverse-request') marker: string | undefined,
     @Res({ passthrough: true }) response: Response,
   ): Promise<AcceptedDto> {
-    this.checkOrigin(origin, marker, response);
-    const proof = this.verifyProof(dto.proof);
-    if (proof.expired) {
-      if (!(await this.tokens.browserSessionInactive(proof.sessionId)))
-        throw new ForbiddenException();
-    } else {
-      await this.tokens.revokeBrowserSession(proof.sessionId);
-    }
+    response.setHeader('Cache-Control', 'no-store');
+    this.security.checkOrigin(origin, marker);
+    await this.security.revoke(dto.proof);
     return { accepted: true };
   }
 
@@ -223,11 +106,11 @@ export class BrowserAuthController {
     @Headers('x-csrf-token') csrf: string | undefined,
     @Res({ passthrough: true }) response: Response,
   ): Promise<BrowserTokenDto> {
-    this.checkOrigin(origin, marker, response);
-    return this.deliver(
-      await this.tokens.refresh(await this.authorize(cookie, csrf, true)),
-      response,
-    );
+    response.setHeader('Cache-Control', 'no-store');
+    this.security.checkOrigin(origin, marker);
+    const result = await this.security.refresh(cookie, csrf);
+    setRefreshCookie(response, result.refreshToken, this.config.tokens.refreshTtlDays);
+    return result.token;
   }
 
   @Post('logout')
@@ -245,9 +128,15 @@ export class BrowserAuthController {
     @Headers('x-csrf-token') csrf: string | undefined,
     @Res({ passthrough: true }) response: Response,
   ): Promise<AcceptedDto> {
-    this.checkOrigin(origin, marker, response);
-    await this.tokens.revokeByRefreshToken(await this.authorize(cookie, csrf, true));
-    response.clearCookie(COOKIE, { httpOnly: true, secure: true, sameSite: 'strict', path: '/' });
+    response.setHeader('Cache-Control', 'no-store');
+    this.security.checkOrigin(origin, marker);
+    await this.security.logout(cookie, csrf);
+    response.clearCookie(BROWSER_REFRESH_COOKIE, {
+      httpOnly: true,
+      secure: true,
+      sameSite: 'strict',
+      path: '/',
+    });
     return { accepted: true };
   }
 }

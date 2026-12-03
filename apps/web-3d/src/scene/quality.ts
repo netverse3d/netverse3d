@@ -3,6 +3,7 @@ import type { QualityLevel } from '../state/shop-slice.ts';
 export interface QualityPreset {
   maxPixelRatio: number;
   bloom: boolean;
+  shadowTechnique: 'contact' | 'off';
   environmentIntensity: number;
 }
 
@@ -14,9 +15,14 @@ export interface DeviceProfile {
 }
 
 export const QUALITY_PRESETS: Record<QualityLevel, QualityPreset> = {
-  low: { maxPixelRatio: 1, bloom: false, environmentIntensity: 0.25 },
-  medium: { maxPixelRatio: 1.5, bloom: true, environmentIntensity: 0.3 },
-  high: { maxPixelRatio: 2, bloom: true, environmentIntensity: 0.3 },
+  low: { maxPixelRatio: 1, bloom: false, shadowTechnique: 'contact', environmentIntensity: 0.25 },
+  medium: {
+    maxPixelRatio: 1.5,
+    bloom: true,
+    shadowTechnique: 'contact',
+    environmentIntensity: 0.3,
+  },
+  high: { maxPixelRatio: 2, bloom: true, shadowTechnique: 'contact', environmentIntensity: 0.3 },
 };
 
 const DISCRETE_GPU = /nvidia|geforce|radeon (rx|pro)|apple m\d|adreno 7|mali-g7|arc a\d/i;

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { kitByName, kitNameOf, modelUrl } from './model-source.mjs';
+import { kitByName, kitNameOf, modelUrl, PILOT_MODEL } from './model-source.mjs';
 
 const config = JSON.parse(readFileSync(new URL('../assets.config.json', import.meta.url)));
 
@@ -16,7 +16,7 @@ test('nạp bộ, nhân vật và mô hình thử theo tên đã khai', () => {
     '/assets/exported/player.glb',
   );
   assert.equal(
-    modelUrl('bot-d1.glb', { config, base: '/assets' }),
+    modelUrl(PILOT_MODEL.sidewalkBot, { config, base: '/assets' }),
     '/assets/library/models/bot-d1.glb',
   );
 });

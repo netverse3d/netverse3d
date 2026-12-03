@@ -15,9 +15,12 @@ import { AuditService } from '@netverse/nest-kit';
 import { IdempotencyRepository } from '@app/modules/idempotency/repositories/idempotency.repository';
 import { IdempotencyService } from '@app/modules/idempotency/services/idempotency.service';
 import { PaymentOutboxRepository } from '@app/modules/outbox/repositories/payment-outbox.repository';
+import { PaymentEventWriter } from '@app/modules/outbox/services/payment-event-writer.service';
 import { OutboxService } from '@app/modules/outbox/services/outbox.service';
 import { PaymentAttemptRepository } from '@app/modules/payments/repositories/payment-attempt.repository';
 import { PaymentIntentRepository } from '@app/modules/payments/repositories/payment-intent.repository';
+import { WebhookPaymentResolver } from '@app/modules/payments/services/webhook-payment-resolver.service';
+import { ManualTransferPaymentService } from '@app/modules/payments/services/manual-transfer-payment.service';
 import { PaymentAttemptService } from '@app/modules/payments/services/payment-attempt.service';
 import { ProviderAccountRepository } from '@app/modules/provider-accounts/repositories/provider-account.repository';
 import {
@@ -25,7 +28,7 @@ import {
   credentialAad,
 } from '@app/modules/provider-accounts/services/provider-account-resolver.service';
 import { PaymentWebhookEventRepository } from '@app/modules/provider-webhooks/repositories/payment-webhook-event.repository';
-import { ProviderEventProcessorService } from '@app/modules/provider-webhooks/services/provider-event-processor.service';
+import { ProviderEventProcessorService } from '@app/modules/payments/services/provider-event-processor.service';
 import { ProviderEventRecorder } from '@app/modules/provider-webhooks/services/provider-event-recorder.service';
 import { ProviderWebhookService } from '@app/modules/provider-webhooks/services/provider-webhook.service';
 import { OperatorConfirmService } from '@app/modules/provider-webhooks/services/operator-confirm.service';
@@ -109,7 +112,7 @@ export async function buildFlowHarness(providers: PaymentProvider[]): Promise<Fl
     new ProviderEventProcessorService(
       intentRepository,
       attemptRepository,
-      new PaymentOutboxRepository(db),
+      new PaymentEventWriter(new PaymentOutboxRepository(db)),
       new AuditService(new PaymentAuditLogRepository(db)),
     ),
     new TransactionRunner(db),
@@ -127,13 +130,12 @@ export async function buildFlowHarness(providers: PaymentProvider[]): Promise<Fl
     ),
     webhooks: new ProviderWebhookService(
       registry,
-      intentRepository,
-      attemptRepository,
+      new WebhookPaymentResolver(intentRepository, attemptRepository),
       resolver,
       recorder,
     ),
     operator: new OperatorConfirmService(
-      attemptRepository,
+      new ManualTransferPaymentService(attemptRepository),
       registry,
       recorder,
       new AuditService(new PaymentAuditLogRepository(db)),

@@ -64,6 +64,15 @@ describe('payment-gateway-service qua HTTP', () => {
   afterAll(() => subject.close());
 
   describe('xác thực', () => {
+    it('không cấp API key cho tenant không tồn tại', async () => {
+      const { body } = await http()
+        .post(`/v1/internal/tenants/${randomUUID()}/api-keys`)
+        .set('authorization', `Bearer ${adminToken}`)
+        .send({ label: 'missing-tenant' })
+        .expect(404);
+      expect(body.code).toBe('PAYMENT.TENANT_NOT_FOUND');
+    });
+
     it('route quản trị không token trả 401', async () => {
       await http().get('/v1/internal/tenants').expect(401);
     });

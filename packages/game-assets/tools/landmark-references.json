@@ -1,0 +1,287 @@
+{
+  "maxErrorPercent": 5,
+  "sources": {
+    "cvu-bundled": {
+      "url": "https://www.skyscrapercenter.com/building/vincom-landmark-81/18192",
+      "publisher": "Council on Vertical Urbanism / CTBUH",
+      "checked": "2026-12-03"
+    },
+    "cvu-crescent": {
+      "url": "https://www.skyscrapercenter.com/building/bitexco-financial-tower/736",
+      "publisher": "Council on Vertical Urbanism / CTBUH",
+      "checked": "2026-12-03"
+    },
+    "atkins": {
+      "url": "https://www.atkinsrealis.com/~/media/Files/A/atkinsrealis/download-centre/en/case-study/landmark-case-study.pdf?download=1",
+      "publisher": "Atkins",
+      "checked": "2026-12-03",
+      "sha256": "ba912d4dfcfb62eb4e458b1001d89c4aaec529f26a39e9ee3f3ab4bab7cea128",
+      "note": "Downloaded from the official URL with ?download=1; SHA-256 matches the copy used in the November review.",
+      "retrieved": "2026-12-03"
+    },
+    "turner": {
+      "url": "https://www.linkedin.com/pulse/program-management-approach-constructability-challenges--3c",
+      "publisher": "Turner International Vietnam",
+      "checked": "2026-12-03"
+    },
+    "architect-crescent": {
+      "url": "https://cz-studio.com/portfolio-items/bitexco/",
+      "publisher": "Carlos Zapata Studio",
+      "checked": "2026-12-03"
+    }
+  },
+  "measurements": [
+    {
+      "id": "bundled.architecturalHeight",
+      "landmark": "bundled",
+      "metric": "architecturalHeight",
+      "expected": 461.2,
+      "unit": "m",
+      "source": "cvu-bundled",
+      "locator": "Height / Architectural",
+      "method": "glb",
+      "evidence": "published-number"
+    },
+    {
+      "id": "bundled.occupiedHeight",
+      "landmark": "bundled",
+      "metric": "occupiedHeight",
+      "expected": 382.6,
+      "unit": "m",
+      "source": "cvu-bundled",
+      "locator": "Height / Occupied",
+      "method": "glb",
+      "evidence": "not-comparable",
+      "reason": "The source describes the highest occupied floor; the GLB measurement is the top of the facade material. No floor surface at that level is modeled, so the material boundary is a proxy only."
+    },
+    {
+      "id": "bundled.floors",
+      "landmark": "bundled",
+      "metric": "floors",
+      "expected": 81,
+      "unit": "floors",
+      "source": "cvu-bundled",
+      "locator": "Floors / Above Ground",
+      "method": "script",
+      "evidence": "published-number"
+    },
+    {
+      "id": "bundled.designCrownHeight",
+      "landmark": "bundled",
+      "metric": "designCrownHeight",
+      "expected": 389.2,
+      "unit": "m",
+      "source": "atkins",
+      "locator": "PDF page 15, printed page 17: +389.2 m",
+      "method": "glb",
+      "evidence": "dimensioned-design"
+    },
+    {
+      "id": "bundled.footprintWidth",
+      "landmark": "bundled",
+      "metric": "footprintWidth",
+      "expected": 53,
+      "unit": "m",
+      "source": "atkins",
+      "locator": "PDF page 22, printed page 24: 53000 mm overall dimension",
+      "method": "glb",
+      "evidence": "dimensioned-design"
+    },
+    {
+      "id": "bundled.footprintDepth",
+      "landmark": "bundled",
+      "metric": "footprintDepth",
+      "expected": 53,
+      "unit": "m",
+      "source": "atkins",
+      "locator": "PDF page 22, printed page 24: 53000 mm overall dimension",
+      "method": "glb",
+      "evidence": "dimensioned-design"
+    },
+    {
+      "id": "bundled.interiorGridPitch",
+      "landmark": "bundled",
+      "metric": "interiorGridPitch",
+      "expected": 9,
+      "unit": "m",
+      "source": "atkins",
+      "locator": "PDF page 10, printed page 12: concept bays; PDF page 22 dimension chain",
+      "method": "glb",
+      "evidence": "dimensioned-design"
+    },
+    {
+      "id": "bundled.edgeBayWidths",
+      "landmark": "bundled",
+      "metric": "edgeBayWidths",
+      "expected": null,
+      "unit": "m",
+      "source": "atkins",
+      "locator": "PDF page 22, printed page 24",
+      "method": "glb",
+      "evidence": "unverified",
+      "reason": "The drawing uses 4 m end segments and 9 m interior dimensions; this does not establish the model's two 8.5 m outer tube widths."
+    },
+    {
+      "id": "bundled.setbackHeights",
+      "landmark": "bundled",
+      "metric": "setbackHeights",
+      "expected": null,
+      "unit": "m",
+      "source": "atkins",
+      "locator": "PDF pages 11 and 15, printed pages 13 and 17",
+      "method": "glb",
+      "evidence": "unverified",
+      "reason": "Visible setbacks were scaled from the elevation; hidden tube heights and locations do not have dimensioned references."
+    },
+    {
+      "id": "bundled.spireGeometry",
+      "landmark": "bundled",
+      "metric": "spireGeometry",
+      "expected": null,
+      "unit": "m",
+      "source": "atkins",
+      "locator": "PDF page 15, printed page 17",
+      "method": "glb+script-sampling",
+      "evidence": "unverified",
+      "reason": "Top and base elevations are published; intermediate widths, centre and transition height are not dimensioned."
+    },
+    {
+      "id": "bundled.floorPitch",
+      "landmark": "bundled",
+      "metric": "floorPitch",
+      "expected": null,
+      "unit": "m",
+      "source": "atkins",
+      "locator": "PDF page 15, printed page 17",
+      "method": "script",
+      "evidence": "unverified",
+      "reason": "Facade rows are evenly spaced; published floor count does not establish actual individual floor elevations."
+    },
+    {
+      "id": "crescent.architecturalHeight",
+      "landmark": "crescent",
+      "metric": "architecturalHeight",
+      "expected": 262.5,
+      "unit": "m",
+      "source": "cvu-crescent",
+      "locator": "Height / Architectural",
+      "method": "glb",
+      "evidence": "published-number"
+    },
+    {
+      "id": "crescent.occupiedHeight",
+      "landmark": "crescent",
+      "metric": "occupiedHeight",
+      "expected": 240.1,
+      "unit": "m",
+      "source": "cvu-crescent",
+      "locator": "Height / Occupied",
+      "method": "glb",
+      "evidence": "not-comparable",
+      "reason": "The source describes the highest occupied floor; the GLB measurement is the top of the facade material. No floor surface at that level is modeled, so the material boundary is a proxy only."
+    },
+    {
+      "id": "crescent.floors",
+      "landmark": "crescent",
+      "metric": "floors",
+      "expected": 68,
+      "unit": "floors",
+      "source": "cvu-crescent",
+      "locator": "Floors / Above Ground",
+      "method": "script",
+      "evidence": "published-number"
+    },
+    {
+      "id": "crescent.helipadHeight",
+      "landmark": "crescent",
+      "metric": "helipadHeight",
+      "expected": 191.4,
+      "unit": "m",
+      "source": "cvu-crescent",
+      "locator": "Height / Helipad",
+      "method": "glb",
+      "evidence": "published-number"
+    },
+    {
+      "id": "crescent.helipadDiameterX",
+      "landmark": "crescent",
+      "metric": "helipadDiameterX",
+      "expected": 40,
+      "unit": "m",
+      "source": "turner",
+      "locator": "Case Study, Bitexco Financial Tower Helipad: diameter",
+      "method": "glb",
+      "evidence": "published-number"
+    },
+    {
+      "id": "crescent.helipadDiameterZ",
+      "landmark": "crescent",
+      "metric": "helipadDiameterZ",
+      "expected": 40,
+      "unit": "m",
+      "source": "turner",
+      "locator": "Case Study, Bitexco Financial Tower Helipad: diameter",
+      "method": "glb",
+      "evidence": "published-number"
+    },
+    {
+      "id": "crescent.helipadProjection",
+      "landmark": "crescent",
+      "metric": "helipadProjection",
+      "expected": 22,
+      "unit": "m",
+      "source": "turner",
+      "locator": "Case Study, Bitexco Financial Tower Helipad: cantilever beyond tower",
+      "method": "glb",
+      "evidence": "published-number"
+    },
+    {
+      "id": "crescent.helipadEnvelopeDepth",
+      "landmark": "crescent",
+      "metric": "helipadEnvelopeDepth",
+      "expected": 2.1,
+      "unit": "m",
+      "source": "turner",
+      "locator": "Case Study, Bitexco Financial Tower Helipad: primary girder depth",
+      "method": "glb",
+      "evidence": "not-comparable",
+      "reason": "The source describes primary girders; the GLB measurement is a solid deck envelope. Equal numbers do not verify equivalent geometry."
+    },
+    {
+      "id": "crescent.bodyProfile",
+      "landmark": "crescent",
+      "metric": "bodyProfile",
+      "expected": null,
+      "unit": "m",
+      "source": "architect-crescent",
+      "locator": "Project description and photographs",
+      "method": "glb+script-sampling",
+      "evidence": "unverified",
+      "reason": "No dimensioned section schedule was found for body radii, taper and centre offsets."
+    },
+    {
+      "id": "crescent.roofSlope",
+      "landmark": "crescent",
+      "metric": "roofSlope",
+      "expected": null,
+      "unit": "m",
+      "source": "architect-crescent",
+      "locator": "Project description and photographs",
+      "method": "script",
+      "evidence": "unverified",
+      "reason": "The 10 m roof height difference has no dimensioned source."
+    },
+    {
+      "id": "crescent.floorPitch",
+      "landmark": "crescent",
+      "metric": "floorPitch",
+      "expected": null,
+      "unit": "m",
+      "source": "cvu-crescent",
+      "locator": "Floors / Above Ground",
+      "method": "script",
+      "evidence": "unverified",
+      "reason": "68 facade rows do not establish the original individual floor elevations."
+    }
+  ]
+}

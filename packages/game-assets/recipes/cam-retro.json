@@ -21,6 +21,7 @@
   },
   "keyboard": { "colorway": "retro", "led": "white" },
   "variants": {
+    "contact_shadow": "a",
     "tower_facade": "a",
     "tree": "a",
     "pit": "a",

@@ -99,6 +99,10 @@ export const vi = {
     triangles: 'tam giác',
     shop: 'Tiệm',
     quality: 'Chất lượng',
+    contactShadows: 'Bóng tiếp đất',
+    measuring: 'Đang đo 30 giây…',
+    frameMetrics: (fps: number, median: number, p95: number, duration: number) =>
+      `${Math.round(fps)} FPS · trung vị ${median.toFixed(1)} ms · p95 ${p95.toFixed(1)} ms · ${(duration / 1000).toFixed(1)} giây`,
   },
   quality: {
     low: 'thấp',

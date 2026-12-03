@@ -7,18 +7,20 @@ import { PaymentOutboxRepository } from './repositories/payment-outbox.repositor
 import { OutboundWebhookService } from './services/outbound-webhook.service';
 import { OutboxDeliveryService } from './services/outbox-delivery.service';
 import { OutboxService } from './services/outbox.service';
+import { PaymentEventWriter } from './services/payment-event-writer.service';
 
 @Module({
   imports: [TenantWebhooksModule],
   controllers: [OutboxAdminController],
   providers: [
     PaymentOutboxRepository,
+    PaymentEventWriter,
     PaymentOutboxDeliveryRepository,
     OutboundWebhookService,
     OutboxDeliveryService,
     OutboxService,
     OutboxProcessor,
   ],
-  exports: [PaymentOutboxRepository, OutboxService],
+  exports: [PaymentEventWriter, OutboxService],
 })
 export class OutboxModule {}
