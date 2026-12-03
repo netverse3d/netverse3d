@@ -173,3 +173,19 @@ test('tài liệu đóng góp hướng dẫn tiêu chí cho việc mỹ thuật 
   assert.match(guide, /ADR-0044/);
   assert.match(guide, /không sửa tay `\.glb`/i);
 });
+
+test('quy tắc làm việc có giao thức thi hành issue', () => {
+  const rules = readFileSync('AGENTS.md', 'utf8');
+  const section = rules.split(/^## /m).find((part) => part.startsWith('Thi hành một issue'));
+  assert.ok(section, 'thiếu mục Thi hành một issue');
+  assert.match(section, /Câu hỏi mở/);
+  assert.match(section, /không sửa thân issue/i);
+  assert.match(section, /Đối chiếu Xong khi nào/);
+  assert.match(section, /ADR-0046/);
+});
+
+test('luồng làm việc trỏ người merge về bảng đối chiếu AC', () => {
+  const workflow = readFileSync('docs/wiki/team/workflow.md', 'utf8');
+  assert.match(workflow, /Đối chiếu Xong khi nào/);
+  assert.match(workflow, /ADR-0046/);
+});

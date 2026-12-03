@@ -20,6 +20,18 @@ Lệch nghĩa là việc được yêu cầu trái với một REQ hoặc ADR, h
 
 Không tự chọn thay người đang làm, không tự sửa REQ hoặc ADR để hợp với mã.
 
+## Thi hành một issue
+
+Issue là hợp đồng thi hành theo ADR-0046.
+
+1. Đọc thân issue, mọi bình luận, issue cha và issue đang chặn nó. Bình luận của người sở hữu issue mới hơn thân issue thì theo bình luận.
+2. Issue còn mục Câu hỏi mở chưa trả lời, còn dòng chờ bổ sung, hoặc mục Xong khi nào chưa có AC kèm dòng `Kiểm:` thì không sửa mã. Bình luận điều còn thiếu vào issue rồi hỏi.
+3. Các AC trong mục Xong khi nào là ràng buộc. Không làm thêm ngoài phạm vi; thấy cần thì đề xuất issue mới.
+4. Chỉ sửa trong vùng issue cho chạm. Cần sửa chỗ khác thì dừng và hỏi.
+5. Không tự đặt ngưỡng, giá, quyền, ngân sách mà issue và tài liệu được dẫn không có.
+6. Không sửa thân issue để khớp với mã đã viết. Đặc tả sai thì bình luận và chờ người sở hữu sửa.
+7. Mô tả PR có bảng "Đối chiếu Xong khi nào", mỗi AC một dòng kèm bằng chứng. Không ghi Đạt cho AC chưa có bằng chứng.
+
 ## Luồng làm việc
 
 - Mọi việc bắt đầu từ một issue có gắn REQ.

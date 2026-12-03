@@ -22,7 +22,7 @@ flowchart LR
 5. **Làm việc:** commit nhỏ, viết test, cập nhật wiki nếu hành vi đổi.
 6. **Kiểm tra:** `pnpm verify`.
 7. **Mở PR** vào `staging`, mô tả có `Closes #<issue>` và REQ hoặc ADR. Mỗi PR đóng đúng một issue.
-8. **Đối chiếu trước khi merge:** người merge xác nhận mục "Xong khi nào" của issue đã đạt, thay đổi đáp ứng yêu cầu và toàn bộ check bắt buộc xanh. Không cần approval; review là tùy chọn.
+8. **Đối chiếu trước khi merge:** người merge xem bảng "Đối chiếu Xong khi nào" trong mô tả PR, kiểm bằng chứng của từng AC theo [ADR-0046](../../decisions/ADR-0046-issue-execution-contract.md), xác nhận thay đổi đáp ứng yêu cầu và toàn bộ check bắt buộc xanh. Không cần approval; review là tùy chọn.
 9. **Merge bằng squash,** nhánh tự xoá, issue tự đóng. Góp ý tùy chọn dùng review `COMMENT`. Nếu review `CHANGES_REQUESTED` đang chặn PR, người merge chỉ dismiss sau khi đã xác nhận issue và checks đạt; không cần reviewer approve.
 
 ## Issue
@@ -40,7 +40,7 @@ Assignees, Start date và Target date phải có trước khi chuyển sang `Rea
 ## Khi nào một việc sẵn sàng làm
 
 - Gắn với REQ đã chốt hoặc có quyết định rõ.
-- Biết cách kiểm là xong, đã ghi ở mục "Xong khi nào" của issue.
+- Mục "Xong khi nào" của issue có các AC kèm dòng `Kiểm:`, mục Câu hỏi mở của issue đã hết câu chưa trả lời.
 - Có người nhận, ngày bắt đầu và hạn.
 - Không còn câu hỏi chặn trong [câu hỏi mở](../open-questions.md).
 
