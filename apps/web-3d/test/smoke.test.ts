@@ -369,7 +369,10 @@ test('công tắc bóng tiếp đất tắt và bật lại các lượt vẽ tr
       `document.querySelector('${selector}').getAttribute('aria-checked') === 'false'`,
       PAGE_TIMEOUT,
     );
-    await sleep(1500);
+    await browser.waitFor(
+      `Number(document.querySelector('[data-hud-stat=calls] strong')?.textContent) < ${withShadows}`,
+      10000,
+    );
     const withoutShadows = await calls();
     assert.ok(withoutShadows < withShadows, `${withoutShadows} không thấp hơn ${withShadows}`);
     await browser.evaluate(`document.querySelector('${selector}').click()`);

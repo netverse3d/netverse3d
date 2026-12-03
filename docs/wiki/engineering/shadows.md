@@ -39,7 +39,7 @@ Ngày 03/12/2026, người dùng gửi cặp ảnh mới ở cùng góc nhìn, c
 
 Ảnh cùng góc nhìn của phòng thử: [phố đêm tắt bóng](shadows/street-night-swiftshader-shadow-map-off.png), [phố đêm bật bóng](shadows/street-night-swiftshader-shadow-map-on.png), [tiệm sáng tắt bóng](shadows/shop-daylight-swiftshader-shadow-map-off.png), [tiệm sáng bật bóng](shadows/shop-daylight-swiftshader-shadow-map-on.png), [cảnh hẻm tắt bóng trên AMD](shadows/street-night-d3d11-scene-shadow-map-off.png), [cảnh hẻm bật bóng trên AMD](shadows/street-night-d3d11-scene-shadow-map-on.png). Ở phố đêm, vùng sàn rất tối nên khó duyệt bằng mắt; ảnh tiệm sáng cho thấy rõ bóng tiếp đất nhưng cũng có bóng mạnh của cầu tham chiếu. Phòng thử có mẫu quầng tiếp đất và ảnh chiều sâu cho nhân vật hoặc một món riêng; chưa hỗ trợ so trên toàn cảnh hẻm. Hai cách cho nhà tĩnh chưa được dựng thử.
 
-Trong bản xem tĩnh của tiệm Tím Neon trên iPhone 14 Pro, iOS 27, mức thấp, ảnh người dùng gửi khi bật bóng tiếp đất cho thấy 60 FPS và 69 lời gọi vẽ; người dùng báo 60 FPS và 62 lời gọi vẽ khi tắt bóng ở cùng mức. Đây là số FPS cập nhật trên HUD, không phải mẫu phân vị hay thời gian GPU; màn hình có thể giới hạn 60 FPS nên chưa suy ra chính xác chi phí GPU. Ảnh mức vừa và cao đều báo 60 FPS khi bóng tiếp đất tắt, không dùng để so với ảnh mức thấp. Người dùng nhận xét quầng dưới chân và ghế rất khó thấy trên nền tối ở độ mờ 0,35; bản đang thử tăng lên 0,60; người dùng xác nhận nhìn rõ hơn. Phép đo tự động trong hai cửa sổ 30 giây, giữ cùng góc nhìn trên bản xem tĩnh, ghi khi bật bóng: 60 FPS, trung vị 17 ms, p95 18 ms và 68 lời gọi vẽ; khi tắt bóng: 60 FPS, trung vị 17 ms, p95 18 ms và 62 lời gọi vẽ. Đây là một cặp đo ở cảnh tiệm, chưa đại diện cảnh hẻm hoặc phép chạy kéo dài. Đây là thời gian giữa khung hình, không phải thời gian GPU. Cần nghiệm thu thêm ghế di chuyển và nhân vật ngồi.
+Trong bản xem tĩnh của tiệm Tím Neon trên iPhone 14 Pro, iOS 27, mức thấp, ảnh người dùng gửi khi bật bóng tiếp đất cho thấy 60 FPS và 69 lời gọi vẽ; người dùng báo 60 FPS và 62 lời gọi vẽ khi tắt bóng ở cùng mức. Đây là số FPS cập nhật trên HUD, không phải mẫu phân vị hay thời gian GPU; màn hình có thể giới hạn 60 FPS nên chưa suy ra chính xác chi phí GPU. Ảnh mức vừa và cao đều báo 60 FPS khi bóng tiếp đất tắt, không dùng để so với ảnh mức thấp. Người dùng nhận xét quầng dưới chân và ghế rất khó thấy trên nền tối ở độ mờ 0,35; bản đang thử tăng lên 0,60; người dùng xác nhận nhìn rõ hơn. Phép đo tự động trong hai cửa sổ 30 giây, giữ cùng góc nhìn trên bản xem tĩnh, ghi khi bật bóng: 60 FPS, trung vị 17 ms, p95 18 ms và 68 lời gọi vẽ; khi tắt bóng: 60 FPS, trung vị 17 ms, p95 18 ms và 62 lời gọi vẽ. Đây là một cặp đo ở cảnh tiệm, chưa đại diện cảnh hẻm hoặc phép chạy kéo dài. Đây là thời gian giữa khung hình, không phải thời gian GPU. Bản kiểm tra nhân vật ngồi và ghế di chuyển được ghi ở mục Bản triển khai M2.
 
 ## Nguyên mẫu ảnh chiều sâu
 
@@ -58,20 +58,23 @@ Chạy `CHROME_PATH=<đường dẫn Chrome> node packages/game-assets/tools/mea
 
 Môi trường: Chrome headless trên macOS, `ANGLE Metal Renderer: Apple M6`, 1.024 × 768, một xe máy. Cả bốn trạng thái chạm trần 60 FPS nên phép đo này **chưa tách được chi phí GPU**. Ảnh chiều sâu dựng thêm một lượt cho mỗi vật, nên chi phí tăng theo số vật; cần đo với nhiều nhân vật và xe cùng lúc, và trên iPhone, trước khi chọn.
 
-## Bản triển khai đang nghiệm thu
+## Bản triển khai M2
 
 Bộ `contact-shadow.glb` được sinh từ `pipeline/make_contact_shadow.py`: một mặt phẳng hai tam giác, được đăng ký trong thư viện. `runtime/contact-shadow.mjs` dùng mặt phẳng đó và vật liệu trong suốt tạo quầng mềm; mỗi bản sao sở hữu hình học và vật liệu riêng. Tiệm gắn bóng vào nhân vật và ghế, cập nhật vị trí bóng khi kéo ghế; trang hẻm gắn bóng vào xe đứng, xe chạy và nhân vật tham chiếu bản nhẹ trên vỉa hè; vị trí tránh đồ vật và khung xe đậu theo kích thước đã đăng ký. Các cảnh có công tắc tắt bóng tiếp đất. Hiện cả ba mức chất lượng dùng bóng tiếp đất, shadow map của game vẫn tắt. Các trang catalog, lab và phòng ánh sáng hiển thị cùng vật liệu bóng trên nền sáng để dễ quan sát.
 
-Bảo đã đo trên iPhone ngày 02 và 03/12/2026 và chấp nhận bản này để đóng #234. Ảnh chiều sâu có nguyên mẫu trong phòng thử nhưng chưa có số đo phân biệt được chi phí; các phương án bóng nhà chưa được dựng thử. Hai việc này là việc tiếp theo, không thuộc phần đã nghiệm thu.
+Bảo đã đo cảnh game trên iPhone ngày 02 và 03/12/2026: bật bóng 60 FPS, p95 18 ms, 68 lời gọi vẽ; tắt bóng 60 FPS, p95 18 ms, 62 lời gọi vẽ ở cùng góc nhìn và hai cửa sổ 30 giây. Cả hai trạng thái đạt ngưỡng M2. Trên Chrome máy tính ở mức thấp, công tắc đổi 69 → 62 → 69 lời gọi vẽ khi bật → tắt → bật; test phòng giả xác nhận công tắc vẫn tác dụng khi nhân vật đã ngồi. Mã cảnh dịch bóng ghế cùng tọa độ ghế khi kéo. Trong hẻm mẫu, bóng nhân vật và xe làm số lời gọi vẽ đổi 86 → 81 khi bật → tắt. Nền phố đêm tối khiến quầng khó phân biệt trong ảnh toàn cảnh, nên kết quả lượt vẽ chỉ xác nhận mesh bóng được vẽ và tắt đúng, không thay cho duyệt hình ảnh ở góc gần trên điện thoại.
 
-## Đề xuất để chốt và phần còn thiếu
+Ảnh chiều sâu có nguyên mẫu trong phòng thử nhưng chưa có số đo phân biệt được chi phí khi đông vật; các phương án bóng nhà chưa được dựng thử. Hai việc đó chuyển sang #499 và #500.
 
-1. Bảo chọn ngày 02/12/2026 ưu tiên hiệu năng: dùng đĩa bóng mềm cho **mức thấp** làm mốc rẻ; tiếp tục giữ AO nướng của món tĩnh. Asset đã đăng ký theo ADR-0019; cần nghiệm thu và đo lại hiệu năng trong game.
-2. Thử ảnh chiều sâu từ trên và một bản đồ bóng của đèn chính với cùng số nhân vật, xe và đồ rời. Shadow map chỉ bật ở **mức cao** sau khi đo đạt; mức trung bình chưa được chốt. Chỉ chọn sau khi có FPS và ảnh trên GPU thật cùng iPhone; số SwiftShader trên không đủ để chốt.
-3. Với nhà tĩnh, ưu tiên thử lightmap theo khối **chỉ khi bố cục không đổi**; dùng bản đồ bóng chia tầng nếu bóng phải thay đổi theo bố cục. Cần chốt cách xử lý khối phố do người chơi sửa.
-4. Đo tối thiểu ở tiệm và hẻm mẫu: nhân vật đứng/ngồi, ghế kéo ra, xe; cùng góc camera, độ phân giải, preset, số vật và 30 giây sau khi tải. Ghi thiết bị, Safari/Chrome, độ phân giải thực, trung vị và p95 thời gian khung hình, FPS và ảnh ở từng mức chất lượng. Máy Windows có RTX 3060 Laptop và AMD Radeon Graphics; phép đo GPU ở trên dùng AMD. Người dùng có iPhone và cần mở bài đo trên Safari để thu số điện thoại thật.
+## Quyết định cho M2
 
-**Việc tiếp theo sau #234:** kỹ thuật cho mức trung bình, bóng nhà tĩnh có phải cập nhật khi thay bố cục không, và ngưỡng FPS/p95 chấp nhận được trên iPhone. Sau khi có đủ số đo, hoàn thiện test mức chất lượng và áp vào `runtime`, rồi chạy `pnpm verify`.
+Ngày 03/12/2026, Bảo chốt trong PR #491:
+
+1. Mức thấp, vừa và cao đều dùng bóng tiếp đất đã đăng ký. Shadow map trong game vẫn tắt; ảnh chiều sâu chỉ là nguyên mẫu trong phòng thử. Việc đo với nhiều nhân vật và xe để cân nhắc kỹ thuật mức cao thuộc #499.
+2. Nhà tĩnh ngoài phố giữ AO/lightmap từng món. Nướng theo khối hoặc shadow map chia tầng sẽ được so ở #500 vì bố cục có thể đổi khi người chơi xây tiệm.
+3. Cảnh game trên iPhone cần đạt **ít nhất 55 FPS và p95 không quá 20 ms** trong cửa sổ 30 giây, cùng cảnh và góc nhìn. Cặp số tiệm ở trên đạt ngưỡng; số của phòng thử trong Messenger không thay cho phép đo cảnh game.
+
+Hai issue tiếp theo cần thử nguyên mẫu, đo trên thiết bị thật và đưa Bảo chốt trước khi đổi kỹ thuật đã áp ở M2.
 
 ## Thu số cảnh tiệm trên thiết bị thật
 
