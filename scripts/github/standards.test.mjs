@@ -149,3 +149,10 @@ test('tài liệu hướng dẫn đồng bộ metadata từ form và xử lý ne
   assert.match(runbook, /scripts\/github\/backlog\.mjs/);
   assert.match(runbook, /Closes #/);
 });
+
+test('mẫu PR có bảng đối chiếu từng tiêu chí Xong khi nào', () => {
+  const template = readFileSync('.github/pull_request_template.md', 'utf8');
+  assert.match(template, /^## Đối chiếu Xong khi nào$/m);
+  assert.match(template, /^\|\s*AC\s*\|\s*Kết quả\s*\|\s*Bằng chứng\s*\|$/m);
+  assert.doesNotMatch(template, /Đã đáp ứng các mục "Xong khi nào"/);
+});

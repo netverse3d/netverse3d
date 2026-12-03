@@ -19,9 +19,16 @@ REQ hoặc ADR:
 
 <!-- Thứ tự triển khai, cấu hình mới, việc cần người khác làm. -->
 
+## Đối chiếu Xong khi nào
+
+<!-- Mỗi AC của issue một dòng. Kết quả: Đạt, Chưa đạt, hoặc Không áp dụng kèm lý do. Bằng chứng: lệnh và kết quả rút gọn, tên ca test, ảnh, liên kết lần chạy. Issue cũ chưa đánh mã AC thì chép từng dòng của mục Xong khi nào. -->
+
+| AC   | Kết quả | Bằng chứng |
+| ---- | ------- | ---------- |
+| AC-1 |         |            |
+
 ## Tiêu chí và cách kiểm
 
-- [ ] Đã đáp ứng các mục "Xong khi nào" của issue liên kết
 - [ ] `pnpm verify` xanh ở local
 - [ ] Việc này không lệch với REQ hoặc ADR đã chốt; nếu lệch, đã hỏi và ghi lại quyết định
 - [ ] Đã cập nhật wiki, hợp đồng, trạng thái REQ nếu cần
