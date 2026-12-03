@@ -72,6 +72,8 @@ body:
     attributes:
       value: |
         Chọn Area, Milestone, Priority và Effort trong biểu mẫu; workflow sẽ đồng bộ chúng vào thanh bên. Khi nhận việc, điền Assignees, Start date, Target date. Xem CONTRIBUTING.md.
+
+        Issue là hợp đồng thi hành theo ADR-0046. Chưa tái hiện được thì ghi vào Câu hỏi mở; issue chưa Ready.
   - type: input
     id: requirement
     attributes:
@@ -92,25 +94,43 @@ body:
     id: version
     attributes:
       label: Phiên bản
+      description: Tag, SHA, thiết bị và trình duyệt nếu liên quan.
       placeholder: identity/stg-v0.1.0
   - type: textarea
     id: context
     attributes:
       label: Bối cảnh và các bước tái hiện
-      description: Đang làm gì thì gặp lỗi, làm lại theo từng bước thế nào.
+      description: Đang làm gì thì gặp lỗi. Các bước đánh số, làm lại được từ trạng thái sạch.
+      placeholder: |
+        1. ...
+        2. ...
     validations:
       required: true
   - type: textarea
     id: expected
     attributes:
       label: Mong đợi và thực tế
+      description: Mong đợi theo REQ hoặc hợp đồng nào; thực tế quan sát được gì.
     validations:
       required: true
   - type: textarea
     id: done
     attributes:
       label: Xong khi nào
-      description: Hành vi đúng sau khi sửa và cách kiểm lại.
+      description: Theo ngữ pháp của ADR-0046. AC-1 là ca test tái hiện lỗi, đỏ trước khi sửa và xanh sau khi sửa. Có ít nhất một ca âm.
+      placeholder: |
+        - [ ] AC-1 Các bước tái hiện ở trên không còn ra lỗi
+              Kiểm: ca test "..." đỏ trước khi sửa, xanh sau khi sửa
+        - [ ] AC-2 (ca âm) ...
+              Kiểm: ...
+    validations:
+      required: true
+  - type: textarea
+    id: open-questions
+    attributes:
+      label: Câu hỏi mở
+      description: Điều chưa rõ về nguyên nhân hoặc hành vi đúng. Ghi "Không" nếu đã đủ.
+      placeholder: Không
     validations:
       required: true
   - type: textarea

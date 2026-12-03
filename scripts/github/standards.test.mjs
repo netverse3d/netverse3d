@@ -189,3 +189,67 @@ test('luồng làm việc trỏ người merge về bảng đối chiếu AC', (
   assert.match(workflow, /Đối chiếu Xong khi nào/);
   assert.match(workflow, /ADR-0046/);
 });
+
+const CONTRACT_TEMPLATES = ['task.yml', 'bug.yml', 'feature.yml', 'research.yml', 'drift.yml'];
+
+function contractTemplate(file) {
+  const template = parse(readFileSync(`${TEMPLATE_DIRECTORY}/${file}`, 'utf8'));
+  return { ...template, name: file };
+}
+
+function fieldText(template, id) {
+  const field = template.body.find((item) => item.id === id);
+  assert.ok(field, `${template.name} thiếu ô ${id}`);
+  return `${field.attributes.description ?? ''}\n${field.attributes.placeholder ?? ''}`;
+}
+
+test('mẫu việc leaf bắt buộc ô câu hỏi mở', () => {
+  for (const name of ['task.yml', 'bug.yml', 'feature.yml', 'research.yml']) {
+    const template = contractTemplate(name);
+    assert.ok(requiredFieldIds(template).includes('open-questions'), `${name} thiếu ô câu hỏi mở`);
+  }
+});
+
+test('mẫu Công việc và Nghiên cứu bắt buộc ô không được làm', () => {
+  for (const name of ['task.yml', 'research.yml']) {
+    const template = contractTemplate(name);
+    assert.ok(requiredFieldIds(template).includes('forbidden'), `${name} thiếu ô không được làm`);
+  }
+});
+
+test('mẫu Công việc bắt buộc mục tiêu, vùng chạm và lệnh kiểm', () => {
+  const required = requiredFieldIds(contractTemplate('task.yml'));
+  for (const id of ['goal', 'touch', 'commands']) {
+    assert.ok(required.includes(id), `task.yml thiếu ô ${id}`);
+  }
+});
+
+test('ô Xong khi nào gợi ý AC-1 và dòng Kiểm', () => {
+  for (const name of CONTRACT_TEMPLATES) {
+    const text = fieldText(contractTemplate(name), 'done');
+    assert.match(text, /AC-1/, `${name} không gợi ý AC-1`);
+    assert.match(text, /Kiểm:/, `${name} không gợi ý dòng Kiểm`);
+    assert.match(text, /ADR-0046/, `${name} không dẫn ADR-0046`);
+  }
+});
+
+test('mẫu Công việc gợi ý tiêu chí mỹ thuật có mã và bằng chứng ảnh', () => {
+  const template = contractTemplate('task.yml');
+  assert.match(fieldText(template, 'done'), /art-criteria\.md/);
+  assert.match(fieldText(template, 'evidence'), /ảnh lab ba góc/);
+  assert.match(fieldText(template, 'forbidden'), /`\.glb`/);
+});
+
+test('mẫu Nghiên cứu kết thúc bằng báo cáo, không đưa vào production', () => {
+  const template = contractTemplate('research.yml');
+  assert.equal(template.type, 'Task');
+  assert.ok(requiredFieldIds(template).includes('question'));
+  assert.match(fieldText(template, 'forbidden'), /production/);
+});
+
+test('mẫu Tính năng không nhận "mọi issue con đóng" làm tiêu chí', () => {
+  assert.match(
+    fieldText(contractTemplate('feature.yml'), 'done'),
+    /không phải "mọi issue con đóng"/,
+  );
+});

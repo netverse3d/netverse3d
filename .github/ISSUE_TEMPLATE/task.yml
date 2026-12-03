@@ -72,6 +72,8 @@ body:
     attributes:
       value: |
         Chọn Area, Milestone, Priority và Effort trong biểu mẫu; workflow sẽ đồng bộ chúng vào thanh bên. Khi nhận việc, điền Assignees, Start date, Target date. Xem CONTRIBUTING.md.
+
+        Issue là hợp đồng thi hành theo ADR-0046: người hay agent chỉ đọc issue và tài liệu được dẫn là làm được. Issue mẫu: #383. Còn câu hỏi mở thì chưa chuyển sang Ready.
   - type: input
     id: requirement
     attributes:
@@ -81,17 +83,34 @@ body:
     validations:
       required: true
   - type: textarea
+    id: goal
+    attributes:
+      label: Mục tiêu
+      description: Một câu. Sau PR này, điều gì quan sát được khác đi.
+    validations:
+      required: true
+  - type: textarea
     id: context
     attributes:
       label: Bối cảnh
-      description: Hiện đang thế nào và vì sao cần làm. Dẫn tệp hoặc issue liên quan nếu có.
+      description: Hiện đang thế nào và vì sao cần làm. Dẫn `tệp:dòng`, issue, PR liên quan; không chép mã.
+    validations:
+      required: true
+  - type: textarea
+    id: touch
+    attributes:
+      label: Chạm / Không chạm
+      description: Tệp, package, hợp đồng sẽ đổi và vùng dễ bị sửa nhầm nhưng không được đụng. Chưa biết chắc vị trí thì ghi "người làm khảo sát và nêu trong PR".
+      placeholder: |
+        Chạm: `apps/web-3d/src/...`
+        Không chạm: `packages/contracts/...`
     validations:
       required: true
   - type: textarea
     id: work
     attributes:
       label: Việc cần làm
-      description: Phạm vi, mỗi dòng một điều kiểm được.
+      description: Các thay đổi, mỗi dòng một việc. Không chép lại tiêu chí ở mục Xong khi nào.
       placeholder: |
         - [ ] ...
         - [ ] ...
@@ -101,11 +120,52 @@ body:
     id: done
     attributes:
       label: Xong khi nào
-      description: Cách kiểm là đã xong, người khác tự kiểm được.
+      description: |
+        Mỗi tiêu chí theo ngữ pháp của ADR-0046: có mã AC và dòng Kiểm. Issue đổi hành vi có ít nhất một ca âm. `pnpm verify` xanh không phải tiêu chí. Chữ cảm tính như đẹp, tự nhiên chỉ dùng kèm ngưỡng số hoặc mã tiêu chí. Việc mỹ thuật kiểm bằng mã trong docs/wiki/product/art-criteria.md cùng người duyệt theo ADR-0044.
+      placeholder: |
+        - [ ] AC-1 Điều kiện → hành động → kết quả quan sát được
+              Kiểm: lệnh và kết quả mong đợi, hoặc tên ca test
+        - [ ] AC-2 (ca âm) Đầu vào sai hoặc thiếu → hành vi an toàn
+              Kiểm: ...
     validations:
       required: true
+  - type: textarea
+    id: tests
+    attributes:
+      label: Kiểm thử
+      description: Tệp test và tên ca sẽ thêm hoặc sửa. Bỏ trống nếu không có mã.
+  - type: textarea
+    id: commands
+    attributes:
+      label: Lệnh kiểm
+      description: Lệnh chạy được ở máy hoặc CI để tự kiểm các AC, ngoài `pnpm verify`.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: forbidden
+    attributes:
+      label: Không được làm
+      description: Đường tắt đã biết của vùng này. Việc tài sản 3D luôn có dòng không sửa tay `.glb`, sửa ở `.blend` hoặc script pipeline rồi xuất lại.
+      placeholder: |
+        - Không ...
+    validations:
+      required: true
+  - type: textarea
+    id: open-questions
+    attributes:
+      label: Câu hỏi mở
+      description: Điều chưa chốt, kể cả ngưỡng, giá, quyền, ngân sách chưa có nguồn. Ghi "Không" nếu đã đủ. Còn câu chưa trả lời thì issue chưa Ready.
+      placeholder: Không
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Bằng chứng nộp trong PR
+      description: Ảnh, video, số đo, log cần đính kèm. Việc mỹ thuật kèm ảnh lab ba góc có nhân vật, ảnh phố đêm, bảng chấm theo mã tiêu chí, số tam giác và lời gọi vẽ.
   - type: textarea
     id: out-of-scope
     attributes:
       label: Ngoài phạm vi
-      description: Điều dễ bị hiểu là thuộc việc này nhưng không làm ở đây.
+      description: Điều dễ bị hiểu là thuộc việc này nhưng không làm ở đây, kèm issue nhận nó nếu có.

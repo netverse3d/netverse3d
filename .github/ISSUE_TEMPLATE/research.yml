@@ -1,0 +1,156 @@
+name: Nghiên cứu
+description: Tìm câu trả lời có số đo, kết thúc bằng báo cáo và đề xuất, không triển khai
+type: Task
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Khu vực
+      options:
+        - 'area:admin'
+        - 'area:ai-chat'
+        - 'area:config'
+        - 'area:contracts'
+        - 'area:docs'
+        - 'area:game'
+        - 'area:game-assets'
+        - 'area:game-shared'
+        - 'area:identity'
+        - 'area:infra'
+        - 'area:media'
+        - 'area:nest-kit'
+        - 'area:notification'
+        - 'area:payment'
+        - 'area:shop'
+        - 'area:ui'
+        - 'area:web-3d'
+        - 'area:worker-ai'
+        - 'area:worker-asset'
+        - 'area:worker-jobs'
+        - 'area:world'
+    validations:
+      required: true
+  - type: dropdown
+    id: milestone
+    attributes:
+      label: Milestone
+      options:
+        - 'M0 · Nền móng'
+        - 'M1 · Giao diện và Identity'
+        - 'M2 · Lát cắt đầu'
+        - 'M3 · Xèng và Payment'
+        - 'M4 · Chủ tiệm'
+        - 'M5 · Tích hợp game core'
+        - 'M6 · Bot học tăng cường'
+        - 'M7 · Chatbot, TTS và NPC'
+        - 'M8 · Production'
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      options:
+        - 'Urgent'
+        - 'High'
+        - 'Medium'
+        - 'Low'
+    validations:
+      required: true
+  - type: dropdown
+    id: effort
+    attributes:
+      label: Effort
+      options:
+        - 'High'
+        - 'Medium'
+        - 'Low'
+    validations:
+      required: true
+
+  - type: markdown
+    attributes:
+      value: |
+        Chọn Area, Milestone, Priority và Effort trong biểu mẫu; workflow sẽ đồng bộ chúng vào thanh bên. Khi nhận việc, điền Assignees, Start date, Target date. Xem CONTRIBUTING.md.
+
+        Nghiên cứu kết thúc bằng báo cáo và đề xuất theo ADR-0046. Chốt phương án dùng mẫu câu hỏi cần chốt; triển khai dùng mẫu Công việc sau khi quyết định được chấp nhận.
+  - type: input
+    id: requirement
+    attributes:
+      label: Yêu cầu hoặc quyết định
+      description: REQ hoặc ADR liên quan, kể cả REQ còn draft.
+      placeholder: REQ-000
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: Câu hỏi nghiên cứu
+      description: Một câu hỏi, kết thúc bằng dấu hỏi.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Bối cảnh và baseline
+      description: Hiện trạng, quyết định trước đó, giả thuyết. Baseline là phương án đang dùng để so.
+    validations:
+      required: true
+  - type: textarea
+    id: options
+    attributes:
+      label: Phương án
+      placeholder: |
+        - B0: baseline ...
+        - P1: ...
+        - P2: ...
+    validations:
+      required: true
+  - type: textarea
+    id: method
+    attributes:
+      label: Phương pháp đo
+      description: Cảnh hoặc dữ liệu, thiết bị, cấu hình, số lần đo. Hai người làm theo phải ra cùng điều kiện.
+    validations:
+      required: true
+  - type: textarea
+    id: criteria
+    attributes:
+      label: Tiêu chí đánh giá
+      description: Tiêu chí, đơn vị đo, ngưỡng có nguồn. Chưa có ngưỡng thì ghi so tương đối và đưa vào Câu hỏi mở.
+      placeholder: |
+        | Tiêu chí | Đơn vị | Ngưỡng |
+        | --- | --- | --- |
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Xong khi nào
+      description: Theo ngữ pháp của ADR-0046. Kết thúc bằng báo cáo, số đo tái lập được và đề xuất; không phải quyết định hay mã production.
+      placeholder: |
+        - [ ] AC-1 Các phương án chạy trong cùng điều kiện đo
+              Kiểm: lệnh hoặc đường dẫn cảnh nêu trong PR
+        - [ ] AC-2 Bảng số đo tái lập được
+              Kiểm: chạy lại lệnh đo cho cùng kết quả trong sai số nêu ở Phương pháp đo
+        - [ ] AC-3 Báo cáo có kết luận, hạn chế, failure case và đề xuất
+              Kiểm: người dẫn dắt đọc và bình luận
+    validations:
+      required: true
+  - type: textarea
+    id: forbidden
+    attributes:
+      label: Không được làm
+      placeholder: |
+        - Không đưa phương án vào production hay đổi mặc định đang dùng.
+        - Không tự chốt phương án; chỉ đề xuất.
+    validations:
+      required: true
+  - type: textarea
+    id: open-questions
+    attributes:
+      label: Câu hỏi mở
+      description: Thiết bị, ngưỡng, dữ liệu còn thiếu. Ghi "Không" nếu đã đủ.
+      placeholder: Không
+    validations:
+      required: true

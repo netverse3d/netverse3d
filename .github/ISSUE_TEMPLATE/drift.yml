@@ -73,6 +73,8 @@ body:
     attributes:
       value: |
         Chọn Area, Milestone, Priority và Effort trong biểu mẫu; workflow sẽ đồng bộ chúng vào thanh bên. Điền Assignees là người cần quyết định. Xem CONTRIBUTING.md.
+
+        Mẫu này dành cho việc chốt quyết định theo ADR-0046. Issue triển khai đang chờ quyết định khai quan hệ bị chặn bởi issue này.
   - type: input
     id: related
     attributes:
@@ -98,7 +100,12 @@ body:
     id: done
     attributes:
       label: Xong khi nào
-      description: Quyết định được ghi vào đâu, ví dụ sổ yêu cầu hoặc một ADR mới.
+      description: Theo ngữ pháp của ADR-0046. Quyết định được ghi vào sổ yêu cầu hoặc một ADR, issue bị chặn được gỡ chặn.
+      placeholder: |
+        - [ ] AC-1 Quyết định được ghi lại
+              Kiểm: ADR-xxxx có trạng thái accepted trong docs/decisions, hoặc REQ-xxx đổi trong docs/requirements/registry.yaml
+        - [ ] AC-2 Issue bị chặn có câu trả lời
+              Kiểm: bình luận dẫn quyết định trong issue bị chặn
     validations:
       required: true
   - type: input
