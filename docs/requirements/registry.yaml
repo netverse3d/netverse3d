@@ -34,7 +34,7 @@ requirements:
   - id: REQ-005
     title: Trang quản trị hệ thống
     description: Quản trị viên quản lý người dùng, xem thống kê và cấu hình hệ thống.
-    status: draft
+    status: accepted
     priority: must
     milestone: M1
     area: admin
@@ -82,7 +82,7 @@ requirements:
   - id: REQ-011
     title: Thuê máy theo thời gian và gia hạn
     description: Người chơi trả Xèng theo từng block 30 phút trả trước, giá mỗi block do tiệm đặt bằng số Xèng nguyên theo ADR-0033; hết block thì gia hạn hoặc rời máy. Room server dừng giữa chừng không làm mất hay trừ thêm tiền. Đơn giá 1.000đ một máy trong sơ đồ là giá license máy, theo REQ-045.
-    status: draft
+    status: accepted
     priority: must
     milestone: M3
     area: shop
@@ -114,7 +114,7 @@ requirements:
   - id: REQ-015
     title: Duyệt tiệm và nội dung
     description: Quản trị viên duyệt tiệm và xử lý nội dung vi phạm.
-    status: draft
+    status: accepted
     priority: should
     milestone: M4
     area: admin
@@ -234,7 +234,7 @@ requirements:
   - id: REQ-030
     title: Điểm doanh thu của chủ tiệm
     description: Xèng người chơi trả cho giờ máy bị huỷ, hệ thống cấp điểm doanh thu cho chủ tiệm theo một tỷ lệ. Chủ tiệm mới được cấp điểm khởi đầu một lần, đủ thuê lô đất nhỏ nhất, theo ADR-0033. Điểm chỉ dùng để thuê đất, nâng cấp và bài trí tiệm, theo ADR-0021; không chuyển, không đổi ra Xèng. Chủ tiệm dùng máy tiệm mình không tạo điểm; bot khách tạo điểm có giới hạn theo REQ-038.
-    status: draft
+    status: accepted
     priority: must
     milestone: M4
     area: shop
