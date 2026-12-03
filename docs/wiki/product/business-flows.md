@@ -22,9 +22,9 @@ flowchart TD
   J --> C
 ```
 
-Hướng tạm theo [ADR-0010](../../decisions/ADR-0010-one-way-virtual-currency.md): thuê đất trả bằng điểm doanh thu. Chưa chốt:
+Theo [ADR-0010](../../decisions/ADR-0010-one-way-virtual-currency.md), thuê đất trả bằng điểm doanh thu. Theo [ADR-0033](../../decisions/ADR-0033-credit-rate-play-block-and-starter-points.md), chủ tiệm mới được hệ thống cấp điểm khởi đầu một lần, đủ thuê lô đất nhỏ nhất. Chưa chốt:
 
-- Chủ tiệm mới chưa có điểm thì thuê khu đất đầu tiên bằng gì.
+- Số điểm khởi đầu, và cách chặn một người nhận điểm khởi đầu nhiều lần.
 - Hết hạn thuê khi tiệm đang có người thì xử lý ra sao.
 
 ## Người chơi đi net
