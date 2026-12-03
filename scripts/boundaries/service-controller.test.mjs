@@ -596,3 +596,11 @@ test('nhận guard implements CanActivate được import với bí danh', () =>
   });
   assert.equal(findGuardRepositoryViolations(root).length, 1);
 });
+
+test('kiểm use case nằm trong thư mục services dù không có hậu tố Service', () => {
+  const root = fixture({
+    'services/sample/src/modules/orders/services/create-order.ts':
+      "import { PrismaService } from '@app/infrastructure/prisma/prisma.service'; export class CreateOrder { constructor(private db: PrismaService) {} run(){ return this.db.order.findMany(); } }",
+  });
+  assert.equal(findServicePersistenceViolations(root).length, 1);
+});

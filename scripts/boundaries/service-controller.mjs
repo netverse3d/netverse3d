@@ -338,6 +338,7 @@ export function findServicePersistenceViolations(root) {
       const source = parse(file);
       if (
         !/\.service\.(?:[mc]?ts|tsx)$/.test(file) &&
+        !relative(moduleRoot, file).split(sep).includes('services') &&
         !source.statements.some(
           (node) => ts.isClassDeclaration(node) && node.name && /Service$/.test(node.name.text),
         )
