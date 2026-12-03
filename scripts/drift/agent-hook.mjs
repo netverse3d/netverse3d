@@ -6,6 +6,7 @@ import {
   collectChanges,
   currentBranch,
   GUIDANCE,
+  isInsideRepository,
   linkedReferences,
   loadTraceData,
   resolveBase,
@@ -20,7 +21,7 @@ function repositoryRoot(cwd) {
 }
 
 function realPath(path) {
-  if (existsSync(path)) return realpathSync(path);
+  if (existsSync(path)) return realpathSync.native(path);
   const parent = dirname(path);
   return parent === path ? path : join(realPath(parent), basename(path));
 }
@@ -31,7 +32,7 @@ function assess(input) {
   if (!target) return null;
   const root = realPath(repositoryRoot(cwd));
   const file = relative(root, realPath(resolve(cwd, target))).replaceAll('\\', '/');
-  if (file.startsWith('../')) return null;
+  if (!isInsideRepository(file)) return null;
   const branch = currentBranch(root);
   const base = resolveBase('HEAD', '', root);
   const { references } = base ? collectChanges(base, 'HEAD', root) : { references: [] };
