@@ -77,26 +77,62 @@ Nếu thiếu hoặc chọn giá trị không hợp lệ, workflow gắn nhãn `
 
 ## Thân issue
 
-Không bắt theo một khuôn cứng, nhưng người đọc phải trả lời được bốn câu hỏi:
+Issue sẵn sàng làm là một hợp đồng khép kín theo [ADR-0046](docs/decisions/ADR-0046-issue-execution-contract.md). Người hay agent chỉ đọc issue và tài liệu được dẫn là làm được, không phải đoán. Issue mẫu: #383.
 
-1. **Bối cảnh:** hiện đang thế nào, vì sao cần làm.
-2. **Việc cần làm:** phạm vi, viết thành các gạch đầu dòng kiểm được.
-3. **Xong khi nào:** cách kiểm là đã xong, người khác tự kiểm được.
-4. **Yêu cầu liên quan:** mã REQ hoặc ADR. Việc thuần tài liệu, công cụ thì ghi "không".
+1. **Bối cảnh:** hiện đang thế nào, vì sao cần làm. Dẫn `tệp:dòng`, issue, PR liên quan, không chép mã.
+2. **Yêu cầu liên quan:** mã REQ hoặc ADR. Việc thuần tài liệu, công cụ thì ghi "không".
+3. **Việc cần làm:** các thay đổi, mỗi dòng một việc. Issue triển khai nêu thêm vùng chạm, vùng không chạm và điều không được làm.
+4. **Xong khi nào:** mỗi tiêu chí một dòng theo ngữ pháp dưới đây.
+5. **Câu hỏi mở:** điều chưa chốt. Còn câu chưa trả lời thì issue chưa được chuyển sang `Ready`.
 
-Nên có thêm phần ngoài phạm vi, ảnh chụp hoặc đường dẫn tới chỗ mã liên quan nếu giúp người nhận bắt tay nhanh hơn.
+### Ngữ pháp Xong khi nào
 
-Issue tạo tự động từ sổ yêu cầu có thể chưa đủ chi tiết. Người nhận bổ sung thân issue trước khi chuyển sang `Ready`.
+```
+- [ ] AC-1 Điều kiện → hành động → kết quả quan sát được
+      Kiểm: lệnh và kết quả mong đợi, tên ca test, bước thao tác, hoặc mã tiêu chí cùng người duyệt
+- [ ] AC-2 (ca âm) Đầu vào sai hoặc thiếu → hành vi an toàn quan sát được
+      Kiểm: …
+```
+
+- Không có cách kiểm thì không phải tiêu chí.
+- Issue đổi hành vi có ít nhất một ca âm.
+- `pnpm verify` xanh là điều kiện của mọi PR, không phải tiêu chí.
+- Chữ cảm tính như đẹp, tự nhiên, mượt chỉ dùng khi cùng dòng có ngưỡng số hoặc mã tiêu chí.
+- Hằng số nghiệp vụ như ngưỡng, giá, quyền, ngân sách phải dẫn REQ, ADR hoặc tệp cấu hình. Chưa có nguồn thì đưa vào Câu hỏi mở.
+- Xoá tiêu chí thì giữ nguyên số của các tiêu chí còn lại.
+
+### Một issue một loại việc
+
+Nghiên cứu, chốt quyết định, triển khai và nghiệm thu là các issue khác nhau. Nghiên cứu kết thúc bằng báo cáo và đề xuất. Câu hỏi cần chốt dùng mẫu "Lệch nghiệp vụ hoặc câu hỏi cần chốt", issue triển khai khai quan hệ chặn tới issue đó.
+
+### Việc mỹ thuật
+
+Tiêu chí hình ảnh kiểm bằng mã trong [bảng tiêu chí mỹ thuật](docs/wiki/product/art-criteria.md) cùng người duyệt theo ADR-0044, kèm tiêu chí đo được cho ngân sách:
+
+```
+- [ ] AC-1 Mặt tiền có lưới cửa sổ sáng về đêm
+      Kiểm: chấm theo mã tiêu chí trong art-criteria.md, người dẫn dắt duyệt bằng ảnh lab ba góc và ảnh phố đêm
+- [ ] AC-2 Số tam giác và lời gọi vẽ trong ngân sách khu
+      Kiểm: `pnpm assets:check` xanh, số đo ghi trong PR
+```
+
+Điều không được làm của việc tài sản 3D luôn có: không sửa tay `.glb`, sửa ở `.blend` hoặc script pipeline rồi xuất lại.
+
+### Ai chuyển issue sang Ready
+
+Người sở hữu khu vực hoặc người dẫn dắt. Agent AI được viết nháp issue nhưng không tự chuyển issue mà chính nó sẽ làm. Người làm issue không sửa thân issue để khớp với mã đã viết; thấy đặc tả sai thì bình luận và chờ người sở hữu sửa.
+
+Issue tạo tự động từ sổ yêu cầu có thể chưa đủ chi tiết. Người sở hữu bổ sung thân issue theo mục này trước khi chuyển sang `Ready`.
 
 ## Trạng thái trong Project
 
-| Status        | Nghĩa là                                         |
-| ------------- | ------------------------------------------------ |
-| `Backlog`     | Đã ghi nhận, chưa ai nhận                        |
-| `Ready`       | Có người nhận, có ngày, thân issue đủ để bắt tay |
-| `In Progress` | Đã có nhánh và đang làm                          |
-| `In Review`   | Đã mở PR                                         |
-| `Done`        | PR đã merge vào `staging`                        |
+| Status        | Nghĩa là                                                              |
+| ------------- | --------------------------------------------------------------------- |
+| `Backlog`     | Đã ghi nhận, chưa ai nhận                                             |
+| `Ready`       | Có người nhận, có ngày, thân issue đạt mục Thân issue, hết câu hỏi mở |
+| `In Progress` | Đã có nhánh và đang làm                                               |
+| `In Review`   | Đã mở PR                                                              |
+| `Done`        | PR đã merge vào `staging`                                             |
 
 ## Pull request
 

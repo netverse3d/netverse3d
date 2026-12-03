@@ -156,3 +156,20 @@ test('mẫu PR có bảng đối chiếu từng tiêu chí Xong khi nào', () =>
   assert.match(template, /^\|\s*AC\s*\|\s*Kết quả\s*\|\s*Bằng chứng\s*\|$/m);
   assert.doesNotMatch(template, /Đã đáp ứng các mục "Xong khi nào"/);
 });
+
+test('tài liệu đóng góp nêu ngữ pháp AC, dòng Kiểm, ca âm và câu hỏi mở', () => {
+  const guide = readFileSync('CONTRIBUTING.md', 'utf8');
+  assert.match(guide, /AC-1/);
+  assert.match(guide, /Kiểm:/);
+  assert.match(guide, /ca âm/);
+  assert.match(guide, /Câu hỏi mở/);
+  assert.match(guide, /ADR-0046/);
+  assert.match(guide, /#383/);
+});
+
+test('tài liệu đóng góp hướng dẫn tiêu chí cho việc mỹ thuật bằng mã tiêu chí', () => {
+  const guide = readFileSync('CONTRIBUTING.md', 'utf8');
+  assert.match(guide, /art-criteria\.md/);
+  assert.match(guide, /ADR-0044/);
+  assert.match(guide, /không sửa tay `\.glb`/i);
+});
