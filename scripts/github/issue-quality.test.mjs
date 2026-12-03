@@ -5,12 +5,10 @@ import { parse } from 'yaml';
 import { ISSUE_FIELD_CATALOG, issueFieldInputs } from './backlog.mjs';
 import {
   ISSUE_FIELD_QUERY,
-  parseIssueFormMetadata,
   parseIssueFieldValues,
-  applyIssueSyncPlan,
   planIssueAudit,
-  planIssueSync,
   runIssueAudit,
+  triageIssue,
   validateIssueMetadata,
 } from './issue-quality.mjs';
 
@@ -62,10 +60,25 @@ test('issue Feature không bắt buộc có Effort', () => {
   );
 });
 
-const formBody = [
+const METADATA_EVENTS = [
+  'opened',
+  'edited',
+  'labeled',
+  'unlabeled',
+  'milestoned',
+  'demilestoned',
+  'typed',
+  'untyped',
+  'field_added',
+  'field_removed',
+];
+
+const TRIAGE_OPTIONS = { areaLabels: ['area:infra', 'area:ui'], milestones: ['M0 · Nền móng'] };
+
+const STALE_BODY = [
   '### Khu vực',
   '',
-  'area:identity',
+  'area:ui',
   '',
   '### Milestone',
   '',
@@ -73,197 +86,82 @@ const formBody = [
   '',
   '### Priority',
   '',
-  'High',
+  'Medium',
   '',
   '### Effort',
   '',
-  'Medium',
+  'Low',
 ].join('\n');
 
-test('workflow chạy khi mở hoặc sửa issue và chỉ nhận quyền ghi issue', () => {
-  const workflow = parse(readFileSync('.github/workflows/issue-quality.yml', 'utf8'));
-  assert.deepEqual(workflow.on.issues.types, ['opened', 'edited']);
-  assert.deepEqual(workflow.permissions, { contents: 'read', issues: 'write' });
-  assert.ok(
-    workflow.jobs.sync.steps.some((step) => step.run?.includes('issue-quality.mjs --sync')),
-  );
-});
-
-test('đọc metadata được chọn từ nội dung issue form', () => {
-  assert.deepEqual(parseIssueFormMetadata(formBody), {
-    area: 'area:identity',
-    milestone: 'M1 · Giao diện và Identity',
-    priority: 'High',
-    effort: 'Medium',
-  });
-});
-
-test('tạo kế hoạch đồng bộ metadata hợp lệ và gỡ needs-triage', () => {
-  assert.deepEqual(
-    planIssueSync(
-      {
-        type: { name: 'Task' },
-        labels: [{ name: 'needs-triage' }, { name: 'backend' }],
-        body: formBody,
-      },
-      {
-        areaLabels: ['area:identity'],
-        milestones: [{ number: 9, title: 'M1 · Giao diện và Identity' }],
-      },
-    ),
-    {
-      action: 'sync',
-      type: 'Task',
-      labels: ['backend', 'area:identity'],
-      milestone: { number: 9, title: 'M1 · Giao diện và Identity' },
-      fields: { priority: 'High', effort: 'Medium' },
-    },
-  );
-});
-
-test('không đồng bộ một phần khi thiếu metadata hoặc dùng giá trị ngoài danh mục', () => {
-  const missing = planIssueSync(
-    { type: { name: 'Task' }, labels: [], body: '### Khu vực\n\narea:unknown' },
-    { areaLabels: ['area:identity'], milestones: [] },
-  );
-  assert.equal(missing.action, 'triage');
-  assert.ok(missing.errors.includes('Milestone is required'));
-  assert.ok(missing.errors.some((error) => error.includes('area:unknown')));
-
-  const unsupported = planIssueSync(
-    { type: { name: 'Task' }, labels: [], body: formBody.replace('High', 'P1') },
-    {
-      areaLabels: ['area:identity'],
-      milestones: [{ number: 9, title: 'M1 · Giao diện và Identity' }],
-    },
-  );
-  assert.equal(unsupported.action, 'triage');
-  assert.ok(unsupported.errors.includes('Priority has unsupported value: P1'));
-
-  const unknownMilestone = planIssueSync(
-    { type: { name: 'Task' }, labels: [], body: formBody },
-    { areaLabels: ['area:identity'], milestones: [] },
-  );
-  assert.equal(unknownMilestone.action, 'triage');
-  assert.ok(
-    unknownMilestone.errors.some((error) => error.startsWith('Milestone has unsupported value:')),
-  );
-});
-
-test('Feature hợp lệ không tự thêm Effort', () => {
-  const featureBody = formBody.replace(/### Effort\n+Medium/, '');
-  assert.deepEqual(
-    planIssueSync(
-      { type: { name: 'Feature' }, labels: [], body: featureBody },
-      {
-        areaLabels: ['area:identity'],
-        milestones: [{ number: 9, title: 'M1 · Giao diện và Identity' }],
-      },
-    ),
-    {
-      action: 'sync',
-      type: 'Feature',
-      labels: ['area:identity'],
-      milestone: { number: 9, title: 'M1 · Giao diện và Identity' },
-      fields: { priority: 'High' },
-    },
-  );
-});
-
-test('đồng bộ hợp lệ bỏ nhãn needs-triage, giữ nhãn khác và chỉ cập nhật field đổi', async () => {
+function recorder() {
   const calls = [];
-  const plan = {
-    action: 'sync',
-    type: 'Task',
-    labels: ['backend', 'area:identity'],
-    milestone: { number: 9, title: 'M1 · Giao diện và Identity' },
-    fields: { priority: 'High', effort: 'Medium' },
-  };
-  await applyIssueSyncPlan(
-    {
-      number: 15,
-      node_id: 'I_15',
-      type: { name: 'Bug' },
-      labels: [{ name: 'backend' }, { name: 'needs-triage' }, { name: 'area:old' }],
-      milestone: { number: 8 },
-      fields: { Priority: 'Low', Effort: 'Medium' },
-    },
-    plan,
-    {
-      apiRequest: async (...args) => calls.push(['api', ...args]),
-      setFields: async (...args) => calls.push(['fields', ...args]),
-    },
+  return { calls, apiRequest: async (...args) => calls.push(args) };
+}
+
+test('workflow nghe mọi sự kiện đổi metadata và chỉ nhận quyền ghi issue', () => {
+  const workflow = parse(readFileSync('.github/workflows/issue-quality.yml', 'utf8'));
+  assert.deepEqual(workflow.on.issues.types, METADATA_EVENTS);
+  assert.deepEqual(workflow.permissions, { contents: 'read', issues: 'write' });
+  const runs = workflow.jobs.sync.steps.map((step) => step.run ?? '');
+  assert.ok(runs.some((run) => run.includes('issue-quality.mjs --triage')));
+  assert.ok(!runs.some((run) => run.includes('--sync')));
+});
+
+test('sửa thân issue có metadata khác thanh bên không ghi gì lên GitHub', async () => {
+  const { calls, apiRequest } = recorder();
+  const result = await triageIssue(
+    { number: 15, body: STALE_BODY, ...issue({ fields: { Priority: 'High', Effort: 'Medium' } }) },
+    { ...TRIAGE_OPTIONS, apiRequest },
   );
+  assert.deepEqual(result.errors, []);
+  assert.deepEqual(calls, []);
+});
+
+test('thân issue có đủ metadata không bù được thanh bên còn thiếu', async () => {
+  const { calls, apiRequest } = recorder();
+  const result = await triageIssue(
+    { number: 15, body: STALE_BODY, ...issue({ fields: { Effort: 'Medium' } }) },
+    { ...TRIAGE_OPTIONS, apiRequest },
+  );
+  assert.deepEqual(result.errors, ['Priority is required']);
   assert.deepEqual(calls, [
-    [
-      'api',
-      'PATCH',
-      'repos/netverse3d/netverse3d/issues/15',
-      { type: 'Task', milestone: 9, labels: ['backend', 'area:identity'] },
-    ],
-    ['fields', 'I_15', { priority: 'High' }],
+    ['PATCH', 'repos/netverse3d/netverse3d/issues/15', { labels: ['area:infra', 'needs-triage'] }],
   ]);
 });
 
-test('đồng bộ lặp lại không ghi lại metadata đã đúng', async () => {
-  const calls = [];
-  await applyIssueSyncPlan(
-    {
-      number: 15,
-      type: { name: 'Task' },
-      labels: [{ name: 'area:identity' }, { name: 'backend' }],
-      milestone: { number: 9 },
-      fields: { Priority: 'High', Effort: 'Medium' },
-    },
-    {
-      action: 'sync',
-      type: 'Task',
-      labels: ['backend', 'area:identity'],
-      milestone: { number: 9, title: 'M1 · Giao diện và Identity' },
-      fields: { priority: 'High', effort: 'Medium' },
-    },
-    {
-      apiRequest: async (...args) => calls.push(args),
-      setFields: async (...args) => calls.push(args),
-    },
+test('thanh bên đủ metadata thì gỡ needs-triage, giữ nhãn khác', async () => {
+  const { calls, apiRequest } = recorder();
+  await triageIssue(
+    { number: 15, ...issue({ labels: ['area:infra', 'needs-triage', 'blocked'] }) },
+    { ...TRIAGE_OPTIONS, apiRequest },
+  );
+  assert.deepEqual(calls, [
+    ['PATCH', 'repos/netverse3d/netverse3d/issues/15', { labels: ['area:infra', 'blocked'] }],
+  ]);
+});
+
+test('issue đã có needs-triage và vẫn thiếu metadata thì không ghi lại', async () => {
+  const { calls, apiRequest } = recorder();
+  await triageIssue(
+    { number: 15, ...issue({ labels: ['area:infra', 'needs-triage'], milestone: null }) },
+    { ...TRIAGE_OPTIONS, apiRequest },
   );
   assert.deepEqual(calls, []);
 });
 
-test('lỗi API khi gắn needs-triage làm đồng bộ thất bại', async () => {
+test('lỗi API khi gắn needs-triage làm bước triage thất bại', async () => {
   await assert.rejects(
-    applyIssueSyncPlan(
-      { number: 15, labels: [] },
-      { action: 'triage', errors: ['Priority is required'] },
+    triageIssue(
+      { number: 15, ...issue({ fields: {} }) },
       {
+        ...TRIAGE_OPTIONS,
         apiRequest: async () => {
           throw new Error('API failed');
         },
-        setFields: async () => {},
       },
     ),
     /API failed/,
   );
-});
-
-test('issue thiếu metadata nhận needs-triage đúng một lần', async () => {
-  const calls = [];
-  const apiRequest = async (...args) => calls.push(args);
-  const plan = { action: 'triage', errors: ['Priority is required'] };
-  const issue = { number: 15, labels: [{ name: 'area:identity' }] };
-  await applyIssueSyncPlan(issue, plan, { apiRequest, setFields: async () => {} });
-  await applyIssueSyncPlan(
-    { ...issue, labels: [...issue.labels, { name: 'needs-triage' }] },
-    plan,
-    { apiRequest, setFields: async () => {} },
-  );
-  assert.deepEqual(calls, [
-    [
-      'PATCH',
-      'repos/netverse3d/netverse3d/issues/15',
-      { labels: ['area:identity', 'needs-triage'] },
-    ],
-  ]);
 });
 
 test('đọc tên lựa chọn Priority và chuỗi ngày từ REST Issue Fields', () => {
@@ -414,49 +312,11 @@ test('Ready hợp lệ khi người nhận và hai ngày đã có', () => {
   );
 });
 
-const FORM_ANSWERS = {
-  area: 'area:infra',
-  milestone: 'M0 · Nền móng',
-  priority: 'High',
-  effort: 'Medium',
-  environment: 'Staging',
-};
-
-function renderIssueForm(file) {
-  const form = parse(readFileSync(`.github/ISSUE_TEMPLATE/${file}`, 'utf8'));
-  return form.body
-    .filter((field) => field.type !== 'markdown')
-    .map((field) => {
-      const answer =
-        FORM_ANSWERS[field.id] ?? field.attributes.placeholder ?? `Nội dung ${field.id}`;
-      return `### ${field.attributes.label}\n\n${answer}`;
-    })
-    .join('\n\n');
-}
-
-test('body sinh từ mọi issue form vẫn đồng bộ đủ metadata', () => {
-  for (const file of ['task.yml', 'bug.yml', 'feature.yml', 'research.yml', 'drift.yml']) {
-    const form = parse(readFileSync(`.github/ISSUE_TEMPLATE/${file}`, 'utf8'));
-    const body = renderIssueForm(file);
-    const plan = planIssueSync(
-      { type: { name: form.type }, labels: [], body },
-      {
-        areaLabels: ['area:infra'],
-        milestones: [{ number: 1, title: 'M0 · Nền móng' }],
-      },
-    );
-    assert.equal(plan.action, 'sync', `${file}: ${JSON.stringify(plan)}`);
-    assert.deepEqual(plan.labels, ['area:infra'], file);
-    assert.equal(plan.fields.priority, 'High', file);
-    if (form.type !== 'Feature') assert.equal(plan.fields.effort, 'Medium', file);
-  }
-});
-
 test('workflow chạy kiểm hình thức đặc tả sau bước metadata, lỗi đặc tả không làm hỏng job', () => {
   const workflow = parse(readFileSync('.github/workflows/issue-quality.yml', 'utf8'));
   const steps = workflow.jobs.sync.steps;
-  const metadata = steps.findIndex((step) => step.run?.includes('issue-quality.mjs --sync'));
+  const metadata = steps.findIndex((step) => step.run?.includes('issue-quality.mjs --triage'));
   const spec = steps.findIndex((step) => step.run?.includes('issue-quality.mjs --spec'));
-  assert.ok(spec > metadata, 'thiếu bước --spec sau bước --sync');
+  assert.ok(metadata >= 0 && spec > metadata, 'thiếu bước --spec sau bước --triage');
   assert.equal(steps[spec].if, 'always()');
 });

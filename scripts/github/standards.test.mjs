@@ -26,12 +26,6 @@ function requiredFieldIds(template) {
     .map((field) => field.id);
 }
 
-function dropdownOptions(template, id) {
-  const field = template.body.find((item) => item.id === id);
-  assert.equal(field?.type, 'dropdown', `${template.name} phải dùng dropdown cho ${id}`);
-  return field.attributes.options;
-}
-
 test('tài liệu đóng góp nêu đủ bảy thông tin bắt buộc của issue', () => {
   const guide = readFileSync('CONTRIBUTING.md', 'utf8');
   for (const detail of REQUIRED_ISSUE_DETAILS) {
@@ -55,81 +49,35 @@ test('mẫu issue nào cũng bắt buộc ô bối cảnh và ô xong khi nào',
   }
 });
 
-test('mẫu issue nào cũng nhắc điền thông tin ở thanh bên', () => {
-  for (const template of issueTemplates()) {
-    const reminder = template.body.find((field) => field.type === 'markdown');
-    assert.ok(reminder, `${template.name} thiếu lời nhắc`);
-    for (const detail of ['Assignees', 'Area', 'Milestone', 'Priority', 'đồng bộ']) {
-      assert.ok(reminder.attributes.value.includes(detail), `${template.name} thiếu ${detail}`);
-    }
-    if (template.type === 'Feature') {
-      assert.ok(reminder.attributes.value.includes('Effort không bắt buộc'));
-    } else {
-      assert.ok(reminder.attributes.value.includes('Effort'));
-    }
-  }
-});
+const MANAGEMENT_FIELD_IDS = ['area', 'milestone', 'priority', 'effort'];
+const MANAGEMENT_FIELD_LABELS = ['Khu vực', 'Milestone', 'Priority', 'Effort'];
 
-test('mẫu issue bắt buộc chọn area, milestone và Priority', () => {
+test('form issue không có ô metadata quản trị, thân issue chỉ là đặc tả', () => {
   for (const template of issueTemplates()) {
-    const required = requiredFieldIds(template);
-    for (const field of ['area', 'milestone', 'priority']) {
-      assert.ok(required.includes(field), `${template.name} thiếu dropdown ${field} bắt buộc`);
-    }
-  }
-});
-
-test('Effort bắt buộc ở Task và Bug, còn Feature không yêu cầu Effort', () => {
-  for (const template of issueTemplates()) {
-    const required = requiredFieldIds(template);
-    if (template.type === 'Feature') {
-      assert.ok(!required.includes('effort'), `${template.name} không được bắt Effort`);
-    } else {
-      assert.ok(required.includes('effort'), `${template.name} thiếu Effort bắt buộc`);
-    }
-  }
-});
-
-test('lựa chọn metadata trong form khớp danh mục và field của repo', () => {
-  const catalog = parse(readFileSync('docs/catalog.yaml', 'utf8'));
-  const milestones = parse(readFileSync('docs/requirements/milestones.yaml', 'utf8'))
-    .milestones.map((milestone) => milestone.title)
-    .sort();
-  const expectedAreas = [
-    ...catalog.components.map((component) => `area:${component.id}`),
-    'area:docs',
-    'area:infra',
-  ].sort();
-  const expectedPriority = ['Urgent', 'High', 'Medium', 'Low'];
-  const expectedEffort = ['High', 'Medium', 'Low'];
-
-  for (const template of issueTemplates()) {
-    assert.deepEqual(
-      [...dropdownOptions(template, 'area')].sort(),
-      expectedAreas,
-      `${template.name} lệch danh sách area`,
-    );
-    assert.deepEqual(
-      [...dropdownOptions(template, 'milestone')].sort(),
-      milestones,
-      `${template.name} lệch milestone`,
-    );
-    assert.deepEqual(
-      dropdownOptions(template, 'priority'),
-      expectedPriority,
-      `${template.name} lệch Priority`,
-    );
-    if (template.type !== 'Feature') {
-      assert.deepEqual(
-        dropdownOptions(template, 'effort'),
-        expectedEffort,
-        `${template.name} lệch Effort`,
+    for (const field of template.body) {
+      assert.ok(!MANAGEMENT_FIELD_IDS.includes(field.id), `${template.name} còn ô ${field.id}`);
+      assert.ok(
+        !MANAGEMENT_FIELD_LABELS.includes(field.attributes?.label),
+        `${template.name} còn ô ${field.attributes?.label}`,
       );
     }
   }
 });
 
-test('tài liệu hướng dẫn đồng bộ metadata từ form và xử lý needs-triage', () => {
+test('form issue nhắc đặt metadata ở thanh bên, không nói tới đồng bộ từ thân issue', () => {
+  for (const template of issueTemplates()) {
+    const reminder = template.body.find((field) => field.type === 'markdown');
+    assert.ok(reminder, `${template.name} thiếu lời nhắc`);
+    const value = reminder.attributes.value;
+    for (const detail of ['thanh bên', 'Assignees', 'area:', 'Milestone', 'Priority', 'Effort']) {
+      assert.ok(value.includes(detail), `${template.name} thiếu ${detail}`);
+    }
+    assert.ok(!value.includes('đồng bộ'), `${template.name} còn nói đồng bộ từ biểu mẫu`);
+    if (template.type === 'Feature') assert.ok(value.includes('Effort không bắt buộc'));
+  }
+});
+
+test('tài liệu hướng dẫn đặt metadata ở thanh bên và xử lý needs-triage', () => {
   const guide = readFileSync('CONTRIBUTING.md', 'utf8');
   const workflow = readFileSync('docs/wiki/team/workflow.md', 'utf8');
   const runbook = readFileSync('docs/runbooks/issue-quality.md', 'utf8');
@@ -140,8 +88,11 @@ test('tài liệu hướng dẫn đồng bộ metadata từ form và xử lý ne
     assert.match(document, /Effort/);
   }
 
-  assert.match(guide, /dropdown bắt buộc trong form/i);
-  assert.match(guide, /đồng bộ/);
+  for (const document of [guide, workflow]) {
+    assert.match(document, /thanh bên/);
+    assert.doesNotMatch(document, /dropdown bắt buộc trong form/i);
+    assert.doesNotMatch(document, /workflow (?:sẽ )?đồng bộ/i);
+  }
   assert.match(workflow, /pnpm issues:audit/);
   assert.match(runbook, /pnpm issues:audit --apply/);
   assert.match(runbook, /đọc.*trước.*ghi|preview/i);

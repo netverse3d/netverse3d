@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { parse } from 'yaml';
-import { ISSUE_FIELD_CATALOG, issueFieldInputs } from './backlog.mjs';
+import { ISSUE_FIELD_CATALOG } from './backlog.mjs';
 import { api, graphql, listIssues, REPOSITORY } from './gh.mjs';
 import { lintIssueSpec, syncSpecComment } from './issue-spec.mjs';
 
@@ -63,95 +63,10 @@ export function validateIssueMetadata(
   return errors;
 }
 
-function formValue(body, label) {
-  const escapedLabel = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const match = String(body ?? '').match(
-    new RegExp(`(?:^|\\r?\\n)### ${escapedLabel}\\r?\\n+([^\\r\\n]*)`),
-  );
-  return text(match?.[1]);
-}
-
-export function parseIssueFormMetadata(body) {
-  return {
-    area: formValue(body, 'Khu vực'),
-    milestone: formValue(body, 'Milestone'),
-    priority: formValue(body, 'Priority'),
-    effort: formValue(body, 'Effort'),
-  };
-}
-
-function issueTypeName(type) {
-  return typeof type === 'string' ? type : text(type?.name);
-}
-
 function issueLabelNames(labels) {
   return Array.isArray(labels)
     ? labels.map((label) => (typeof label === 'string' ? label : text(label?.name))).filter(Boolean)
     : [];
-}
-
-export function planIssueSync(issue, { areaLabels = [], milestones = [] } = {}) {
-  const submitted = parseIssueFormMetadata(issue.body);
-  const type = issueTypeName(issue.type);
-  const labels = issueLabelNames(issue.labels);
-  const desiredLabels = [...labels.filter((label) => !label.startsWith('area:')), submitted.area];
-  const errors = validateIssueMetadata(
-    {
-      type,
-      labels: submitted.area ? [submitted.area] : [],
-      milestone: submitted.milestone,
-      fields: { Priority: submitted.priority, Effort: submitted.effort },
-    },
-    { allowedAreaLabels: new Set(areaLabels) },
-  );
-  const milestone = milestones.find((item) => item.title === submitted.milestone);
-  if (submitted.milestone && !milestone)
-    errors.push(`Milestone has unsupported value: ${submitted.milestone}`);
-  if (errors.length > 0) return { action: 'triage', errors };
-
-  return {
-    action: 'sync',
-    type,
-    labels: [...new Set(desiredLabels.filter((label) => label && label !== 'needs-triage'))],
-    milestone: { number: milestone.number, title: milestone.title },
-    fields: {
-      priority: submitted.priority,
-      ...(type !== 'Feature' && submitted.effort ? { effort: submitted.effort } : {}),
-    },
-  };
-}
-
-export async function applyIssueSyncPlan(issue, plan, { apiRequest, setFields }) {
-  const currentLabels = issueLabelNames(issue.labels);
-  const issuePath = `repos/${REPOSITORY}/issues/${issue.number}`;
-
-  if (plan.action === 'triage') {
-    if (!currentLabels.includes('needs-triage')) {
-      await apiRequest('PATCH', issuePath, { labels: [...currentLabels, 'needs-triage'] });
-    }
-    return plan;
-  }
-
-  const patch = {};
-  if (issueTypeName(issue.type) !== plan.type) patch.type = plan.type;
-  if (issue.milestone?.number !== plan.milestone.number) patch.milestone = plan.milestone.number;
-  if (
-    currentLabels.length !== plan.labels.length ||
-    currentLabels.some((label) => !plan.labels.includes(label)) ||
-    plan.labels.some((label) => !currentLabels.includes(label))
-  ) {
-    patch.labels = plan.labels;
-  }
-  if (Object.keys(patch).length > 0) await apiRequest('PATCH', issuePath, patch);
-
-  const fieldNames = { priority: 'Priority', effort: 'Effort' };
-  const changedFields = Object.fromEntries(
-    Object.entries(plan.fields).filter(
-      ([name, value]) => issue.fields?.[fieldNames[name]] !== value,
-    ),
-  );
-  if (Object.keys(changedFields).length > 0) await setFields(issue.node_id, changedFields);
-  return plan;
 }
 
 export const ISSUE_FIELD_QUERY = `query($issueId: ID!) {
@@ -170,12 +85,6 @@ export const ISSUE_FIELD_QUERY = `query($issueId: ID!) {
         }
       }
     }
-  }
-}`;
-
-const SET_ISSUE_FIELDS_MUTATION = `mutation($issueId: ID!, $issueFields: [IssueFieldCreateOrUpdateInput!]!) {
-  setIssueFieldValue(input: { issueId: $issueId, issueFields: $issueFields }) {
-    clientMutationId
   }
 }`;
 
@@ -256,35 +165,42 @@ export async function runIssueAudit(
   return report;
 }
 
-async function syncIssue(number) {
-  const repositoryPath = `repos/${REPOSITORY}`;
-  const issue = api('GET', `${repositoryPath}/issues/${number}`);
+function loadAreaLabels() {
   const catalog = parse(readFileSync('docs/catalog.yaml', 'utf8'));
-  const areaLabels = [
+  return [
     ...catalog.components.map((component) => `area:${component.id}`),
     'area:docs',
     'area:infra',
   ];
-  const milestones = api('GET', `${repositoryPath}/milestones?state=all&per_page=100`);
-  const plan = planIssueSync(issue, { areaLabels, milestones });
-  if (plan.action === 'triage') {
-    await applyIssueSyncPlan(issue, plan, { apiRequest: api, setFields: async () => {} });
-    console.log(`Marked #${number} needs-triage: ${plan.errors.join('; ')}`);
-    return;
-  }
+}
 
-  const metadata = loadIssueFieldData(issue.node_id);
-  const issueWithFields = { ...issue, fields: metadata.values };
-  const setFields = async (nodeId, values) => {
-    const issueFields = issueFieldInputs(metadata.fields, {
-      priority: values.priority,
-      effort: values.effort,
-    });
-    if (issueFields.length === 0) return;
-    graphql(SET_ISSUE_FIELDS_MUTATION, { issueId: nodeId, issueFields });
-  };
-  await applyIssueSyncPlan(issueWithFields, plan, { apiRequest: api, setFields });
-  console.log(`Synchronized metadata for #${number}`);
+function loadMilestoneTitles() {
+  return parse(readFileSync('docs/requirements/milestones.yaml', 'utf8')).milestones.map(
+    (milestone) => milestone.title,
+  );
+}
+
+export async function triageIssue(issue, { areaLabels, milestones, apiRequest }) {
+  const report = await runIssueAudit([issue], { apply: true, areaLabels, milestones, apiRequest });
+  return report.issues[0];
+}
+
+async function triageOneIssue(number) {
+  const issue = api('GET', `repos/${REPOSITORY}/issues/${number}`);
+  const fields = loadIssueFieldData(issue.node_id).values;
+  const result = await triageIssue(
+    { ...issue, fields },
+    {
+      areaLabels: loadAreaLabels(),
+      milestones: loadMilestoneTitles(),
+      apiRequest: async (...args) => api(...args),
+    },
+  );
+  console.log(
+    result.errors.length > 0
+      ? `#${number} needs-triage: ${result.errors.join('; ')}`
+      : `#${number}: native metadata complete`,
+  );
 }
 
 async function checkIssueSpec(number) {
@@ -321,15 +237,8 @@ function printAudit(report, apply) {
 }
 
 async function auditOpenIssues(apply) {
-  const catalog = parse(readFileSync('docs/catalog.yaml', 'utf8'));
-  const areaLabels = [
-    ...catalog.components.map((component) => `area:${component.id}`),
-    'area:docs',
-    'area:infra',
-  ];
-  const milestones = parse(
-    readFileSync('docs/requirements/milestones.yaml', 'utf8'),
-  ).milestones.map((milestone) => milestone.title);
+  const areaLabels = loadAreaLabels();
+  const milestones = loadMilestoneTitles();
   const issues = listIssues('open').map((issue) => ({
     ...issue,
     fields: parseIssueFieldValues(
@@ -356,16 +265,15 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       throw new Error('Usage: node scripts/github/issue-quality.mjs --spec <issue-number>');
     }
     await checkIssueSpec(number);
-  } else if (process.argv.includes('--sync')) {
-    const flagIndex = process.argv.indexOf('--sync');
-    const number = Number(process.argv[flagIndex + 1]);
+  } else if (process.argv.includes('--triage')) {
+    const number = Number(process.argv[process.argv.indexOf('--triage') + 1]);
     if (!Number.isInteger(number) || number < 1) {
-      throw new Error('Usage: node scripts/github/issue-quality.mjs --sync <issue-number>');
+      throw new Error('Usage: node scripts/github/issue-quality.mjs --triage <issue-number>');
     }
-    await syncIssue(number);
+    await triageOneIssue(number);
   } else {
     throw new Error(
-      'Usage: node scripts/github/issue-quality.mjs --sync <issue-number> | --spec <issue-number> | --audit [--apply]',
+      'Usage: node scripts/github/issue-quality.mjs --triage <issue-number> | --spec <issue-number> | --audit [--apply]',
     );
   }
 }

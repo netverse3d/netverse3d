@@ -2,7 +2,17 @@ name: issue-quality
 
 on:
   issues:
-    types: [opened, edited]
+    types:
+      - opened
+      - edited
+      - labeled
+      - unlabeled
+      - milestoned
+      - demilestoned
+      - typed
+      - untyped
+      - field_added
+      - field_removed
 
 permissions:
   contents: read
@@ -23,11 +33,11 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Synchronize issue metadata
+      - name: Check native issue metadata
         env:
           GH_TOKEN: ${{ github.token }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
-        run: node scripts/github/issue-quality.mjs --sync "$ISSUE_NUMBER"
+        run: node scripts/github/issue-quality.mjs --triage "$ISSUE_NUMBER"
       - name: Check issue specification format
         if: always()
         env:
