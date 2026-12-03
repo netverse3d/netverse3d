@@ -6,6 +6,6 @@ import { TenantService } from './services/tenant.service';
 @Module({
   controllers: [TenantAdminController],
   providers: [TenantRepository, TenantService],
-  exports: [TenantRepository, TenantService],
+  exports: [TenantService],
 })
 export class TenantsModule {}

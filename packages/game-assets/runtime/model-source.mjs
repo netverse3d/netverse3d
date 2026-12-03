@@ -1,4 +1,5 @@
-export const PILOT_MODELS = ['bot-d1.glb', 'human-hoodie.glb'];
+export const PILOT_MODEL = Object.freeze({ sidewalkBot: 'bot-d1.glb', human: 'human-hoodie.glb' });
+export const PILOT_MODELS = Object.values(PILOT_MODEL);
 
 export function kitByName(config, kit) {
   return config.kits.find((item) => item.file === `${kit}.glb`);

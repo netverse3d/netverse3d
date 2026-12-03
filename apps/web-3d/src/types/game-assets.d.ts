@@ -244,3 +244,26 @@ declare module '@netverse/game-assets/runtime/model-source.mjs' {
   export function kitByName(config: ModelConfig, kit: string): { file: string } | undefined;
   export function modelUrl(name: string, options: { config: ModelConfig; base: string }): string;
 }
+
+declare module '@netverse/game-assets/runtime/contact-shadow.mjs' {
+  import type * as THREE from 'three';
+  export function createContactShadow(
+    three: typeof THREE,
+    kit: THREE.Object3D,
+    size?: { width?: number; depth?: number },
+  ): THREE.Mesh;
+}
+
+declare module '@netverse/game-assets/runtime/frame-measurement.mjs' {
+  export interface FrameMeasurement {
+    duration: number;
+    frames: number;
+    fps: number;
+    median: number;
+    p95: number;
+  }
+  export function createFrameMeasurement(duration?: number): {
+    reset(): void;
+    sample(now: number): FrameMeasurement | null;
+  };
+}

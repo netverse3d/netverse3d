@@ -11,10 +11,6 @@ const VIEWS = [
   { name: 'Lộ trình', layout: 'roadmap' },
   { name: 'Cần chốt', layout: 'table', filter: 'label:needs-decision,waiting-mentor' },
 ];
-const FIELDS = [
-  { name: 'Priority', options: ['P0', 'P1', 'P2', 'P3'] },
-  { name: 'Size', options: ['XS', 'S', 'M', 'L', 'XL'] },
-];
 
 function findProject() {
   const { projects } = ghJson(['project', 'list', '--owner', ORGANIZATION, '--format', 'json']);
@@ -47,26 +43,6 @@ function listFields(number) {
     'json',
   ];
   return ghJson(args).fields;
-}
-
-function ensureFields(number) {
-  const fields = listFields(number);
-  for (const field of FIELDS) {
-    if (fields.some((item) => item.name === field.name)) continue;
-    gh([
-      'project',
-      'field-create',
-      String(number),
-      '--owner',
-      ORGANIZATION,
-      '--name',
-      field.name,
-      '--data-type',
-      'SINGLE_SELECT',
-      '--single-select-options',
-      field.options.join(','),
-    ]);
-  }
 }
 
 function ensureStatusOptions(number) {
@@ -103,17 +79,13 @@ function ensureMilestones() {
 const project = ensureProject();
 gh(['project', 'link', String(project.number), '--owner', ORGANIZATION, '--repo', REPOSITORY]);
 gh(['project', 'edit', String(project.number), '--owner', ORGANIZATION, '--visibility', 'PUBLIC']);
-ensureFields(project.number);
 ensureStatusOptions(project.number);
 ensureViews(project.number);
 const milestoneCount = ensureMilestones();
 
 const fields = listFields(project.number).map((field) => field.name);
-const missing = ['Status', ...FIELDS.map((field) => field.name)].filter(
-  (name) => !fields.includes(name),
-);
-if (missing.length > 0) {
-  console.error(`Project is missing fields: ${missing.join(', ')}`);
+if (!fields.includes('Status')) {
+  console.error('Project is missing field: Status');
   process.exitCode = 1;
 } else {
   console.log(`Project #${project.number} ready: ${project.url}. Milestones: ${milestoneCount}.`);

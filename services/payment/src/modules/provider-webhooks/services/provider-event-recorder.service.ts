@@ -10,7 +10,7 @@ import {
   ProviderEventInput,
   ProviderEventOutcome,
   ProviderEventProcessorService,
-} from './provider-event-processor.service';
+} from '@app/modules/payments/services/provider-event-processor.service';
 
 export const TARGET_NOT_FOUND = 'TARGET_NOT_FOUND';
 

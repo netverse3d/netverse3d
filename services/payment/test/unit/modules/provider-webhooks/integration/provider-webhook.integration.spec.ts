@@ -9,9 +9,11 @@ import { TransactionRunner } from '@app/infrastructure/prisma/transaction-runner
 import { PaymentAuditLogRepository } from '@app/modules/audit/repositories/audit-log.repository';
 import { AuditService } from '@netverse/nest-kit';
 import { PaymentOutboxRepository } from '@app/modules/outbox/repositories/payment-outbox.repository';
+import { PaymentEventWriter } from '@app/modules/outbox/services/payment-event-writer.service';
 import { OutboxService } from '@app/modules/outbox/services/outbox.service';
 import { PaymentAttemptRepository } from '@app/modules/payments/repositories/payment-attempt.repository';
 import { PaymentIntentRepository } from '@app/modules/payments/repositories/payment-intent.repository';
+import { WebhookPaymentResolver } from '@app/modules/payments/services/webhook-payment-resolver.service';
 import { randomBytes } from 'crypto';
 import {
   ProviderCredentialCipher,
@@ -24,7 +26,7 @@ import {
 } from '@app/modules/provider-accounts/services/provider-account-resolver.service';
 import { PaymentProviderRegistry } from '@app/modules/providers/registry/payment-provider.registry';
 import { PaymentWebhookEventRepository } from '@app/modules/provider-webhooks/repositories/payment-webhook-event.repository';
-import { ProviderEventProcessorService } from '@app/modules/provider-webhooks/services/provider-event-processor.service';
+import { ProviderEventProcessorService } from '@app/modules/payments/services/provider-event-processor.service';
 import { ProviderEventRecorder } from '@app/modules/provider-webhooks/services/provider-event-recorder.service';
 import { ProviderWebhookService } from '@app/modules/provider-webhooks/services/provider-webhook.service';
 
@@ -60,13 +62,12 @@ describeIntegration('ProviderWebhookService — tích hợp Postgres', () => {
     const processor = new ProviderEventProcessorService(
       intentRepository,
       attemptRepository,
-      outboxRepository,
+      new PaymentEventWriter(outboxRepository),
       new AuditService(new PaymentAuditLogRepository(db)),
     );
     service = new ProviderWebhookService(
       new PaymentProviderRegistry([new FakePaymentProvider()], []),
-      intentRepository,
-      attemptRepository,
+      new WebhookPaymentResolver(intentRepository, attemptRepository),
       new ProviderAccountResolver(
         new ProviderAccountRepository(db),
         cipher as ProviderCredentialCryptoService,

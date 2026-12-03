@@ -97,3 +97,19 @@ test('đổi preset giải phóng shadow map cũ và nhận biết preset không
   assert.equal(applyBenchLighting(THREE, handle, { shadowMap: {} }, {}, state, 3), false);
   assert.equal(disposed, 1);
 });
+
+test('chỉ trả kết quả sau 30 giây và bắt đầu phép đo mới khi đặt lại', async () => {
+  const { createFrameMeasurement } = await import('../library/shared/lighting-data.mjs');
+  assert.equal(typeof createFrameMeasurement, 'function');
+  const measurement = createFrameMeasurement();
+  assert.equal(measurement.sample(0), null);
+  assert.equal(measurement.sample(10000), null);
+  assert.equal(measurement.sample(20000), null);
+  const result = measurement.sample(30000);
+  assert.equal(result.duration, 30000);
+  assert.equal(result.frames, 3);
+  assert.equal(result.p95, 10000);
+  measurement.reset();
+  assert.equal(measurement.sample(60000), null);
+  assert.equal(measurement.sample(70000), null);
+});

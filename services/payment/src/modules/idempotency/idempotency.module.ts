@@ -4,6 +4,6 @@ import { IdempotencyService } from './services/idempotency.service';
 
 @Module({
   providers: [IdempotencyRepository, IdempotencyService],
-  exports: [IdempotencyRepository, IdempotencyService],
+  exports: [IdempotencyService],
 })
 export class IdempotencyModule {}

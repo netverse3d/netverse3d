@@ -17,7 +17,7 @@ Dùng đúng các từ này trong tài liệu, issue và tên định danh.
 | Phòng              | `Room`           | Phiên realtime của một tiệm trên game server                                               |
 | Danh tiếng         | `Reputation`     | Chỉ số thể hiện mức độ thành công của tiệm                                                 |
 | Asset              | `Asset`          | Tệp 3D, ảnh, âm thanh dùng trong thế giới                                                  |
-| Xèng (tên tạm)     | `Credit`         | Tiền ảo nạp một chiều, chỉ tiêu trong Netverse                                             |
+| Xèng               | `Credit`         | Tiền ảo nạp một chiều, chỉ tiêu trong Netverse                                             |
 | Điểm doanh thu     | `RevenuePoints`  | Điểm hệ thống cấp cho chủ tiệm khi tiệm có khách                                           |
 | Tenant             | `Tenant`         | Không gian của một tiệm trong identity; chủ tiệm và nhân viên là thành viên, theo ADR-0024 |
 | License máy        | `MachineLicense` | Quyền bật một số máy của một tiệm trong một chu kỳ, chủ tiệm mua bằng tiền thật            |

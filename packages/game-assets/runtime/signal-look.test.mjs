@@ -194,3 +194,32 @@ test('đèn đường nhận vật liệu LED trắng ấm độc lập bảng m
     paletteMap.dispose();
   }
 });
+
+test('hai đèn đã tách mesh đều cập nhật và giải phóng đúng mặt số của mình', () => {
+  const root = new THREE.Group();
+  const boxes = [];
+  const faces = [];
+  for (const index of [0, 1]) {
+    const box = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial());
+    box.name = 'signal_a_countdown';
+    box.userData.placementIndex = index;
+    const face = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial());
+    face.name = 'signal_a_countdown_face';
+    face.userData.placementIndex = index;
+    boxes.push(box);
+    faces.push(face);
+    root.add(box, face);
+  }
+  const look = createSignalLook(THREE, root, { createCanvas: recordingCanvas });
+  look.update({ vehicle: 'green', remaining: 5 });
+  assert.deepEqual(
+    faces.map((face) => face.userData.digits),
+    ['5', '5'],
+  );
+  assert.notEqual(faces[0].material.map, faces[1].material.map);
+  const maps = faces.map((face) => face.material.map);
+  const disposalCounts = [0, 0];
+  maps.forEach((map, index) => map.addEventListener('dispose', () => disposalCounts[index]++));
+  look.dispose();
+  assert.deepEqual(disposalCounts, [1, 1]);
+});

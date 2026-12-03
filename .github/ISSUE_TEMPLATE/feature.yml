@@ -2,66 +2,12 @@ name: Tính năng
 description: Một khả năng mới cho người dùng, thường là issue cha có các issue con
 type: Feature
 body:
-  - type: dropdown
-    id: area
-    attributes:
-      label: Khu vực
-      options:
-        - 'area:admin'
-        - 'area:ai-chat'
-        - 'area:config'
-        - 'area:contracts'
-        - 'area:docs'
-        - 'area:game'
-        - 'area:game-assets'
-        - 'area:game-shared'
-        - 'area:identity'
-        - 'area:infra'
-        - 'area:media'
-        - 'area:nest-kit'
-        - 'area:notification'
-        - 'area:payment'
-        - 'area:shop'
-        - 'area:ui'
-        - 'area:web-3d'
-        - 'area:worker-ai'
-        - 'area:worker-asset'
-        - 'area:worker-jobs'
-        - 'area:world'
-    validations:
-      required: true
-  - type: dropdown
-    id: milestone
-    attributes:
-      label: Milestone
-      options:
-        - 'M0 · Nền móng'
-        - 'M1 · Giao diện và Identity'
-        - 'M2 · Lát cắt đầu'
-        - 'M3 · Xèng và Payment'
-        - 'M4 · Chủ tiệm'
-        - 'M5 · Tích hợp game core'
-        - 'M6 · Bot học tăng cường'
-        - 'M7 · Chatbot, TTS và NPC'
-        - 'M8 · Production'
-    validations:
-      required: true
-  - type: dropdown
-    id: priority
-    attributes:
-      label: Priority
-      options:
-        - 'Urgent'
-        - 'High'
-        - 'Medium'
-        - 'Low'
-    validations:
-      required: true
-
   - type: markdown
     attributes:
       value: |
-        Chọn Area, Milestone và Priority trong biểu mẫu; workflow sẽ đồng bộ chúng vào thanh bên. Khi nhận việc, điền Assignees, Start date, Target date. Effort không bắt buộc. Xem CONTRIBUTING.md.
+        Đặt metadata ở thanh bên ngay khi tạo issue, không ghi vào thân issue: một nhãn `area:*` trong Labels, Milestone, Priority trong Fields; Effort không bắt buộc. Thiếu thì workflow gắn `needs-triage` cho tới khi đủ. Khi nhận việc, điền Assignees, Start date, Target date. Xem CONTRIBUTING.md.
+
+        Issue cha giữ tiêu chí cấp sản phẩm theo ADR-0046; việc cụ thể nằm ở issue con dùng mẫu Công việc.
   - type: input
     id: requirement
     attributes:
@@ -81,20 +27,40 @@ body:
     id: outcome
     attributes:
       label: Kết quả người dùng nhận được
+      description: Năng lực quan sát được của sản phẩm, không phải danh sách thành phần.
     validations:
       required: true
+  - type: textarea
+    id: rules
+    attributes:
+      label: Quy tắc nghiệp vụ
+      description: Luồng chính, ngoại lệ, quyền của từng vai. Dẫn REQ, ADR hoặc tài liệu luồng nếu dài.
   - type: textarea
     id: done
     attributes:
       label: Xong khi nào
-      description: Tiêu chí nghiệm thu, mỗi dòng là một điều kiểm được.
+      description: Tiêu chí cấp sản phẩm theo ngữ pháp của ADR-0046, người dùng thấy được. Tiêu chí là hành vi sản phẩm, không phải "mọi issue con đóng".
       placeholder: |
-        - [ ] Chủ tiệm chọn được khu đất còn trống
-        - [ ] Khu đất đã có người thuê không chọn được
+        - [ ] AC-1 Chủ tiệm chọn được khu đất còn trống
+              Kiểm: thao tác trên staging theo các bước ..., ảnh trong PR
+        - [ ] AC-2 (ca âm) Khu đất đã có người thuê không chọn được
+              Kiểm: ...
     validations:
       required: true
+  - type: textarea
+    id: open-questions
+    attributes:
+      label: Câu hỏi mở
+      description: Điều nghiệp vụ chưa chốt. Ghi "Không" nếu đã đủ. Câu cần chốt lớn tách thành issue dùng mẫu câu hỏi cần chốt.
+      placeholder: Không
+    validations:
+      required: true
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Ngoài phạm vi
   - type: textarea
     id: notes
     attributes:
       label: Ghi chú
-      description: Phụ thuộc, câu hỏi còn mở, phần ngoài phạm vi.
+      description: Phụ thuộc và tài liệu tham chiếu.

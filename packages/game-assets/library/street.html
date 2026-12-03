@@ -83,7 +83,8 @@
         flex-wrap: wrap;
       }
       #toggleBar {
-        bottom: 16px;
+        right: 20px;
+        bottom: 44px;
       }
       button,
       select {
@@ -198,8 +199,10 @@
           </p>
         </div>
         <div class="bar" id="toggleBar" role="group" aria-label="Lớp hiển thị">
+          <button id="placePlayer" aria-pressed="false">Đặt nhân vật trên vỉa hè</button>
           <button data-toggle="collision" aria-pressed="false">Hộp va chạm</button>
           <button data-toggle="waypoints" aria-pressed="false">Điểm chờ và làn</button>
+          <button data-toggle="contactShadows" aria-pressed="true">Bóng tiếp đất</button>
           <button data-toggle="bloom" aria-pressed="true">Bloom</button>
           <button data-toggle="ao" aria-pressed="true">AO nướng</button>
           <button data-toggle="fog" aria-pressed="true">Sương</button>
@@ -286,6 +289,8 @@
             <dd id="sRoads"></dd>
             <dt>Điểm chờ</dt>
             <dd id="sWaypoints"></dd>
+            <dt>Bot đi bộ</dt>
+            <dd id="sBots"></dd>
           </dl>
         </section>
         <section>
@@ -302,6 +307,8 @@
       import * as THREE from 'three';
       import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
       import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+      import { clone as cloneSkeleton } from 'three/addons/utils/SkeletonUtils.js';
+      import { createActorLook } from '../runtime/actor-look.mjs';
       import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
       import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
       import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -309,6 +316,8 @@
       import { kitAnchors, paletteRows } from '../runtime/shop-look.mjs';
       import {
         EMISSIVE_SCALE,
+        SIDEWALK_TOP,
+        STREET_CELL,
         WEATHER_CONFIG,
         WEATHER_STATES,
         applyQualityLevel,
@@ -320,6 +329,7 @@
         isHolidayFireworks,
         blockIssues,
         roadLane,
+        referenceActorPosition,
         sidewalkWaypoints,
         streetPlan,
       } from '../runtime/street-look.mjs';
@@ -331,11 +341,16 @@
         wheelSpinAngle,
       } from '../runtime/traffic.mjs';
       import { createVehicle } from '../runtime/vehicle-look.mjs';
+      import { createContactShadow } from '../runtime/contact-shadow.mjs';
       import { buildStreet } from '../runtime/street-instancing.mjs';
-      import { createJunctionPlan, signalStateAt } from '../runtime/signal-phases.mjs';
-      import { cityPlan, junctionPlanFor, stopLinesFor } from '../runtime/city-map.mjs';
+      import { signalStateAt } from '../runtime/signal-phases.mjs';
+      import { cityPlan, stopLinesFor } from '../runtime/city-map.mjs';
       import { createSignalLook } from '../runtime/signal-look.mjs';
-      import { kitByName, modelUrl } from '../runtime/model-source.mjs';
+      import { kitByName, modelUrl, PILOT_MODEL } from '../runtime/model-source.mjs';
+      import { botClips } from '../runtime/bot-clips.mjs';
+      import { createSidewalkBots } from '../runtime/sidewalk-bots.mjs';
+      import { sidewalkCrossings, sidewalkHeight } from '../runtime/sidewalk-crossings.mjs';
+      import { createStreetActor } from './shared/sidewalk-actors.mjs';
 
       const $ = (id) => document.getElementById(id);
       const BLOCKS = ['hem-mau'];
@@ -459,6 +474,22 @@
       const anchorsByKit = new Map(
         [...blockKits].map(([name, model]) => [name, kitAnchors(model.parser.json)]),
       );
+      const shadowKit = await loader.loadAsync(
+        modelUrl(kitByName(config, 'contact-shadow').file, { config, base: '..' }),
+      );
+      const actorAsset = await loader.loadAsync(
+        modelUrl(config.character.lodFile ?? config.character.file, { config, base: '..' }),
+      );
+      const botAsset = await loader.loadAsync(
+        modelUrl(PILOT_MODEL.sidewalkBot, { config, base: '..' }),
+      );
+      const animationAsset = await loader.loadAsync(
+        modelUrl(config.character.file, { config, base: '..' }),
+      );
+      const roadKit = await loader.loadAsync(
+        modelUrl(kitByName(config, 'road-parts').file, { config, base: '..' }),
+      );
+      const clips = botClips(THREE, botAsset, animationAsset);
 
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 160);
@@ -500,6 +531,26 @@
       const vehicleGroup = new THREE.Group();
       const helperGroup = new THREE.Group();
       scene.add(streetGroup, vehicleGroup, helperGroup);
+      const actor = cloneSkeleton(actorAsset.scene);
+      createActorLook(THREE).dress(actor);
+      for (const name of ['crate', 'cup']) {
+        const prop = actor.getObjectByName(name);
+        if (prop) prop.visible = false;
+      }
+      const actorShadow = createContactShadow(THREE, shadowKit.scene, { width: 1.1, depth: 0.8 });
+      actor.add(actorShadow);
+      const actorMixer = new THREE.AnimationMixer(actor);
+      const idle = animationAsset.animations.find((clip) => clip.name === 'idle');
+      if (idle) actorMixer.clipAction(idle).play();
+      scene.add(actor);
+      let playerPose = null;
+      let placingPlayer = false;
+      let pedestrians = null;
+      let botActors = [];
+      const raycaster = new THREE.Raycaster();
+      const pointer = new THREE.Vector2();
+      const ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), -SIDEWALK_TOP);
+      const hit = new THREE.Vector3();
 
       const rain = createRainSystem(THREE);
       scene.add(rain.mesh);
@@ -524,6 +575,7 @@
         collision: false,
         waypoints: false,
         bloom: true,
+        contactShadows: true,
         ao: true,
         fog: true,
         weatherMode: 'auto',
@@ -537,7 +589,11 @@
       let movingVehicles = [];
       let plan = [];
       let signalLooks = [];
-      const junctionPlan = createJunctionPlan(junctionPlanFor(junction));
+      const crossingLayout = sidewalkCrossings(junction, {
+        position: junctionPosition,
+        grid: cityMap.grid,
+      });
+      const junctionPlan = crossingLayout.plan;
       const clock = new THREE.Clock();
       let currentWeather = WEATHER_STATES.clear;
 
@@ -584,7 +640,12 @@
       }
 
       function rebuildVehicles(block) {
-        for (const vehicle of vehicleGroup.children) vehicle.userData.disposeVehicle();
+        for (const vehicle of vehicleGroup.children) {
+          vehicle.userData.disposeVehicle();
+          const shadow = vehicle.userData.contactShadow;
+          shadow.geometry.dispose();
+          shadow.material.dispose();
+        }
         vehicleGroup.clear();
         movingVehicles = [];
         const parked = parkedVehiclePlacements(block);
@@ -598,6 +659,13 @@
             rows,
             item.id,
           );
+          const shadow = createContactShadow(THREE, shadowKit.scene, {
+            width: item.part.startsWith('car') ? 2 : 0.9,
+            depth: item.part.startsWith('car') ? 4 : 2.2,
+          });
+          shadow.visible = state.contactShadows;
+          vehicle.userData.contactShadow = shadow;
+          vehicle.add(shadow);
           vehicle.position.set(...item.position);
           vehicle.rotation.y = item.yaw;
           vehicleGroup.add(vehicle);
@@ -622,6 +690,13 @@
             rows,
             `${block.id}:moving-${index}`,
           );
+          const shadow = createContactShadow(THREE, shadowKit.scene, {
+            width: part.startsWith('car') ? 2 : 0.9,
+            depth: part.startsWith('car') ? 4 : 2.2,
+          });
+          shadow.visible = state.contactShadows;
+          vehicle.userData.contactShadow = shadow;
+          vehicle.add(shadow);
           vehicleGroup.add(vehicle);
           const wheels = [];
           vehicle.traverse((mesh) => {
@@ -634,6 +709,32 @@
             sample: { position: [0, 0, 0] },
           });
         }
+      }
+
+      function rebuildPedestrians(block) {
+        for (const bot of botActors) {
+          const shadow = bot.root.userData.contactShadow;
+          shadow.geometry.dispose();
+          shadow.material.dispose();
+          bot.dispose();
+        }
+        pedestrians = createSidewalkBots(block, crossingLayout);
+        botActors = pedestrians.poses.map((pose) => {
+          const bot = createStreetActor(botAsset, clips);
+          const shadow = createContactShadow(THREE, shadowKit.scene, { width: 0.8, depth: 0.7 });
+          shadow.visible = state.contactShadows;
+          bot.root.userData.contactShadow = shadow;
+          bot.root.add(shadow);
+          bot.update(pose, 0);
+          scene.add(bot.root);
+          return bot;
+        });
+        $('sBots').textContent = String(botActors.length);
+      }
+
+      function updatePedestrians(delta, elapsed) {
+        pedestrians.update(delta, playerPose, elapsed);
+        for (const [index, bot] of botActors.entries()) bot.update(pedestrians.poses[index], delta);
       }
 
       function updateTraffic(elapsed) {
@@ -706,7 +807,57 @@
         signalLooks = [];
         disposeGroup(streetGroup);
         const block = blocks[state.blockId];
+        const actorPosition = playerPose
+          ? [playerPose.x, playerPose.y, playerPose.z]
+          : referenceActorPosition(
+              block,
+              parkedVehiclePlacements(block),
+              kitByName(config, 'vehicle-parts'),
+              config.kits,
+            );
+        actor.visible = Boolean(actorPosition);
+        if (actorPosition) {
+          playerPose = {
+            x: actorPosition[0],
+            y: sidewalkHeight(actorPosition[0], actorPosition[2], crossingLayout.crossings),
+            z: actorPosition[2],
+          };
+          actor.position.set(playerPose.x, playerPose.y, playerPose.z);
+        }
         plan = streetPlan(block);
+        for (const crossing of crossingLayout.crossings) {
+          for (const curb of crossing.curbs) {
+            const sidewalk = plan.find(
+              (item) =>
+                item.slot === 'sidewalk' &&
+                Math.hypot(item.position[0] - curb[0], item.position[2] - curb[1]) < 0.01,
+            );
+            const ramp = {
+              kit: 'street-parts',
+              slot: 'sidewalk',
+              part: 'sidewalk_b',
+              position: [curb[0], 0, curb[1]],
+              yaw: Math.atan2(curb[0] - crossing.centre[0], curb[1] - crossing.centre[1]),
+            };
+            if (sidewalk) Object.assign(sidewalk, ramp);
+            else plan.push(ramp);
+          }
+          streetGroup.add(
+            buildStreet(
+              THREE,
+              roadKit.scene,
+              [
+                {
+                  part: 'crossing_a',
+                  position: [crossing.centre[0], 0.025, crossing.centre[1]],
+                  yaw: crossing.yaw,
+                },
+              ],
+              materials,
+              { instance: instanceStreet },
+            ),
+          );
+        }
         for (const [name, model] of blockKits) {
           const items = plan.filter((item) => item.kit === name);
           if (items.length) {
@@ -768,6 +919,7 @@
         streetGroup.add(signal);
         signalLooks = [createSignalLook(THREE, signal)];
         rebuildVehicles(block);
+        rebuildPedestrians(block);
         helperLayer();
         $('sCells').textContent = `${block.cells[0]} × ${block.cells[1]} ô 4 m`;
         $('sLots').textContent = String((block.lots ?? []).length);
@@ -806,6 +958,7 @@
       fillSelect($('recipe'), recipeIds, state.recipeId);
       $('block').addEventListener('change', (event) => {
         state.blockId = event.target.value;
+        playerPose = null;
         rebuild();
         frameBlock();
       });
@@ -820,6 +973,40 @@
       $('qualitySelect').addEventListener('change', (event) => {
         state.quality = event.target.value;
       });
+      $('placePlayer').addEventListener('click', () => {
+        placingPlayer = !placingPlayer;
+        $('placePlayer').setAttribute('aria-pressed', String(placingPlayer));
+      });
+      canvas.addEventListener('click', (event) => {
+        if (!placingPlayer) return;
+        const bounds = canvas.getBoundingClientRect();
+        pointer.set(
+          ((event.clientX - bounds.left) / bounds.width) * 2 - 1,
+          (-(event.clientY - bounds.top) / bounds.height) * 2 + 1,
+        );
+        raycaster.setFromCamera(pointer, camera);
+        if (!raycaster.ray.intersectPlane(ground, hit)) return;
+        const onSidewalk = plan
+          .filter((item) => item.slot === 'sidewalk')
+          .some(({ position, yaw }) => {
+            const dx = hit.x - position[0];
+            const dz = hit.z - position[2];
+            return (
+              Math.abs(Math.cos(yaw) * dx - Math.sin(yaw) * dz) < STREET_CELL / 2 &&
+              Math.abs(Math.sin(yaw) * dx + Math.cos(yaw) * dz) < 0.5
+            );
+          });
+        if (!onSidewalk) return;
+        playerPose = {
+          x: hit.x,
+          y: sidewalkHeight(hit.x, hit.z, crossingLayout.crossings),
+          z: hit.z,
+        };
+        actor.visible = true;
+        actor.position.set(playerPose.x, playerPose.y, playerPose.z);
+        placingPlayer = false;
+        $('placePlayer').setAttribute('aria-pressed', 'false');
+      });
       $('toggleBar').addEventListener('click', (event) => {
         const button = event.target.closest('[data-toggle]');
         if (!button) return;
@@ -827,6 +1014,14 @@
         state[name] = !state[name];
         button.setAttribute('aria-pressed', String(state[name]));
         if (name === 'bloom') bloom.enabled = state.bloom;
+        if (name === 'contactShadows') {
+          actorShadow.visible = state.contactShadows;
+          for (const bot of botActors)
+            bot.root.userData.contactShadow.visible = state.contactShadows;
+          for (const vehicle of vehicleGroup.children) {
+            vehicle.userData.contactShadow.visible = state.contactShadows;
+          }
+        }
         if (name === 'ao') {
           for (const kitMaterials of materialsByKit.values()) {
             kitMaterials.surface.aoMapIntensity = state.ao ? 1 : 0;
@@ -905,6 +1100,8 @@
       renderer.setAnimationLoop(() => {
         const delta = clock.getDelta();
         const elapsed = clock.getElapsedTime();
+        actorMixer.update(delta);
+        updatePedestrians(delta, elapsed);
 
         if (state.weatherMode === 'auto') {
           const target = getWeatherAtTime({ time: elapsed, seed: 'saigon-hem-mau' });

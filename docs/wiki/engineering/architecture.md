@@ -104,6 +104,17 @@ Traefik là cổng chung cho web, API và WebSocket theo [ADR-0034](../../decisi
 - Dữ liệu cá nhân chỉ nằm ở service cần nó.
 - Mỗi thành phần triển khai được phát hành riêng; thay đổi schema và hợp đồng phải chạy được với bản liền trước của bên còn lại. Xem [nhánh và phát hành](./branching-and-release.md).
 
+### Ranh giới bên trong service NestJS
+
+Controller nhận và trả dữ liệu giao thức, uỷ quyền ca sử dụng cho service; không trực tiếp gọi repository, Prisma hay tự thực hiện mật mã. Service giữ chính sách và điều phối, repository giữ truy cập dữ liệu; các thao tác phải nguyên tử tiếp tục dùng chung transaction. Module khác đi qua API nội bộ của module sở hữu, không tự truy cập chi tiết lưu trữ của module đó.
+
+- Guard nhận ngữ cảnh xác thực và gọi service để kiểm chính sách phiên; guard có thể trả về hoặc từ chối theo kết quả, không tự truy vấn repository.
+- Job, consumer và adapter là đường vào: job chịu trách nhiệm lịch và khóa hạ tầng, consumer kiểm hợp đồng giao thức; nghiệp vụ và thay đổi trạng thái được ủy quyền cho service sở hữu. `LockedJob` dùng database trực tiếp để lấy advisory lock, không dùng kết nối đó làm đường tắt truy vấn nghiệp vụ.
+- Tệp module được khai báo provider, import và export để ghép ứng dụng; repository chỉ được cung cấp trong module sở hữu, không export làm API cho module khác. Module dùng service hoặc port được export để phối hợp.
+- Khi một hành động phải cập nhật dữ liệu của nhiều module trong cùng database, service điều phối truyền cùng transaction cho API của từng module và bảo toàn thứ tự khóa; không tách thành nhiều transaction để thỏa hình thức phân lớp. Transaction và một số kiểu Prisma còn đi qua API nội bộ payment, cần đánh giá khi thiết kế port độc lập hạ tầng.
+
+`pnpm boundaries:check` tự tìm controller trong `services/*/src` và kiểm import tĩnh, import động và `require` có đường dẫn chữ, kể cả alias `@app/` và một số dạng export lại. Bộ kiểm phát hiện controller phụ thuộc repository, hạ tầng Prisma hoặc gói mật mã Node; module nhập repository module khác; và service/use case trong `src` truy cập Prisma hoặc SQL trực tiếp. Service/use case được nhận diện theo hậu tố `.service`, các thư mục `services`, `application`, `use-cases`, `usecases`, hoặc lớp có hậu tố `Service`; thư mục repository, adapter, infrastructure và mã sinh được loại khỏi phép kiểm service. Phát hiện repository dựa vào thư mục `repositories`, hậu tố tệp `.repository`/`.repo` hoặc tên lớp `Repository`/`Repo`. Bộ kiểm không chứng minh được toàn bộ logic nghiệp vụ đã đúng tầng; nó không phân tích đầy đủ giá trị tạo lúc chạy, mọi alias TypeScript, mọi kiểu export, scope hay luồng dữ liệu của transaction. Review vẫn phải kiểm service, job, adapter, transaction và ranh giới giữa module. Trong payment, một số API nội bộ vẫn truyền transaction và kiểu Prisma để bảo toàn giao dịch xuyên module; đây là phụ thuộc hạ tầng còn tồn tại.
+
 ## Hạ tầng dev
 
 `pnpm infra:up` chạy PostgreSQL, Redis, Kafka, object storage, Prometheus, Grafana, Loki và OpenTelemetry Collector bằng Docker Compose. Stack ứng dụng trong Compose dùng cổng web `http://localhost:58080` và cổng storage `http://localhost:58334`. Object storage ở dev là SeaweedFS, nói giao thức S3, theo [ADR-0023](../../decisions/ADR-0023-media-service-origin-and-object-storage.md).

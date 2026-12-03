@@ -5,13 +5,14 @@ import {
 import { PrismaDb } from '@app/infrastructure/prisma/transaction-runner';
 import { AuditService } from '@netverse/nest-kit';
 import { PaymentOutboxRepository } from '@app/modules/outbox/repositories/payment-outbox.repository';
+import { PaymentEventWriter } from '@app/modules/outbox/services/payment-event-writer.service';
 import { PaymentAttemptRepository } from '@app/modules/payments/repositories/payment-attempt.repository';
 import { PaymentIntentRepository } from '@app/modules/payments/repositories/payment-intent.repository';
 import { ProviderWebhookNormalization } from '@app/modules/providers/contracts/payment-provider.contract';
 import {
   ProviderEventInput,
   ProviderEventProcessorService,
-} from '@app/modules/provider-webhooks/services/provider-event-processor.service';
+} from '@app/modules/payments/services/provider-event-processor.service';
 
 const TX = { tx: true } as unknown as PrismaDb;
 
@@ -67,7 +68,7 @@ function setup(
   const processor = new ProviderEventProcessorService(
     intentRepo as unknown as PaymentIntentRepository,
     attemptRepo as unknown as PaymentAttemptRepository,
-    outboxRepo as unknown as PaymentOutboxRepository,
+    new PaymentEventWriter(outboxRepo as unknown as PaymentOutboxRepository),
     auditRepo as unknown as AuditService,
   );
   return { processor, intentRepo, attemptRepo, outboxRepo, auditRepo };

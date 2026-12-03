@@ -156,7 +156,7 @@ function waitForExit(child) {
   return new Promise((done) => child.once('close', done));
 }
 
-export async function launchChrome({ width, height }) {
+export async function launchChrome({ width, height, angle = 'swiftshader' }) {
   if (!Number.isInteger(width) || width < 1 || !Number.isInteger(height) || height < 1) {
     throw new RangeError('Chrome width and height must be positive integers');
   }
@@ -166,7 +166,8 @@ export async function launchChrome({ width, height }) {
   const child = spawn(
     chrome,
     [
-      ...CHROME_FLAGS,
+      ...CHROME_FLAGS.filter((flag) => flag !== '--use-angle=swiftshader'),
+      `--use-angle=${angle}`,
       `--window-size=${width},${height}`,
       `--user-data-dir=${profile}`,
       'about:blank',

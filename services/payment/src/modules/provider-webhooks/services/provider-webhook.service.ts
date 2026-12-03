@@ -3,8 +3,7 @@ import { InputJson, WebhookEventCreateInput } from '@app/infrastructure/prisma/p
 import { AppException } from '@netverse/nest-kit';
 import { PaymentErrorCode } from '@app/modules/payments/payment-error-codes';
 import { RawHttpResponse } from '@netverse/nest-kit';
-import { PaymentAttemptRepository } from '@app/modules/payments/repositories/payment-attempt.repository';
-import { PaymentIntentRepository } from '@app/modules/payments/repositories/payment-intent.repository';
+import { WebhookPaymentResolver } from '@app/modules/payments/services/webhook-payment-resolver.service';
 import {
   PaymentProvider,
   ProviderAccountContext,
@@ -25,10 +24,7 @@ interface WebhookRefs {
 
 type IngestResult = Awaited<ReturnType<ProviderWebhookService['ingest']>>;
 
-interface WebhookTarget {
-  attempt: Awaited<ReturnType<PaymentAttemptRepository['findByProviderPaymentId']>>;
-  intent: Awaited<ReturnType<PaymentIntentRepository['findById']>>;
-}
+type WebhookTarget = Awaited<ReturnType<WebhookPaymentResolver['resolve']>>;
 
 @Injectable()
 export class ProviderWebhookService {
@@ -36,8 +32,7 @@ export class ProviderWebhookService {
 
   constructor(
     private readonly providerRegistry: PaymentProviderRegistry,
-    private readonly intentRepository: PaymentIntentRepository,
-    private readonly attemptRepository: PaymentAttemptRepository,
+    private readonly paymentResolver: WebhookPaymentResolver,
     private readonly providerAccounts: ProviderAccountResolver,
     private readonly recorder: ProviderEventRecorder,
   ) {}
@@ -80,7 +75,7 @@ export class ProviderWebhookService {
 
     const routeAccount = await this.resolveRouteAccount(provider, request.routeAccountRef ?? null);
     let inspection = provider.inspectWebhook(request, routeAccount);
-    let inspected = await this.resolveTarget(providerCode, inspection);
+    let inspected = await this.paymentResolver.resolve(providerCode, inspection);
     const providerAccount =
       routeAccount ??
       (await this.resolveAccount(providerCode, inspected, inspection.accountRef ?? null));
@@ -88,7 +83,7 @@ export class ProviderWebhookService {
       const accountInspection = provider.inspectWebhook(request, providerAccount);
       if (!this.sameCandidates(inspection, accountInspection)) {
         inspection = accountInspection;
-        inspected = await this.resolveTarget(providerCode, inspection);
+        inspected = await this.paymentResolver.resolve(providerCode, inspection);
       }
     }
 
@@ -112,7 +107,7 @@ export class ProviderWebhookService {
     const normalized = await provider.normalizeWebhook(request, providerAccount);
     const { attempt, intent } = this.sameRefs(inspection, normalized)
       ? inspected
-      : await this.resolveTarget(providerCode, {
+      : await this.paymentResolver.resolve(providerCode, {
           ...normalized,
           merchantReference: normalized.providerOrderId,
         });
@@ -198,32 +193,6 @@ export class ProviderWebhookService {
         details: { reason: 'UNKNOWN_ACCOUNT' },
       });
     return account;
-  }
-
-  private async resolveTarget(
-    providerCode: string,
-    refs: WebhookRefs & Pick<ProviderWebhookInspection, 'merchantReferenceCandidates'>,
-  ): Promise<WebhookTarget> {
-    let attempt: WebhookTarget['attempt'] = null;
-    if (refs.providerPaymentId) {
-      attempt = await this.attemptRepository.findByProviderPaymentId(
-        providerCode,
-        refs.providerPaymentId,
-      );
-    }
-    const orderRefs = [refs.merchantReference, ...(refs.merchantReferenceCandidates ?? [])].filter(
-      (value, index, all): value is string => !!value && all.indexOf(value) === index,
-    );
-    for (const orderRef of orderRefs) {
-      if (attempt) break;
-      attempt = await this.attemptRepository.findByProviderOrderId(providerCode, orderRef);
-    }
-    const intent = attempt?.payment_intents
-      ? await this.intentRepository.findById(attempt.payment_intents.id)
-      : refs.paymentIntentPublicId
-        ? await this.intentRepository.findAnyByPublicId(refs.paymentIntentPublicId)
-        : null;
-    return { attempt, intent };
   }
 
   private async resolveAccount(

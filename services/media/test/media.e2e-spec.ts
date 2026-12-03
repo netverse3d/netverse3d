@@ -9,6 +9,7 @@ import {
 import { EventEnvelope } from '@netverse/nest-kit';
 import { EventPublisher } from '@netverse/nest-kit';
 import { OutboxRelayJob } from '@netverse/nest-kit';
+import { OutboxRepository } from '@netverse/nest-kit';
 import { createTestApp, TestApp } from './support/test-app';
 
 const PNG = 'image/png';
@@ -246,6 +247,40 @@ describe('media', () => {
   });
 
   describe('xác nhận tải lên', () => {
+    it('lỗi ghi outbox hoàn tác kích hoạt media', async () => {
+      const bearer = await token('alice');
+      const id = await issue(bearer);
+      await uploadObject(id, 80);
+      const outbox = subject.app.get(OutboxRepository, { strict: false });
+      const enqueue = outbox.enqueue.bind(outbox);
+      let statusWithinTransaction: string | undefined;
+      let eventsWithinTransaction: number | undefined;
+      const failure = jest
+        .spyOn(outbox, 'enqueue')
+        .mockImplementationOnce(async (event, transaction) => {
+          const database = transaction as unknown as PrismaService;
+          statusWithinTransaction = (
+            await database.mediaObject.findUniqueOrThrow({ where: { id } })
+          ).status;
+          await enqueue(event, transaction);
+          eventsWithinTransaction = await database.outboxEvent.count({
+            where: { aggregateId: id },
+          });
+          throw new Error('outbox unavailable');
+        });
+      try {
+        const response = await call('post', `/v1/media/${id}/complete`, bearer);
+        expect(response.status).toBe(500);
+        expect(failure).toHaveBeenCalledTimes(1);
+      } finally {
+        failure.mockRestore();
+      }
+      expect(statusWithinTransaction).toBe('ACTIVE');
+      expect(eventsWithinTransaction).toBe(1);
+      expect((await row(id)).status).toBe('PENDING');
+      expect(await prisma.outboxEvent.count({ where: { aggregateId: id } })).toBe(0);
+    });
+
     it('kích hoạt media, ghi dung lượng thật và phát sự kiện cùng giao dịch', async () => {
       const bearer = await token('alice');
       const id = await issue(bearer);
