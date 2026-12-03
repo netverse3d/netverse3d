@@ -63,12 +63,17 @@
       "id": "lo-2",
       "cell": [2, 0],
       "facing": "south",
-      "storeys": ["b"],
-      "roof": "a",
+      "kind": "empty",
       "props": [
         {
-          "slot": "bin",
+          "kit": "alley-parts",
+          "slot": "crate",
           "at": [1.6, 0.5]
+        },
+        {
+          "kit": "alley-parts",
+          "slot": "notice",
+          "at": [-1.6, 0.5]
         }
       ]
     }

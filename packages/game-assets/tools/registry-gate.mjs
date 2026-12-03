@@ -36,16 +36,15 @@ export function dataIssues({ root, config }) {
       return [block.id, block];
     }),
   );
-  const kit = config.kits.find((item) => item.file === 'street-parts.glb');
   for (const file of blockFiles) {
     const block = JSON.parse(readFileSync(file, 'utf8'));
-    for (const message of blockIssues(block, kit).filter((item) =>
-      item.includes('is not in the street kit'),
+    for (const message of blockIssues(block, config.kits).filter((item) =>
+      item.includes('is not registered'),
     )) {
       const part = message.split(' ')[0];
       issues.push({
         file,
-        name: `${block.id}: street-parts/${part}`,
+        name: `${block.id}: ${part}`,
         code: 'unregistered',
         message,
       });

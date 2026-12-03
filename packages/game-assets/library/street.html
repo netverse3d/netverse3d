@@ -327,6 +327,7 @@
         getHolidayEvent,
         getWeatherAtTime,
         isHolidayFireworks,
+        blockIssues,
         roadLane,
         referenceActorPosition,
         sidewalkWaypoints,
@@ -400,6 +401,14 @@
           ]),
         ),
       );
+      for (const block of Object.values(blocks)) {
+        const issues = blockIssues(block, config.kits);
+        if (issues.length) {
+          const error = new Error(`${block.id}: ${issues.join('; ')}`);
+          showDataError(error);
+          throw error;
+        }
+      }
       const mapId = new URLSearchParams(location.search).get('map') ?? 'khu-mau';
       if (mapId !== 'khu-mau') {
         const error = new RangeError(`Unknown city map: ${mapId}`);
@@ -435,11 +444,35 @@
       const kit = await loader.loadAsync(
         modelUrl(kitByName(config, 'street-parts').file, { config, base: '..' }),
       );
+      const blockKits = new Map([['street-parts', kit]]);
+      const kitNames = [
+        ...new Set(
+          Object.values(blocks).flatMap((block) => streetPlan(block).map((item) => item.kit)),
+        ),
+      ];
+      await Promise.all(
+        kitNames
+          .filter((name) => name !== 'street-parts')
+          .map(async (name) => {
+            const spec = kitByName(config, name);
+            if (!spec) throw new Error(`Bộ ${name} chưa đăng ký trong assets.config.json`);
+            blockKits.set(
+              name,
+              await loader.loadAsync(modelUrl(spec.file, { config, base: '..' })),
+            );
+          }),
+      ).catch((error) => {
+        showDataError(error);
+        throw error;
+      });
       const vehicleKit = await loader.loadAsync(
         modelUrl(kitByName(config, 'vehicle-parts').file, { config, base: '..' }),
       );
       const trafficKit = await loader.loadAsync(
         modelUrl(kitByName(config, 'traffic-parts').file, { config, base: '..' }),
+      );
+      const anchorsByKit = new Map(
+        [...blockKits].map(([name, model]) => [name, kitAnchors(model.parser.json)]),
       );
       const shadowKit = await loader.loadAsync(
         modelUrl(kitByName(config, 'contact-shadow').file, { config, base: '..' }),
@@ -457,7 +490,6 @@
         modelUrl(kitByName(config, 'road-parts').file, { config, base: '..' }),
       );
       const clips = botClips(THREE, botAsset, animationAsset);
-      const anchors = kitAnchors(kit.parser.json);
 
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 160);
@@ -551,6 +583,7 @@
         fireworks: autoFireworks,
       };
       let materials = null;
+      let materialsByKit = new Map();
       let vehicleMaterials = null;
       let trafficLane = null;
       let movingVehicles = [];
@@ -577,17 +610,27 @@
       }
 
       function repaint() {
-        if (materials) for (const material of Object.values(materials)) material.dispose();
+        for (const kitMaterials of materialsByKit.values()) {
+          for (const material of Object.values(kitMaterials)) material.dispose();
+          kitMaterials.surface.map.dispose();
+          kitMaterials.surface.emissiveMap.dispose();
+        }
         if (vehicleMaterials) {
           for (const material of Object.values(vehicleMaterials)) material.dispose();
           vehicleMaterials.surface.map.dispose();
           vehicleMaterials.surface.emissiveMap.dispose();
         }
-        materials = shopMaterials(THREE, recipes[state.recipeId], rows, {
-          glowBoost: EMISSIVE_SCALE.neon.default,
-          lightmap: kitLightmap(kit.scene),
-          lightmapIntensity: state.ao ? 1 : 0,
-        });
+        materialsByKit = new Map(
+          [...blockKits].map(([name, model]) => [
+            name,
+            shopMaterials(THREE, recipes[state.recipeId], rows, {
+              glowBoost: EMISSIVE_SCALE.neon.default,
+              lightmap: kitLightmap(model.scene),
+              lightmapIntensity: state.ao ? 1 : 0,
+            }),
+          ]),
+        );
+        materials = materialsByKit.get('street-parts');
         vehicleMaterials = shopMaterials(THREE, recipes[state.recipeId], rows, {
           glowBoost: EMISSIVE_SCALE.neon.default,
           lightmap: kitLightmap(vehicleKit.scene),
@@ -717,7 +760,9 @@
             toneMapped: false,
           });
           for (const item of plan) {
-            for (const [name, anchor] of Object.entries(anchors[item.part] ?? {})) {
+            for (const [name, anchor] of Object.entries(
+              anchorsByKit.get(item.kit)?.[item.part] ?? {},
+            )) {
               if (!name.startsWith('collision') || !anchor.scale) continue;
               const box = new THREE.Mesh(
                 new THREE.BoxGeometry(
@@ -768,7 +813,7 @@
               block,
               parkedVehiclePlacements(block),
               kitByName(config, 'vehicle-parts'),
-              kitByName(config, 'street-parts'),
+              config.kits,
             );
         actor.visible = Boolean(actorPosition);
         if (actorPosition) {
@@ -788,6 +833,7 @@
                 Math.hypot(item.position[0] - curb[0], item.position[2] - curb[1]) < 0.01,
             );
             const ramp = {
+              kit: 'street-parts',
               slot: 'sidewalk',
               part: 'sidewalk_b',
               position: [curb[0], 0, curb[1]],
@@ -812,9 +858,16 @@
             ),
           );
         }
-        streetGroup.add(
-          buildStreet(THREE, kit.scene, plan, materials, { instance: instanceStreet }),
-        );
+        for (const [name, model] of blockKits) {
+          const items = plan.filter((item) => item.kit === name);
+          if (items.length) {
+            streetGroup.add(
+              buildStreet(THREE, model.scene, items, materialsByKit.get(name), {
+                instance: instanceStreet,
+              }),
+            );
+          }
+        }
         streetGroup.add(
           buildStreet(
             THREE,
@@ -970,7 +1023,9 @@
           }
         }
         if (name === 'ao') {
-          materials.surface.aoMapIntensity = state.ao ? 1 : 0;
+          for (const kitMaterials of materialsByKit.values()) {
+            kitMaterials.surface.aoMapIntensity = state.ao ? 1 : 0;
+          }
           vehicleMaterials.surface.aoMapIntensity = state.ao ? 1 : 0;
         }
         if (name === 'fog') {

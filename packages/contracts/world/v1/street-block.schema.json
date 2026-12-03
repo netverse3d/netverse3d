@@ -129,6 +129,10 @@
         "facing": {
           "$ref": "#/$defs/facing"
         },
+        "kind": {
+          "description": "shop (mặc định) dựng mặt tiền; empty giữ lô và đồ nhưng không dựng mặt tiền.",
+          "enum": ["shop", "empty"]
+        },
         "shop": {
           "description": "Mã công thức tiệm đang thuê lô, nếu có.",
           "type": "string"
@@ -159,6 +163,11 @@
       "required": ["slot", "at"],
       "additionalProperties": false,
       "properties": {
+        "kit": {
+          "description": "Tên bộ chứa món, không có đuôi .glb; bỏ trống dùng street-parts.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
         "slot": {
           "type": "string",
           "pattern": "^[a-z]+$"

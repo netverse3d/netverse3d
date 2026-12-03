@@ -14,6 +14,7 @@ import {
   setupOutdoorEnvironment,
 } from './lighting.mjs';
 import { YAW, snap } from './shop-look.mjs';
+import { kitNameOf } from './model-source.mjs';
 import {
   FIREWORK_COLORS,
   HOLIDAY_SCHEDULE,
@@ -78,6 +79,7 @@ export function isRoadSurfacePart(name) {
 }
 const SIDEWALK_DEPTH = 1;
 const ROAD_VARIANT = { straight: 'a', corner: 'b', tee: 'c', cross: 'd' };
+const DEFAULT_KIT = 'street-parts';
 const OUTWARD = { south: [0, 1], north: [0, -1], east: [1, 0], west: [-1, 0] };
 const ALONG = { south: [1, 0], north: [-1, 0], east: [0, -1], west: [0, 1] };
 const OPPOSITE = { south: 'north', north: 'south', east: 'west', west: 'east' };
@@ -103,7 +105,14 @@ function variantOf(block, slot, override) {
 }
 
 function placement(slot, variant, [x, z], yaw, y = 0, extra = {}) {
-  return { slot, part: `${slot}_${variant}`, position: [snap(x), snap(y), snap(z)], yaw, ...extra };
+  return {
+    kit: DEFAULT_KIT,
+    slot,
+    part: `${slot}_${variant}`,
+    position: [snap(x), snap(y), snap(z)],
+    yaw,
+    ...extra,
+  };
 }
 
 export function roadPlacements(block) {
@@ -147,30 +156,32 @@ export function lotFrontage(lot, block) {
 }
 
 export function facadePlacements(block) {
-  return (block.lots ?? []).flatMap((lot) => {
-    const { centre, along, yaw } = lotFrontage(lot, block);
-    const storeys = lot.storeys ?? [variantOf(block, 'storey')];
-    const columns = [-STREET_CELL / 2, STREET_CELL / 2];
-    return columns.flatMap((offset) => {
-      const at = [centre[0] + along[0] * offset, centre[1] + along[1] * offset];
-      return [
-        placement('shopfront', variantOf(block, 'shopfront'), at, yaw, 0, { lot: lot.id }),
-        ...storeys.map((variant, index) =>
-          placement('storey', variant, at, yaw, STOREY_HEIGHT * (index + 1), { lot: lot.id }),
-        ),
-        placement(
-          'roof',
-          variantOf(block, 'roof', lot.roof),
-          at,
-          yaw,
-          STOREY_HEIGHT * (storeys.length + 1),
-          {
-            lot: lot.id,
-          },
-        ),
-      ];
+  return (block.lots ?? [])
+    .filter((lot) => lot.kind !== 'empty')
+    .flatMap((lot) => {
+      const { centre, along, yaw } = lotFrontage(lot, block);
+      const storeys = lot.storeys ?? [variantOf(block, 'storey')];
+      const columns = [-STREET_CELL / 2, STREET_CELL / 2];
+      return columns.flatMap((offset) => {
+        const at = [centre[0] + along[0] * offset, centre[1] + along[1] * offset];
+        return [
+          placement('shopfront', variantOf(block, 'shopfront'), at, yaw, 0, { lot: lot.id }),
+          ...storeys.map((variant, index) =>
+            placement('storey', variant, at, yaw, STOREY_HEIGHT * (index + 1), { lot: lot.id }),
+          ),
+          placement(
+            'roof',
+            variantOf(block, 'roof', lot.roof),
+            at,
+            yaw,
+            STOREY_HEIGHT * (storeys.length + 1),
+            {
+              lot: lot.id,
+            },
+          ),
+        ];
+      });
     });
-  });
 }
 
 function propPlacement(block, prop, origin, yawBase) {
@@ -181,6 +192,7 @@ function propPlacement(block, prop, origin, yawBase) {
     [origin[0] + prop.at[0], origin[1] + prop.at[1]],
     yaw,
     SIDEWALK_TOP,
+    { kit: prop.kit ?? DEFAULT_KIT },
   );
 }
 
@@ -262,7 +274,7 @@ function lotCells(lot) {
   return cells;
 }
 
-export function blockIssues(block, kit) {
+export function blockIssues(block, kits) {
   const issues = [];
   const [width, depth] = block.cells;
   const roads = new Set((block.roads ?? []).map((road) => road.cell.join(',')));
@@ -279,29 +291,44 @@ export function blockIssues(block, kit) {
   }
   return [
     ...issues,
-    ...missingParts(streetPlan(block), kit).map((part) => `${part} is not in the street kit`),
+    ...missingParts(streetPlan(block), kits).map((part) => `${part} is not registered`),
   ];
 }
 
-export function missingParts(plan, kit) {
-  const known = new Set(
-    Object.entries(kit.slots ?? {}).flatMap(([slot, spec]) =>
-      spec.variants.map((variant) => `${slot}_${variant}`),
-    ),
+export function missingParts(plan, kits) {
+  const known = new Map(
+    (Array.isArray(kits) ? kits : [kits])
+      .filter(Boolean)
+      .map((kit) => [
+        kitNameOf(kit.file),
+        new Set(
+          Object.entries(kit.slots ?? {}).flatMap(([slot, spec]) =>
+            spec.variants.map((variant) => `${slot}_${variant}`),
+          ),
+        ),
+      ]),
   );
-  return [...new Set(plan.map((item) => item.part))].filter((part) => !known.has(part));
+  return [...new Set(plan.map((item) => `${item.kit ?? DEFAULT_KIT}/${item.part}`))].filter(
+    (part) => {
+      const [kit, name] = part.split('/');
+      return !known.get(kit)?.has(name);
+    },
+  );
 }
 
 export function referenceActorPosition(
   block,
   parkedVehicles = [],
   vehicleKit = null,
-  streetKit = null,
+  streetKits = null,
 ) {
   const obstacles = [
     ...propPlacements(block).map((prop) => ({
       ...prop,
-      size: streetKit?.slots?.[prop.slot]?.size,
+      size: (Array.isArray(streetKits)
+        ? streetKits.find((kit) => kit.file.slice(0, -4) === prop.kit)
+        : streetKits
+      )?.slots?.[prop.slot]?.size,
     })),
     ...parkedVehicles.map((vehicle) => ({
       ...vehicle,

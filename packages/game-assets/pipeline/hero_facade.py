@@ -17,6 +17,15 @@ def wall_slab(part, z0, z1, row='wall'):
     part.rounded_box((0, 0, (z0 + z1) / 2), (WIDTH, WALL_DEPTH, z1 - z0), row, radius=0.004, segments=1)
 
 
+def crisp_box(part, center, size, row):
+    x, y, z = center
+    a, b, c = (extent / 2 for extent in size)
+    verts = [(x - a, y - b, z - c), (x + a, y - b, z - c), (x + a, y + b, z - c), (x - a, y + b, z - c),
+             (x - a, y - b, z + c), (x + a, y - b, z + c), (x + a, y + b, z + c), (x - a, y + b, z + c)]
+    faces = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+    part.add_cage(verts, faces, [row] * 6, levels=0, smooth=False)
+
+
 def pilasters(part, z0, z1, row='top'):
     for x in (-HALF + PILASTER / 2, HALF - PILASTER / 2):
         part.rounded_box((x, FACE - 0.03, (z0 + z1) / 2 + 0.01), (PILASTER, 0.06, z1 - z0 - 0.02), row, radius=0.006, segments=1)
@@ -53,6 +62,32 @@ def build_shopfront():
     front.loft([awning, under], lambda r, c: 'soft' if r == 0 else 'top', levels=0, closed=True, cap=True, smooth=False)
     for x in (-1.7, 1.7):
         front.tube([(x, FACE - 0.01, awning_z - 0.5), (x, FACE - 0.38, awning_z - 0.2)], 0.018, 'metal', sides=4)
+    return front
+
+
+def build_shopfront_b():
+    front = HeroPart('shopfront_b')
+    wall_slab(front, 0.0, STOREY)
+    pilasters(front, 0.0, STOREY, 'metal')
+    front.rounded_box((0, FACE - 0.03, 0.09), (3.5, 0.08, 0.18), 'top', radius=0.008, segments=1)
+    front.rounded_box((0, FACE - 0.025, 1.38), (3.54, 0.05, 2.46), 'body', radius=0.008, segments=1)
+    glass_y = FACE - 0.06
+    for x0, x1 in ((-1.7, -0.02), (0.02, 1.7)):
+        front.oriented_poly(front_quad(x0, x1, 0.2, 2.55, glass_y), (0, -1, 0), 'screen')
+    for x in (-1.74, 0, 1.74):
+        crisp_box(front, (x, glass_y - 0.025, 1.38), (0.07, 0.055, 2.30), 'metal')
+    for z in (0.19, 2.57):
+        crisp_box(front, (0, glass_y - 0.025, z), (3.54, 0.055, 0.07), 'metal')
+    for x in (-0.74, 0.74):
+        crisp_box(front, (x, glass_y - 0.06, 1.38), (0.035, 0.06, 2.25), 'metal')
+        crisp_box(front, (x + (0.32 if x < 0 else -0.32), glass_y - 0.1, 1.12), (0.025, 0.035, 0.28), 'metal')
+    front.rounded_box((0, FACE - 0.12, 2.83), (2.0, 0.18, 0.5), 'body', radius=0.012, segments=1)
+    face_y = FACE - 0.21 - FLOAT
+    front.image_rect([(-0.92, face_y, 2.6), (0.92, face_y, 2.6), (0.92, face_y, 3.06), (-0.92, face_y, 3.06)], 'decal', (0, 0, 1, 1))
+    for z in (2.59, 3.07):
+        front.tube([(-1.06, face_y - 0.01, z), (1.06, face_y - 0.01, z)], 0.012, 'strip', sides=6)
+    front.rounded_box((0, FACE - 0.34, 3.38), (3.86, 0.55, 0.12), 'top', radius=0.012, segments=1)
+    front.rounded_box((0, FACE - 0.62, 3.33), (3.8, 0.025, 0.04), 'strip', radius=0.004, segments=1)
     return front
 
 
@@ -108,6 +143,25 @@ def build_storey_b():
     return storey
 
 
+def build_storey_c():
+    storey = HeroPart('storey_c')
+    wall_slab(storey, 0.0, STOREY)
+    pilasters(storey, 0.0, STOREY, 'metal')
+    storey.rounded_box((0, FACE - 0.015, 1.97), (3.25, 0.04, 2.8), 'body', radius=0.006, segments=1)
+    glass_y = FACE - 0.05
+    storey.oriented_poly(front_quad(-1.57, 1.57, 0.62, 3.32, glass_y), (0, -1, 0), 'screen')
+    for x in (-1.61, 0, 1.61):
+        storey.rounded_box((x, glass_y - 0.025, 1.97), (0.06, 0.055, 2.68), 'metal', radius=0.005, segments=1)
+    for z in (0.59, 3.35):
+        storey.rounded_box((0, glass_y - 0.025, z), (3.28, 0.055, 0.07), 'metal', radius=0.005, segments=1)
+    storey.rounded_box((0, FACE - 0.25, 0.12), (3.88, 0.48, 0.24), 'top', radius=0.012, segments=1)
+    storey.rounded_box((0, FACE - 0.48, 0.065), (3.7, 0.025, 0.045), 'strip', radius=0.004, segments=1)
+    for x in (-1.48, -1.11, -0.74, -0.37, 0, 0.37, 0.74, 1.11, 1.48):
+        storey.rounded_box((x, FACE - 0.32, 1.98), (0.075, 0.17, 2.74), 'metal', radius=0.008, segments=1)
+    storey.rounded_box((0, FACE - 0.42, 1.12), (3.86, 0.06, 0.06), 'metal', radius=0.006, segments=1)
+    return storey
+
+
 SHEET_FRONT = (0.1, 0.7)
 SHEET_BACK = (0.95, 0.5)
 
@@ -132,4 +186,26 @@ def build_roof():
     roof.revolve((1.1, 0.52, 0.5), 'z', [(0.4, 0.0, 'metal'), (0.4, 0.9, 'metal'), (0.27, 1.0, 'metal'), (0.001, 1.0, 'metal')], segments=14, smooth=True)
     roof.tube([(-1.4, 0.5, 0.5), (-1.4, 0.5, 2.1)], 0.02, 'metal', sides=4)
     roof.rounded_box((-1.4, 0.5, 2.0), (0.6, 0.03, 0.03), 'metal', radius=0.004, segments=1)
+    return roof
+
+
+def build_roof_b():
+    roof = HeroPart('roof_b')
+    roof.rounded_box((0, 0, 0.12), (WIDTH, 1.28, 0.24), 'top', radius=0.008, segments=1)
+    roof.rounded_box((0, 0.55, 0.60), (WIDTH, 0.1, 0.72), 'wall', radius=0.008, segments=1)
+    for x in (-1.94, -0.97, 0, 0.97, 1.94):
+        crisp_box(roof, (x, -0.58, 0.62), (0.045, 0.06, 1.0), 'metal')
+    roof.oriented_poly(front_quad(-1.92, 1.92, 0.2, 1.1, -0.59), (0, -1, 0), 'screen')
+    roof.rounded_box((0, -0.59, 1.13), (3.94, 0.07, 0.07), 'metal', radius=0.006, segments=1)
+    for x in (-1.1, 0.1):
+        roof.prism_x([(-0.25, 0.44), (0.37, 0.72), (0.37, 0.76), (-0.25, 0.48)], x - 0.54, x + 0.54, 'body')
+        for side in (-1, 1):
+            leg_x = x + side * 0.45
+            roof.tube([(leg_x, -0.22, 0.24), (leg_x, -0.22, 0.46)], 0.02, 'metal', sides=4)
+            roof.tube([(leg_x, 0.32, 0.24), (leg_x, 0.32, 0.75)], 0.02, 'metal', sides=4)
+        for offset in (-0.18, 0.18):
+            roof.tube([(x + offset, -0.25, 0.49), (x + offset, 0.37, 0.77)], 0.009, 'metal', sides=4)
+    roof.rounded_box((1.35, 0.25, 0.52), (0.78, 0.5, 0.58), 'metal', radius=0.012, segments=1)
+    roof.revolve((1.35, -0.005, 0.52), 'y', [(0.18, 0.0, 'body'), (0.18, 0.012, 'body'), (0.001, 0.012, 'body')], segments=12, smooth=False)
+    roof.rounded_box((1.35, 0.25, 0.18), (0.58, 0.54, 0.05), 'metal', radius=0.006, segments=1)
     return roof

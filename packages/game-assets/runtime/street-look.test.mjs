@@ -36,7 +36,6 @@ const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
 const SAMPLE = readJson(join(ROOT, 'blocks/hem-mau.json'));
 const SCHEMA = readJson(join(ROOT, '../contracts/world/v1/street-block.schema.json'));
 const CONFIG = readJson(join(ROOT, 'assets.config.json'));
-const STREET_KIT = CONFIG.kits.find((kit) => kit.file === 'street-parts.glb');
 
 const BLOCK = {
   id: 'thu',
@@ -63,6 +62,38 @@ test('khối phố mẫu đúng hợp đồng street-block.v1', () => {
   assert.equal(validate({ ...SAMPLE, lots: [{ id: 'x', cell: [0, 0] }] }), false);
 });
 
+test('lô trống giữ đồ của lô, bỏ mặt tiền và cho phép món từ bộ đã đăng ký', () => {
+  const ajv = new Ajv2020({ allErrors: true, strict: false });
+  const validate = ajv.compile(SCHEMA);
+  const block = {
+    ...BLOCK,
+    cells: [3, 3],
+    roads: [{ cell: [0, 2], kind: 'straight' }],
+    lots: [
+      {
+        id: 'trong',
+        cell: [0, 0],
+        facing: 'south',
+        kind: 'empty',
+        props: [{ kit: 'alley-parts', slot: 'crate', at: [0, 0.5] }],
+      },
+    ],
+  };
+  assert.equal(validate(block), true, JSON.stringify(validate.errors));
+  assert.deepEqual(facadePlacements(block), []);
+  const plan = streetPlan(block);
+  assert.ok(plan.every((item) => item.kit));
+  assert.ok(plan.some((item) => item.kit === 'alley-parts' && item.part === 'crate_a'));
+  assert.deepEqual(missingParts(plan, CONFIG.kits), []);
+  assert.deepEqual(blockIssues(block, CONFIG.kits), []);
+  const absent = {
+    ...block,
+    lots: [{ ...block.lots[0], props: [{ kit: 'absent-parts', slot: 'crate', at: [0, 0.5] }] }],
+  };
+  assert.deepEqual(blockIssues(absent, CONFIG.kits), ['absent-parts/crate_a is not registered']);
+  assert.equal(validate({ ...block, lots: [{ ...block.lots[0], kind: 'unknown' }] }), false);
+});
+
 test('ngã tư hẻm dùng road_d và hợp đồng vẫn ở trạng thái nháp', () => {
   const ajv = new Ajv2020({ allErrors: true, strict: false });
   const validate = ajv.compile(SCHEMA);
@@ -70,7 +101,7 @@ test('ngã tư hẻm dùng road_d và hợp đồng vẫn ở trạng thái nhá
   assert.equal(SCHEMA['x-status'], 'draft');
   assert.equal(validate(block), true, JSON.stringify(validate.errors));
   assert.equal(streetPlan(block).find((item) => item.slot === 'road').part, 'road_d');
-  assert.deepEqual(missingParts(streetPlan(block), STREET_KIT), []);
+  assert.deepEqual(missingParts(streetPlan(block), CONFIG.kits), []);
 });
 
 test('ô đường đặt đúng tâm ô 4 m, biến thể theo kiểu rãnh và quay theo hướng', () => {
@@ -118,12 +149,14 @@ test('đồ của khối đặt theo mét từ góc tây-bắc, đồ của lô 
     lots: [{ id: 'lo', cell: [0, 0], facing: 'south', props: [{ slot: 'bin', at: [1, 0.5] }] }],
   });
   assert.deepEqual(props[0], {
+    kit: 'street-parts',
     slot: 'lamp',
     part: 'lamp_a',
     position: [-5, SIDEWALK_TOP, -3],
     yaw: -Math.PI / 2,
   });
   assert.deepEqual(props[1], {
+    kit: 'street-parts',
     slot: 'bin',
     part: 'bin_a',
     position: [-1, SIDEWALK_TOP, 4.5],
@@ -180,7 +213,7 @@ test('điểm chờ vỉa hè và làn đường lấy từ kế hoạch', () =>
 });
 
 test('khối phố mẫu không có lô lấn đường hay ra ngoài khối, cột và đèn đứng trên dải vỉa hè', () => {
-  assert.deepEqual(blockIssues(SAMPLE, STREET_KIT), []);
+  assert.deepEqual(blockIssues(SAMPLE, CONFIG.kits), []);
   const strips = sidewalkPlacements(SAMPLE).map((walk) => walk.position);
   const standing = propPlacements(SAMPLE).filter((item) => ['pole', 'lamp'].includes(item.slot));
   assert.ok(standing.length >= 2);
@@ -202,7 +235,7 @@ test('khối phố mẫu không có lô lấn đường hay ra ngoài khối, c�
       { id: 'c', cell: [3, 0], facing: 'south' },
     ],
   };
-  assert.deepEqual(blockIssues(broken, STREET_KIT), [
+  assert.deepEqual(blockIssues(broken, CONFIG.kits), [
     'lot a covers road cell 0,2',
     'lot a covers road cell 1,2',
     'lot b overlaps lot a at 1,1',
@@ -213,9 +246,11 @@ test('khối phố mẫu không có lô lấn đường hay ra ngoài khối, c�
   ]);
 });
 
-test('khối phố mẫu chỉ dùng món có trong bộ phố', () => {
-  assert.deepEqual(missingParts(streetPlan(SAMPLE), STREET_KIT), []);
-  assert.deepEqual(missingParts([{ part: 'tower_a' }], STREET_KIT), ['tower_a']);
+test('khối phố mẫu chỉ dùng món có trong các bộ đã đăng ký', () => {
+  assert.deepEqual(missingParts(streetPlan(SAMPLE), CONFIG.kits), []);
+  assert.deepEqual(missingParts([{ kit: 'street-parts', part: 'tower_a' }], CONFIG.kits), [
+    'street-parts/tower_a',
+  ]);
   assert.equal(STREET_CELL, 4);
 });
 
@@ -383,7 +418,7 @@ test('street-look tái xuất các hàm pháo hoa và lịch sự kiện lễ T�
 test('nhân vật tham chiếu chọn điểm trên vỉa hè tránh đồ vật hoặc ẩn nếu không có chỗ', () => {
   const vehicles = parkedVehiclePlacements(SAMPLE);
   const vehicleKit = CONFIG.kits.find((kit) => kit.file === 'vehicle-parts.glb');
-  const position = referenceActorPosition(SAMPLE, vehicles, vehicleKit, STREET_KIT);
+  const position = referenceActorPosition(SAMPLE, vehicles, vehicleKit, CONFIG.kits);
   assert.ok(position);
   assert.equal(position[1], SIDEWALK_TOP);
   assert.ok(

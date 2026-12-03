@@ -85,13 +85,12 @@ export function cityMapIssues(map, { blocks, config }) {
       const block = blockFor(blocks, placement.ref);
       if (!block) report('block-missing', `${base}.blocks[${bi}].ref`);
       else {
-        const kit = kitByName(config, 'street-parts');
-        for (const issue of blockIssues(block, kit)) {
+        for (const issue of blockIssues(block, config.kits)) {
           const code = issue.includes('covers road')
             ? 'lot-on-road'
             : issue.includes('overlaps')
               ? 'lot-overlap'
-              : issue.includes('not in the street kit')
+              : issue.includes('is not registered')
                 ? 'unregistered'
                 : 'block-invalid';
           report(code, `${base}.blocks[${bi}]`);
