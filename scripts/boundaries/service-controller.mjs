@@ -333,15 +333,21 @@ export function findServicePersistenceViolations(root) {
   const operation = /^(?:find|create|update|delete|upsert|count|aggregate|groupBy)/;
   for (const entry of readdirSync(services, { withFileTypes: true })) {
     if (!entry.isDirectory()) continue;
-    const moduleRoot = join(services, entry.name, 'src', 'modules');
-    for (const file of filesUnder(moduleRoot, false)) {
+    const sourceRoot = join(services, entry.name, 'src');
+    for (const file of filesUnder(sourceRoot, false)) {
       const source = parse(file);
+      const parts = relative(sourceRoot, file).split(sep);
       if (
-        !/\.service\.(?:[mc]?ts|tsx)$/.test(file) &&
-        !relative(moduleRoot, file).split(sep).includes('services') &&
-        !source.statements.some(
-          (node) => ts.isClassDeclaration(node) && node.name && /Service$/.test(node.name.text),
-        )
+        parts.some((part) =>
+          ['adapters', 'generated', 'infrastructure', 'repositories'].includes(part),
+        ) ||
+        (!/\.service\.(?:[mc]?ts|tsx)$/.test(file) &&
+          !parts.some((part) =>
+            ['application', 'services', 'use-cases', 'usecases'].includes(part),
+          ) &&
+          !source.statements.some(
+            (node) => ts.isClassDeclaration(node) && node.name && /Service$/.test(node.name.text),
+          ))
       )
         continue;
       const prismaNamespaces = new Set();

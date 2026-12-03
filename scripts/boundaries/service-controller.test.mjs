@@ -604,3 +604,19 @@ test('kiểm use case nằm trong thư mục services dù không có hậu tố 
   });
   assert.equal(findServicePersistenceViolations(root).length, 1);
 });
+
+test('kiểm use case trong thư mục use-cases của module', () => {
+  const root = fixture({
+    'services/sample/src/modules/orders/use-cases/create-order.ts':
+      "import { PrismaService } from '@app/infrastructure/prisma/prisma.service'; export class CreateOrder { constructor(private db: PrismaService) {} run(){ return this.db.order.findMany(); } }",
+  });
+  assert.equal(findServicePersistenceViolations(root).length, 1);
+});
+
+test('kiểm service ở thư mục gốc src', () => {
+  const root = fixture({
+    'services/sample/src/orders.service.ts':
+      "import { PrismaService } from '@app/infrastructure/prisma/prisma.service'; export class OrdersService { constructor(private db: PrismaService) {} run(){ return this.db.order.findMany(); } }",
+  });
+  assert.equal(findServicePersistenceViolations(root).length, 1);
+});
