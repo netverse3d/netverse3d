@@ -117,32 +117,17 @@ export function planIssueAudit(issues, { areaLabels = [], milestones = [] } = {}
       allowedAreaLabels: areas,
       allowedMilestones: milestoneTitles,
     });
-    const labels = issueLabelNames(issue.labels);
     return {
       number: issue.number,
       errors,
-      hasTriage: labels.includes('needs-triage'),
-      labels,
+      hasTriage: issueLabelNames(issue.labels).includes('needs-triage'),
     };
   });
   const changes = audited.flatMap((issue) => {
-    if (issue.errors.length > 0 && !issue.hasTriage) {
-      return [
-        {
-          number: issue.number,
-          action: 'add',
-          labels: [...issue.labels, 'needs-triage'],
-        },
-      ];
-    }
+    if (issue.errors.length > 0 && !issue.hasTriage)
+      return [{ number: issue.number, action: 'add' }];
     if (issue.errors.length === 0 && issue.hasTriage) {
-      return [
-        {
-          number: issue.number,
-          action: 'remove',
-          labels: issue.labels.filter((label) => label !== 'needs-triage'),
-        },
-      ];
+      return [{ number: issue.number, action: 'remove' }];
     }
     return [];
   });
@@ -157,9 +142,12 @@ export async function runIssueAudit(
   onPreview(report);
   if (apply) {
     for (const change of report.changes) {
-      await apiRequest('PATCH', `repos/${REPOSITORY}/issues/${change.number}`, {
-        labels: change.labels,
-      });
+      const labelsPath = `repos/${REPOSITORY}/issues/${change.number}/labels`;
+      if (change.action === 'add') {
+        await apiRequest('POST', labelsPath, { labels: ['needs-triage'] });
+      } else {
+        await apiRequest('DELETE', `${labelsPath}/needs-triage`);
+      }
     }
   }
   return report;
@@ -206,7 +194,9 @@ async function triageOneIssue(number) {
 async function checkIssueSpec(number) {
   const issue = api('GET', `repos/${REPOSITORY}/issues/${number}`);
   const result = lintIssueSpec(issue);
-  await syncSpecComment(number, result, { apiRequest: async (...args) => api(...args) });
+  if (process.env.GITHUB_ACTIONS === 'true') {
+    await syncSpecComment(number, result, { apiRequest: async (...args) => api(...args) });
+  }
   for (const finding of result.findings) {
     console.log(
       `#${number} ${result.profile} ${finding.rule} ${finding.level}: ${finding.message}`,

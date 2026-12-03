@@ -159,15 +159,16 @@ export function parseAcceptanceTable(body) {
 }
 
 function resultProblem(id, result, evidence) {
-  const normalized = result.toLowerCase();
-  if (normalized.startsWith('đạt')) {
-    return evidence ? null : `${id} is marked Đạt without evidence`;
-  }
+  const normalized = result.trim().toLowerCase();
+  if (normalized === 'đạt') return evidence ? null : `${id} is marked Đạt without evidence`;
   if (normalized.startsWith('chưa')) return `${id} is not met (${result})`;
-  const reasoned = REASONED_RESULTS.find((name) => normalized.startsWith(name.toLowerCase()));
-  if (reasoned) {
-    const reason = result.slice(reasoned.length).replace(/^[\s—–:-]+/, '');
-    return reason || evidence ? null : `${id} needs a reason for ${reasoned}`;
+  for (const name of REASONED_RESULTS) {
+    const prefix = name.toLowerCase();
+    if (!normalized.startsWith(prefix)) continue;
+    const rest = result.trim().slice(name.length);
+    if (rest && !/^\s*[—–:-]/.test(rest)) break;
+    const reason = rest.replace(/^\s*[—–:-]\s*/, '').trim();
+    return reason || evidence ? null : `${id} needs a reason for ${name}`;
   }
   return `${id} has an unsupported result "${result}"; use Đạt, Không áp dụng — <lý do> or Sau merge — <lý do>`;
 }

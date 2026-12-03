@@ -228,7 +228,7 @@ function fakeComments(initial = []) {
   let nextId = 100;
   const apiRequest = async (method, path, payload) => {
     calls.push([method, path, payload]);
-    if (method === 'GET') return comments;
+    if (method === 'GET') return /[?&]page=([2-9]|\d{2,})\b/.test(path) ? [] : comments;
     if (method === 'POST') {
       const created = { id: nextId++, body: payload.body, user: { login: 'github-actions[bot]' } };
       comments.push(created);
@@ -288,4 +288,116 @@ test('bình luận lint không đổi thì không ghi lại', async () => {
     api.calls.map(([method]) => method),
     ['GET', 'POST', 'GET'],
   );
+});
+
+const AFTER_CONTRACT = '2026-12-04T00:00:00Z';
+const BEFORE_CONTRACT = '2026-12-01T00:00:00Z';
+
+test('issue tạo sau ADR-0046 thiếu mục Câu hỏi mở bị báo SPEC-01, issue cũ vẫn là legacy', () => {
+  const withoutQuestions = contractTask.replace(/\n\n### Câu hỏi mở\n\nKhông$/, '');
+  const fresh = lintIssueSpec({ type: 'Task', body: withoutQuestions, created_at: AFTER_CONTRACT });
+  assert.equal(fresh.profile, 'task');
+  assert.deepEqual(rules(fresh), ['SPEC-01']);
+  const old = lintIssueSpec({ type: 'Task', body: withoutQuestions, created_at: BEFORE_CONTRACT });
+  assert.deepEqual(rules(old), ['SPEC-00']);
+});
+
+test('Câu hỏi mở ghi Không nhưng còn câu hỏi hoặc gạch đầu dòng vẫn báo SPEC-07', () => {
+  for (const content of [
+    'Không.\n- Ngưỡng FPS là bao nhiêu?',
+    'Không, trừ: ngưỡng nào?',
+    'Không.\n1. Thiết bị đo',
+  ]) {
+    const result = lintIssueSpec({
+      type: 'Task',
+      body: contractTask.replace('### Câu hỏi mở\n\nKhông', `### Câu hỏi mở\n\n${content}`),
+    });
+    assert.deepEqual(rules(result), ['SPEC-07'], content);
+  }
+});
+
+test('AC không có nội dung báo SPEC-08, dòng Kiểm chỉ có dấu ba chấm báo SPEC-05', () => {
+  const criteria = (lines) =>
+    lintIssueSpec({
+      type: 'Task',
+      body: contractTask.replace(
+        /### Xong khi nào\n\n[\s\S]*?\n\n### Lệnh kiểm/,
+        `### Xong khi nào\n\n${lines.join('\n')}\n\n### Lệnh kiểm`,
+      ),
+    });
+  assert.deepEqual(
+    rules(
+      criteria([
+        '- [ ] AC-1',
+        '      Kiểm: ca test',
+        '- [ ] AC-2 (ca âm) A → B',
+        '      Kiểm: ca test',
+      ]),
+    ),
+    ['SPEC-08'],
+  );
+  assert.deepEqual(rules(criteria(['- [ ] AC-1 (ca âm) …', '      Kiểm: ca test'])), ['SPEC-08']);
+  assert.deepEqual(rules(criteria(['- [ ] AC-1 (ca âm) A → B', '      Kiểm: ...'])), ['SPEC-05']);
+});
+
+test('heading đặc tả lặp lại báo SPEC-09 nêu tên heading', () => {
+  const duplicated = `${contractTask}\n\n### Xong khi nào\n\n- [ ] AC-1 (ca âm) điều ngược lại\n      Kiểm: khác`;
+  const result = lintIssueSpec({ type: 'Task', body: duplicated });
+  assert.deepEqual(rules(result), ['SPEC-09']);
+  assert.match(result.findings[0].message, /Xong khi nào/);
+});
+
+test('Feature không có ca âm bị cảnh báo SPEC-06', () => {
+  const feature = body({
+    'Bối cảnh': 'Người chơi cần thuê máy.',
+    'Kết quả người dùng nhận được': 'Thuê được máy trống.',
+    'Xong khi nào': '- [ ] AC-1 Chọn máy trống → máy chuyển sang đang thuê\n      Kiểm: ca e2e',
+    'Câu hỏi mở': 'Không',
+  });
+  const result = lintIssueSpec({ type: 'Feature', body: feature });
+  assert.deepEqual(rules(result), ['SPEC-06']);
+});
+
+test('không sửa, không xoá bình luận mang dấu lint của người khác', async () => {
+  const foreign = {
+    id: 5,
+    body: `${SPEC_COMMENT_MARKER}\nviết tay`,
+    user: { login: 'teammate', type: 'User' },
+  };
+  const api = fakeComments([foreign]);
+  await syncSpecComment(7, lintIssueSpec({ type: 'Task', body: contractTask }), {
+    apiRequest: api.apiRequest,
+  });
+  const failing = lintIssueSpec({ type: 'Task', body: contractTask.replace('(ca âm) ', '') });
+  await syncSpecComment(7, failing, { apiRequest: api.apiRequest });
+  assert.deepEqual(api.comments[0], foreign);
+  assert.deepEqual(
+    api.calls.map(([method]) => method),
+    ['GET', 'GET', 'POST'],
+  );
+});
+
+test('bình luận lint của bot ở trang bình luận thứ hai được sửa tại chỗ', async () => {
+  const firstPage = Array.from({ length: 100 }, (_, index) => ({
+    id: index + 1,
+    body: 'thảo luận',
+    user: { login: 'teammate' },
+  }));
+  const own = {
+    id: 500,
+    body: `${SPEC_COMMENT_MARKER}\ncũ`,
+    user: { login: 'github-actions[bot]' },
+  };
+  const calls = [];
+  const apiRequest = async (method, path, payload) => {
+    calls.push([method, path, payload]);
+    if (method !== 'GET') return null;
+    return /[?&]page=2\b/.test(path) ? [own] : /[?&]page=1\b/.test(path) ? firstPage : [];
+  };
+  const failing = lintIssueSpec({ type: 'Task', body: contractTask.replace('(ca âm) ', '') });
+  await syncSpecComment(7, failing, { apiRequest });
+  const writes = calls.filter(([method]) => method !== 'GET');
+  assert.equal(writes.length, 1);
+  assert.equal(writes[0][0], 'PATCH');
+  assert.match(writes[0][1], /comments\/500$/);
 });

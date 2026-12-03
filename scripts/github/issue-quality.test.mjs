@@ -125,7 +125,7 @@ test('thân issue có đủ metadata không bù được thanh bên còn thiếu
   );
   assert.deepEqual(result.errors, ['Priority is required']);
   assert.deepEqual(calls, [
-    ['PATCH', 'repos/netverse3d/netverse3d/issues/15', { labels: ['area:infra', 'needs-triage'] }],
+    ['POST', 'repos/netverse3d/netverse3d/issues/15/labels', { labels: ['needs-triage'] }],
   ]);
 });
 
@@ -136,7 +136,7 @@ test('thanh bên đủ metadata thì gỡ needs-triage, giữ nhãn khác', asyn
     { ...TRIAGE_OPTIONS, apiRequest },
   );
   assert.deepEqual(calls, [
-    ['PATCH', 'repos/netverse3d/netverse3d/issues/15', { labels: ['area:infra', 'blocked'] }],
+    ['DELETE', 'repos/netverse3d/netverse3d/issues/15/labels/needs-triage'],
   ]);
 });
 
@@ -197,9 +197,7 @@ test('audit báo issue lỗi và chỉ đề xuất thêm nhãn needs-triage', (
     },
   );
   assert.ok(report.issues[0].errors.includes('Priority is required'));
-  assert.deepEqual(report.changes, [
-    { number: 41, action: 'add', labels: ['area:identity', 'needs-triage'] },
-  ]);
+  assert.deepEqual(report.changes, [{ number: 41, action: 'add' }]);
 });
 
 test('audit chỉ bỏ needs-triage khi metadata hợp lệ và không tự điền Priority/Effort', () => {
@@ -219,7 +217,7 @@ test('audit chỉ bỏ needs-triage khi metadata hợp lệ và không tự đi�
       milestones: ['M1 · Giao diện và Identity'],
     },
   );
-  assert.deepEqual(report.changes, [{ number: 42, action: 'remove', labels: ['area:identity'] }]);
+  assert.deepEqual(report.changes, [{ number: 42, action: 'remove' }]);
 });
 
 test('audit mặc định không ghi GitHub và --apply chỉ chạy sau bước xem trước', async () => {
@@ -244,7 +242,7 @@ test('audit mặc định không ghi GitHub và --apply chỉ chạy sau bước
   await runIssueAudit([issue], { ...options, apply: true });
   assert.deepEqual(calls, [
     ['preview'],
-    ['write', 'PATCH', 'repos/netverse3d/netverse3d/issues/41', { labels: ['needs-triage'] }],
+    ['write', 'POST', 'repos/netverse3d/netverse3d/issues/41/labels', { labels: ['needs-triage'] }],
   ]);
 });
 
@@ -319,4 +317,27 @@ test('workflow chạy kiểm hình thức đặc tả sau bước metadata, lỗ
   const spec = steps.findIndex((step) => step.run?.includes('issue-quality.mjs --spec'));
   assert.ok(metadata >= 0 && spec > metadata, 'thiếu bước --spec sau bước --triage');
   assert.equal(steps[spec].if, 'always()');
+});
+
+test('gắn hoặc gỡ needs-triage không ghi lại danh sách nhãn', async () => {
+  const calls = [];
+  const apiRequest = async (...args) => calls.push(args);
+  await triageIssue(
+    { number: 15, ...issue({ labels: ['area:infra', 'blocked'], fields: {} }) },
+    { ...TRIAGE_OPTIONS, apiRequest },
+  );
+  await triageIssue(
+    { number: 16, ...issue({ labels: ['area:infra', 'blocked', 'needs-triage'] }) },
+    { ...TRIAGE_OPTIONS, apiRequest },
+  );
+  assert.deepEqual(
+    calls.map(([method]) => method),
+    ['POST', 'DELETE'],
+  );
+  assert.ok(
+    calls.every(
+      ([, , payload]) =>
+        payload === undefined || !('labels' in payload) || payload.labels.length === 1,
+    ),
+  );
 });

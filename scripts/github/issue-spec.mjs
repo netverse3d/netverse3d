@@ -1,6 +1,8 @@
 import { REPOSITORY } from './gh.mjs';
 
 export const SPEC_COMMENT_MARKER = '<!-- issue-spec-lint -->';
+export const SPEC_COMMENT_AUTHOR = 'github-actions[bot]';
+export const CONTRACT_EFFECTIVE_AT = '2026-12-03T09:53:11Z';
 
 const DONE_HEADING = 'Xong khi nào';
 const OPEN_QUESTIONS_HEADING = 'Câu hỏi mở';
@@ -37,7 +39,8 @@ const REQUIRED_SECTIONS = {
   decision: ['Tình huống', 'Các lựa chọn và hệ quả', DONE_HEADING],
 };
 
-const NEGATIVE_CASE_PROFILES = new Set(['task', 'bug']);
+const NEGATIVE_CASE_PROFILES = new Set(['task', 'bug', 'feature']);
+const COMMENT_PAGE_SIZE = 100;
 
 const CRITERION_LINE = /^\s*[-*]\s+(?:\[[ xX]\]\s+)?(AC-\d+)\b\s*(.*)$/;
 const CHECK_LINE = /^\s*Kiểm:\s*(.*)$/;
@@ -86,6 +89,19 @@ export function parseAcceptanceCriteria(body) {
   return criteria;
 }
 
+function headingCounts(body) {
+  const counts = new Map();
+  for (const line of String(body ?? '').split(/\r?\n/)) {
+    const match = line.match(/^#{2,3}\s+(.+?)\s*$/);
+    if (match) counts.set(match[1], (counts.get(match[1]) ?? 0) + 1);
+  }
+  return counts;
+}
+
+function writtenBeforeContract(issue) {
+  return !issue.created_at || Date.parse(issue.created_at) < Date.parse(CONTRACT_EFFECTIVE_AT);
+}
+
 function typeName(type) {
   return typeof type === 'string' ? type : (type?.name ?? '');
 }
@@ -95,7 +111,11 @@ export function detectProfile(issue) {
   const type = typeName(issue.type);
   const hasCriteria = parseAcceptanceCriteria(issue.body).length > 0;
   const isDecision = sections.has('Các lựa chọn và hệ quả');
-  if (!sections.has(OPEN_QUESTIONS_HEADING) && !(isDecision && hasCriteria)) return 'legacy';
+  const legacy =
+    writtenBeforeContract(issue) &&
+    !sections.has(OPEN_QUESTIONS_HEADING) &&
+    !(isDecision && hasCriteria);
+  if (legacy) return 'legacy';
   if (type === 'Bug') return 'bug';
   if (type === 'Feature') return 'feature';
   if (sections.has('Câu hỏi nghiên cứu')) return 'research';
@@ -112,8 +132,14 @@ function isPlaceholder(content) {
     .every((line) => /^\s*(?:[-*]\s*(?:\[[ xX]\]\s*)?)?(?:\.\.\.|…)\s*$/.test(line));
 }
 
+function isEllipsis(text) {
+  return /^(?:\.\.\.|…)?$/.test(text.trim());
+}
+
 function hasOpenQuestions(content) {
-  return !/^không\b/i.test(content.trim());
+  const text = content.trim();
+  if (!/^không\b/i.test(text)) return true;
+  return text.includes('?') || /^\s*(?:[-*+]|\d+[.)])\s+/m.test(text);
 }
 
 export function lintIssueSpec(issue) {
@@ -135,6 +161,9 @@ export function lintIssueSpec(issue) {
   const findings = [];
   const add = (rule, level, message) => findings.push({ rule, level, message });
 
+  for (const [heading, count] of headingCounts(issue.body)) {
+    if (count > 1) add('SPEC-09', 'error', `Section "${heading}" appears ${count} times.`);
+  }
   for (const heading of REQUIRED_SECTIONS[profile]) {
     if (!sections.has(heading)) add('SPEC-01', 'error', `Missing section "${heading}".`);
     else if (isPlaceholder(sections.get(heading)))
@@ -151,7 +180,12 @@ export function lintIssueSpec(issue) {
     seen.add(criterion.id);
   }
   for (const criterion of criteria) {
-    if (!criterion.check) add('SPEC-05', 'error', `${criterion.id} has no "Kiểm:" line.`);
+    if (isEllipsis(criterion.text.replace(/\(ca âm\)/i, ''))) {
+      add('SPEC-08', 'error', `${criterion.id} has no observable condition and result.`);
+    }
+    if (!criterion.check || isEllipsis(criterion.check)) {
+      add('SPEC-05', 'error', `${criterion.id} has no "Kiểm:" line.`);
+    }
   }
   if (
     NEGATIVE_CASE_PROFILES.has(profile) &&
@@ -199,10 +233,20 @@ export function renderSpecComment(result) {
 
 export async function syncSpecComment(number, result, { apiRequest }) {
   const issuePath = `repos/${REPOSITORY}/issues`;
-  const comments = await apiRequest('GET', `${issuePath}/${number}/comments?per_page=100`);
-  const existing = (comments ?? []).find((comment) =>
-    String(comment.body ?? '').startsWith(SPEC_COMMENT_MARKER),
-  );
+  let existing;
+  for (let page = 1; !existing; page += 1) {
+    const comments =
+      (await apiRequest(
+        'GET',
+        `${issuePath}/${number}/comments?per_page=${COMMENT_PAGE_SIZE}&page=${page}`,
+      )) ?? [];
+    existing = comments.find(
+      (comment) =>
+        comment.user?.login === SPEC_COMMENT_AUTHOR &&
+        String(comment.body ?? '').startsWith(SPEC_COMMENT_MARKER),
+    );
+    if (comments.length < COMMENT_PAGE_SIZE) break;
+  }
   const body = renderSpecComment(result);
   if (body === null) {
     if (existing) await apiRequest('DELETE', `${issuePath}/comments/${existing.id}`);

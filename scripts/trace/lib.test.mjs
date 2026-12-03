@@ -481,3 +481,17 @@ test('không đối chiếu khi chưa tải được thân issue', () => {
   const { warnings } = review('Closes #12\n\nREQ-001');
   assert.deepEqual(warnings, []);
 });
+
+test('bảng đối chiếu chỉ nhận đúng ba kết quả, không nhận biến thể chỉ trùng phần đầu', () => {
+  const issueBody = '### Xong khi nào\n\n- [ ] AC-1 (ca âm) A → B\n      Kiểm: ca test';
+  const table = (result, evidence = 'ca test') =>
+    `## Đối chiếu Xong khi nào\n\n| AC | Kết quả | Bằng chứng |\n| --- | --- | --- |\n| AC-1 | ${result} | ${evidence} |`;
+  for (const result of ['Đạt một phần', 'Đạt?', 'Không áp dụngxx', 'Sau merge sớm']) {
+    const warnings = evaluateAcceptance(9, issueBody, table(result));
+    assert.equal(warnings.length, 1, result);
+    assert.match(warnings[0], /unsupported result/, result);
+  }
+  for (const result of ['Đạt', 'Không áp dụng — không có giao diện', 'Sau merge: cần cụm thật']) {
+    assert.deepEqual(evaluateAcceptance(9, issueBody, table(result)), [], result);
+  }
+});
