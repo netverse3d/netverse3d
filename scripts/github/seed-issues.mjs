@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { parse } from 'yaml';
 import { loadRegistry } from '../trace/lib.mjs';
+import { parseIssueFieldValues } from './issue-quality.mjs';
 import {
   findIssueByKey,
   findUnknownMilestones,
@@ -141,7 +142,9 @@ const existing = listIssues();
 const issueFields = loadIssueFields();
 const nodeIds = new Map(existing.map((item) => [item.number, item.node_id]));
 const bodyUpdates = planBodyUpdates(planned, existing);
-const fieldUpdates = planFieldUpdates(planned, existing);
+const fieldUpdates = planFieldUpdates(planned, existing, (number) =>
+  parseIssueFieldValues(api('GET', `${repositoryPath}/issues/${number}/issue-field-values`)),
+);
 
 if (process.argv.includes('--dry-run')) {
   for (const move of planMilestoneMoves(planned, existing)) {
@@ -150,7 +153,12 @@ if (process.argv.includes('--dry-run')) {
   for (const update of bodyUpdates) console.log(`Would rewrite the body of #${update.number}`);
   for (const update of fieldUpdates) {
     console.log(
-      `Would set #${update.number}: Priority ${update.priority}, Effort ${update.effort ?? 'unchanged'}`,
+      `Would fill empty fields of #${update.number}: ${[
+        update.priority && `Priority ${update.priority}`,
+        update.effort && `Effort ${update.effort}`,
+      ]
+        .filter(Boolean)
+        .join(', ')}`,
     );
   }
   const absent = selectMissingIssues(

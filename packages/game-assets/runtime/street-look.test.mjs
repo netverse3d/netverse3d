@@ -4,6 +4,7 @@ import { dirname, join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import Ajv2020 from 'ajv/dist/2020.js';
+import { parkedVehiclePlacements } from './traffic.mjs';
 import {
   NIGHT_SKY,
   OUTDOOR_LIGHTING,
@@ -15,6 +16,7 @@ import {
   missingParts,
   nightSkyGradientStops,
   propPlacements,
+  referenceActorPosition,
   renderNightSkyCanvas,
   roadLane,
   setupOutdoorEnvironment,
@@ -376,4 +378,70 @@ test('street-look tái xuất các hàm pháo hoa và lịch sự kiện lễ T�
   assert.equal(typeof getHolidayEvent, 'function');
   assert.equal(typeof isHolidayFireworks, 'function');
   assert.ok(isHolidayFireworks('2026-02-16'));
+});
+
+test('nhân vật tham chiếu chọn điểm trên vỉa hè tránh đồ vật hoặc ẩn nếu không có chỗ', () => {
+  const vehicles = parkedVehiclePlacements(SAMPLE);
+  const vehicleKit = CONFIG.kits.find((kit) => kit.file === 'vehicle-parts.glb');
+  const position = referenceActorPosition(SAMPLE, vehicles, vehicleKit, STREET_KIT);
+  assert.ok(position);
+  assert.equal(position[1], SIDEWALK_TOP);
+  assert.ok(
+    propPlacements(SAMPLE).every(
+      (prop) => Math.hypot(prop.position[0] - position[0], prop.position[2] - position[2]) >= 0.8,
+    ),
+  );
+  assert.ok(
+    vehicles.every(
+      (vehicle) =>
+        Math.hypot(vehicle.position[0] - position[0], vehicle.position[2] - position[2]) >= 1.25,
+    ),
+  );
+  assert.equal(referenceActorPosition({ ...SAMPLE, sidewalks: [] }), null);
+});
+
+test('điểm tham chiếu không nằm trong khung xe đã xoay và an toàn khi thiếu kích thước', () => {
+  const block = {
+    ...BLOCK,
+    cells: [1, 1],
+    sidewalks: [{ cell: [0, 0], side: 'north' }],
+    props: [],
+    lots: [],
+  };
+  const vehicle = { slot: 'car', position: [-1, 0, -3], yaw: 0 };
+  const kit = { slots: { car: { size: [2.05, 1.85, 4.85] } } };
+  const position = referenceActorPosition(block, [vehicle], kit);
+  if (position) {
+    assert.ok(
+      Math.abs(position[0] - vehicle.position[0]) > 1.325 ||
+        Math.abs(position[2] - vehicle.position[2]) > 2.725,
+    );
+  }
+  assert.equal(referenceActorPosition(block, [vehicle]), null);
+  const wideBlock = {
+    ...block,
+    cells: [3, 1],
+    sidewalks: [0, 1, 2].map((x) => ({ cell: [x, 0], side: 'north' })),
+  };
+  const rotated = { ...vehicle, position: [0, 0, -1.5], yaw: Math.PI / 2 };
+  const safe = referenceActorPosition(wideBlock, [rotated], kit);
+  assert.ok(safe);
+  const dx = safe[0] - rotated.position[0];
+  const dz = safe[2] - rotated.position[2];
+  const localX = Math.cos(rotated.yaw) * dx - Math.sin(rotated.yaw) * dz;
+  const localZ = Math.sin(rotated.yaw) * dx + Math.cos(rotated.yaw) * dz;
+  assert.ok(Math.abs(localX) > 1.325 || Math.abs(localZ) > 2.725);
+});
+
+test('không đặt nhân vật trong khung vật cản lớn và ẩn khi thiếu kích thước', () => {
+  const block = {
+    ...BLOCK,
+    cells: [1, 1],
+    sidewalks: [{ cell: [0, 0], side: 'north' }],
+    props: [{ slot: 'planter', at: [2, 0.5], facing: 'east' }],
+    lots: [],
+  };
+  const streetKit = { slots: { planter: { size: [10, 1, 10] } } };
+  assert.equal(referenceActorPosition(block, [], null, streetKit), null);
+  assert.equal(referenceActorPosition(block), null);
 });

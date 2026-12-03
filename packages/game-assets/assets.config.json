@@ -1111,6 +1111,18 @@
           "size": [12.01, 0.11, 12.01]
         }
       }
+    },
+    {
+      "file": "contact-shadow.glb",
+      "source": "contact-shadow.blend",
+      "generator": "pipeline/make_contact_shadow.py",
+      "slots": {
+        "contact_shadow": {
+          "variants": ["a"],
+          "maxTriangles": 2,
+          "size": [1.01, 0.01, 1.01]
+        }
+      }
     }
   ],
   "scenes": [

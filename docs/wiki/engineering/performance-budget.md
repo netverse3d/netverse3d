@@ -24,6 +24,8 @@ Chạy `node packages/game-assets/tools/measure-street.mjs` để đọc GLB đ�
 | Khung hình mỗi giây, Chrome headless SwiftShader |                     Chưa đo tự động |                     Chưa đo tự động |
 | FPS điện thoại                                   | Chưa đo, cần đo tay trên điện thoại | Chưa đo, cần đo tay trên điện thoại |
 
+Các số lượt vẽ ở bảng trên được đo trước khi phòng thử thêm nhân vật tham chiếu và bóng tiếp đất. Với nhân vật bản nhẹ, xe và bóng tiếp đất trong Chrome headless 1.280 × 800, preset phố đêm, một lượt quan sát ghi 86 lời gọi vẽ khi bật bóng và 81 khi tắt; số này phụ thuộc góc nhìn và không thay cho đo FPS trên thiết bị thật.
+
 Ba ảnh JPEG nhúng trong `street-parts.glb`, `vehicle-parts.glb` và `traffic-parts.glb` đều 2.048 × 2.048. Công thức bộ nhớ chỉ tính ba ảnh này, chưa gồm palette sinh lúc chạy, framebuffer, bóng, bloom và ảnh của các bộ khác. Số `renderer.info` được script Chrome headless đọc qua DevTools ở 1.400 × 850 với SwiftShader. Số tam giác của cách nhân bản thấp hơn vì từng bản sao bị cắt theo khung nhìn riêng, còn `InstancedMesh` cắt theo cả nhóm. Số đo lệch vài lời gọi so với phép đếm vì cảnh có thêm vật ngoài kế hoạch đặt part, như lưới mưa và lưới hỗ trợ, và vì phần bị cắt theo khung nhìn. SwiftShader dựng bằng CPU nên số khung hình chỉ để so tương đối, không đại diện thiết bị thật; cần đo lại trên máy có GPU và trên điện thoại.
 
 ## Mức đề xuất

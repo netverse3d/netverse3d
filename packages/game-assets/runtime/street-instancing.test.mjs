@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
+import { createSignalLook } from './signal-look.mjs';
 import {
   buildStreet,
   streetAssemblyPlan,
@@ -11,6 +12,7 @@ import {
 
 test('hộp đếm ngược giữ lưới riêng để đổi sáng theo pha', () => {
   assert.equal(streetPrimitiveMode('signal_a', 'signal_a_countdown'), 'individual');
+  assert.equal(streetPrimitiveMode('signal_a', 'signal_a_countdown_face'), 'individual');
 });
 
 const primitives = {
@@ -95,4 +97,43 @@ test('lắp phố thành instance tĩnh và bóng đèn riêng có vật liệu 
     street.children.slice(1).map((mesh) => Math.round(mesh.matrix.elements[13])),
     [2, 2],
   );
+});
+
+test('hai đèn qua bộ lắp giữ cùng chỉ số vị trí cho hộp và mặt đếm', () => {
+  const kit = new THREE.Group();
+  const signal = new THREE.Group();
+  signal.name = 'signal_a';
+  for (const name of ['signal_a_countdown', 'signal_a_countdown_face']) {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial());
+    mesh.name = name;
+    mesh.material.name = 'surface';
+    signal.add(mesh);
+  }
+  kit.add(signal);
+  const street = buildStreet(
+    THREE,
+    kit,
+    placements.filter((item) => item.part === 'signal_a'),
+    {
+      surface: new THREE.MeshBasicMaterial(),
+    },
+  );
+  for (const name of ['signal_a_countdown', 'signal_a_countdown_face']) {
+    assert.deepEqual(
+      street.children
+        .filter((item) => item.name === name)
+        .map((item) => item.userData.placementIndex),
+      [0, 1],
+    );
+  }
+  const canvas = () => ({ getContext: () => ({ clearRect() {}, fillRect() {} }) });
+  const look = createSignalLook(THREE, street, { createCanvas: canvas });
+  look.update({ vehicle: 'green', remaining: 4 });
+  const faces = street.children.filter((item) => item.name === 'signal_a_countdown_face');
+  assert.deepEqual(
+    faces.map((face) => face.userData.digits),
+    ['4', '4'],
+  );
+  assert.notEqual(faces[0].material.map, faces[1].material.map);
+  look.dispose();
 });

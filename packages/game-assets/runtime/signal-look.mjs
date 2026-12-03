@@ -128,8 +128,10 @@ export function createSignalLook(
 ) {
   const bulbs = [];
   const found = [];
+  const faces = [];
   root.traverse((object) => {
     if (object.isMesh && BULBS[object.name]) found.push(object);
+    if (object.isMesh && object.name === `${COUNTDOWN}_face`) faces.push(object);
   });
   for (const object of found) {
     const previous = object.material;
@@ -143,7 +145,12 @@ export function createSignalLook(
     if (object.userData.ownedMaterial) previous.dispose();
     const display =
       object.name === COUNTDOWN
-        ? countdownDisplay(THREE, root.getObjectByName(`${COUNTDOWN}_face`), createCanvas)
+        ? countdownDisplay(
+            THREE,
+            object.getObjectByName(`${COUNTDOWN}_face`) ??
+              faces.find((face) => face.userData.placementIndex === object.userData.placementIndex),
+            createCanvas,
+          )
         : null;
     bulbs.push({ object, material, display });
   }

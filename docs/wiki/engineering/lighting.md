@@ -50,7 +50,7 @@ Nhân vật tham chiếu, cầu xám có độ nhám 1, cầu kim loại có đ�
 
 Lựa chọn mô hình, preset, bóng, bloom, sương, góc nhìn và bảng kiểm mỹ thuật đều nằm trên URL. Sao chép địa chỉ sau khi chọn để người duyệt mở đúng trạng thái. Bật bảng kiểm để đối chiếu mã Q3, H, V và A trong [tiêu chí mỹ thuật](../product/art-criteria.md).
 
-Bóng thử chỉ dùng một đèn trực tiếp có sẵn của preset với shadow map 1024 px trong phòng thử. Preset không có đèn trực tiếp sẽ khoá lựa chọn bóng; preset không có sương sẽ khoá lựa chọn sương. Đây là công cụ xem trước của #238; lựa chọn kỹ thuật bóng tiếp đất cho game và đo hiệu năng thuộc #234, chưa được quyết định bởi trang này.
+Bóng thử chỉ dùng một đèn trực tiếp có sẵn của preset với shadow map 1024 px trong phòng thử. Preset không có đèn trực tiếp sẽ khoá lựa chọn bóng; preset không có sương sẽ khoá lựa chọn sương. Đây là công cụ xem trước của #238. Game đang thử bóng tiếp đất nhẹ theo lựa chọn ưu tiên hiệu năng ở #234; shadow map của game vẫn tắt trong lúc chờ đo và nghiệm thu.
 
 ## Thêm preset
 

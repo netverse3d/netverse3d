@@ -3,10 +3,9 @@ import { InputJson } from '@app/infrastructure/prisma/prisma.types';
 import { AppException } from '@netverse/nest-kit';
 import { PaymentErrorCode } from '@app/modules/payments/payment-error-codes';
 import { AuditService } from '@netverse/nest-kit';
-import { PaymentAttemptRepository } from '@app/modules/payments/repositories/payment-attempt.repository';
+import { ManualTransferPaymentService } from '@app/modules/payments/services/manual-transfer-payment.service';
 import { PaymentQueryService } from '@app/modules/payments/services/payment-query.service';
 import { PaymentProviderRegistry } from '@app/modules/providers/registry/payment-provider.registry';
-import { bankTransferPaymentId } from '@app/modules/providers/shared/bank-transfer.util';
 import { ConfirmTransferDto } from '../dto/confirm-transfer.dto';
 import { ProviderEventRecorder } from './provider-event-recorder.service';
 
@@ -15,7 +14,7 @@ const NOT_CONFIRMABLE = 'TRANSFER_NOT_CONFIRMABLE';
 @Injectable()
 export class OperatorConfirmService {
   constructor(
-    private readonly attemptRepository: PaymentAttemptRepository,
+    private readonly manualPayments: ManualTransferPaymentService,
     private readonly providerRegistry: PaymentProviderRegistry,
     private readonly recorder: ProviderEventRecorder,
     private readonly auditService: AuditService,
@@ -23,44 +22,18 @@ export class OperatorConfirmService {
   ) {}
 
   async confirmTransfer(tenantId: string, attemptId: string, dto: ConfirmTransferDto) {
-    const attempt = await this.attemptRepository.findByIdForTenant(tenantId, attemptId);
-    if (!attempt) throw new AppException(PaymentErrorCode.PAYMENT_ATTEMPT_NOT_FOUND);
+    const attempt = await this.manualPayments.requireAttempt(tenantId, attemptId);
     const provider = this.providerRegistry.find(attempt.provider_code);
     if (!provider?.capabilities().operatorConfirm) {
       throw new AppException(PaymentErrorCode.TRANSFER_NOT_CONFIRMABLE, {
         details: { reason: NOT_CONFIRMABLE },
       });
     }
-    if (attempt.status === 'succeeded') {
-      throw new AppException(PaymentErrorCode.TRANSFER_NOT_CONFIRMABLE, {
-        message: 'This payment has already been recorded as paid',
-        details: { reason: NOT_CONFIRMABLE },
-      });
-    }
     const intent = attempt.payment_intents;
-    const amountMinor = BigInt(dto.amountMinor);
-    const currency = dto.currency.toUpperCase();
-    if (amountMinor !== intent.total_minor || currency !== intent.currency.toUpperCase()) {
-      throw new AppException(PaymentErrorCode.TRANSFER_AMOUNT_MISMATCH, {
-        details: {
-          reason: 'AMOUNT_MISMATCH',
-          expectedMinor: intent.total_minor.toString(),
-          receivedMinor: amountMinor.toString(),
-          expectedCurrency: intent.currency,
-        },
-      });
-    }
-
-    const providerPaymentId = bankTransferPaymentId(dto.bankReference);
-    const holder = await this.attemptRepository.findByProviderPaymentId(
-      attempt.provider_code,
-      providerPaymentId,
+    const { amountMinor, currency, providerPaymentId } = await this.manualPayments.validate(
+      attempt,
+      dto,
     );
-    if (holder && holder.id !== attempt.id) {
-      throw new AppException(PaymentErrorCode.BANK_REFERENCE_USED, {
-        details: { reason: 'BANK_REFERENCE_USED' },
-      });
-    }
 
     const providerEventId = `operator:${attempt.id}:${dto.bankReference}`;
     const payload = {

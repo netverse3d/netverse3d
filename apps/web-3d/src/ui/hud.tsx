@@ -1,6 +1,7 @@
 'use client';
 
-import { Panel, Select, Text } from '@netverse/ui/react';
+import { Panel, Select, Switch, Text } from '@netverse/ui/react';
+import type { FrameMeasurement } from '@netverse/game-assets/runtime/frame-measurement.mjs';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   QUALITY_LEVELS,
@@ -20,7 +21,17 @@ function statusOf(state: SceneState, error: string | null): string {
   return state.restored ? vi.status.restored : vi.status.ready;
 }
 
-export default function Hud() {
+export default function Hud({
+  contactShadows,
+  onContactShadowsChange,
+  measuring,
+  frameMetrics,
+}: {
+  contactShadows: boolean;
+  onContactShadowsChange: (enabled: boolean) => void;
+  measuring: boolean;
+  frameMetrics: FrameMeasurement | null;
+}) {
   const dispatch = useDispatch<AppDispatch>();
   const stats = useSelector((state: RootState) => state.shop.stats);
   const scene = useSelector((state: RootState) => state.shop.scene);
@@ -79,6 +90,24 @@ export default function Hud() {
           data-hud-quality
         />
       </div>
+      <Switch
+        label={vi.hud.contactShadows}
+        data-hud-contact-shadows
+        checked={contactShadows}
+        onCheckedChange={onContactShadowsChange}
+      />
+      {measuring && (
+        <Text variant="meta" data-hud-frame-metrics>
+          {frameMetrics
+            ? vi.hud.frameMetrics(
+                frameMetrics.fps,
+                frameMetrics.median,
+                frameMetrics.p95,
+                frameMetrics.duration,
+              )
+            : vi.hud.measuring}
+        </Text>
+      )}
       <Text variant="meta" tone={warn ? 'error' : 'info'}>
         {statusOf(scene, error)}
       </Text>

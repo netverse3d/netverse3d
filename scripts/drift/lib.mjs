@@ -74,3 +74,9 @@ export const GUIDANCE = [
   'Link the agreed requirement: pnpm trace:link REQ-001',
   'If the requirement changed, record it first in docs/requirements/registry.yaml or docs/decisions.',
 ];
+
+export function isInsideRepository(relativePath) {
+  const normalized = relativePath.replaceAll('\\', '/');
+  if (normalized === '..' || normalized.startsWith('../')) return false;
+  return !normalized.startsWith('/') && !/^[A-Za-z]:/.test(normalized);
+}

@@ -1,12 +1,29 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { partTriangles } from './coplanar.mjs';
 import { checkDataTextures, isLfsPointer, readGlb, readGlbBinary } from './lib.mjs';
+import { auditLandmarks, compareMeasurement } from './landmark-audit.mjs';
 
 const root = new URL('../', import.meta.url);
 const dimensions = JSON.parse(readFileSync(new URL('pipeline/landmark-proportions.json', root)));
 const content = readFileSync(new URL('exported/landmark-parts.glb', root));
+const references = JSON.parse(readFileSync(new URL('landmark-references.json', import.meta.url)));
+
+test('số đo có nguồn độc lập của GLB thật nằm trong sai số 5%, phần chưa chứng minh vẫn được báo riêng', (t) => {
+  if (isLfsPointer(content)) return t.skip('Workflow assets tải nội dung Git LFS thật.');
+  const report = auditLandmarks(content, dimensions, references);
+  assert.equal(
+    report.failed,
+    0,
+    JSON.stringify(report.measurements.filter((row) => row.status === 'fail')),
+  );
+  assert.equal(report.passed, 24);
+  assert.equal(report.unverified, 20);
+  assert.equal(report.complete, false);
+});
 
 function close(actual, expected, label, tolerance = 0.03) {
   assert.ok(Math.abs(actual - expected) <= tolerance, `${label}: ${actual} / ${expected}`);
@@ -92,4 +109,121 @@ test('sàn trực thăng có đường kính và phần nhô đúng số đo cô
       `phần nhô ${suffix}`,
     );
   }
+});
+
+const reference = { id: 'example', expected: 100, evidence: 'published-number' };
+
+test('sai số tương đối dùng mẫu số của nguồn, nhận đúng biên 5% và chặn vượt biên', () => {
+  assert.deepEqual(compareMeasurement(105, reference, 5), { status: 'pass', errorPercent: 5 });
+  assert.equal(compareMeasurement(95, reference, 5).status, 'pass');
+  assert.equal(compareMeasurement(105.001, reference, 5).status, 'fail');
+  assert.equal(compareMeasurement(94.999, reference, 5).status, 'fail');
+});
+
+test('số trùng với nguồn nhưng khác đại lượng vật lý vẫn chưa được xác minh', () => {
+  const row = references.measurements.find((row) => row.metric === 'helipadEnvelopeDepth');
+  assert.deepEqual(compareMeasurement(2.1, row, 5), { status: 'unverified', errorPercent: null });
+  assert.throws(
+    () => compareMeasurement(2.1, { ...row, reason: '' }, 5),
+    /Missing evidence limitation/,
+  );
+});
+
+test('kiểm từng nhịp, không để giá trị trung vị che một nhịp sai', () => {
+  const grid = { ...reference, expected: 9 };
+  assert.equal(compareMeasurement([9, 9, 9, 9], grid, 5).status, 'pass');
+  assert.equal(compareMeasurement([9, 9, 8, 10], grid, 5).status, 'fail');
+  assert.throws(() => compareMeasurement([], grid, 5), /Invalid measurement/);
+});
+
+test('từ chối nguồn rỗng, số không hữu hạn, loại bằng chứng lạ và việc nới ngưỡng', () => {
+  for (const actual of [0, NaN, Infinity])
+    assert.throws(() => compareMeasurement(actual, reference, 5), /Invalid measurement/);
+  assert.throws(
+    () => compareMeasurement(100, { ...reference, expected: null }, 5),
+    /Invalid measurement/,
+  );
+  assert.throws(
+    () => compareMeasurement(100, { ...reference, evidence: 'estimated' }, 5),
+    /Unknown evidence type/,
+  );
+  assert.throws(() => compareMeasurement(100, reference, 6), /5 percent limit/);
+});
+
+test('đo tọa độ GLB thực, phát hiện mô hình bị kéo cao dù metadata accessor và script giữ nguyên', (t) => {
+  if (isLfsPointer(content)) return t.skip('Workflow assets kiểm số đo trên nội dung LFS thật.');
+  const mutated = Buffer.from(content);
+  const gltf = readGlb(mutated);
+  const binary = readGlbBinary(mutated);
+  const positions = new Set(
+    gltf.meshes.flatMap((mesh) =>
+      mesh.primitives.map((primitive) => primitive.attributes.POSITION),
+    ),
+  );
+  for (const index of positions) {
+    const accessor = gltf.accessors[index];
+    const view = gltf.bufferViews[accessor.bufferView];
+    const start = (view.byteOffset ?? 0) + (accessor.byteOffset ?? 0);
+    for (let point = 0; point < accessor.count; point += 1) {
+      const offset = start + point * (view.byteStride ?? 12) + 4;
+      binary.writeFloatLE(binary.readFloatLE(offset) * 1.1, offset);
+    }
+  }
+  const report = auditLandmarks(mutated, dimensions, references);
+  for (const row of report.measurements.filter((row) =>
+    ['architecturalHeight', 'helipadHeight'].includes(row.metric),
+  )) {
+    assert.equal(row.status, 'fail', row.id);
+  }
+  for (const row of report.measurements.filter((row) => row.metric === 'occupiedHeight')) {
+    assert.ok(row.actual > row.expected * 1.09);
+    assert.equal(row.status, 'unverified');
+  }
+  assert.equal(report.complete, false);
+});
+
+test('không lấy chiều cao khai trong script làm bằng chứng kích thước GLB', (t) => {
+  if (isLfsPointer(content)) return t.skip('Cần nội dung GLB thật.');
+  const changed = structuredClone(dimensions);
+  changed.bundled.height = 999;
+  changed.crescent.height = 999;
+  const report = auditLandmarks(content, changed, references);
+  for (const row of report.measurements.filter((row) => row.metric === 'architecturalHeight'))
+    assert.equal(row.status, 'pass');
+});
+
+test('lệnh nghiệm thu đầy đủ trả mã lỗi khi vẫn còn số đo chưa chứng minh', (t) => {
+  if (isLfsPointer(content)) return t.skip('Cần nội dung GLB thật.');
+  const script = new URL('measure-landmarks.mjs', import.meta.url);
+  const result = spawnSync(process.execPath, [fileURLToPath(script), '--require-complete'], {
+    encoding: 'utf8',
+  });
+  assert.equal(result.status, 1, result.stderr);
+  const report = JSON.parse(result.stdout);
+  assert.equal(report.failed, 0);
+  assert.equal(report.unverified, 20);
+  assert.equal(report.complete, false);
+});
+
+test('không thể xoá mục chưa có nguồn hoặc lặp mục đạt để tạo báo cáo đầy đủ giả', (t) => {
+  if (isLfsPointer(content)) return t.skip('Workflow assets tải nội dung GLB thật.');
+  assert.throws(
+    () => auditLandmarks(content, dimensions, { ...references, measurements: [] }),
+    /Incomplete reference coverage/,
+  );
+  const onlyComparable = references.measurements.filter(
+    (row) => row.evidence === 'published-number' || row.evidence === 'dimensioned-design',
+  );
+  assert.throws(
+    () => auditLandmarks(content, dimensions, { ...references, measurements: onlyComparable }),
+    /Incomplete reference coverage/,
+  );
+  assert.throws(
+    () =>
+      auditLandmarks(content, dimensions, {
+        ...references,
+        measurements: [...references.measurements, references.measurements[0]],
+      }),
+    /Incomplete reference coverage/,
+  );
 });

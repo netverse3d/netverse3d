@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { createContactShadowMaterial } from '../../runtime/contact-shadow.mjs';
 import { vacancyNoticeMaterial } from '../../runtime/alley-look.mjs';
 import { legendTextures } from '../../runtime/keyboard-legends.mjs';
 import { COLORWAYS, LED_MODES, keyboardOptions } from '../../runtime/keyboard-styles.mjs';
@@ -41,7 +42,8 @@ function partStage(source, renderer) {
   });
   group.add(model);
   const scene = new THREE.Scene();
-  studioLights(THREE, scene, renderer);
+  const lighting = studioLights(THREE, scene, renderer);
+  if (source.name === 'contact_shadow_a') lighting.update({ background: '#b0b0b0' });
   scene.add(group);
   const box = new THREE.Box3().setFromObject(model);
   const size = box.getSize(new THREE.Vector3());
@@ -139,6 +141,7 @@ async function main() {
   };
   let stale = true;
 
+  const shadowMaterial = createContactShadowMaterial(THREE);
   const cards = [];
   const groupNodes = [];
   const catalog = byId('catalog');
@@ -235,7 +238,11 @@ async function main() {
         if (!mesh.isMesh) return;
         const row = mesh.userData.row;
         mesh.material =
-          row === 'decal' && card.slot === 'notice' ? vacantNotice : (set[row] ?? set.surface);
+          card.name === 'contact_shadow_a'
+            ? shadowMaterial
+            : row === 'decal' && card.slot === 'notice'
+              ? vacantNotice
+              : (set[row] ?? set.surface);
       });
       lampLooks.push(createStreetLampLook(THREE, card.group));
       waterLooks.push(createWaterLook(THREE, card.group));

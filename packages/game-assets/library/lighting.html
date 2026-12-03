@@ -57,6 +57,18 @@
           ></label>
           <section>
             <h2>Hiển thị</h2>
+            <label class="field"
+              ><span>Bóng tiếp đất thử nghiệm</span
+              ><select id="contact-technique">
+                <option value="none">Tắt</option>
+                <option value="disc">Quầng tiếp đất</option>
+                <option value="depth">Ảnh chiều sâu</option>
+              </select></label
+            >
+            <p class="bench-note" id="contact-note" hidden>
+              Bóng tiếp đất thử nghiệm chỉ áp dụng cho nhân vật hoặc một món riêng; cảnh hẻm chưa
+              được hỗ trợ.
+            </p>
             <label class="field lighting-option"
               ><span>Bóng đổ thử nghiệm</span><input id="shadows" type="checkbox"
             /></label>
@@ -67,6 +79,7 @@
               ><span>Sương theo preset</span><input id="fog" type="checkbox"
             /></label>
             <p class="bench-note" id="light-note"></p>
+            <p class="bench-note" id="frame-metrics" role="status" hidden></p>
           </section>
           <section>
             <h2>Tham chiếu</h2>

@@ -18,7 +18,7 @@ Trang này được sinh từ `docs/requirements/registry.yaml`. Sửa trong t�
 | REQ-002 | Phân quyền theo vai trò người chơi, chủ tiệm, quản trị | Đã làm | Bắt buộc | `identity` |
 | REQ-003 | Tạo và chỉnh nhân vật | Nháp | Bắt buộc | `web-3d` |
 | REQ-004 | Web 3D chạy trên máy tính và điện thoại | Đã chốt | Bắt buộc | `web-3d` |
-| REQ-005 | Trang quản trị hệ thống | Nháp | Bắt buộc | `admin` |
+| REQ-005 | Trang quản trị hệ thống | Đã chốt | Bắt buộc | `admin` |
 | REQ-047 | Client chỉ gọi hệ thống qua một cổng vào | Đã chốt | Bắt buộc | `infra` |
 | REQ-048 | Chạy toàn hệ thống trên Kubernetes local và trong CI | Đã chốt | Bắt buộc | `infra` |
 | REQ-052 | Giao diện thống nhất theo hệ thiết kế | Đã chốt | Bắt buộc | `ui` |
@@ -41,7 +41,7 @@ Trang này được sinh từ `docs/requirements/registry.yaml`. Sửa trong t�
 | --- | --- | --- | --- | --- |
 | REQ-008 | Thông báo realtime, trong ứng dụng và email | Đã chốt | Bắt buộc | `notification` |
 | REQ-010 | Thanh toán qua PayOS | Đã chốt | Bắt buộc | `payment` |
-| REQ-011 | Thuê máy theo thời gian và gia hạn | Nháp | Bắt buộc | `shop` |
+| REQ-011 | Thuê máy theo thời gian và gia hạn | Đã chốt | Bắt buộc | `shop` |
 | REQ-012 | Hoá đơn và lịch sử giao dịch | Nháp | Nên có | `payment` |
 | REQ-028 | Tiền ảo Xèng nạp một chiều | Đã chốt | Bắt buộc | `payment` |
 | REQ-029 | Sổ cái số dư ghi kép | Đã chốt | Bắt buộc | `payment` |
@@ -59,9 +59,9 @@ Trang này được sinh từ `docs/requirements/registry.yaml`. Sửa trong t�
 | REQ-009 | Chủ tiệm thuê đất để mở tiệm | Đã chốt | Bắt buộc | `shop` |
 | REQ-013 | Chủ tiệm xây dựng và bài trí tiệm | Đã chốt | Bắt buộc | `world` |
 | REQ-014 | Người chơi khám phá và chọn tiệm bất kỳ | Đã chốt | Bắt buộc | `world` |
-| REQ-015 | Duyệt tiệm và nội dung | Nháp | Nên có | `admin` |
+| REQ-015 | Duyệt tiệm và nội dung | Đã chốt | Nên có | `admin` |
 | REQ-016 | Nâng cấp tiệm và danh tiếng | Nháp | Nên có | `shop` |
-| REQ-030 | Điểm doanh thu của chủ tiệm | Nháp | Bắt buộc | `shop` |
+| REQ-030 | Điểm doanh thu của chủ tiệm | Đã chốt | Bắt buộc | `shop` |
 | REQ-042 | Thành phố mở nhiều khu | Đã chốt | Nên có | `web-3d` |
 | REQ-043 | Thời tiết ngẫu nhiên trong thành phố | Đã chốt | Nên có | `web-3d` |
 | REQ-054 | Bản đồ nhỏ và định vị trong thành phố | Nháp | Có thì tốt | `web-3d` |

@@ -5,7 +5,7 @@ import {
   payment_intents,
 } from '@app/infrastructure/prisma/prisma.types';
 import { AppConfig } from '@app/config/app-config';
-import { PaymentAttemptRepository } from '@app/modules/payments/repositories/payment-attempt.repository';
+import { PaymentReconciliationQueue } from '@app/modules/payments/services/payment-reconciliation-queue.service';
 import { PaymentQueryService } from '@app/modules/payments/services/payment-query.service';
 import {
   attemptProviderData,
@@ -31,7 +31,7 @@ export class ReconciliationService {
   private readonly logger = new Logger(ReconciliationService.name);
 
   constructor(
-    private readonly attemptRepository: PaymentAttemptRepository,
+    private readonly queue: PaymentReconciliationQueue,
     private readonly providerRegistry: PaymentProviderRegistry,
     private readonly providerAccounts: ProviderAccountResolver,
     private readonly recorder: ProviderEventRecorder,
@@ -42,13 +42,7 @@ export class ReconciliationService {
 
   async runOnce(limit = BATCH_SIZE) {
     const providerCodes = this.providerRegistry.queryable().map((provider) => provider.code);
-    const attempts = await this.attemptRepository.claimForReconciliation({
-      providerCodes,
-      limit,
-      minAgeSeconds: this.config.payment.reconcileMinAgeSeconds,
-      spacingSeconds: this.config.payment.reconcileSpacingSeconds,
-      maxAgeSeconds: this.config.payment.reconcileMaxAgeHours * 3600,
-    });
+    const attempts = await this.queue.claimDue(providerCodes, limit);
 
     const outcomes: Record<ReconcileOutcome, number> = {
       unchanged: 0,
@@ -78,10 +72,7 @@ export class ReconciliationService {
       if (!isOpenAttemptStatus(attempt.status)) continue;
       const provider = this.providerRegistry.find(attempt.provider_code);
       if (!provider?.queryPayment || !provider.capabilities().queryPayment) continue;
-      const claimed = await this.attemptRepository.claimForRefresh(
-        attempt.id,
-        this.config.payment.refreshMinIntervalSeconds,
-      );
+      const claimed = await this.queue.claimRefresh(attempt.id);
       if (!claimed) continue;
       try {
         await this.reconcileAttempt(claimed, 'refresh');
@@ -133,12 +124,7 @@ export class ReconciliationService {
 
   async expireOverdue(limit = BATCH_SIZE) {
     const providerCodes = this.providerRegistry.notQueryable().map((provider) => provider.code);
-    const attempts = await this.attemptRepository.claimExpired({
-      providerCodes,
-      graceMinutes: this.config.payment.expiryGraceMinutes,
-      spacingSeconds: this.config.payment.reconcileSpacingSeconds,
-      limit,
-    });
+    const attempts = await this.queue.claimExpired(providerCodes, limit);
     let applied = 0;
     for (const attempt of attempts) {
       try {

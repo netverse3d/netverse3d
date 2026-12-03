@@ -131,7 +131,7 @@ export function buildShop(
       };
       local.copy(source.matrixWorld).invert().multiply(mesh.matrixWorld);
       if (!instance || individualPrimitive(part, mesh.name)) {
-        for (const placement of placements) {
+        for (const [placementIndex, placement] of placements.entries()) {
           rotation.setFromAxisAngle(up, placement.yaw);
           position.set(...placement.position);
           const individual = mesh.clone(false);
@@ -139,6 +139,7 @@ export function buildShop(
           individual.matrixAutoUpdate = false;
           individual.matrix.copy(matrix.compose(position, rotation, unit).multiply(local));
           individual.userData.ownedMaterial = true;
+          individual.userData.placementIndex = placementIndex;
           group.add(individual);
         }
         return;

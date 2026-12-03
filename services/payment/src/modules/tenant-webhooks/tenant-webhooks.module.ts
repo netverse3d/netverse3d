@@ -3,10 +3,16 @@ import { ProviderCredentialCryptoService } from '@app/infrastructure/secrets/pro
 import { TenantWebhookAdminController } from './controllers/tenant-webhook-admin.controller';
 import { TenantWebhookRepository } from './repositories/tenant-webhook.repository';
 import { TenantWebhookService } from './services/tenant-webhook.service';
+import { TenantWebhookDispatchService } from './services/tenant-webhook-dispatch.service';
 
 @Module({
   controllers: [TenantWebhookAdminController],
-  providers: [ProviderCredentialCryptoService, TenantWebhookRepository, TenantWebhookService],
-  exports: [ProviderCredentialCryptoService, TenantWebhookRepository, TenantWebhookService],
+  providers: [
+    ProviderCredentialCryptoService,
+    TenantWebhookRepository,
+    TenantWebhookService,
+    TenantWebhookDispatchService,
+  ],
+  exports: [ProviderCredentialCryptoService, TenantWebhookService, TenantWebhookDispatchService],
 })
 export class TenantWebhooksModule {}

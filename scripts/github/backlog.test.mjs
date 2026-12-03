@@ -46,7 +46,7 @@ test('mỗi yêu cầu còn hiệu lực có một issue cha, bỏ qua yêu cầ
   assert.equal(issues[0].milestone, 'M1 · Một');
 });
 
-test('việc con gắn đúng yêu cầu cha, có nhãn và cỡ', () => {
+test('việc con gắn đúng yêu cầu cha, có nhãn và cỡ, luôn vào Backlog', () => {
   const seed = {
     tasks: [
       {
@@ -62,7 +62,7 @@ test('việc con gắn đúng yêu cầu cha, có nhãn và cỡ', () => {
   const form = issues.find((issue) => issue.title === 'Làm form');
   assert.equal(form.parent, 'REQ-001');
   assert.equal(form.size, 'M');
-  assert.equal(form.status, 'Ready');
+  assert.equal(form.status, 'Backlog');
   assert.match(form.body, /REQ-001/);
   const blocked = issues.find((issue) => issue.title === 'Chốt');
   assert.equal(blocked.status, 'Backlog');
@@ -251,11 +251,14 @@ test('issue con chưa có chi tiết nhắc người nhận bổ sung trước k
   assert.ok(issue.body.includes('## Xong khi nào\n\nNgười nhận bổ sung'));
 });
 
-test('issue cha nêu mô tả yêu cầu và xong khi mọi issue con đã đóng', () => {
+test('issue cha nêu mô tả yêu cầu, chờ người sở hữu viết tiêu chí cấp sản phẩm', () => {
   const { issues } = planBacklog([describedRequirement], { tasks: [] }, milestones);
-  assert.ok(issues[0].body.startsWith('Yêu cầu: REQ-001\n'));
-  assert.ok(issues[0].body.includes('## Bối cảnh\n\nNgười dùng tạo tài khoản và đăng nhập.'));
-  assert.ok(issues[0].body.includes('## Xong khi nào\n\n- [ ] Mọi issue con đã đóng'));
+  const { body } = issues[0];
+  assert.ok(body.startsWith('Yêu cầu: REQ-001\n'));
+  assert.ok(body.includes('## Bối cảnh\n\nNgười dùng tạo tài khoản và đăng nhập.'));
+  assert.ok(body.includes('## Xong khi nào\n\nNgười nhận bổ sung mục này'));
+  assert.doesNotMatch(body, /Mọi issue con đã đóng/);
+  assert.doesNotMatch(body, /Trạng thái yêu cầu/);
 });
 
 test('mức ưu tiên của yêu cầu đổi thành Priority và cỡ việc đổi thành Effort', () => {
@@ -331,6 +334,36 @@ test('issue mở sinh từ sổ yêu cầu nhận Priority và Effort, issue t�
     existingIssue(3, 'REQ-001: Đăng nhập', 'Yêu cầu: REQ-001\n\nMô tả', 'closed'),
   ]);
   assert.deepEqual(updates, [{ number: 1, priority: 'High', effort: 'High' }]);
+});
+
+test('seed không ghi đè Priority đã có trên issue, kể cả khi khác giá trị seed', () => {
+  const seed = { tasks: [{ requirement: 'REQ-001', items: [{ title: 'Làm form', size: 'L' }] }] };
+  const { issues } = planBacklog([describedRequirement], seed, milestones);
+  const updates = planFieldUpdates(
+    issues,
+    [existingIssue(1, 'Làm form', 'Yêu cầu: REQ-001\n\nThuộc: Đăng nhập')],
+    () => ({ Priority: 'Urgent', Effort: 'Low' }),
+  );
+  assert.deepEqual(updates, []);
+});
+
+test('seed chỉ điền field còn trống của issue khớp', () => {
+  const seed = { tasks: [{ requirement: 'REQ-001', items: [{ title: 'Làm form', size: 'L' }] }] };
+  const { issues } = planBacklog([describedRequirement], seed, milestones);
+  const updates = planFieldUpdates(
+    issues,
+    [existingIssue(1, 'Làm form', 'Yêu cầu: REQ-001\n\nThuộc: Đăng nhập')],
+    () => ({ Priority: 'Urgent' }),
+  );
+  assert.deepEqual(updates, [{ number: 1, effort: 'High' }]);
+});
+
+test('setup-project không tạo và không đòi field Project Priority, Size cũ', () => {
+  const source = readFileSync('scripts/github/setup-project.mjs', 'utf8');
+  for (const legacy of ["'P0'", "'P3'", "'XS'", "'XL'", "name: 'Size'", "name: 'Priority'"]) {
+    assert.ok(!source.includes(legacy), `setup-project còn ${legacy}`);
+  }
+  assert.ok(!source.includes('field-create'), 'setup-project còn tạo field Project');
 });
 
 const issueFields = [

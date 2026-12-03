@@ -22,15 +22,15 @@ Không làm việc gì mà chưa có issue. Việc nhỏ cũng mở issue, mô t
 
 ## Thông tin bắt buộc của một issue
 
-Chọn mẫu phù hợp khi tạo issue rồi điền các dropdown bắt buộc trong form. Workflow `issue-quality` đọc câu trả lời khi issue được tạo hoặc sửa, sau đó đồng bộ Type, nhãn area, Milestone, Priority và Effort vào issue. Không cần tự nhập các giá trị đó lần nữa ở thanh bên.
+Chọn mẫu phù hợp khi tạo issue; mẫu đặt sẵn Type. Nhãn `area:*`, Milestone, Priority và Effort đặt ở thanh bên ngay lúc tạo, không ghi vào thân issue. Thân issue chỉ là đặc tả. Theo [ADR-0047](docs/decisions/ADR-0047-native-issue-metadata.md).
 
 | Thông tin       | Ý nghĩa                                         | Phải có khi nào                   |
 | --------------- | ----------------------------------------------- | --------------------------------- |
 | **Type**        | `Feature`, `Task` hoặc `Bug`                    | Chọn mẫu lúc tạo                  |
-| **Labels**      | Một nhãn `area:*` cho thành phần chịu ảnh hưởng | Chọn trong form lúc tạo           |
-| **Milestone**   | Giai đoạn mà việc này thuộc về                  | Chọn trong form lúc tạo           |
-| **Priority**    | Mức cần làm trước, xem thang bên dưới           | Chọn trong form lúc tạo           |
-| **Effort**      | Công sức ước lượng, xem thang bên dưới          | Chọn trong form lúc tạo; Task/Bug |
+| **Labels**      | Một nhãn `area:*` cho thành phần chịu ảnh hưởng | Đặt ở thanh bên lúc tạo           |
+| **Milestone**   | Giai đoạn mà việc này thuộc về                  | Đặt ở thanh bên lúc tạo           |
+| **Priority**    | Mức cần làm trước, xem thang bên dưới           | Đặt ở thanh bên lúc tạo           |
+| **Effort**      | Công sức ước lượng, xem thang bên dưới          | Đặt ở thanh bên lúc tạo; Task/Bug |
 | **Assignees**   | Người chịu trách nhiệm đưa việc tới lúc xong    | Trước khi chuyển sang `Ready`     |
 | **Start date**  | Ngày bắt đầu làm                                | Trước khi chuyển sang `Ready`     |
 | **Target date** | Ngày dự kiến PR được merge                      | Trước khi chuyển sang `Ready`     |
@@ -38,7 +38,7 @@ Chọn mẫu phù hợp khi tạo issue rồi điền các dropdown bắt buộc
 
 Issue cha loại `Feature` không cần Effort; công sức nằm ở các issue con. Priority và Effort là field của issue. Hai field `Priority` và `Size` cũ trong Project không còn dùng.
 
-Nếu thiếu hoặc chọn giá trị không hợp lệ, workflow gắn nhãn `needs-triage` và không đồng bộ một phần metadata. Sửa câu trả lời trong thân issue rồi lưu; sự kiện `edited` chạy lại workflow. Khi metadata hợp lệ, workflow đồng bộ và tự gỡ `needs-triage`. PR đóng issue sẽ bị CI từ chối nếu metadata còn thiếu hoặc issue còn nhãn này. Xem [runbook chất lượng issue](docs/runbooks/issue-quality.md) để kiểm tra hoặc audit issue cũ.
+Workflow `issue-quality` đọc metadata ở thanh bên mỗi khi issue được tạo, sửa, đổi nhãn, Milestone, Type hoặc field. Thiếu hoặc sai thì gắn `needs-triage`; đặt đủ ở thanh bên thì nhãn tự gỡ. Workflow không bao giờ ghi metadata, và khối metadata còn sót trong thân issue cũ bị bỏ qua. PR đóng issue sẽ bị CI từ chối nếu metadata còn thiếu hoặc issue còn nhãn này. Xem [runbook chất lượng issue](docs/runbooks/issue-quality.md) để kiểm tra hoặc audit issue cũ.
 
 ### Loại issue
 
@@ -77,31 +77,68 @@ Nếu thiếu hoặc chọn giá trị không hợp lệ, workflow gắn nhãn `
 
 ## Thân issue
 
-Không bắt theo một khuôn cứng, nhưng người đọc phải trả lời được bốn câu hỏi:
+Issue sẵn sàng làm là một hợp đồng khép kín theo [ADR-0046](docs/decisions/ADR-0046-issue-execution-contract.md). Người hay agent chỉ đọc issue và tài liệu được dẫn là làm được, không phải đoán. Issue mẫu: #383.
 
-1. **Bối cảnh:** hiện đang thế nào, vì sao cần làm.
-2. **Việc cần làm:** phạm vi, viết thành các gạch đầu dòng kiểm được.
-3. **Xong khi nào:** cách kiểm là đã xong, người khác tự kiểm được.
-4. **Yêu cầu liên quan:** mã REQ hoặc ADR. Việc thuần tài liệu, công cụ thì ghi "không".
+1. **Bối cảnh:** hiện đang thế nào, vì sao cần làm. Dẫn `tệp:dòng`, issue, PR liên quan, không chép mã.
+2. **Yêu cầu liên quan:** mã REQ hoặc ADR. Việc thuần tài liệu, công cụ thì ghi "không".
+3. **Việc cần làm:** các thay đổi, mỗi dòng một việc. Issue triển khai nêu thêm vùng chạm, vùng không chạm, lệnh kiểm và điều không được làm.
+4. **Xong khi nào:** mỗi tiêu chí một dòng theo ngữ pháp dưới đây.
+5. **Câu hỏi mở:** điều chưa chốt. Còn câu chưa trả lời thì issue chưa được chuyển sang `Ready`.
 
-Nên có thêm phần ngoài phạm vi, ảnh chụp hoặc đường dẫn tới chỗ mã liên quan nếu giúp người nhận bắt tay nhanh hơn.
+### Ngữ pháp Xong khi nào
 
-Issue tạo tự động từ sổ yêu cầu có thể chưa đủ chi tiết. Người nhận bổ sung thân issue trước khi chuyển sang `Ready`.
+```
+- [ ] AC-1 Điều kiện → hành động → kết quả quan sát được
+      Kiểm: lệnh và kết quả mong đợi, tên ca test, bước thao tác, hoặc mã tiêu chí cùng người duyệt
+- [ ] AC-2 (ca âm) Đầu vào sai hoặc thiếu → hành vi an toàn quan sát được
+      Kiểm: …
+```
+
+- Không có cách kiểm thì không phải tiêu chí.
+- Issue đổi hành vi có ít nhất một ca âm.
+- `pnpm verify` xanh là điều kiện của mọi PR, không phải tiêu chí.
+- Chữ cảm tính như đẹp, tự nhiên, mượt chỉ dùng khi cùng dòng có ngưỡng số hoặc mã tiêu chí.
+- Hằng số nghiệp vụ như ngưỡng, giá, quyền, ngân sách phải dẫn REQ, ADR hoặc tệp cấu hình. Chưa có nguồn thì đưa vào Câu hỏi mở.
+- Xoá tiêu chí thì giữ nguyên số của các tiêu chí còn lại.
+
+### Một issue một loại việc
+
+Nghiên cứu, chốt quyết định, triển khai và nghiệm thu là các issue khác nhau. Nghiên cứu kết thúc bằng báo cáo và đề xuất. Câu hỏi cần chốt dùng mẫu "Lệch nghiệp vụ hoặc câu hỏi cần chốt", issue triển khai khai quan hệ chặn tới issue đó.
+
+### Việc mỹ thuật
+
+Tiêu chí hình ảnh kiểm bằng mã trong [bảng tiêu chí mỹ thuật](docs/wiki/product/art-criteria.md) cùng người duyệt theo ADR-0044, kèm tiêu chí đo được cho ngân sách:
+
+```
+- [ ] AC-1 Mặt tiền có lưới cửa sổ sáng về đêm
+      Kiểm: chấm theo mã tiêu chí trong art-criteria.md, người dẫn dắt duyệt bằng ảnh lab ba góc và ảnh phố đêm
+- [ ] AC-2 Số tam giác và lời gọi vẽ trong ngân sách khu
+      Kiểm: `pnpm assets:check` xanh, số đo ghi trong PR
+```
+
+Điều không được làm của việc tài sản 3D luôn có: không sửa tay `.glb`, sửa ở `.blend` hoặc script pipeline rồi xuất lại.
+
+### Ai chuyển issue sang Ready
+
+Người sở hữu khu vực hoặc người dẫn dắt. Agent AI được viết nháp issue nhưng không tự chuyển issue mà chính nó sẽ làm. Người làm issue không sửa thân issue để khớp với mã đã viết; thấy đặc tả sai thì bình luận và chờ người sở hữu sửa. Bình luận giải thích được hợp đồng, nhưng đổi phạm vi hoặc AC chỉ có hiệu lực khi người sở hữu đưa vào thân issue; chốt thay đổi trong bình luận thì người sở hữu cập nhật thân issue ngay.
+
+Issue tạo tự động từ sổ yêu cầu có thể chưa đủ chi tiết. Người sở hữu bổ sung thân issue theo mục này trước khi chuyển sang `Ready`.
 
 ## Trạng thái trong Project
 
-| Status        | Nghĩa là                                         |
-| ------------- | ------------------------------------------------ |
-| `Backlog`     | Đã ghi nhận, chưa ai nhận                        |
-| `Ready`       | Có người nhận, có ngày, thân issue đủ để bắt tay |
-| `In Progress` | Đã có nhánh và đang làm                          |
-| `In Review`   | Đã mở PR                                         |
-| `Done`        | PR đã merge vào `staging`                        |
+| Status        | Nghĩa là                                                              |
+| ------------- | --------------------------------------------------------------------- |
+| `Backlog`     | Đã ghi nhận, chưa ai nhận                                             |
+| `Ready`       | Có người nhận, có ngày, thân issue đạt mục Thân issue, hết câu hỏi mở |
+| `In Progress` | Đã có nhánh và đang làm                                               |
+| `In Review`   | Đã mở PR                                                              |
+| `Done`        | PR đã merge vào `staging`                                             |
 
 ## Pull request
 
 - Mỗi PR vào `staging` đóng đúng một issue bằng dòng `Closes #<issue>` trong mô tả. CI từ chối PR thiếu dòng này.
 - Một issue một PR. Việc lớn hơn một PR thì tách thành issue con.
+- Mô tả PR có bảng "Đối chiếu Xong khi nào", mỗi AC của issue một dòng. Kết quả hợp lệ: `Đạt` kèm bằng chứng, `Không áp dụng — <lý do>`, `Sau merge — <lý do>`. AC thiếu, trùng, không có trong issue, hoặc `Chưa đạt` được CI báo cảnh báo; PR như vậy chưa xong.
 - PR đổi mã sản phẩm phải nêu REQ hoặc ADR đã chốt.
 - Tiêu đề PR theo Conventional Commits bằng tiếng Anh; mô tả bằng tiếng Việt theo mẫu có sẵn.
 - Chạy `pnpm verify` trước khi xin review.
