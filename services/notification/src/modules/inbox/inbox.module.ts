@@ -6,6 +6,6 @@ import { InboxService } from './services/inbox.service';
 @Module({
   controllers: [InboxController],
   providers: [InboxRepository, InboxService],
-  exports: [InboxRepository],
+  exports: [InboxService],
 })
 export class InboxModule {}

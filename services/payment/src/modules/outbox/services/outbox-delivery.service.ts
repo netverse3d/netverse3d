@@ -3,7 +3,7 @@ import { hostname } from 'os';
 import { randomBytes } from 'crypto';
 import { AppConfig } from '@app/config/app-config';
 import { TransactionRunner } from '@app/infrastructure/prisma/transaction-runner';
-import { TenantWebhookRepository } from '@app/modules/tenant-webhooks/repositories/tenant-webhook.repository';
+import { TenantWebhookDispatchService } from '@app/modules/tenant-webhooks/services/tenant-webhook-dispatch.service';
 import { PaymentOutboxDeliveryRepository } from '../repositories/payment-outbox-delivery.repository';
 import { PaymentOutboxRepository } from '../repositories/payment-outbox.repository';
 import { OutboundWebhookService, nextRetryDelayMs } from './outbound-webhook.service';
@@ -20,7 +20,7 @@ export class OutboxDeliveryService {
   constructor(
     private readonly outboxRepository: PaymentOutboxRepository,
     private readonly deliveryRepository: PaymentOutboxDeliveryRepository,
-    private readonly tenantWebhookRepository: TenantWebhookRepository,
+    private readonly tenantWebhooks: TenantWebhookDispatchService,
     private readonly sender: OutboundWebhookService,
     private readonly transactions: TransactionRunner,
     private readonly config: AppConfig,
@@ -41,16 +41,16 @@ export class OutboxDeliveryService {
     return this.transactions.run(async (tx) => {
       const events = await this.outboxRepository.lockUnfanned(limit, tx, outboxEventId);
       for (const event of events) {
-        const endpoints = await this.tenantWebhookRepository.findActiveSubscribers(
+        const endpoints = await this.tenantWebhooks.subscribers(
           event.tenant_id,
           event.event_type,
           tx,
         );
         if (endpoints.length > 0) {
           await this.deliveryRepository.createMany(
-            endpoints.map((endpoint) => ({
+            endpoints.map((endpointId) => ({
               outbox_event_id: event.id,
-              endpoint_id: endpoint.id,
+              endpoint_id: endpointId,
               tenant_id: event.tenant_id,
             })),
             tx,
@@ -102,8 +102,8 @@ export class OutboxDeliveryService {
       }
     }
 
-    await this.tenantWebhookRepository
-      .markDeliveryResult(delivery.endpoint_id, result.outcome === 'delivered')
+    await this.tenantWebhooks
+      .recordDelivery(delivery.endpoint_id, result.outcome === 'delivered')
       .catch(() => undefined);
     await this.rollUpEvent(
       delivery.outbox_event_id,

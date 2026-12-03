@@ -9,6 +9,7 @@ import { verifyPayloadSignature } from '@app/modules/shared/utils/signature.util
 import { PrismaService } from '@app/infrastructure/prisma/prisma.service';
 import { TransactionRunner } from '@app/infrastructure/prisma/transaction-runner';
 import { TenantWebhookRepository } from '@app/modules/tenant-webhooks/repositories/tenant-webhook.repository';
+import { TenantWebhookDispatchService } from '@app/modules/tenant-webhooks/services/tenant-webhook-dispatch.service';
 import { PaymentOutboxDeliveryRepository } from '@app/modules/outbox/repositories/payment-outbox-delivery.repository';
 import { PaymentOutboxRepository } from '@app/modules/outbox/repositories/payment-outbox.repository';
 import { OutboundWebhookService } from '@app/modules/outbox/services/outbound-webhook.service';
@@ -47,7 +48,7 @@ describeIntegration('OutboxDeliveryService — tích hợp Postgres + HTTP', () 
     return new OutboxDeliveryService(
       new PaymentOutboxRepository(db),
       new PaymentOutboxDeliveryRepository(db),
-      new TenantWebhookRepository(db),
+      new TenantWebhookDispatchService(new TenantWebhookRepository(db)),
       new OutboundWebhookService(testAppConfig({ NODE_ENV: 'test' }), crypto),
       new TransactionRunner(db),
       testAppConfig({ NODE_ENV: 'test' }),
@@ -138,6 +139,37 @@ describeIntegration('OutboxDeliveryService — tích hợp Postgres + HTTP', () 
       where: { status: 'pending' },
       data: { available_at: new Date(Date.now() - 1000) },
     });
+
+  it('lỗi sau khi tạo delivery hoàn tác cả delivery và trạng thái fan-out', async () => {
+    await endpoint('/a', SECRET_A);
+    const outbox = await event();
+    const service = newService();
+    const mark = jest
+      .spyOn(PaymentOutboxRepository.prototype, 'markFannedOut')
+      .mockImplementationOnce((async (
+        ...[, hasDeliveries, transaction]: Parameters<PaymentOutboxRepository['markFannedOut']>
+      ) => {
+        expect(hasDeliveries).toBe(true);
+        expect(await transaction.payment_outbox_deliveries.count()).toBe(1);
+        throw new Error('fan-out failed');
+      }) as unknown as typeof PaymentOutboxRepository.prototype.markFannedOut);
+    try {
+      await expect(service.fanOut(1, outbox.id)).rejects.toThrow('fan-out failed');
+      expect(await prisma.payment_outbox_deliveries.count()).toBe(0);
+      const current = await prisma.payment_outbox_events.findUniqueOrThrow({
+        where: { id: outbox.id },
+      });
+      expect(current.fanned_out_at).toBeNull();
+    } finally {
+      mark.mockRestore();
+    }
+    await service.fanOut(1, outbox.id);
+    expect(await prisma.payment_outbox_deliveries.count()).toBe(1);
+    expect(
+      (await prisma.payment_outbox_events.findUniqueOrThrow({ where: { id: outbox.id } }))
+        .fanned_out_at,
+    ).not.toBeNull();
+  });
 
   it('endpoint B lỗi 500 -> retry riêng B; endpoint A KHÔNG bị gửi lại', async () => {
     await endpoint('/a', SECRET_A);
