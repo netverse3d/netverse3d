@@ -203,7 +203,7 @@ function fieldText(template, id) {
   return `${field.attributes.description ?? ''}\n${field.attributes.placeholder ?? ''}`;
 }
 
-test('mẫu việc leaf bắt buộc ô câu hỏi mở', () => {
+test('mẫu cần đặc tả bắt buộc ô câu hỏi mở', () => {
   for (const name of ['task.yml', 'bug.yml', 'feature.yml', 'research.yml']) {
     const template = contractTemplate(name);
     assert.ok(requiredFieldIds(template).includes('open-questions'), `${name} thiếu ô câu hỏi mở`);
