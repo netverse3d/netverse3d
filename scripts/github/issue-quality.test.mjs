@@ -451,3 +451,12 @@ test('body sinh từ mọi issue form vẫn đồng bộ đủ metadata', () => 
     if (form.type !== 'Feature') assert.equal(plan.fields.effort, 'Medium', file);
   }
 });
+
+test('workflow chạy kiểm hình thức đặc tả sau bước metadata, lỗi đặc tả không làm hỏng job', () => {
+  const workflow = parse(readFileSync('.github/workflows/issue-quality.yml', 'utf8'));
+  const steps = workflow.jobs.sync.steps;
+  const metadata = steps.findIndex((step) => step.run?.includes('issue-quality.mjs --sync'));
+  const spec = steps.findIndex((step) => step.run?.includes('issue-quality.mjs --spec'));
+  assert.ok(spec > metadata, 'thiếu bước --spec sau bước --sync');
+  assert.equal(steps[spec].if, 'always()');
+});

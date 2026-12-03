@@ -3,6 +3,7 @@ import { pathToFileURL } from 'node:url';
 import { parse } from 'yaml';
 import { ISSUE_FIELD_CATALOG, issueFieldInputs } from './backlog.mjs';
 import { api, graphql, listIssues, REPOSITORY } from './gh.mjs';
+import { lintIssueSpec, syncSpecComment } from './issue-spec.mjs';
 
 const issueTypes = new Set(['Feature', 'Task', 'Bug']);
 const priorityValues = new Set(['Urgent', 'High', 'Medium', 'Low']);
@@ -286,6 +287,19 @@ async function syncIssue(number) {
   console.log(`Synchronized metadata for #${number}`);
 }
 
+async function checkIssueSpec(number) {
+  const issue = api('GET', `repos/${REPOSITORY}/issues/${number}`);
+  const result = lintIssueSpec(issue);
+  await syncSpecComment(number, result, { apiRequest: async (...args) => api(...args) });
+  for (const finding of result.findings) {
+    console.log(
+      `#${number} ${result.profile} ${finding.rule} ${finding.level}: ${finding.message}`,
+    );
+  }
+  if (result.findings.length === 0)
+    console.log(`#${number} ${result.profile}: specification format ok`);
+}
+
 function printAudit(report, apply) {
   for (const issue of report.issues) {
     if (issue.errors.length > 0) {
@@ -336,6 +350,12 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     await auditOpenIssues(process.argv.includes('--apply'));
   } else if (process.argv.includes('--apply')) {
     throw new Error('Usage: node scripts/github/issue-quality.mjs --audit [--apply]');
+  } else if (process.argv.includes('--spec')) {
+    const number = Number(process.argv[process.argv.indexOf('--spec') + 1]);
+    if (!Number.isInteger(number) || number < 1) {
+      throw new Error('Usage: node scripts/github/issue-quality.mjs --spec <issue-number>');
+    }
+    await checkIssueSpec(number);
   } else if (process.argv.includes('--sync')) {
     const flagIndex = process.argv.indexOf('--sync');
     const number = Number(process.argv[flagIndex + 1]);
@@ -345,7 +365,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     await syncIssue(number);
   } else {
     throw new Error(
-      'Usage: node scripts/github/issue-quality.mjs --sync <issue-number> | --audit [--apply]',
+      'Usage: node scripts/github/issue-quality.mjs --sync <issue-number> | --spec <issue-number> | --audit [--apply]',
     );
   }
 }

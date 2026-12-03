@@ -11,6 +11,25 @@ Workflow dùng `GITHUB_TOKEN` với `contents: read` và `issues: write`. Workfl
 
 Token của Actions không đọc được danh sách Issue Fields ở cấp tổ chức. ID field và option chuẩn được lưu trong `scripts/github/backlog.mjs`; khi đổi field hoặc lựa chọn trên GitHub, cập nhật danh mục này và chạy bộ test script.
 
+## Kiểm hình thức đặc tả
+
+Sau bước metadata, workflow `issue-quality` chạy `node scripts/github/issue-quality.mjs --spec <issue>` để kiểm thân issue theo [ADR-0046](../decisions/ADR-0046-issue-execution-contract.md). Có lỗi hoặc cảnh báo thì workflow đăng một bình luận bắt đầu bằng `<!-- issue-spec-lint -->`; lần sau sửa đúng bình luận đó, hết lỗi thì xoá. Bước này không sửa thân issue, không đổi metadata, không thêm nhãn và không làm hỏng job.
+
+| Mã        | Mức       | Nghĩa                                                                        |
+| --------- | --------- | ---------------------------------------------------------------------------- |
+| `SPEC-00` | thông tin | Issue viết trước ADR-0046 (không có mục Câu hỏi mở); không đăng bình luận    |
+| `SPEC-01` | lỗi       | Thiếu mục bắt buộc của mẫu                                                   |
+| `SPEC-02` | lỗi       | Mục bắt buộc trống, `_No response_`, `...` hoặc dòng chờ bổ sung của bộ sinh |
+| `SPEC-03` | lỗi       | Mục Xong khi nào chưa có tiêu chí `AC-n`                                     |
+| `SPEC-04` | lỗi       | Trùng mã AC                                                                  |
+| `SPEC-05` | lỗi       | AC chưa có dòng `Kiểm:`                                                      |
+| `SPEC-06` | cảnh báo  | Công việc hoặc Lỗi chưa có AC ca âm                                          |
+| `SPEC-07` | lỗi       | Mục Câu hỏi mở còn câu chưa trả lời (không bắt đầu bằng "Không")             |
+
+Mẫu nhận theo Type và heading: Lỗi, Tính năng, Nghiên cứu (có "Câu hỏi nghiên cứu"), Câu hỏi cần chốt (có "Các lựa chọn và hệ quả"), còn lại là Công việc. Kiểm hình thức sạch không có nghĩa issue đúng nghiệp vụ hay đủ điều kiện Ready.
+
+Chạy tay để xem kết quả một issue: `node scripts/github/issue-quality.mjs --spec <issue>`. Lệnh này cũng đồng bộ bình luận như workflow.
+
 ## Xử lý `needs-triage`
 
 Nhãn này nghĩa là form thiếu metadata hoặc có lựa chọn không được hỗ trợ. Xem lỗi của lần chạy `issue-quality` trong tab Actions, sửa câu trả lời tương ứng trong thân issue rồi lưu issue để sự kiện `edited` chạy lại. Khi dữ liệu hợp lệ, workflow đồng bộ metadata và gỡ `needs-triage`. Không tự đoán hoặc tự điền Priority, Effort thay người tạo issue.

@@ -1,0 +1,216 @@
+import { REPOSITORY } from './gh.mjs';
+
+export const SPEC_COMMENT_MARKER = '<!-- issue-spec-lint -->';
+
+const DONE_HEADING = 'Xong khi nào';
+const OPEN_QUESTIONS_HEADING = 'Câu hỏi mở';
+const REFINE_PLACEHOLDER = 'Người nhận bổ sung mục này trước khi chuyển issue sang Ready.';
+
+const REQUIRED_SECTIONS = {
+  task: [
+    'Mục tiêu',
+    'Bối cảnh',
+    'Chạm / Không chạm',
+    'Việc cần làm',
+    DONE_HEADING,
+    'Lệnh kiểm',
+    'Không được làm',
+    OPEN_QUESTIONS_HEADING,
+  ],
+  bug: [
+    'Bối cảnh và các bước tái hiện',
+    'Mong đợi và thực tế',
+    DONE_HEADING,
+    OPEN_QUESTIONS_HEADING,
+  ],
+  feature: ['Bối cảnh', 'Kết quả người dùng nhận được', DONE_HEADING, OPEN_QUESTIONS_HEADING],
+  research: [
+    'Câu hỏi nghiên cứu',
+    'Bối cảnh và baseline',
+    'Phương án',
+    'Phương pháp đo',
+    'Tiêu chí đánh giá',
+    DONE_HEADING,
+    'Không được làm',
+    OPEN_QUESTIONS_HEADING,
+  ],
+  decision: ['Tình huống', 'Các lựa chọn và hệ quả', DONE_HEADING],
+};
+
+const NEGATIVE_CASE_PROFILES = new Set(['task', 'bug']);
+
+const CRITERION_LINE = /^\s*[-*]\s+(?:\[[ xX]\]\s+)?(AC-\d+)\b\s*(.*)$/;
+const CHECK_LINE = /^\s*Kiểm:\s*(.*)$/;
+const INLINE_CHECK = /\s*Kiểm:\s*/;
+
+export function parseSections(body) {
+  const sections = new Map();
+  let heading = null;
+  let lines = [];
+  const flush = () => {
+    if (heading !== null && !sections.has(heading)) sections.set(heading, lines.join('\n').trim());
+  };
+  for (const line of String(body ?? '').split(/\r?\n/)) {
+    const match = line.match(/^#{2,3}\s+(.+?)\s*$/);
+    if (match) {
+      flush();
+      heading = match[1];
+      lines = [];
+    } else if (heading !== null) {
+      lines.push(line);
+    }
+  }
+  flush();
+  return sections;
+}
+
+export function parseAcceptanceCriteria(body) {
+  const section = parseSections(body).get(DONE_HEADING) ?? '';
+  const criteria = [];
+  for (const line of section.split('\n')) {
+    const criterion = line.match(CRITERION_LINE);
+    if (criterion) {
+      const [text, check] = criterion[2].split(INLINE_CHECK);
+      criteria.push({
+        id: criterion[1],
+        text: text.trim(),
+        check: check?.trim() || null,
+        negative: /ca âm/i.test(criterion[2]),
+      });
+      continue;
+    }
+    const check = line.match(CHECK_LINE);
+    const last = criteria.at(-1);
+    if (check && last && !last.check) last.check = check[1].trim() || null;
+  }
+  return criteria;
+}
+
+function typeName(type) {
+  return typeof type === 'string' ? type : (type?.name ?? '');
+}
+
+export function detectProfile(issue) {
+  const sections = parseSections(issue.body);
+  const type = typeName(issue.type);
+  const hasCriteria = parseAcceptanceCriteria(issue.body).length > 0;
+  const isDecision = sections.has('Các lựa chọn và hệ quả');
+  if (!sections.has(OPEN_QUESTIONS_HEADING) && !(isDecision && hasCriteria)) return 'legacy';
+  if (type === 'Bug') return 'bug';
+  if (type === 'Feature') return 'feature';
+  if (sections.has('Câu hỏi nghiên cứu')) return 'research';
+  if (isDecision) return 'decision';
+  return 'task';
+}
+
+function isPlaceholder(content) {
+  const text = content.trim();
+  if (!text || text === '_No response_') return true;
+  if (text.includes(REFINE_PLACEHOLDER)) return true;
+  return text
+    .split('\n')
+    .every((line) => /^\s*(?:[-*]\s*(?:\[[ xX]\]\s*)?)?(?:\.\.\.|…)\s*$/.test(line));
+}
+
+function hasOpenQuestions(content) {
+  return !/^không\b/i.test(content.trim());
+}
+
+export function lintIssueSpec(issue) {
+  const profile = detectProfile(issue);
+  if (profile === 'legacy') {
+    return {
+      profile,
+      findings: [
+        {
+          rule: 'SPEC-00',
+          level: 'info',
+          message: 'Written before ADR-0046; refine it with the issue forms when it is planned.',
+        },
+      ],
+    };
+  }
+
+  const sections = parseSections(issue.body);
+  const findings = [];
+  const add = (rule, level, message) => findings.push({ rule, level, message });
+
+  for (const heading of REQUIRED_SECTIONS[profile]) {
+    if (!sections.has(heading)) add('SPEC-01', 'error', `Missing section "${heading}".`);
+    else if (isPlaceholder(sections.get(heading)))
+      add('SPEC-02', 'error', `Section "${heading}" is empty or still a placeholder.`);
+  }
+
+  const criteria = parseAcceptanceCriteria(issue.body);
+  if (criteria.length === 0) {
+    add('SPEC-03', 'error', 'Section "Xong khi nào" has no AC-1 style criterion.');
+  }
+  const seen = new Set();
+  for (const criterion of criteria) {
+    if (seen.has(criterion.id)) add('SPEC-04', 'error', `${criterion.id} is duplicated.`);
+    seen.add(criterion.id);
+  }
+  for (const criterion of criteria) {
+    if (!criterion.check) add('SPEC-05', 'error', `${criterion.id} has no "Kiểm:" line.`);
+  }
+  if (
+    NEGATIVE_CASE_PROFILES.has(profile) &&
+    criteria.length > 0 &&
+    !criteria.some((criterion) => criterion.negative)
+  ) {
+    add(
+      'SPEC-06',
+      'warning',
+      'No negative case; a behaviour change needs at least one "ca âm" criterion.',
+    );
+  }
+
+  const openQuestions = sections.get(OPEN_QUESTIONS_HEADING);
+  if (
+    openQuestions !== undefined &&
+    !isPlaceholder(openQuestions) &&
+    hasOpenQuestions(openQuestions)
+  ) {
+    add(
+      'SPEC-07',
+      'error',
+      'Section "Câu hỏi mở" still has unanswered questions; the issue is not ready.',
+    );
+  }
+
+  return { profile, findings };
+}
+
+export function renderSpecComment(result) {
+  const reported = result.findings.filter((finding) => finding.level !== 'info');
+  if (reported.length === 0) return null;
+  const label = { error: 'Error', warning: 'Warning' };
+  return [
+    SPEC_COMMENT_MARKER,
+    '**Issue specification format check** against [ADR-0046](../blob/staging/docs/decisions/ADR-0046-issue-execution-contract.md)',
+    '',
+    ...reported.map(
+      (finding) => `- ${label[finding.level]} \`${finding.rule}\`: ${finding.message}`,
+    ),
+    '',
+    'This is a format check, not a business review. Edit the issue body; this comment updates itself and is removed once the findings are fixed.',
+  ].join('\n');
+}
+
+export async function syncSpecComment(number, result, { apiRequest }) {
+  const issuePath = `repos/${REPOSITORY}/issues`;
+  const comments = await apiRequest('GET', `${issuePath}/${number}/comments?per_page=100`);
+  const existing = (comments ?? []).find((comment) =>
+    String(comment.body ?? '').startsWith(SPEC_COMMENT_MARKER),
+  );
+  const body = renderSpecComment(result);
+  if (body === null) {
+    if (existing) await apiRequest('DELETE', `${issuePath}/comments/${existing.id}`);
+    return;
+  }
+  if (!existing) {
+    await apiRequest('POST', `${issuePath}/${number}/comments`, { body });
+  } else if (existing.body !== body) {
+    await apiRequest('PATCH', `${issuePath}/comments/${existing.id}`, { body });
+  }
+}

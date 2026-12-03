@@ -28,3 +28,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
         run: node scripts/github/issue-quality.mjs --sync "$ISSUE_NUMBER"
+      - name: Check issue specification format
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: node scripts/github/issue-quality.mjs --spec "$ISSUE_NUMBER"
