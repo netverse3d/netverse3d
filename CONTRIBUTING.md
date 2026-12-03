@@ -81,7 +81,7 @@ Issue sẵn sàng làm là một hợp đồng khép kín theo [ADR-0046](docs/d
 
 1. **Bối cảnh:** hiện đang thế nào, vì sao cần làm. Dẫn `tệp:dòng`, issue, PR liên quan, không chép mã.
 2. **Yêu cầu liên quan:** mã REQ hoặc ADR. Việc thuần tài liệu, công cụ thì ghi "không".
-3. **Việc cần làm:** các thay đổi, mỗi dòng một việc. Issue triển khai nêu thêm vùng chạm, vùng không chạm và điều không được làm.
+3. **Việc cần làm:** các thay đổi, mỗi dòng một việc. Issue triển khai nêu thêm vùng chạm, vùng không chạm, lệnh kiểm và điều không được làm.
 4. **Xong khi nào:** mỗi tiêu chí một dòng theo ngữ pháp dưới đây.
 5. **Câu hỏi mở:** điều chưa chốt. Còn câu chưa trả lời thì issue chưa được chuyển sang `Ready`.
 

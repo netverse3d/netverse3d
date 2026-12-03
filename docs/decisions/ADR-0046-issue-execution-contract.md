@@ -32,7 +32,7 @@ Issue sẵn sàng làm là một hợp đồng khép kín. Người hay agent ch
 2. Hằng số nghiệp vụ như ngưỡng, giá, quyền, ngân sách phải dẫn nguồn là REQ, ADR hoặc tệp cấu hình. Không có nguồn thì ghi vào mục Câu hỏi mở.
 3. Issue chỉ sẵn sàng khi mục Câu hỏi mở trống hoặc mọi câu đã có câu trả lời kèm liên kết. Câu hỏi cần chốt lớn tách thành issue quyết định riêng và khai quan hệ chặn.
 4. Một issue một loại việc: nghiên cứu, chốt quyết định, triển khai, nghiệm thu. Nghiên cứu kết thúc bằng báo cáo và đề xuất, không đưa vào production.
-5. Issue triển khai nêu vùng chạm và vùng không chạm, lệnh kiểm, điều không được làm.
+5. Issue dùng mẫu Công việc nêu vùng chạm và vùng không chạm, lệnh kiểm, điều không được làm. Issue lỗi nêu các bước tái hiện; ca test tái hiện là AC đầu tiên.
 6. Việc mỹ thuật kiểm bằng mã trong [bảng tiêu chí mỹ thuật](../wiki/product/art-criteria.md) cùng người duyệt theo ADR-0044, kèm ảnh và số đo mà ADR-0044 yêu cầu.
 7. Người sở hữu khu vực hoặc người dẫn dắt chuyển issue sang `Ready`. Agent được viết nháp nhưng không tự chuyển issue mà chính nó sẽ làm.
 8. Người hay agent làm issue không sửa thân issue để khớp với mã đã viết. Thấy đặc tả sai thì bình luận vào issue và chờ người sở hữu sửa.
@@ -43,7 +43,8 @@ Issue mẫu: #383.
 ## Hệ quả
 
 - Viết issue tốn công hơn, đổi lại agent yếu vẫn làm đúng việc và người merge có căn cứ đối chiếu.
-- Issue cũ không bị sửa hàng loạt. Issue được làm rõ dần khi kéo vào kế hoạch.
+- Issue cũ không bị sửa hàng loạt. Issue được làm rõ dần khi kéo vào kế hoạch. Issue đang làm hoặc đã có PR theo đặc tả cũ thì làm tiếp; PR chép từng dòng Xong khi nào vào bảng đối chiếu.
+- Issue sinh từ sổ yêu cầu bằng `scripts/github/backlog.mjs` chưa theo ngữ pháp này, kể cả tiêu chí "mọi issue con đã đóng" của issue cha. Người sở hữu viết lại trước khi chuyển sang `Ready` cho tới khi bộ sinh được sửa.
 - Kiểm tự động mới thấy được hình thức: thiếu AC, thiếu cách kiểm, còn câu hỏi mở. Đúng nghiệp vụ vẫn do người làm rõ issue và người merge chịu trách nhiệm.
 
 ## Kiểm chứng
