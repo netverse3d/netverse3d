@@ -1,6 +1,5 @@
 const PRIORITY = { must: 'High', should: 'Medium', could: 'Low' };
 const EFFORT = { XS: 'Low', S: 'Low', M: 'Medium', L: 'High', XL: 'High' };
-const READY_REQUIREMENT_STATUSES = ['accepted', 'implemented'];
 const REFINE_BEFORE_READY = 'Người nhận bổ sung mục này trước khi chuyển issue sang Ready.';
 export const ISSUE_FIELD_CATALOG = [
   {
@@ -44,11 +43,8 @@ function featureBody(requirement) {
     `Yêu cầu: ${requirement.id}`,
     section('Bối cảnh', requirement.description ?? requirement.title),
     section('Việc cần làm', 'Các issue con liệt kê bên dưới issue này.'),
-    section(
-      'Xong khi nào',
-      checklist(['Mọi issue con đã đóng', 'Trạng thái yêu cầu trong sổ là implemented']),
-    ),
-    `Trạng thái yêu cầu: ${requirement.status}\nNguồn: ${requirement.sources.join(', ')}`,
+    section('Xong khi nào', REFINE_BEFORE_READY),
+    `Nguồn: ${requirement.sources.join(', ')}`,
   ].join('\n\n');
 }
 
@@ -94,7 +90,6 @@ export function planBacklog(requirements, seed, milestones) {
       continue;
     }
     if (requirement.status === 'deprecated') continue;
-    const isReady = READY_REQUIREMENT_STATUSES.includes(requirement.status);
     for (const item of group.items) {
       issues.push({
         key: `${group.requirement}/${item.title}`,
@@ -108,7 +103,7 @@ export function planBacklog(requirements, seed, milestones) {
         priority: PRIORITY[requirement.priority],
         size: item.size,
         effort: EFFORT[item.size],
-        status: isReady && !item.labels?.length ? 'Ready' : 'Backlog',
+        status: 'Backlog',
       });
     }
   }

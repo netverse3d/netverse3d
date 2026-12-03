@@ -26,6 +26,8 @@ Sổ yêu cầu là nguồn duy nhất cho Milestone của issue do script sinh 
    - Chuyển một việc sang REQ khác: sửa dòng `Yêu cầu: REQ-xxx` ở đầu body và chuyển issue cha.
    - Đổi tiêu đề một việc: đổi trên GitHub và trong `backlog-seed.yaml` cùng lúc, nếu không script sẽ tạo issue trùng.
 
+Issue mới do script sinh luôn vào `Backlog`, kể cả khi REQ đã `accepted`. Thân issue sinh ra còn dòng chờ bổ sung; người sở hữu viết đặc tả theo [ADR-0046](../decisions/ADR-0046-issue-execution-contract.md), kể cả tiêu chí cấp sản phẩm của issue cha, rồi mới chuyển sang `Ready`. Issue cha không dùng "mọi issue con đã đóng" làm tiêu chí và không chép trạng thái REQ; trạng thái REQ xem ở sổ yêu cầu.
+
 Việc tạo issue và tìm issue cha vẫn nhận theo tiêu đề. Không tự đặt tiêu đề issue bắt đầu bằng `REQ-xxx:` hoặc trùng tên một việc trong `backlog-seed.yaml`.
 
 ## Thay đổi cấu hình
