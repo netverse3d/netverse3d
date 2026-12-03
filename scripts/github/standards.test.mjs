@@ -253,3 +253,17 @@ test('mẫu Tính năng không nhận "mọi issue con đóng" làm tiêu chí',
     /không phải "mọi issue con đóng"/,
   );
 });
+
+test('bình luận không thay được thân issue làm hợp đồng hiện hành', () => {
+  const rules = readFileSync('AGENTS.md', 'utf8');
+  const decision = readFileSync('docs/decisions/ADR-0046-issue-execution-contract.md', 'utf8');
+  const guide = readFileSync('CONTRIBUTING.md', 'utf8');
+  assert.doesNotMatch(rules, /mới hơn thân issue thì theo bình luận/);
+  for (const document of [rules, decision, guide]) {
+    assert.match(
+      document,
+      /đổi phạm vi hoặc AC chỉ có hiệu lực khi người sở hữu đưa vào thân issue/i,
+    );
+  }
+  assert.match(rules, /mâu thuẫn với thân issue thì dừng và hỏi người sở hữu/);
+});

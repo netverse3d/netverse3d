@@ -35,7 +35,7 @@ Issue sẵn sàng làm là một hợp đồng khép kín. Người hay agent ch
 5. Issue dùng mẫu Công việc nêu vùng chạm và vùng không chạm, lệnh kiểm, điều không được làm. Issue lỗi nêu các bước tái hiện; ca test tái hiện là AC đầu tiên.
 6. Việc mỹ thuật kiểm bằng mã trong [bảng tiêu chí mỹ thuật](../wiki/product/art-criteria.md) cùng người duyệt theo ADR-0044, kèm ảnh và số đo mà ADR-0044 yêu cầu.
 7. Người sở hữu khu vực hoặc người dẫn dắt chuyển issue sang `Ready`. Agent được viết nháp nhưng không tự chuyển issue mà chính nó sẽ làm.
-8. Người hay agent làm issue không sửa thân issue để khớp với mã đã viết. Thấy đặc tả sai thì bình luận vào issue và chờ người sở hữu sửa.
+8. Người hay agent làm issue không sửa thân issue để khớp với mã đã viết. Thấy đặc tả sai thì bình luận vào issue và chờ người sở hữu sửa. Thân issue là hợp đồng hiện hành: bình luận giải thích được, nhưng đổi phạm vi hoặc AC chỉ có hiệu lực khi người sở hữu đưa vào thân issue.
 9. Mô tả PR có bảng đối chiếu, mỗi AC một dòng kèm kết quả và bằng chứng. Người merge đối chiếu bảng này theo ADR-0036.
 
 Issue mẫu: #383.

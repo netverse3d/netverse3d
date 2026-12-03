@@ -120,7 +120,7 @@ Tiêu chí hình ảnh kiểm bằng mã trong [bảng tiêu chí mỹ thuật](
 
 ### Ai chuyển issue sang Ready
 
-Người sở hữu khu vực hoặc người dẫn dắt. Agent AI được viết nháp issue nhưng không tự chuyển issue mà chính nó sẽ làm. Người làm issue không sửa thân issue để khớp với mã đã viết; thấy đặc tả sai thì bình luận và chờ người sở hữu sửa.
+Người sở hữu khu vực hoặc người dẫn dắt. Agent AI được viết nháp issue nhưng không tự chuyển issue mà chính nó sẽ làm. Người làm issue không sửa thân issue để khớp với mã đã viết; thấy đặc tả sai thì bình luận và chờ người sở hữu sửa. Bình luận giải thích được hợp đồng, nhưng đổi phạm vi hoặc AC chỉ có hiệu lực khi người sở hữu đưa vào thân issue; chốt thay đổi trong bình luận thì người sở hữu cập nhật thân issue ngay.
 
 Issue tạo tự động từ sổ yêu cầu có thể chưa đủ chi tiết. Người sở hữu bổ sung thân issue theo mục này trước khi chuyển sang `Ready`.
 

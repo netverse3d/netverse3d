@@ -24,7 +24,7 @@ Không tự chọn thay người đang làm, không tự sửa REQ hoặc ADR đ
 
 Issue là hợp đồng thi hành theo ADR-0046.
 
-1. Đọc thân issue, mọi bình luận, issue cha và issue đang chặn nó. Bình luận của người sở hữu issue mới hơn thân issue thì theo bình luận.
+1. Đọc thân issue, mọi bình luận, issue cha và issue đang chặn nó. Thân issue là hợp đồng hiện hành. Bình luận chỉ giải thích; đổi phạm vi hoặc AC chỉ có hiệu lực khi người sở hữu đưa vào thân issue. Bình luận mâu thuẫn với thân issue thì dừng và hỏi người sở hữu.
 2. Issue còn mục Câu hỏi mở chưa trả lời, còn dòng chờ bổ sung, hoặc mục Xong khi nào chưa có AC kèm dòng `Kiểm:` thì không sửa mã. Bình luận điều còn thiếu vào issue rồi hỏi. Issue đã đang làm hoặc đã có PR từ trước quy ước này thì làm tiếp theo đặc tả cũ.
 3. Các AC trong mục Xong khi nào là ràng buộc. Không làm thêm ngoài phạm vi; thấy cần thì đề xuất issue mới.
 4. Chỉ sửa trong vùng issue cho chạm. Cần sửa chỗ khác thì dừng và hỏi.
