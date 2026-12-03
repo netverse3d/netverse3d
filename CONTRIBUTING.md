@@ -138,6 +138,7 @@ Issue tạo tự động từ sổ yêu cầu có thể chưa đủ chi tiết. 
 
 - Mỗi PR vào `staging` đóng đúng một issue bằng dòng `Closes #<issue>` trong mô tả. CI từ chối PR thiếu dòng này.
 - Một issue một PR. Việc lớn hơn một PR thì tách thành issue con.
+- Mô tả PR có bảng "Đối chiếu Xong khi nào", mỗi AC của issue một dòng. Kết quả hợp lệ: `Đạt` kèm bằng chứng, `Không áp dụng — <lý do>`, `Sau merge — <lý do>`. AC thiếu, trùng, không có trong issue, hoặc `Chưa đạt` được CI báo cảnh báo; PR như vậy chưa xong.
 - PR đổi mã sản phẩm phải nêu REQ hoặc ADR đã chốt.
 - Tiêu đề PR theo Conventional Commits bằng tiếng Anh; mô tả bằng tiếng Việt theo mẫu có sẵn.
 - Chạy `pnpm verify` trước khi xin review.

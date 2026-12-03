@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
 import { validateIssueMetadata } from '../github/issue-quality.mjs';
+import { parseAcceptanceCriteria } from '../github/issue-spec.mjs';
 
 export const REQUIREMENT_STATUSES = ['draft', 'accepted', 'implemented', 'deprecated'];
 export const REQUIREMENT_PRIORITIES = ['must', 'should', 'could'];
@@ -123,6 +124,83 @@ function warnSelfAdded(references, prefix, knownIds, baseIds) {
     .map((id) => `${id} was added by this pull request; reviewers must confirm it`);
 }
 
+const ACCEPTANCE_HEADING = /^#{1,6}\s+Đối chiếu Xong khi nào\s*$/;
+const TABLE_SEPARATOR = /^:?-{3,}:?$/;
+const REASONED_RESULTS = ['Không áp dụng', 'Sau merge'];
+
+function tableCells(line) {
+  return line
+    .trim()
+    .replace(/^\|/, '')
+    .replace(/\|$/, '')
+    .split('|')
+    .map((cell) => cell.trim());
+}
+
+export function parseAcceptanceTable(body) {
+  const lines = String(body ?? '').split(/\r?\n/);
+  const start = lines.findIndex((line) => ACCEPTANCE_HEADING.test(line.trim()));
+  if (start === -1) return null;
+  const rows = [];
+  let inTable = false;
+  for (const line of lines.slice(start + 1)) {
+    const text = line.trim();
+    if (/^#{1,6}\s/.test(text)) break;
+    if (!text.startsWith('|')) {
+      if (inTable) break;
+      continue;
+    }
+    inTable = true;
+    const [label = '', result = '', evidence = ''] = tableCells(text);
+    if (label.toLowerCase() === 'ac' || TABLE_SEPARATOR.test(label)) continue;
+    rows.push({ ids: label.match(/AC-\d+/g) ?? [], result, evidence });
+  }
+  return rows;
+}
+
+function resultProblem(id, result, evidence) {
+  const normalized = result.toLowerCase();
+  if (normalized.startsWith('đạt')) {
+    return evidence ? null : `${id} is marked Đạt without evidence`;
+  }
+  if (normalized.startsWith('chưa')) return `${id} is not met (${result})`;
+  const reasoned = REASONED_RESULTS.find((name) => normalized.startsWith(name.toLowerCase()));
+  if (reasoned) {
+    const reason = result.slice(reasoned.length).replace(/^[\s—–:-]+/, '');
+    return reason || evidence ? null : `${id} needs a reason for ${reasoned}`;
+  }
+  return `${id} has an unsupported result "${result}"; use Đạt, Không áp dụng — <lý do> or Sau merge — <lý do>`;
+}
+
+export function evaluateAcceptance(number, issueBody, pullRequestBody) {
+  const prefix = `#${number}: `;
+  const criteria = parseAcceptanceCriteria(issueBody).map((criterion) => criterion.id);
+  const rows = parseAcceptanceTable(pullRequestBody);
+  if (rows === null) return [`${prefix}pull request has no "Đối chiếu Xong khi nào" table`];
+  if (criteria.length === 0) {
+    return rows.length === 0 ? [`${prefix}acceptance table is empty`] : [];
+  }
+
+  const entries = rows.flatMap((row) => row.ids.map((id) => ({ id, ...row })));
+  const counts = new Map();
+  for (const { id } of entries) counts.set(id, (counts.get(id) ?? 0) + 1);
+  const warnings = [];
+  for (const [id, count] of counts) {
+    if (count > 1) warnings.push(`${id} is listed more than once`);
+  }
+  for (const { id } of entries) {
+    if (!criteria.includes(id)) warnings.push(`${id} is not an acceptance criterion of the issue`);
+  }
+  for (const { id, result, evidence } of entries) {
+    const problem = resultProblem(id, result, evidence);
+    if (problem) warnings.push(problem);
+  }
+  for (const id of criteria) {
+    if (!counts.has(id)) warnings.push(`acceptance table is missing ${id}`);
+  }
+  return warnings.map((warning) => `${prefix}${warning}`);
+}
+
 export function evaluatePullRequest({
   body,
   files,
@@ -181,6 +259,7 @@ export function evaluatePullRequest({
         allowedMilestones: allowedMilestones ? new Set(allowedMilestones) : undefined,
       });
       for (const error of metadataErrors) errors.push(`#${number}: ${error}`);
+      if (issue.body !== undefined) warnings.push(...evaluateAcceptance(number, issue.body, body));
     }
   }
   return { errors, warnings, references, productFiles };

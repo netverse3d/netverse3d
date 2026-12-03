@@ -21,7 +21,7 @@ REQ hoặc ADR:
 
 ## Đối chiếu Xong khi nào
 
-<!-- Mỗi AC của issue một dòng. Kết quả: Đạt, Chưa đạt, hoặc Không áp dụng kèm lý do. Bằng chứng: lệnh và kết quả rút gọn, tên ca test, ảnh, liên kết lần chạy. Issue cũ chưa đánh mã AC thì chép từng dòng của mục Xong khi nào. -->
+<!-- Mỗi AC của issue một dòng. Kết quả: Đạt (kèm bằng chứng), Không áp dụng — lý do, hoặc Sau merge — lý do. AC chưa đạt thì PR chưa xong. Bằng chứng: lệnh và kết quả rút gọn, tên ca test, ảnh, liên kết lần chạy. Issue cũ chưa đánh mã AC thì chép từng dòng của mục Xong khi nào. -->
 
 | AC   | Kết quả | Bằng chứng |
 | ---- | ------- | ---------- |

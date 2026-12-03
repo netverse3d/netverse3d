@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { parse } from 'yaml';
 import {
+  evaluateAcceptance,
   evaluateBranchFlow,
   evaluatePullRequest,
   extractClosingIssueNumbers,
@@ -12,6 +13,7 @@ import {
   isProductPath,
   isTraceExempt,
   loadDecisions,
+  parseAcceptanceTable,
   validateDecisions,
   validateRegistry,
 } from './lib.mjs';
@@ -368,4 +370,114 @@ test('PR phát hành và Dependabot không cần đóng issue', () => {
     exempt: true,
   });
   assert.deepEqual(errors, []);
+});
+
+const contractIssueBody = [
+  '### Xong khi nào',
+  '',
+  '- [ ] AC-1 Mẫu PR có bảng đối chiếu',
+  '      Kiểm: ca test mẫu PR',
+  '- [ ] AC-2 (ca âm) Bỏ bảng thì test đỏ',
+  '      Kiểm: stash mẫu PR rồi chạy test',
+  '- [ ] AC-3 Form hiện trên GitHub',
+  '      Kiểm: xem issues/new/choose',
+  '',
+  '### Câu hỏi mở',
+  '',
+  'Không',
+].join('\n');
+
+function acceptanceBody(rows) {
+  return [
+    'Closes #12',
+    'REQ-001',
+    '',
+    '## Đối chiếu Xong khi nào',
+    '',
+    '| AC | Kết quả | Bằng chứng |',
+    '| --- | --- | --- |',
+    ...rows,
+  ].join('\n');
+}
+
+function reviewAcceptance(body, issueBody = contractIssueBody) {
+  return evaluatePullRequest({
+    body,
+    files: ['services/identity/src/main.ts'],
+    requirements,
+    decisions,
+    closingIssues: [completeIssue(12, { body: issueBody })],
+    allowedAreaLabels: ['area:identity'],
+    allowedMilestones: ['M1'],
+  });
+}
+
+const fullTable = [
+  '| AC-1 | Đạt | Ca "mẫu PR có bảng đối chiếu" xanh |',
+  '| AC-2 | Đạt | Stash mẫu PR thì ca đỏ |',
+  '| AC-3 | Sau merge — GitHub chỉ đọc form từ nhánh mặc định | |',
+];
+
+test('đọc bảng đối chiếu, một ô có thể ghi nhiều mã AC', () => {
+  assert.deepEqual(parseAcceptanceTable(acceptanceBody(['| AC-1, AC-2 | Đạt | ca test xanh |'])), [
+    { ids: ['AC-1', 'AC-2'], result: 'Đạt', evidence: 'ca test xanh' },
+  ]);
+  assert.equal(parseAcceptanceTable('Closes #12'), null);
+});
+
+test('bảng đủ và hợp lệ thì không có cảnh báo đối chiếu', () => {
+  const { errors, warnings } = reviewAcceptance(acceptanceBody(fullTable));
+  assert.deepEqual(errors, []);
+  assert.deepEqual(warnings, []);
+});
+
+test('cảnh báo AC của issue thiếu trong bảng', () => {
+  const { warnings } = reviewAcceptance(acceptanceBody(fullTable.slice(0, 2)));
+  assert.deepEqual(warnings, ['#12: acceptance table is missing AC-3']);
+});
+
+test('cảnh báo mã trùng, mã lạ, chưa đạt, đạt thiếu bằng chứng và sau merge thiếu lý do', () => {
+  const warnings = evaluateAcceptance(
+    12,
+    contractIssueBody,
+    acceptanceBody([
+      '| AC-1 | Đạt | |',
+      '| AC-1 | Đạt | ca test xanh |',
+      '| AC-2 | Chưa đạt | còn lỗi |',
+      '| AC-3 | Sau merge | |',
+      '| AC-9 | Đạt | ca test |',
+      '| AC-4 | Xong | ca test |',
+    ]),
+  );
+  assert.deepEqual(warnings, [
+    '#12: AC-1 is listed more than once',
+    '#12: AC-9 is not an acceptance criterion of the issue',
+    '#12: AC-4 is not an acceptance criterion of the issue',
+    '#12: AC-1 is marked Đạt without evidence',
+    '#12: AC-2 is not met (Chưa đạt)',
+    '#12: AC-3 needs a reason for Sau merge',
+    '#12: AC-4 has an unsupported result "Xong"; use Đạt, Không áp dụng — <lý do> or Sau merge — <lý do>',
+  ]);
+});
+
+test('lỗi đối chiếu chỉ là cảnh báo, không chặn PR và không đổi lỗi truy vết', () => {
+  const { errors, warnings } = reviewAcceptance('Closes #12\nREQ-001');
+  assert.deepEqual(errors, []);
+  assert.deepEqual(warnings, ['#12: pull request has no "Đối chiếu Xong khi nào" table']);
+});
+
+test('issue legacy không có mã AC chỉ cần bảng có dòng', () => {
+  const legacy = '### Xong khi nào\n\nTrong game có bot qua lại; pnpm verify xanh.';
+  assert.deepEqual(
+    reviewAcceptance(acceptanceBody(['| Bot qua lại | Đạt | video |']), legacy).warnings,
+    [],
+  );
+  assert.deepEqual(reviewAcceptance(acceptanceBody([]), legacy).warnings, [
+    '#12: acceptance table is empty',
+  ]);
+});
+
+test('không đối chiếu khi chưa tải được thân issue', () => {
+  const { warnings } = review('Closes #12\n\nREQ-001');
+  assert.deepEqual(warnings, []);
 });
