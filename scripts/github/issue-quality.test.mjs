@@ -413,3 +413,41 @@ test('Ready hợp lệ khi người nhận và hai ngày đã có', () => {
     [],
   );
 });
+
+const FORM_ANSWERS = {
+  area: 'area:infra',
+  milestone: 'M0 · Nền móng',
+  priority: 'High',
+  effort: 'Medium',
+  environment: 'Staging',
+};
+
+function renderIssueForm(file) {
+  const form = parse(readFileSync(`.github/ISSUE_TEMPLATE/${file}`, 'utf8'));
+  return form.body
+    .filter((field) => field.type !== 'markdown')
+    .map((field) => {
+      const answer =
+        FORM_ANSWERS[field.id] ?? field.attributes.placeholder ?? `Nội dung ${field.id}`;
+      return `### ${field.attributes.label}\n\n${answer}`;
+    })
+    .join('\n\n');
+}
+
+test('body sinh từ mọi issue form vẫn đồng bộ đủ metadata', () => {
+  for (const file of ['task.yml', 'bug.yml', 'feature.yml', 'research.yml', 'drift.yml']) {
+    const form = parse(readFileSync(`.github/ISSUE_TEMPLATE/${file}`, 'utf8'));
+    const body = renderIssueForm(file);
+    const plan = planIssueSync(
+      { type: { name: form.type }, labels: [], body },
+      {
+        areaLabels: ['area:infra'],
+        milestones: [{ number: 1, title: 'M0 · Nền móng' }],
+      },
+    );
+    assert.equal(plan.action, 'sync', `${file}: ${JSON.stringify(plan)}`);
+    assert.deepEqual(plan.labels, ['area:infra'], file);
+    assert.equal(plan.fields.priority, 'High', file);
+    if (form.type !== 'Feature') assert.equal(plan.fields.effort, 'Medium', file);
+  }
+});
