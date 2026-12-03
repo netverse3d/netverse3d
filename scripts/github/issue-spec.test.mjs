@@ -401,3 +401,50 @@ test('bình luận lint của bot ở trang bình luận thứ hai được sử
   assert.equal(writes[0][0], 'PATCH');
   assert.match(writes[0][1], /comments\/500$/);
 });
+
+const AFTER_NATIVE_METADATA = '2026-12-04T00:00:00Z';
+
+test('issue mới chép khối metadata quản trị vào thân bị báo SPEC-10 nêu tên heading', () => {
+  const withMetadata = `### Khu vực\n\narea:infra\n\n### Priority\n\nHigh\n\n${contractTask}`;
+  const result = lintIssueSpec({
+    type: 'Task',
+    body: withMetadata,
+    created_at: AFTER_NATIVE_METADATA,
+  });
+  assert.deepEqual(rules(result), ['SPEC-10', 'SPEC-10']);
+  assert.match(result.findings[0].message, /Khu vực/);
+  assert.match(result.findings[1].message, /Priority/);
+  assert.match(result.findings[1].message, /sidebar/);
+});
+
+test('issue tạo trước khi metadata chuyển sang thanh bên không bị báo SPEC-10', () => {
+  const withMetadata = `### Effort\n\nLow\n\n${contractTask}`;
+  const result = lintIssueSpec({
+    type: 'Task',
+    body: withMetadata,
+    created_at: '2026-12-03T10:00:00Z',
+  });
+  assert.deepEqual(rules(result), []);
+});
+
+test('chữ ### Priority nằm giữa dòng hoặc trong code của AC không bị coi là khối metadata', () => {
+  const mentioned = contractTask.replace(
+    '- [ ] AC-1 Tạo tag stg',
+    '- [ ] AC-1 (ca âm) Body có `### Priority` là Medium, native là High → không ghi\n      Kiểm: ca test\n- [ ] AC-3 Tạo tag stg',
+  );
+  const inCode = mentioned.replace(
+    '```shell\npnpm test:scripts\n```',
+    '```markdown\n### Priority\n\nHigh\n```',
+  );
+  const result = lintIssueSpec({ type: 'Task', body: inCode, created_at: AFTER_NATIVE_METADATA });
+  assert.deepEqual(rules(result), []);
+});
+
+test('heading nằm trong khối code không bị coi là mục, không bị đếm là trùng', () => {
+  const quoted = contractTask.replace(
+    '```shell\npnpm test:scripts\n```',
+    '```markdown\n### Xong khi nào\n\n- [ ] AC-1 ví dụ\n```',
+  );
+  const result = lintIssueSpec({ type: 'Task', body: quoted, created_at: AFTER_NATIVE_METADATA });
+  assert.deepEqual(rules(result), []);
+});

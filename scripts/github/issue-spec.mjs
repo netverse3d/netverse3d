@@ -3,6 +3,9 @@ import { REPOSITORY } from './gh.mjs';
 export const SPEC_COMMENT_MARKER = '<!-- issue-spec-lint -->';
 export const SPEC_COMMENT_AUTHOR = 'github-actions[bot]';
 export const CONTRACT_EFFECTIVE_AT = '2026-12-03T09:53:11Z';
+export const NATIVE_METADATA_EFFECTIVE_AT = '2026-12-03T10:35:59Z';
+
+const MANAGEMENT_HEADINGS = ['Khu vực', 'Milestone', 'Priority', 'Effort'];
 
 const DONE_HEADING = 'Xong khi nào';
 const OPEN_QUESTIONS_HEADING = 'Câu hỏi mở';
@@ -46,6 +49,20 @@ const CRITERION_LINE = /^\s*[-*]\s+(?:\[[ xX]\]\s+)?(AC-\d+)\b\s*(.*)$/;
 const CHECK_LINE = /^\s*Kiểm:\s*(.*)$/;
 const INLINE_CHECK = /\s*Kiểm:\s*/;
 
+function* bodyLines(body) {
+  let fence = null;
+  for (const line of String(body ?? '').split(/\r?\n/)) {
+    const marker = line.match(/^\s*(`{3,}|~{3,})/)?.[1];
+    if (marker && (fence === null || marker.startsWith(fence))) {
+      fence = fence === null ? marker : null;
+      yield { line, heading: null };
+      continue;
+    }
+    const match = fence === null ? line.match(/^#{2,3}\s+(.+?)\s*$/) : null;
+    yield { line, heading: match?.[1] ?? null };
+  }
+}
+
 export function parseSections(body) {
   const sections = new Map();
   let heading = null;
@@ -53,11 +70,10 @@ export function parseSections(body) {
   const flush = () => {
     if (heading !== null && !sections.has(heading)) sections.set(heading, lines.join('\n').trim());
   };
-  for (const line of String(body ?? '').split(/\r?\n/)) {
-    const match = line.match(/^#{2,3}\s+(.+?)\s*$/);
-    if (match) {
+  for (const { line, heading: next } of bodyLines(body)) {
+    if (next !== null) {
       flush();
-      heading = match[1];
+      heading = next;
       lines = [];
     } else if (heading !== null) {
       lines.push(line);
@@ -91,15 +107,14 @@ export function parseAcceptanceCriteria(body) {
 
 function headingCounts(body) {
   const counts = new Map();
-  for (const line of String(body ?? '').split(/\r?\n/)) {
-    const match = line.match(/^#{2,3}\s+(.+?)\s*$/);
-    if (match) counts.set(match[1], (counts.get(match[1]) ?? 0) + 1);
+  for (const { heading } of bodyLines(body)) {
+    if (heading !== null) counts.set(heading, (counts.get(heading) ?? 0) + 1);
   }
   return counts;
 }
 
-function writtenBeforeContract(issue) {
-  return !issue.created_at || Date.parse(issue.created_at) < Date.parse(CONTRACT_EFFECTIVE_AT);
+function createdBefore(issue, moment) {
+  return !issue.created_at || Date.parse(issue.created_at) < Date.parse(moment);
 }
 
 function typeName(type) {
@@ -112,7 +127,7 @@ export function detectProfile(issue) {
   const hasCriteria = parseAcceptanceCriteria(issue.body).length > 0;
   const isDecision = sections.has('Các lựa chọn và hệ quả');
   const legacy =
-    writtenBeforeContract(issue) &&
+    createdBefore(issue, CONTRACT_EFFECTIVE_AT) &&
     !sections.has(OPEN_QUESTIONS_HEADING) &&
     !(isDecision && hasCriteria);
   if (legacy) return 'legacy';
@@ -161,8 +176,18 @@ export function lintIssueSpec(issue) {
   const findings = [];
   const add = (rule, level, message) => findings.push({ rule, level, message });
 
-  for (const [heading, count] of headingCounts(issue.body)) {
+  const headings = headingCounts(issue.body);
+  for (const [heading, count] of headings) {
     if (count > 1) add('SPEC-09', 'error', `Section "${heading}" appears ${count} times.`);
+  }
+  if (!createdBefore(issue, NATIVE_METADATA_EFFECTIVE_AT)) {
+    for (const heading of MANAGEMENT_HEADINGS.filter((name) => headings.has(name))) {
+      add(
+        'SPEC-10',
+        'error',
+        `Section "${heading}" is management metadata; set it in the issue sidebar and remove it from the body (ADR-0047).`,
+      );
+    }
   }
   for (const heading of REQUIRED_SECTIONS[profile]) {
     if (!sections.has(heading)) add('SPEC-01', 'error', `Missing section "${heading}".`);
