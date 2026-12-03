@@ -46,3 +46,4 @@ Trang này được sinh từ các tệp ADR trong `docs/decisions`.
 | [ADR-0043](./ADR-0043-phosphor-icons.md) | Icon giao diện lấy từ bộ Phosphor | Đã chốt |
 | [ADR-0044](./ADR-0044-recognizable-landmarks-and-city-art-review.md) | Công trình nổi tiếng nhìn là nhận ra, mô hình thành phố chờ duyệt bằng mắt | Đã chốt |
 | [ADR-0045](./ADR-0045-browser-session-cookie.md) | Phiên trình duyệt dùng cookie do Identity quản lý | Đã chốt |
+| [ADR-0046](./ADR-0046-issue-execution-contract.md) | Issue là hợp đồng thi hành | Đã chốt |
