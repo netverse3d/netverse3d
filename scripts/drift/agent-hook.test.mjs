@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { test } from 'node:test';
@@ -64,6 +64,16 @@ test('hỏi khi yêu cầu được liên kết không còn tồn tại', () => 
   git('config', '--add', 'branch.feat/1-login.trace', 'REQ-999');
   const result = runHook(cwd, join(cwd, 'apps/admin/src/page.tsx'));
   assert.match(JSON.parse(result.stdout).hookSpecificOutput.permissionDecisionReason, /REQ-999/);
+});
+
+test('vẫn hỏi khi repo được mở qua đường dẫn symlink', () => {
+  const { cwd } = createRepository();
+  const link = join(realpathSync(mkdtempSync(join(tmpdir(), 'agent-hook-link-'))), 'repo');
+  symlinkSync(realpathSync(cwd), link);
+  const result = runHook(link, join(link, 'services/identity/src/main.ts'));
+  const output = JSON.parse(result.stdout).hookSpecificOutput;
+  assert.equal(output.permissionDecision, 'ask');
+  assert.match(output.permissionDecisionReason, /services\/identity\/src\/main\.ts/);
 });
 
 test('không hỏi khi sửa tài liệu hoặc README của service', () => {

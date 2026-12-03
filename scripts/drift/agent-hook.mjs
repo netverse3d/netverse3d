@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
-import { relative, resolve } from 'node:path';
+import { existsSync, readFileSync, realpathSync } from 'node:fs';
+import { basename, dirname, join, relative, resolve } from 'node:path';
 import {
   assessDrift,
   collectChanges,
@@ -19,12 +19,18 @@ function repositoryRoot(cwd) {
   }).trim();
 }
 
+function realPath(path) {
+  if (existsSync(path)) return realpathSync(path);
+  const parent = dirname(path);
+  return parent === path ? path : join(realPath(parent), basename(path));
+}
+
 function assess(input) {
   const cwd = input.cwd ?? process.cwd();
   const target = input.tool_input?.file_path ?? input.tool_input?.notebook_path;
   if (!target) return null;
-  const root = repositoryRoot(cwd);
-  const file = relative(root, resolve(cwd, target)).replaceAll('\\', '/');
+  const root = realPath(repositoryRoot(cwd));
+  const file = relative(root, realPath(resolve(cwd, target))).replaceAll('\\', '/');
   if (file.startsWith('../')) return null;
   const branch = currentBranch(root);
   const base = resolveBase('HEAD', '', root);
