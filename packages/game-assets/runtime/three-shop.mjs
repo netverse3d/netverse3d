@@ -1,6 +1,7 @@
 import { EMISSIVE_SCALE, applyHeightFog } from './lighting.mjs';
 import { createFacadeMaterial } from './facade-look.mjs';
 import { instanceGroups, paletteImage } from './shop-look.mjs';
+import { ROAD_SURFACE, puddleGlsl } from './road-surface.mjs';
 
 export { EMISSIVE_SCALE };
 
@@ -200,16 +201,9 @@ varying vec2 vPalette;
 varying vec2 vLightmap;
 varying vec3 vWorldPosition;
 varying vec3 vWorldNormal;
+${puddleGlsl()}
 float hash(vec2 point) {
   return fract(sin(dot(point, vec2(127.1, 311.7))) * 43758.5453);
-}
-float noise(vec2 point) {
-  vec2 cell = floor(point);
-  vec2 local = fract(point);
-  vec2 blend = local * local * (3.0 - 2.0 * local);
-  return mix(
-    mix(hash(cell), hash(cell + vec2(1.0, 0.0)), blend.x),
-    mix(hash(cell + vec2(0.0, 1.0)), hash(cell + vec2(1.0)), blend.x), blend.y);
 }
 float ripple(vec2 point) {
   vec2 cell = floor(point);
@@ -241,9 +235,8 @@ void main() {
   vec3 color = albedo * light;
   if (wetness > 0.0) {
     vec2 point = vWorldPosition.xz;
-    float puddle = smoothstep(0.42, 0.65,
-      noise(point * vec2(0.55, 1.1)) * 0.78 + noise(point * 3.1) * 0.22);
-    float horizontal = smoothstep(0.72, 0.98, normalize(vWorldNormal).y);
+    float puddle = roadPuddle(point);
+    float horizontal = smoothstep(${ROAD_SURFACE.horizontal[0]}, ${ROAD_SURFACE.horizontal[1]}, normalize(vWorldNormal).y);
     float gloss = (1.0 - roughness) * wetness * puddle * horizontal;
     float rings = ripple(point * 2.8);
     float grazing = 1.0 - max(dot(normalize(cameraPosition - vWorldPosition), vec3(0.0, 1.0, 0.0)), 0.0);
@@ -289,7 +282,7 @@ export function showcaseMaterials(
     spillStrength = [8, 6, 6],
     glowBoost = EMISSIVE_SCALE.neon.default,
     wetness = 0,
-    roughness = 0.85,
+    roughness = ROAD_SURFACE.dryRoughness,
   } = {},
 ) {
   const materials = shopMaterials(THREE, recipe, rows, { glowBoost });

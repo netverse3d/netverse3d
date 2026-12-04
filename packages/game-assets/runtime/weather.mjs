@@ -1,3 +1,5 @@
+import { calculateRoadRoughness } from './road-surface.mjs';
+
 export const WEATHER_STATES = {
   clear: {
     id: 'clear',
@@ -205,9 +207,7 @@ export function getWeatherAtTime(options = {}) {
   return interpolateWeather(from, to, factor, dryingFactor);
 }
 
-export function calculateRoadRoughness(baseRoughness, wetness) {
-  return Number(lerp(baseRoughness, 0.15, wetness).toFixed(4));
-}
+export { calculateRoadRoughness };
 
 export function applyQualityLevel(state, quality = 'high') {
   if (quality === 'low') {
