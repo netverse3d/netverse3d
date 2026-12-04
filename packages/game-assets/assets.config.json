@@ -1157,7 +1157,7 @@
         "base": "showcase-hem-mau-base.jpg",
         "spill": "showcase-hem-mau-spill.jpg"
       },
-      "kits": ["street-parts.glb", "sign-parts.glb"]
+      "kits": ["street-parts.glb", "sign-parts.glb", "alley-parts.glb"]
     }
   ],
   "environments": {
