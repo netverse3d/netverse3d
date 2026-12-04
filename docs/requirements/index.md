@@ -16,7 +16,7 @@ Trang này được sinh từ `docs/requirements/registry.yaml`. Sửa trong t�
 | --- | --- | --- | --- | --- |
 | REQ-001 | Đăng ký và đăng nhập bằng tài khoản | Đã chốt | Bắt buộc | `identity` |
 | REQ-002 | Phân quyền theo vai trò người chơi, chủ tiệm, quản trị | Đã làm | Bắt buộc | `identity` |
-| REQ-003 | Tạo và chỉnh nhân vật | Nháp | Bắt buộc | `web-3d` |
+| REQ-003 | Tạo và chỉnh nhân vật | Đã chốt | Bắt buộc | `web-3d` |
 | REQ-004 | Web 3D chạy trên máy tính và điện thoại | Đã chốt | Bắt buộc | `web-3d` |
 | REQ-005 | Trang quản trị hệ thống | Đã chốt | Bắt buộc | `admin` |
 | REQ-047 | Client chỉ gọi hệ thống qua một cổng vào | Đã chốt | Bắt buộc | `infra` |
@@ -120,7 +120,7 @@ Nguồn: `mentor-brief`, `mentor-architecture-full`
 
 ### REQ-003: Tạo và chỉnh nhân vật
 
-Người chơi tạo nhân vật trước khi vào thế giới, tự chọn tóc, trang phục, phụ kiện và màu từng phần trên một bộ xương chung. Tài khoản lưu công thức nhân vật, có hồ sơ hiển thị với người khác.
+Người chơi có thể tạo và chỉnh nhân vật trên bộ xương chung, chọn tóc, áo, quần, giày và tối đa một phụ kiện. M1 có năm mẫu cho mỗi nhóm cùng lựa chọn không dùng; khi không dùng áo, quần hoặc giày tùy chỉnh, nhân vật vẫn có lớp trang phục cơ bản kín đáo. Màu chọn từ bảng cố định. Tài khoản đổi nhân vật tự do và lưu công thức server-side trong module hồ sơ nhân vật của Identity. Khách dùng nhân vật mặc định; tài khoản có thể bỏ qua tạo nhân vật để dùng mặc định và mở lại màn tạo hoặc chỉnh sửa từ bảng tài khoản. Người đã đăng nhập xem được hồ sơ công khai của người chơi khác từ nhân vật hoặc danh sách trong tiệm; M1 cho phép dùng room giả để nghiệm thu luồng. Mở khóa món theo REQ-057, tìm người theo ID và kết bạn không thuộc đợt đầu.
 
 Nguồn: `mentor-architecture-lite`, `mentor-demo`, `team-decision`
 

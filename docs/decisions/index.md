@@ -48,3 +48,4 @@ Trang này được sinh từ các tệp ADR trong `docs/decisions`.
 | [ADR-0045](./ADR-0045-browser-session-cookie.md) | Phiên trình duyệt dùng cookie do Identity quản lý | Đã chốt |
 | [ADR-0046](./ADR-0046-issue-execution-contract.md) | Issue là hợp đồng thi hành | Đã chốt |
 | [ADR-0047](./ADR-0047-native-issue-metadata.md) | Metadata quản trị của issue chỉ ở thanh bên GitHub | Đã chốt |
+| [ADR-0048](./ADR-0048-avatar-recipe-identity.md) | Identity sở hữu công thức nhân vật và hợp đồng hồ sơ M1 | Đã chốt |
