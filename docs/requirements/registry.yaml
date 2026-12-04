@@ -466,7 +466,7 @@ requirements:
   - id: REQ-061
     title: Một phiên tài khoản và một tab điều khiển game
     description: Một tài khoản người dùng chỉ có một phiên đăng nhập hoạt động; khi đăng nhập thành công ở nơi khác, các phiên tài khoản cũ bị thu hồi và nơi cũ bị yêu cầu đăng nhập lại. Các tab trong cùng phiên browser tiếp tục chia sẻ đăng nhập nhưng chỉ một tab điều khiển game; tab khác chỉ được tiếp quản sau khi người chơi xác nhận. Ở phiên tài khoản cũ, hiển thị hộp thoại giải thích đã đăng nhập ở nơi khác và cho phép đăng nhập lại khi giao diện có thể nhận thông báo; server kiểm và từ chối quyền cũ theo contract, không phụ thuộc hộp thoại; khi không xác minh được quyền hiện hành thì áp dụng quy tắc khóa và đối soát. Khi tiếp quản tab, giữ nguyên phiên thuê và máy đang dùng, từ chối lệnh điều khiển của tab cũ sau khi chuyển quyền; tab cũ hiển thị thông báo quyền điều khiển đã chuyển mà không báo đã đăng xuất tài khoản. Nếu phiên tài khoản cũ đang thuê máy khi bị thay thế, khóa quyền, chốt phần sử dụng hợp lệ và nhả máy sau đối soát theo REQ-060. Nếu không xác minh được quyền phiên hiện hành, khóa máy và tạm dừng tính phí để đối soát theo REQ-060.
-    status: draft
+    status: accepted
     priority: must
     milestone: M1
     area: identity

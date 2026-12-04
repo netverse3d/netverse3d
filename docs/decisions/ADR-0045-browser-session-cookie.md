@@ -1,6 +1,7 @@
 # ADR-0045: Phiên trình duyệt dùng cookie do Identity quản lý
 
 - Trạng thái: accepted
+- Chính sách một phiên tài khoản và quyền điều khiển game được bổ sung bởi [ADR-0050](./ADR-0050-single-account-session-game-control.md).
 - Ngày: 2026-11-29
 - Xem thêm: [ADR-0017](./ADR-0017-web-client-layers.md), [ADR-0024](./ADR-0024-identity-origin-and-shop-tenants.md), [ADR-0030](./ADR-0030-notification-sending-rules.md), [ADR-0034](./ADR-0034-api-gateway.md)
 

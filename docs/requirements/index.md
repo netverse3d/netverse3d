@@ -22,7 +22,7 @@ Trang này được sinh từ `docs/requirements/registry.yaml`. Sửa trong t�
 | REQ-047 | Client chỉ gọi hệ thống qua một cổng vào | Đã chốt | Bắt buộc | `infra` |
 | REQ-048 | Chạy toàn hệ thống trên Kubernetes local và trong CI | Đã chốt | Bắt buộc | `infra` |
 | REQ-052 | Giao diện thống nhất theo hệ thiết kế | Đã chốt | Bắt buộc | `ui` |
-| REQ-061 | Một phiên tài khoản và một tab điều khiển game | Nháp | Bắt buộc | `identity` |
+| REQ-061 | Một phiên tài khoản và một tab điều khiển game | Đã chốt | Bắt buộc | `identity` |
 
 ## M2 · Lát cắt đầu
 
