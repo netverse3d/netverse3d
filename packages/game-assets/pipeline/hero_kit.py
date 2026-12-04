@@ -260,15 +260,15 @@ class HeroPart:
                 point + (side * math.cos(2 * math.pi * s / sides) + up * math.sin(2 * math.pi * s / sides)) * radius
                 for s in range(sides)
             ])
-        if closed:
-            rings.append(rings[0])
         verts, faces = [], []
         for ring in rings:
             verts.extend(ring)
-        for r in range(len(rings) - 1):
+        spans = len(rings) if closed else len(rings) - 1
+        for r in range(spans):
+            following = (r + 1) % len(rings)
             for s in range(sides):
                 n = (s + 1) % sides
-                faces.append([r * sides + s, (r + 1) * sides + s, (r + 1) * sides + n, r * sides + n])
+                faces.append([r * sides + s, following * sides + s, following * sides + n, r * sides + n])
         if not closed:
             faces.append(list(range(sides)))
             last = (len(rings) - 1) * sides
