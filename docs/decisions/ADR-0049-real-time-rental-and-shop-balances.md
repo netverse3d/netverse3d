@@ -1,6 +1,7 @@
 # ADR-0049: Thuê máy theo thời gian thực và số dư riêng tại tiệm
 
 - Trạng thái: accepted
+- Chính sách phục hồi sau sự cố xác minh quyền được bổ sung bởi [ADR-0051](./ADR-0051-auth-verification-outage-recovery.md).
 - Ngày: 2026-12-04
 - Xem thêm: [ADR-0010](./ADR-0010-one-way-virtual-currency.md), [ADR-0021](./ADR-0021-two-real-money-flows.md), [ADR-0033](./ADR-0033-credit-rate-play-block-and-starter-points.md)
 

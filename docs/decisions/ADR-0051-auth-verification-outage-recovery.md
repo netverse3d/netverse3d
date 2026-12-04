@@ -1,6 +1,6 @@
 # ADR-0051: Phục hồi máy sau sự cố xác minh quyền
 
-- Trạng thái: proposed
+- Trạng thái: accepted
 - Ngày: 2026-12-04
 - Xem thêm: [ADR-0049](./ADR-0049-real-time-rental-and-shop-balances.md), [ADR-0050](./ADR-0050-single-account-session-game-control.md)
 
@@ -10,7 +10,7 @@ REQ-060 và ADR-0049 quy định khóa máy và tạm dừng phí khi không xá
 
 Có thể yêu cầu người chơi xác nhận mỗi lần phục hồi, hoặc tự mở lại khi đủ điều kiện. Tự mở giảm gián đoạn nhưng cần xác minh quyền, phiên, máy và trạng thái tài chính trước khi thực hiện. Với thời gian giữ, có thể dùng chính sách thông thường của tiệm hoặc chính sách sự cố riêng của nền tảng; chính sách riêng cần cấu hình và bằng chứng sự cố rõ ràng.
 
-## Đề xuất quyết định
+## Quyết định
 
 1. Nếu máy bị khóa vì hệ thống không xác minh được quyền, thời gian máy khóa không tính phí. Khi quyền được xác minh lại, cùng phiên đăng nhập và phiên thuê vẫn hợp lệ, đúng máy và đủ điều kiện chơi, hệ thống tự mở lại và thông báo. Chỉ tính phí tiếp sau khi máy mở thành công; tiếp tục cộng vào cùng phiên chưa kết thúc.
 2. Không tự mở khi phiên đăng nhập đã bị thay, thu hồi hoặc quản trị khóa; máy không còn thuộc phiên; quyền giữ đã hết; giá mới bắt buộc xác nhận còn chờ; số dư không đủ; hoặc kết quả quyền, máy, mở lại còn chưa xác định. Hiển thị trạng thái hoặc yêu cầu hành động phù hợp và đối soát khi chưa xác định.
@@ -21,7 +21,7 @@ Có thể yêu cầu người chơi xác nhận mỗi lần phục hồi, hoặc
 
 ## Quan hệ với ADR-0049 và ADR-0050
 
-Đề xuất này bổ sung ADR-0049 về lựa chọn tự mở lại và chính sách sự cố riêng trong giới hạn tổng; không thay quy tắc tạm dừng phí khi máy khóa, bảo toàn số dư, giới hạn một máy hay chốt khi hết quyền giữ. ADR-0050 tiếp tục quy định quyền phiên tài khoản và tiếp quản tab; không tự khôi phục phiên đăng nhập đã bị thay thế.
+ADR này bổ sung ADR-0049 về lựa chọn tự mở lại và chính sách sự cố riêng trong giới hạn tổng; không thay quy tắc tạm dừng phí khi máy khóa, bảo toàn số dư, giới hạn một máy hay chốt khi hết quyền giữ. ADR-0050 tiếp tục quy định quyền phiên tài khoản và tiếp quản tab; không tự khôi phục phiên đăng nhập đã bị thay thế.
 
 ## Hệ quả và điều còn mở
 
