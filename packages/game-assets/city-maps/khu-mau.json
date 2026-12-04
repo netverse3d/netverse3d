@@ -22,6 +22,16 @@
           "ref": "hem-mau",
           "at": [4, 4],
           "rotation": 180
+        },
+        {
+          "ref": "hem-mau",
+          "at": [19, 7],
+          "rotation": 270
+        },
+        {
+          "ref": "hem-mau",
+          "at": [8, 15],
+          "rotation": 180
         }
       ],
       "roads": [
@@ -53,6 +63,46 @@
           "lanes": {
             "forward": 1,
             "backward": 1
+          }
+        },
+        {
+          "id": "hem-ra-hai-lan",
+          "tier": "alley",
+          "from": [8, -1],
+          "to": [9, -1],
+          "lanes": {
+            "forward": 1,
+            "backward": 1
+          }
+        },
+        {
+          "id": "hem-ra-dai-lo",
+          "tier": "alley",
+          "from": [0, 3],
+          "to": [0, 9],
+          "lanes": {
+            "forward": 1,
+            "backward": 1
+          }
+        },
+        {
+          "id": "hai-lan",
+          "tier": "two-lane",
+          "from": [9, -1],
+          "to": [9, 14],
+          "lanes": {
+            "forward": 1,
+            "backward": 1
+          }
+        },
+        {
+          "id": "dai-lo",
+          "tier": "avenue",
+          "from": [0, 9],
+          "to": [18, 9],
+          "lanes": {
+            "forward": 2,
+            "backward": 2
           }
         }
       ],
@@ -88,15 +138,53 @@
             "allRed": 3,
             "offset": 0
           }
+        },
+        {
+          "id": "nga-tu",
+          "at": [9, 9],
+          "kind": "cross",
+          "arms": [
+            {
+              "id": "north",
+              "road": "hai-lan",
+              "crossing": true,
+              "stopLine": 13
+            },
+            {
+              "id": "east",
+              "road": "dai-lo",
+              "crossing": true,
+              "stopLine": 9
+            },
+            {
+              "id": "south",
+              "road": "hai-lan",
+              "crossing": true,
+              "stopLine": 13
+            },
+            {
+              "id": "west",
+              "road": "dai-lo",
+              "crossing": true,
+              "stopLine": 9
+            }
+          ],
+          "signal": {
+            "order": ["north", "east", "south", "west"],
+            "green": 8,
+            "yellow": 2,
+            "allRed": 3,
+            "offset": 0
+          }
         }
       ],
       "lots": [
         {
           "id": "park",
-          "at": [8, -3],
+          "at": [11, 0],
           "size": [4, 4],
           "kind": "park",
-          "facing": "south",
+          "facing": "west",
           "components": [
             {
               "kit": "park-parts",
@@ -215,11 +303,45 @@
           ]
         },
         {
+          "id": "tower",
+          "at": [11, 5],
+          "size": [2, 2],
+          "kind": "house",
+          "facing": "south",
+          "components": [
+            {
+              "kit": "tower-parts",
+              "slot": "tower_podium_corner",
+              "variant": "a",
+              "at": [0, 4]
+            },
+            {
+              "kit": "tower-parts",
+              "slot": "tower_shop",
+              "variant": "a",
+              "at": [4, 4]
+            },
+            {
+              "kit": "tower-parts",
+              "slot": "tower_lobby",
+              "variant": "a",
+              "at": [0, 0],
+              "facing": "west"
+            },
+            {
+              "kit": "tower-parts",
+              "slot": "tower_shop",
+              "variant": "a",
+              "at": [4, 0]
+            }
+          ]
+        },
+        {
           "id": "empty",
-          "at": [9, 2],
+          "at": [13, 5],
           "size": [2, 2],
           "kind": "empty",
-          "facing": "west",
+          "facing": "south",
           "components": [
             {
               "kit": "alley-parts",
@@ -241,88 +363,157 @@
           ]
         },
         {
-          "id": "tower",
-          "at": [9, 5],
-          "size": [2, 2],
-          "kind": "house",
-          "facing": "west",
-          "components": [
-            {
-              "kit": "tower-parts",
-              "slot": "podium",
-              "variant": "a"
-            }
-          ]
-        },
-        {
-          "id": "street-furniture",
-          "at": [0, 4],
-          "size": [4, 1],
+          "id": "cay-dai-lo-tay",
+          "at": [0, 12],
+          "size": [8, 1],
           "kind": "empty",
           "facing": "north",
           "components": [
             {
               "kit": "alley-parts",
               "slot": "tree",
-              "variant": "a"
+              "variant": "a",
+              "at": [0, 0]
             },
             {
               "kit": "alley-parts",
               "slot": "pit",
-              "variant": "a"
+              "variant": "a",
+              "at": [0, 0]
             },
             {
               "kit": "alley-parts",
               "slot": "tree",
               "variant": "a",
-              "at": [4, 0]
+              "at": [8, 0]
             },
             {
               "kit": "alley-parts",
               "slot": "pit",
               "variant": "a",
-              "at": [4, 0]
+              "at": [8, 0]
+            },
+            {
+              "kit": "alley-parts",
+              "slot": "tree",
+              "variant": "a",
+              "at": [16, 0]
+            },
+            {
+              "kit": "alley-parts",
+              "slot": "pit",
+              "variant": "a",
+              "at": [16, 0]
+            },
+            {
+              "kit": "alley-parts",
+              "slot": "tree",
+              "variant": "a",
+              "at": [24, 0]
+            },
+            {
+              "kit": "alley-parts",
+              "slot": "pit",
+              "variant": "a",
+              "at": [24, 0]
             },
             {
               "kit": "traffic-parts",
               "slot": "streetlight",
               "variant": "a",
-              "at": [8, 0]
-            },
-            {
-              "kit": "furniture-parts",
-              "slot": "hydrant",
-              "variant": "a",
-              "at": [10, 0]
-            },
-            {
-              "kit": "furniture-parts",
-              "slot": "bollard",
-              "variant": "a",
-              "at": [11, 0]
+              "at": [4, 0]
             },
             {
               "kit": "furniture-parts",
               "slot": "shelter",
               "variant": "a",
-              "at": [12, 0]
+              "at": [20, 0]
             },
             {
               "kit": "furniture-parts",
               "slot": "bench",
               "variant": "a",
-              "at": [14, 0]
+              "at": [12, 0]
+            }
+          ]
+        },
+        {
+          "id": "cay-dai-lo-dong",
+          "at": [11, 12],
+          "size": [8, 1],
+          "kind": "empty",
+          "facing": "north",
+          "components": [
+            {
+              "kit": "alley-parts",
+              "slot": "tree",
+              "variant": "a",
+              "at": [0, 0]
+            },
+            {
+              "kit": "alley-parts",
+              "slot": "pit",
+              "variant": "a",
+              "at": [0, 0]
+            },
+            {
+              "kit": "alley-parts",
+              "slot": "tree",
+              "variant": "a",
+              "at": [8, 0]
+            },
+            {
+              "kit": "alley-parts",
+              "slot": "pit",
+              "variant": "a",
+              "at": [8, 0]
+            },
+            {
+              "kit": "alley-parts",
+              "slot": "tree",
+              "variant": "a",
+              "at": [16, 0]
+            },
+            {
+              "kit": "alley-parts",
+              "slot": "pit",
+              "variant": "a",
+              "at": [16, 0]
+            },
+            {
+              "kit": "alley-parts",
+              "slot": "tree",
+              "variant": "a",
+              "at": [24, 0]
+            },
+            {
+              "kit": "alley-parts",
+              "slot": "pit",
+              "variant": "a",
+              "at": [24, 0]
+            },
+            {
+              "kit": "traffic-parts",
+              "slot": "streetlight",
+              "variant": "a",
+              "at": [4, 0]
+            },
+            {
+              "kit": "furniture-parts",
+              "slot": "hydrant",
+              "variant": "a",
+              "at": [12, 0]
+            },
+            {
+              "kit": "furniture-parts",
+              "slot": "bollard",
+              "variant": "a",
+              "at": [2, 0]
             }
           ]
         }
       ]
     }
   ],
-  "pending": [
-    {
-      "kit": "tower-parts",
-      "slot": "podium",
-      "issue": 251
-    }
-  ]
+  "pending": []
 }

@@ -347,11 +347,62 @@ test('khu mẫu hợp lệ theo hợp đồng và không có lỗi bản đồ',
   assert.deepEqual(cityMapIssues(sample, { blocks, config }), []);
 });
 
-test('các vị trí đang chờ chỉ tham chiếu issue 251', () => {
+test('khu mẫu không còn món chờ và toà phức hợp dùng module đã đăng ký', () => {
   const sample = JSON.parse(readFileSync(new URL('../city-maps/khu-mau.json', import.meta.url)));
-  const pending = cityPlan(sample, { blocks }).pendingPlacements;
-  assert.ok(pending.length > 0);
-  assert.deepEqual([...new Set(pending.map((item) => item.issue))], [251]);
+  assert.deepEqual(sample.pending, []);
+  assert.deepEqual(cityPlan(sample, { blocks }).pendingPlacements, []);
+  const tower = sample.districts[0].lots.find((lot) => lot.id === 'tower');
+  assert.ok(tower.components.length > 0);
+  assert.ok(tower.components.every((item) => item.kit === 'tower-parts'));
+});
+
+test('khu mẫu có đại lộ cắt đường hai làn tại ngã tư có đèn', () => {
+  const sample = JSON.parse(readFileSync(new URL('../city-maps/khu-mau.json', import.meta.url)));
+  const district = sample.districts[0];
+  const road = (id) => district.roads.find((item) => item.id === id);
+  const crossing = district.junctions.find((item) => item.kind === 'cross');
+  assert.ok(crossing.signal);
+  assert.deepEqual(crossing.arms.map((arm) => arm.id).sort(), ['east', 'north', 'south', 'west']);
+  assert.ok(crossing.arms.every((arm) => arm.crossing));
+  assert.deepEqual([...new Set(crossing.arms.map((arm) => road(arm.road).tier))].sort(), [
+    'avenue',
+    'two-lane',
+  ]);
+});
+
+test('hẻm mẫu nối ra đường hai làn', () => {
+  const sample = JSON.parse(readFileSync(new URL('../city-maps/khu-mau.json', import.meta.url)));
+  const district = sample.districts[0];
+  const twoLane = district.roads.find((item) => item.tier === 'two-lane');
+  const link = district.roads.find(
+    (item) =>
+      item.tier === 'alley' &&
+      [item.from, item.to].some((end) => end[0] === twoLane.from[0] && end[1] === twoLane.from[1]),
+  );
+  assert.ok(link);
+  const blockEnd = [link.from, link.to].find(
+    (end) => end[0] !== twoLane.from[0] || end[1] !== twoLane.from[1],
+  );
+  const blockRoads = district.blocks.flatMap((placement) =>
+    placement.rotation === 0
+      ? block.roads.map((item) => [placement.at[0] + item.cell[0], placement.at[1] + item.cell[1]])
+      : [],
+  );
+  assert.ok(
+    blockRoads.some(
+      (cell) => Math.abs(cell[0] - blockEnd[0]) + Math.abs(cell[1] - blockEnd[1]) === 1,
+    ),
+  );
+});
+
+test('lô tiệm bàn giao cho #532 nằm ở khối hẻm thứ hai tại [4, -3]', () => {
+  const sample = JSON.parse(readFileSync(new URL('../city-maps/khu-mau.json', import.meta.url)));
+  const placement = sample.districts[0].blocks[1];
+  assert.equal(placement.ref, 'hem-mau');
+  assert.deepEqual(placement.at, [4, -3]);
+  const lot = block.lots.find((item) => item.id === 'lo-1');
+  assert.equal(lot.shop, 'tim-neon');
+  assert.equal(lot.facing, 'south');
 });
 
 test('tính vạch trong làn khi tâm nút nằm ngoài cuối làn', () => {
