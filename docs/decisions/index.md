@@ -50,3 +50,4 @@ Trang này được sinh từ các tệp ADR trong `docs/decisions`.
 | [ADR-0047](./ADR-0047-native-issue-metadata.md) | Metadata quản trị của issue chỉ ở thanh bên GitHub | Đã chốt |
 | [ADR-0048](./ADR-0048-avatar-recipe-identity.md) | Identity sở hữu công thức nhân vật và hợp đồng hồ sơ M1 | Đã chốt |
 | [ADR-0049](./ADR-0049-real-time-rental-and-shop-balances.md) | Thuê máy theo thời gian thực và số dư riêng tại tiệm | Đã chốt |
+| [ADR-0050](./ADR-0050-single-account-session-game-control.md) | Một phiên tài khoản và một tab điều khiển game | Đề xuất |

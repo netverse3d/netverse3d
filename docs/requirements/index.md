@@ -22,6 +22,7 @@ Trang này được sinh từ `docs/requirements/registry.yaml`. Sửa trong t�
 | REQ-047 | Client chỉ gọi hệ thống qua một cổng vào | Đã chốt | Bắt buộc | `infra` |
 | REQ-048 | Chạy toàn hệ thống trên Kubernetes local và trong CI | Đã chốt | Bắt buộc | `infra` |
 | REQ-052 | Giao diện thống nhất theo hệ thiết kế | Đã chốt | Bắt buộc | `ui` |
+| REQ-061 | Một phiên tài khoản và một tab điều khiển game | Nháp | Bắt buộc | `identity` |
 
 ## M2 · Lát cắt đầu
 
@@ -452,5 +453,11 @@ Nguồn: `team-decision`
 ### REQ-060: Phục hồi và đối soát phiên thuê máy
 
 Khi người chơi mất mạng, thời gian thuê tiếp tục tính khi máy còn mở, trừ khi room server gián đoạn hoặc sự kiện khác yêu cầu ngừng tính; không coi mất mạng là thu hồi quyền. Khi room server gián đoạn, ngừng tính phí từ thời điểm gián đoạn có bằng chứng; nếu không xác định chính xác, dùng mốc cuối đáng tin cậy và không thu khoảng không có bằng chứng. Không thu thêm hồi tố khi có bằng chứng đến sau. Khi kết nối hoạt động nhưng không xác minh được phiên đăng nhập, khóa máy và tạm dừng tính phí đến khi xác thực lại. Máy khóa được giữ theo chính sách tiệm và không tính phí; hết quyền giữ thì kết thúc và chốt phiên cũ. Khoản nạp xác minh thành công được cộng một lần vào ví tại tiệm; chỉ mở lại máy đang giữ khi máy còn thuộc phiên đủ điều kiện và người chơi đã xác nhận trước. Số tiền nạp vẫn ở ví tiệm khi máy không còn đủ điều kiện. Đăng xuất chủ động tại máy cần xác nhận, sau đó chốt và rời máy; đăng xuất từ thiết bị khác hoặc tài khoản bị quản trị khóa phải khóa quyền ngay, dừng tính phí và xử lý phiên theo quy tắc đối soát tương ứng.
+
+Nguồn: `team-decision`
+
+### REQ-061: Một phiên tài khoản và một tab điều khiển game
+
+Một tài khoản người dùng chỉ có một phiên đăng nhập hoạt động; khi đăng nhập thành công ở nơi khác, các phiên tài khoản cũ bị thu hồi và nơi cũ bị yêu cầu đăng nhập lại. Các tab trong cùng phiên browser tiếp tục chia sẻ đăng nhập nhưng chỉ một tab điều khiển game; tab khác chỉ được tiếp quản sau khi người chơi xác nhận. Ở phiên tài khoản cũ, hiển thị hộp thoại giải thích đã đăng nhập ở nơi khác và cho phép đăng nhập lại khi giao diện có thể nhận thông báo; server kiểm và từ chối quyền cũ theo contract, không phụ thuộc hộp thoại; khi không xác minh được quyền hiện hành thì áp dụng quy tắc khóa và đối soát. Khi tiếp quản tab, giữ nguyên phiên thuê và máy đang dùng, từ chối lệnh điều khiển của tab cũ sau khi chuyển quyền; tab cũ hiển thị thông báo quyền điều khiển đã chuyển mà không báo đã đăng xuất tài khoản. Nếu phiên tài khoản cũ đang thuê máy khi bị thay thế, khóa quyền, chốt phần sử dụng hợp lệ và nhả máy sau đối soát theo REQ-060. Nếu không xác minh được quyền phiên hiện hành, khóa máy và tạm dừng tính phí để đối soát theo REQ-060.
 
 Nguồn: `team-decision`
