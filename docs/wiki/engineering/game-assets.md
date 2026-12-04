@@ -8,7 +8,7 @@ Nhân vật và đồ vật nằm ở `packages/game-assets`. Lý do chọn các
 
 Ngân sách cho hẻm và khu thành phố, phép đo instancing và quy ước LOD nằm ở [ngân sách hiệu năng thành phố](./performance-budget.md). Tiêu chí mỹ thuật cho hình khối, vật liệu, ánh sáng, mặt đường, xe và thời tiết nằm ở [tiêu chí mỹ thuật thành phố](../product/art-criteria.md) (kèm bảng kiểm duyệt mô hình và cảnh).
 
-Hàm dựng khung, cửa kính lõm và lam dọc dùng chung, vật liệu kính cùng atlas cho LOD xa nằm ở [mặt tiền dùng chung](./facades.md). Cách nướng hiện tại được ghi rõ là tạm trong lúc #237 chốt chuẩn cho công trình.
+Hàm dựng khung, cửa kính lõm và lam dọc dùng chung, vật liệu kính cùng atlas cho LOD xa nằm ở [mặt tiền dùng chung](./facades.md). Mật độ nướng của công trình theo [chuẩn mật độ lightmap](#chuẩn-mật-độ-lightmap).
 
 ## Xem những gì đã có
 
@@ -402,6 +402,22 @@ Tab "Phòng thử tiệm" của thư viện mở `library/shop.html`: trang dự
 ### Lightmap nướng sẵn
 
 Tiệm đổi màu theo công thức lúc chạy nên không nướng màu được như các phòng 3D tĩnh; thay vào đó mỗi bộ ô đồ mang một ảnh **AO xám** nướng trong Blender (Cycles, khoảng cách AO 0,6 m cho phòng) trên lớp UV thứ hai `lightmap`, và vật liệu bề mặt nhân màu công thức với ảnh đó. Mỗi món của cụm bàn máy nướng riêng, chỉ có mặt sàn làm vật cản và khoảng cách AO 0,3 m, vì món nào cũng có thể đứng một mình hoặc đổi chỗ theo công thức; nướng chung từng để lại vết đen của màn hình, bàn phím, loa trên mặt bàn khi xem bàn một mình. Từng module phòng nướng với sàn và tường kề làm vật cản để có bóng tiếp xúc ở chân tường và góc. Mỗi món chiếm một ô vuông trong atlas 2048², cạnh tỉ lệ với căn bậc hai diện tích bề mặt. Ảnh đóng gói dạng JPEG trong tệp `.blend` và nối vào nhóm nút "glTF Material Output" nên GLB xuất ra có `occlusionTexture` trên UV 1; three.js tự gắn thành `aoMap`. Vì three.js chỉ nhân `aoMap` vào ánh sáng gián tiếp, `shopMaterials` vá một dòng shader để lightmap nhân cả ánh sáng trực tiếp. Bộ ô đồ khai `lightmap: true` trong `assets.config.json` bị từ chối khi thiếu `TEXCOORD_1` hoặc thiếu ảnh che khuất trên UV 1. Mỗi bộ một atlas nên phòng thử và phòng lab giữ một bộ vật liệu riêng cho từng bộ ô đồ; nút "AO nướng" tắt bật để so sánh.
+
+### Chuẩn mật độ lightmap
+
+Mỗi bộ có `lightmap: true` khai `lightmapClass` trong `assets.config.json`, theo `lightmapStandard`:
+
+- `small`: đồ soi gần như bàn máy, phòng, góc console, biển hiệu, quầy, xe. Giữ cách xếp cũ, mỗi món một ô vuông nghiêng về món nhỏ, không ràng px/m.
+- `street`: đồ phố và mặt đường (`street-parts`, `road-parts`, `alley-parts`, `park-parts`, `traffic-parts`, `furniture-parts`), 64 px/m.
+- `building`: công trình và khối lớn, khai thêm `lightmapTarget` trong khoảng 16–32 px/m. `tower-parts` và `river-parts` dùng 24 px/m.
+
+Với `street` và `building`, `bake_isolated` trong `pipeline/hero_kit.py` trải UV từng món, cân đều tỉ lệ các mảnh rồi xếp chung mọi mảnh của bộ vào một ảnh. Cỡ ảnh là cỡ nhỏ nhất trong 256, 512, 1024, 2048 px mà mật độ xếp được không thấp hơn mục tiêu quá dung sai. Xếp dư thì UV được thu về đúng mục tiêu và xếp lại để khe giữa các mảnh vẫn đủ 4 điểm ảnh; xếp thiếu nhưng còn trong dung sai thì giữ nguyên. Nhờ vậy mọi món của bộ có cùng mật độ và đặt cạnh bộ khác cùng cỡ không lệch tông. Bộ không vừa 2048 px ở mật độ của cỡ thì sinh lỗi, không tự hạ mật độ. Module lặp (ô đường, làn, vỉa hè, tầng, mái, module tháp) nướng một lần cùng bản sao của chính nó ở ô kề theo `grid` và `size` khai trong cấu hình, nên mép module nhận cùng bóng như phần giữa và ghép liền không lộ vệt nối.
+
+`pnpm assets:check` đo từng món có UV `lightmap`: mật độ bằng cạnh ảnh nhân căn bậc hai của tỉ số diện tích UV trên diện tích bề mặt. Món lệch quá ±10% so với mục tiêu, ảnh lớn hơn 2048 px hoặc bộ thiếu `lightmapClass` đều làm bộ kiểm đỏ.
+
+### Mặt đường ướt
+
+Thông số mặt đường ướt nằm ở `roadSurface` trong `assets.config.json` và `ROAD_SURFACE` trong `runtime/road-surface.mjs`; test giữ hai chỗ khớp nhau. Độ nhám khô 0,85, ướt hẳn 0,15. Vũng nước là nhiễu theo toạ độ thế giới với ngưỡng `puddle.edge`; ngoài vũng, mặt đường chỉ ẩm một phần (`dampShare`). Chỉ mặt nằm ngang mới ướt (`horizontal`). `createWetRoadMaterial` sao vật liệu `surface` của bộ, giữ các bản vá shader sẵn có và thêm độ nhám theo vũng; `useWetRoads` thay vật liệu này cho các ô mặt đường (`isRoadSurfacePart`), còn nhà và vỉa hè giữ vật liệu chung. `applyWeatherToOutdoor(handle, weather, { roads })` đổi độ ướt theo thời tiết. Cảnh giới thiệu hẻm dùng cùng hàm vũng nước.
 
 ### Tiệm và cảnh giới thiệu
 

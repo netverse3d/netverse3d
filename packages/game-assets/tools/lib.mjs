@@ -8,6 +8,11 @@ import {
   roadAssemblies,
   roomAssemblies,
 } from './coplanar.mjs';
+import {
+  checkLightmapDensity,
+  lightmapDensityTarget,
+  validateKitLightmap,
+} from './lightmap-density.mjs';
 import { checkOrientation } from './orientation.mjs';
 import { paletteRows } from '../runtime/shop-look.mjs';
 import { PREVIEW_SUFFIX } from '../runtime/three-shop.mjs';
@@ -477,6 +482,7 @@ export function checkModel(file, gltf, expected, bin) {
   ))
     fail(message);
   if (expected.lightmap) checkLightmap(gltf, fail);
+  if (expected.lightmapRule) checkLightmapDensity(gltf, bin, expected.lightmapRule, fail);
   for (const message of checkDataTextures(gltf, bin, expected.dataTextures ?? [])) fail(message);
   return errors;
 }
@@ -543,13 +549,23 @@ function kitParts(kit) {
   );
 }
 
-function kitExpectation(kit, palette) {
+function lightmapRule(kit, standard) {
+  if (kit.lightmap !== true || !standard) return null;
+  return {
+    target: lightmapDensityTarget(kit, standard) ?? null,
+    tolerance: standard.tolerance,
+    maxSize: standard.maxSize,
+  };
+}
+
+function kitExpectation(kit, palette, standard) {
   const parts = kitParts(kit);
   const perPart = (pick) => Object.fromEntries(parts.map(({ name, spec }) => [name, pick(spec)]));
   return {
     file: kit.file,
     kit: true,
     lightmap: kit.lightmap === true,
+    lightmapRule: lightmapRule(kit, standard),
     dataTextures: kit.dataTextures ?? [],
     meshes: perPart((spec) => spec.maxTriangles),
     attributes: kit.lightmap === true ? perPart(() => [LIGHTMAP_ATTRIBUTE]) : {},
@@ -561,7 +577,7 @@ function kitExpectation(kit, palette) {
 }
 
 function expectations(config) {
-  const { bones, clips, character, props, kits = [], palette } = config;
+  const { bones, clips, character, props, kits = [], palette, lightmapStandard } = config;
   const limits = (pick) =>
     Object.fromEntries(Object.entries(character.meshes).map(([name, mesh]) => [name, pick(mesh)]));
   const attributes = limits((mesh) => mesh.requiredAttributes ?? []);
@@ -577,7 +593,7 @@ function expectations(config) {
       ),
     },
     ...props.map((prop) => ({ file: prop.file, meshes: { [prop.object]: prop.maxTriangles } })),
-    ...kits.map((kit) => kitExpectation(kit, palette)),
+    ...kits.map((kit) => kitExpectation(kit, palette, lightmapStandard)),
     ...(config.scenes ?? []).map((scene) => sceneExpectation(scene, palette)),
   ];
 }
@@ -692,6 +708,11 @@ function checkContent(root, config, requireContent) {
   return { errors, skipped };
 }
 
+function kitLightmapErrors(config) {
+  if (!config.lightmapStandard) return [];
+  return (config.kits ?? []).flatMap((kit) => validateKitLightmap(kit, config.lightmapStandard));
+}
+
 export function checkAssets(root, { requireContent = false } = {}) {
   const config = loadConfig(root);
   const { errors, skipped } = checkContent(root, config, requireContent);
@@ -699,6 +720,7 @@ export function checkAssets(root, { requireContent = false } = {}) {
     errors: [
       ...new Set([
         ...(config.kits ?? []).flatMap(validateKitLod),
+        ...kitLightmapErrors(config),
         ...checkStamp(root, config),
         ...errors,
       ]),
@@ -711,6 +733,7 @@ export function finishExport(root) {
   const config = loadConfig(root);
   const errors = [
     ...(config.kits ?? []).flatMap(validateKitLod),
+    ...kitLightmapErrors(config),
     ...listUndeclared(root, config),
     ...checkContent(root, config, true).errors,
   ];

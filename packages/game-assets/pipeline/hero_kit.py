@@ -7,7 +7,9 @@ import bmesh
 import bpy
 from mathutils import Vector
 
-PALETTE = json.loads((Path(__file__).resolve().parent.parent / 'assets.config.json').read_text(encoding='utf-8'))['palette']
+CONFIG = json.loads((Path(__file__).resolve().parent.parent / 'assets.config.json').read_text(encoding='utf-8'))
+PALETTE = CONFIG['palette']
+LIGHTMAP_STANDARD = CONFIG['lightmapStandard']
 EXTRA_SURFACE_ROWS = PALETTE.get('extra', {}).get('surface', [])
 EXTRA_GLOW_ROWS = PALETTE.get('extra', {}).get('glow', [])
 RESERVED_ROWS = PALETTE.get('reserved', [])
@@ -446,6 +448,7 @@ def weight_normals_by_face_area(ob):
 
 LIGHTMAP_UV = 'lightmap'
 LIGHTMAP_SIZE = 2048
+LIGHTMAP_SIZES = (256, 512, 1024, 2048)
 SMALL_PART_TILE = 0.14
 SMALL_PART_AREA_POWER = 0.65
 PALETTE_UV = 'palette'
@@ -458,7 +461,7 @@ def select_objects(objects):
     bpy.context.view_layer.objects.active = objects[0]
 
 
-def unwrap_object(ob, margin):
+def unwrap_object(ob, margin, scale_to_bounds=True):
     mesh = ob.data
     if LIGHTMAP_UV not in mesh.uv_layers:
         mesh.uv_layers.new(name=LIGHTMAP_UV)
@@ -466,8 +469,93 @@ def unwrap_object(ob, margin):
     select_objects([ob])
     bpy.ops.object.mode_set(mode='EDIT')
     bpy.ops.mesh.select_all(action='SELECT')
-    bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=margin, correct_aspect=True, scale_to_bounds=True)
+    bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=margin, correct_aspect=True, scale_to_bounds=scale_to_bounds)
     bpy.ops.object.mode_set(mode='OBJECT')
+
+
+def lightmap_uv_area(ob):
+    layer = ob.data.uv_layers[LIGHTMAP_UV].data
+    total = 0.0
+    for polygon in ob.data.polygons:
+        points = [layer[index].uv for index in polygon.loop_indices]
+        total += abs(sum(points[k - 1][0] * points[k][1] - points[k][0] * points[k - 1][1] for k in range(len(points)))) / 2
+    return total
+
+
+def kit_spec(image_name):
+    file = image_name.removesuffix('-lightmap') + '.glb'
+    return next(entry for entry in CONFIG['kits'] if entry['file'] == file)
+
+
+def kit_lightmap_density(kit):
+    kind = kit.get('lightmapClass')
+    if kind == 'street':
+        return LIGHTMAP_STANDARD['street']
+    if kind == 'building':
+        return kit['lightmapTarget']
+    return None
+
+
+def pack_islands_together(objects, margin):
+    select_objects(objects)
+    bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.uv.select_all(action='SELECT')
+    bpy.ops.uv.average_islands_scale()
+    bpy.ops.uv.pack_islands(rotate=True, scale=True, margin_method='FRACTION', margin=margin, shape_method='CONCAVE')
+    bpy.ops.object.mode_set(mode='OBJECT')
+
+
+def pack_density(objects, area, size, margin):
+    for ob in objects:
+        unwrap_object(ob, 0.0, scale_to_bounds=False)
+    pack_islands_together(objects, margin)
+    return size * math.sqrt(sum(lightmap_uv_area(ob) for ob in objects) / area)
+
+
+def prepare_density_uv(objects, density, gutter_pixels=4):
+    area = sum(polygon.area for ob in objects for polygon in ob.data.polygons)
+    lowest = density * (1 - LIGHTMAP_STANDARD['tolerance'])
+    for size in (size for size in LIGHTMAP_SIZES if size <= LIGHTMAP_STANDARD['maxSize']):
+        packed = pack_density(objects, area, size, gutter_pixels / size)
+        if packed > density:
+            packed = pack_density(objects, area, size, gutter_pixels * packed / (density * size))
+        if packed >= lowest:
+            break
+    else:
+        raise RuntimeError('lightmap at {} px/m does not fit in {} px'.format(density, LIGHTMAP_STANDARD['maxSize']))
+    factor = min(1.0, density / packed)
+    for ob in objects:
+        layer = ob.data.uv_layers[LIGHTMAP_UV]
+        for item in layer.data:
+            item.uv = (item.uv[0] * factor, item.uv[1] * factor)
+        for uv_layer in ob.data.uv_layers:
+            uv_layer.active_render = uv_layer.name == LIGHTMAP_UV
+        ob.data.uv_layers.active = layer
+    return size
+
+
+GLTF_TO_BLENDER_AXIS = {0: 0, 1: 2, 2: 1}
+
+
+def grid_tiling(kit):
+    slots = kit.get('slots', {})
+
+    def offsets(name):
+        slot = max((key for key in slots if name.startswith(key + '_')), key=len, default=None)
+        grid = slots[slot].get('grid') if slot else None
+        if not grid:
+            return []
+        result = []
+        for axis in grid['axes']:
+            step = max(1, round(slots[slot]['size'][axis] / grid['size'])) * grid['size']
+            for sign in (-1, 1):
+                offset = [0.0, 0.0, 0.0]
+                offset[GLTF_TO_BLENDER_AXIS[axis]] = sign * step
+                result.append(tuple(offset))
+        return result
+
+    return offsets
 
 
 def pack_tiles(areas, fill=0.86, minimum=0.08, gap=0.006, area_power=1.0):
@@ -563,20 +651,30 @@ def preview_lightmap(image_name):
     return lightmap_image(image_name + PREVIEW_SUFFIX, 16)
 
 
-def bake_isolated(scene, collection, built, surface, image_name, distance, ground_for=None):
+def bake_isolated(scene, collection, built, surface, image_name, distance, ground_for=None, tiling=None):
     parts = list(built.values())
-    prepare_lightmap_uv(parts, minimum=SMALL_PART_TILE, area_power=SMALL_PART_AREA_POWER)
+    kit = kit_spec(image_name)
+    density = kit_lightmap_density(kit)
+    tiling = tiling or (grid_tiling(kit) if density is not None else (lambda name: []))
+    if density is None:
+        prepare_lightmap_uv(parts, minimum=SMALL_PART_TILE, area_power=SMALL_PART_AREA_POWER)
+        size = LIGHTMAP_SIZE
+    else:
+        size = prepare_density_uv(parts, density)
     if preview_requested():
         finish_lightmap_uv(parts)
         attach_occlusion(surface, preview_lightmap(image_name))
         return
     ground = ground_plane(collection)
-    image = lightmap_image(image_name, LIGHTMAP_SIZE)
+    image = lightmap_image(image_name, size)
     for ob in parts:
         for other in parts:
             other.hide_render = other is not ob
         ground.hide_render = ground_for is not None and not ground_for(ob.name)
+        neighbours = [context_copy(collection, ob, ob.location + Vector(offset), ob.rotation_euler.z)
+                      for offset in tiling(ob.name)]
         bake_occlusion(scene, [ob], image, distance=distance)
+        remove_context(neighbours)
     for ob in parts:
         ob.hide_render = False
     soften_lightmap(image)
