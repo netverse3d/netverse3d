@@ -121,7 +121,7 @@ requirements:
     sources: [mentor-architecture-lite]
   - id: REQ-016
     title: Nâng cấp tiệm và danh tiếng
-    description: Tiệm có danh tiếng, chủ tiệm dùng điểm doanh thu để mở rộng không gian và thêm máy.
+    description: Tiệm có danh tiếng; chủ tiệm dùng điểm doanh thu để mở rộng và bài trí tiệm theo REQ-030. Quyền bật số máy của tiệm được xác định bằng license theo REQ-045 và ADR-0021; điểm doanh thu không làm tăng quyền bật máy.
     status: draft
     priority: should
     milestone: M4

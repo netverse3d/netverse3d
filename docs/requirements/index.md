@@ -198,7 +198,7 @@ Nguồn: `mentor-architecture-lite`
 
 ### REQ-016: Nâng cấp tiệm và danh tiếng
 
-Tiệm có danh tiếng, chủ tiệm dùng điểm doanh thu để mở rộng không gian và thêm máy.
+Tiệm có danh tiếng; chủ tiệm dùng điểm doanh thu để mở rộng và bài trí tiệm theo REQ-030. Quyền bật số máy của tiệm được xác định bằng license theo REQ-045 và ADR-0021; điểm doanh thu không làm tăng quyền bật máy.
 
 Nguồn: `mentor-architecture-full`, `mentor-architecture-lite`
 
