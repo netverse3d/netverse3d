@@ -81,12 +81,12 @@ requirements:
     sources: [mentor-architecture-full, mentor-architecture-lite]
   - id: REQ-011
     title: Thuê máy theo thời gian và gia hạn
-    description: Người chơi trả Xèng theo từng block 30 phút trả trước, giá mỗi block do tiệm đặt bằng số Xèng nguyên theo ADR-0033; hết block thì gia hạn hoặc rời máy. Room server dừng giữa chừng không làm mất hay trừ thêm tiền. Đơn giá 1.000đ một máy trong sơ đồ là giá license máy, theo REQ-045.
+    description: Người chơi đã đăng nhập trả Xèng theo thời gian máy thực sự mở, với giá theo giờ đã xác nhận; thời gian máy khóa không tính phí. Chi phí chính xác được cộng qua các đoạn của cùng phiên, làm tròn một lần khi kết thúc hẳn tới 0,01 Xèng theo quy tắc gần nhất, đúng nửa lên; số thu không vượt số dư dành cho phiên. Giá thay đổi chỉ áp dụng sau khi người chơi xác nhận tại mốc tiếp theo. Room server dừng không làm mất hoặc trừ thêm tiền ngoài phần sử dụng hợp lệ. Quyền bật máy của chủ tiệm theo REQ-045.
     status: accepted
     priority: must
     milestone: M3
     area: shop
-    sources: [mentor-architecture-lite, mentor-demo]
+    sources: [mentor-architecture-lite, mentor-demo, team-decision]
   - id: REQ-012
     title: Hoá đơn và lịch sử giao dịch
     description: Người dùng và chủ tiệm xem được hoá đơn, lịch sử thanh toán của mình.
@@ -217,7 +217,7 @@ requirements:
     sources: [team-decision]
   - id: REQ-028
     title: Tiền ảo Xèng nạp một chiều
-    description: Người dùng nạp tiền thật để nhận Xèng và chỉ tiêu trong Netverse. Không rút, không chuyển cho người khác, không đổi ngược ra tiền. Tên chính thức là Xèng, 1 Xèng bằng 1.000đ, số dư là số nguyên, theo ADR-0033.
+    description: Người dùng nạp tiền thật qua PayOS để nhận Xèng tại một tiệm; số dư chỉ dùng tại tiệm đó, không rút, không chuyển cho người khác hoặc giữa các tiệm, không đổi ngược ra tiền. Một Xèng bằng 1.000đ; tiền mỗi đơn nạp là bội số 1.000đ. Số dư ghi nhận đến 0,01 Xèng. Xèng đã nạp và Xèng khuyến mại được theo dõi riêng, cùng vòng đời tại tiệm; khi trả phí máy, trừ Xèng khuyến mại trước.
     status: accepted
     priority: must
     milestone: M3
@@ -453,5 +453,13 @@ requirements:
     status: draft
     priority: could
     milestone: M4
+    area: shop
+    sources: [team-decision]
+  - id: REQ-060
+    title: Phục hồi và đối soát phiên thuê máy
+    description: Khi người chơi mất mạng, thời gian thuê tiếp tục tính trong khi máy còn được giữ và sử dụng theo chính sách tiệm. Khi room server gián đoạn, ngừng tính phí từ thời điểm gián đoạn có bằng chứng; nếu không xác định chính xác, dùng mốc cuối đáng tin cậy và không thu khoảng không có bằng chứng. Không thu thêm hồi tố khi có bằng chứng đến sau. Máy khóa được giữ trong thời hạn áp dụng, không tính phí lúc khóa; hết quyền giữ thì kết thúc và chốt phiên cũ. Khoản nạp xác minh thành công được cộng một lần vào ví tại tiệm; chỉ mở lại máy đang giữ khi máy còn thuộc phiên đủ điều kiện và người chơi đã xác nhận trước. Số tiền nạp vẫn ở ví tiệm khi máy không còn đủ điều kiện.
+    status: draft
+    priority: must
+    milestone: M3
     area: shop
     sources: [team-decision]

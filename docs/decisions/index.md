@@ -49,3 +49,4 @@ Trang này được sinh từ các tệp ADR trong `docs/decisions`.
 | [ADR-0046](./ADR-0046-issue-execution-contract.md) | Issue là hợp đồng thi hành | Đã chốt |
 | [ADR-0047](./ADR-0047-native-issue-metadata.md) | Metadata quản trị của issue chỉ ở thanh bên GitHub | Đã chốt |
 | [ADR-0048](./ADR-0048-avatar-recipe-identity.md) | Identity sở hữu công thức nhân vật và hợp đồng hồ sơ M1 | Đã chốt |
+| [ADR-0049](./ADR-0049-real-time-rental-and-shop-balances.md) | Thuê máy theo thời gian thực và số dư riêng tại tiệm | Đề xuất |

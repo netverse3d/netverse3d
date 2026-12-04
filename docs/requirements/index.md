@@ -50,6 +50,7 @@ Trang này được sinh từ `docs/requirements/registry.yaml`. Sửa trong t�
 | REQ-046 | Service gọi service bằng định danh riêng | Đã chốt | Bắt buộc | `identity` |
 | REQ-055 | Thư giữa người chơi | Nháp | Có thì tốt | `notification` |
 | REQ-057 | Món đồ nhân vật cần mở khoá | Nháp | Có thì tốt | `web-3d` |
+| REQ-060 | Phục hồi và đối soát phiên thuê máy | Nháp | Bắt buộc | `shop` |
 
 ## M4 · Chủ tiệm
 
@@ -168,9 +169,9 @@ Nguồn: `mentor-architecture-full`, `mentor-architecture-lite`
 
 ### REQ-011: Thuê máy theo thời gian và gia hạn
 
-Người chơi trả Xèng theo từng block 30 phút trả trước, giá mỗi block do tiệm đặt bằng số Xèng nguyên theo ADR-0033; hết block thì gia hạn hoặc rời máy. Room server dừng giữa chừng không làm mất hay trừ thêm tiền. Đơn giá 1.000đ một máy trong sơ đồ là giá license máy, theo REQ-045.
+Người chơi đã đăng nhập trả Xèng theo thời gian máy thực sự mở, với giá theo giờ đã xác nhận; thời gian máy khóa không tính phí. Chi phí chính xác được cộng qua các đoạn của cùng phiên, làm tròn một lần khi kết thúc hẳn tới 0,01 Xèng theo quy tắc gần nhất, đúng nửa lên; số thu không vượt số dư dành cho phiên. Giá thay đổi chỉ áp dụng sau khi người chơi xác nhận tại mốc tiếp theo. Room server dừng không làm mất hoặc trừ thêm tiền ngoài phần sử dụng hợp lệ. Quyền bật máy của chủ tiệm theo REQ-045.
 
-Nguồn: `mentor-architecture-lite`, `mentor-demo`
+Nguồn: `mentor-architecture-lite`, `mentor-demo`, `team-decision`
 
 ### REQ-012: Hoá đơn và lịch sử giao dịch
 
@@ -270,7 +271,7 @@ Nguồn: `team-decision`
 
 ### REQ-028: Tiền ảo Xèng nạp một chiều
 
-Người dùng nạp tiền thật để nhận Xèng và chỉ tiêu trong Netverse. Không rút, không chuyển cho người khác, không đổi ngược ra tiền. Tên chính thức là Xèng, 1 Xèng bằng 1.000đ, số dư là số nguyên, theo ADR-0033.
+Người dùng nạp tiền thật qua PayOS để nhận Xèng tại một tiệm; số dư chỉ dùng tại tiệm đó, không rút, không chuyển cho người khác hoặc giữa các tiệm, không đổi ngược ra tiền. Một Xèng bằng 1.000đ; tiền mỗi đơn nạp là bội số 1.000đ. Số dư ghi nhận đến 0,01 Xèng. Xèng đã nạp và Xèng khuyến mại được theo dõi riêng, cùng vòng đời tại tiệm; khi trả phí máy, trừ Xèng khuyến mại trước.
 
 Nguồn: `team-decision`
 
@@ -445,5 +446,11 @@ Nguồn: `team-decision`
 ### REQ-059: Sự kiện cộng đồng
 
 Người chơi xem và tham gia các sự kiện do hệ thống hoặc chủ tiệm tổ chức, như giải đấu nhỏ hay buổi gặp mặt trong tiệm. Ai được tạo sự kiện, sự kiện có thưởng gì, liên hệ với giao lưu ở REQ-020 còn ở câu hỏi mở.
+
+Nguồn: `team-decision`
+
+### REQ-060: Phục hồi và đối soát phiên thuê máy
+
+Khi người chơi mất mạng, thời gian thuê tiếp tục tính trong khi máy còn được giữ và sử dụng theo chính sách tiệm. Khi room server gián đoạn, ngừng tính phí từ thời điểm gián đoạn có bằng chứng; nếu không xác định chính xác, dùng mốc cuối đáng tin cậy và không thu khoảng không có bằng chứng. Không thu thêm hồi tố khi có bằng chứng đến sau. Máy khóa được giữ trong thời hạn áp dụng, không tính phí lúc khóa; hết quyền giữ thì kết thúc và chốt phiên cũ. Khoản nạp xác minh thành công được cộng một lần vào ví tại tiệm; chỉ mở lại máy đang giữ khi máy còn thuộc phiên đủ điều kiện và người chơi đã xác nhận trước. Số tiền nạp vẫn ở ví tiệm khi máy không còn đủ điều kiện.
 
 Nguồn: `team-decision`
