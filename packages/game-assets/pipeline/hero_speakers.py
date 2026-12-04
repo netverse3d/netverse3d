@@ -9,7 +9,7 @@ BAR_LIFT = 0.012
 
 def driver(speaker, center, radius, ring, segments=28):
     speaker.revolve(center, 'y', [
-        (radius, 0.0, 'body'),
+        (radius, -0.002, 'body'),
         (radius, 0.005, ring),
         (radius * 0.86, 0.005, ring),
         (radius * 0.82, 0.002, 'soft'),

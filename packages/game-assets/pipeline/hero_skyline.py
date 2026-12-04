@@ -27,22 +27,22 @@ def pilaster_y(part, x, y, z0, z1, width, depth, side_sign, row='metal'):
     hw = width / 2.0
     yi = y - side_sign * 0.04
     yo = y + side_sign * depth
-    part.poly([(x - hw, yi, z0), (x + hw, yi, z0), (x + hw, yo, z0), (x - hw, yo, z0)], row)
-    part.poly([(x - hw, yo, z1), (x + hw, yo, z1), (x + hw, yi, z1), (x - hw, yi, z1)], row)
-    part.poly([(x - hw, yi, z0), (x - hw, yo, z0), (x - hw, yo, z1), (x - hw, yi, z1)], row)
-    part.poly([(x + hw, yo, z0), (x + hw, yi, z0), (x + hw, yi, z1), (x + hw, yo, z1)], row)
-    part.poly([(x - hw, yo, z0), (x + hw, yo, z0), (x + hw, yo, z1), (x - hw, yo, z1)], row)
+    part.oriented_poly([(x - hw, yi, z0), (x + hw, yi, z0), (x + hw, yo, z0), (x - hw, yo, z0)], (0, 0, -1), row)
+    part.oriented_poly([(x - hw, yi, z1), (x + hw, yi, z1), (x + hw, yo, z1), (x - hw, yo, z1)], (0, 0, 1), row)
+    part.oriented_poly([(x - hw, yi, z0), (x - hw, yo, z0), (x - hw, yo, z1), (x - hw, yi, z1)], (-1, 0, 0), row)
+    part.oriented_poly([(x + hw, yi, z0), (x + hw, yo, z0), (x + hw, yo, z1), (x + hw, yi, z1)], (1, 0, 0), row)
+    part.oriented_poly([(x - hw, yo, z0), (x + hw, yo, z0), (x + hw, yo, z1), (x - hw, yo, z1)], (0, side_sign, 0), row)
 
 
 def pilaster_x(part, x, y, z0, z1, width, depth, side_sign, row='metal'):
     hd = width / 2.0
     xi = x - side_sign * 0.04
     xo = x + side_sign * depth
-    part.poly([(xi, y - hd, z0), (xo, y - hd, z0), (xo, y + hd, z0), (xi, y + hd, z0)], row)
-    part.poly([(xo, y - hd, z1), (xi, y - hd, z1), (xi, y + hd, z1), (xo, y + hd, z1)], row)
-    part.poly([(xi, y - hd, z0), (xi, y - hd, z1), (xo, y - hd, z1), (xo, y - hd, z0)], row)
-    part.poly([(xo, y + hd, z0), (xo, y + hd, z1), (xi, y + hd, z1), (xi, y + hd, z0)], row)
-    part.poly([(xo, y - hd, z0), (xo, y + hd, z0), (xo, y + hd, z1), (xo, y - hd, z1)], row)
+    part.oriented_poly([(xi, y - hd, z0), (xo, y - hd, z0), (xo, y + hd, z0), (xi, y + hd, z0)], (0, 0, -1), row)
+    part.oriented_poly([(xi, y - hd, z1), (xo, y - hd, z1), (xo, y + hd, z1), (xi, y + hd, z1)], (0, 0, 1), row)
+    part.oriented_poly([(xi, y - hd, z0), (xo, y - hd, z0), (xo, y - hd, z1), (xi, y - hd, z1)], (0, -1, 0), row)
+    part.oriented_poly([(xi, y + hd, z0), (xo, y + hd, z0), (xo, y + hd, z1), (xi, y + hd, z1)], (0, 1, 0), row)
+    part.oriented_poly([(xo, y - hd, z0), (xo, y + hd, z0), (xo, y + hd, z1), (xo, y - hd, z1)], (side_sign, 0, 0), row)
 
 
 def tower_ring_points(z, segments=16):

@@ -67,7 +67,7 @@ def headrest(chair):
 def armrests(chair):
     for side in (-1, 1):
         x = side * 0.275
-        chair.rounded_box((side * 0.255, 0.0, 0.385), (0.07, 0.07, 0.028), 'metal', radius=0.006, segments=1)
+        chair.rounded_box((side * 0.255, 0.0, 0.38), (0.07, 0.07, 0.028), 'metal', radius=0.006, segments=1)
         chair.rounded_box((x, 0.0, 0.5), (0.03, 0.05, 0.21), 'metal', radius=0.008, segments=1)
         chair.rounded_box((x, -0.03, 0.618), (0.075, 0.25, 0.03), 'soft', radius=0.012, segments=2)
 
