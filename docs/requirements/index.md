@@ -50,7 +50,7 @@ Trang này được sinh từ `docs/requirements/registry.yaml`. Sửa trong t�
 | REQ-046 | Service gọi service bằng định danh riêng | Đã chốt | Bắt buộc | `identity` |
 | REQ-055 | Thư giữa người chơi | Nháp | Có thì tốt | `notification` |
 | REQ-057 | Món đồ nhân vật cần mở khoá | Nháp | Có thì tốt | `web-3d` |
-| REQ-060 | Phục hồi và đối soát phiên thuê máy | Nháp | Bắt buộc | `shop` |
+| REQ-060 | Phục hồi và đối soát phiên thuê máy | Đã chốt | Bắt buộc | `shop` |
 
 ## M4 · Chủ tiệm
 

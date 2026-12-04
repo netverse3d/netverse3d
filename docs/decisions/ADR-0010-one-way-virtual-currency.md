@@ -1,6 +1,7 @@
 # ADR-0010: Tiền ảo nạp một chiều, chủ tiệm nhận điểm doanh thu riêng
 
 - Trạng thái: accepted
+- Một phần được thay bởi [ADR-0049](./ADR-0049-real-time-rental-and-shop-balances.md): phạm vi thay thế được nêu trong ADR-0049.
 - Ngày: 2026-11-08
 - Xem thêm: [ADR-0021](./ADR-0021-two-real-money-flows.md) thêm dòng tiền license máy và bỏ việc mua máy bằng điểm; [ADR-0033](./ADR-0033-credit-rate-play-block-and-starter-points.md) chốt tên, tỷ giá, block giờ máy và điểm khởi đầu
 

@@ -1,6 +1,7 @@
 # ADR-0033: Tỷ giá Xèng, block giờ máy 30 phút và điểm khởi đầu cho chủ tiệm mới
 
 - Trạng thái: accepted
+- Một phần được thay bởi [ADR-0049](./ADR-0049-real-time-rental-and-shop-balances.md): phạm vi thay thế được nêu trong ADR-0049.
 - Ngày: 2026-11-15
 - Xem thêm: [ADR-0010](./ADR-0010-one-way-virtual-currency.md), [ADR-0021](./ADR-0021-two-real-money-flows.md)
 
