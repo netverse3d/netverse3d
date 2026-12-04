@@ -8,6 +8,7 @@ import {
   roadAssemblies,
   roomAssemblies,
 } from './coplanar.mjs';
+import { checkOrientation } from './orientation.mjs';
 import { paletteRows } from '../runtime/shop-look.mjs';
 import { PREVIEW_SUFFIX } from '../runtime/three-shop.mjs';
 
@@ -469,6 +470,12 @@ export function checkModel(file, gltf, expected, bin) {
     ]))
       fail(message);
   }
+  for (const message of checkOrientation(
+    gltf,
+    bin,
+    meshNodes.map((node) => node.name),
+  ))
+    fail(message);
   if (expected.lightmap) checkLightmap(gltf, fail);
   for (const message of checkDataTextures(gltf, bin, expected.dataTextures ?? [])) fail(message);
   return errors;
