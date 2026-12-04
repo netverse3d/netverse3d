@@ -142,6 +142,31 @@ test('lỗi parse sau model thành công dọn nguồn riêng đã nạp', async
   );
 });
 
+test('lỗi parse chờ model về muộn rồi dọn toàn bộ nguồn riêng', async () => {
+  const { byKit, sourceResources } = modelsFor();
+  let calls = 0;
+  let releaseLate;
+  const build = buildDistrict(THREE, map, {
+    blocks,
+    config,
+    base: '/assets',
+    ownsLoadedModels: true,
+    loader: loaderFor(byKit, () => {
+      calls++;
+      if (calls === 2) throw new Error('parse failed');
+      if (calls === 3) return new Promise((resolve) => (releaseLate = resolve));
+    }),
+  });
+  await Promise.resolve();
+  assert.equal(typeof releaseLate, 'function');
+  releaseLate(undefined);
+  await assert.rejects(build, /Failed to load model.*parse failed/);
+  assert.ok(sourceResources.some((item) => item.geometry === 1));
+  assert.ok(
+    sourceResources.every((item) => item.geometry <= 1 && item.material <= 1 && item.texture <= 1),
+  );
+});
+
 test('hủy trong lúc tải không công bố kết quả hoàn thành muộn', async () => {
   const { byKit, sourceResources } = modelsFor();
   const controller = new AbortController();
