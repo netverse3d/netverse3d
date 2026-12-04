@@ -52,3 +52,4 @@ Trang này được sinh từ các tệp ADR trong `docs/decisions`.
 | [ADR-0049](./ADR-0049-real-time-rental-and-shop-balances.md) | Thuê máy theo thời gian thực và số dư riêng tại tiệm | Đã chốt |
 | [ADR-0050](./ADR-0050-single-account-session-game-control.md) | Một phiên tài khoản và một tab điều khiển game | Đã chốt |
 | [ADR-0051](./ADR-0051-auth-verification-outage-recovery.md) | Phục hồi máy sau sự cố xác minh quyền | Đã chốt |
+| [ADR-0052](./ADR-0052-license-entitlements-expiry-and-recovery.md) | Thời hạn, bảo toàn phiên và bù quyền license máy | Đã chốt |
