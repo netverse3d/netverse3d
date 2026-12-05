@@ -38,6 +38,7 @@ export default withMermaid(
             { text: 'Ảnh đích thành phố', link: '/wiki/product/city-targets' },
             { text: 'Tiêu chí mỹ thuật', link: '/wiki/product/art-criteria' },
             { text: 'Tiêu chí giao diện', link: '/wiki/product/ui-criteria' },
+            { text: 'Luật game đầu tiên', link: '/wiki/product/first-game-rules' },
             { text: 'Câu hỏi mở', link: '/wiki/open-questions' },
           ],
         },
