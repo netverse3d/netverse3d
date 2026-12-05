@@ -115,9 +115,12 @@ tasks:
         labels: [waiting-mentor]
   - requirement: REQ-020
     items:
-      - title: Chốt phạm vi chat, voice, nhạc và tranh với mentor
+      - title: Chốt phạm vi chat, voice, nhạc và tranh trong tiệm
         size: S
-        labels: [needs-decision]
+      - title: Nhắn tin văn bản trong tiệm
+        size: M
+      - title: Kết bạn và xem bạn đang ở tiệm nào
+        size: M
   - requirement: REQ-028
     items:
       - title: Chốt tên chính thức, tỷ giá Xèng và độ dài block giờ máy
@@ -200,6 +203,15 @@ tasks:
         size: M
   - requirement: REQ-035
     items:
-      - title: Chốt ngôn ngữ viết luật và bộ công cụ huấn luyện với mentor
+      - title: Chốt ngôn ngữ viết luật và bộ công cụ huấn luyện
         size: S
-        labels: [waiting-mentor]
+  - requirement: REQ-063
+    items:
+      - title: Voice trong tiệm
+        size: L
+  - requirement: REQ-064
+    items:
+      - title: Phát nhạc chung trong tiệm
+        size: M
+      - title: Treo tranh trong tiệm
+        size: M
