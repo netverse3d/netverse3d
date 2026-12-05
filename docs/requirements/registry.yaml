@@ -257,12 +257,12 @@ requirements:
     sources: [mentor-demo, mentor-followup]
   - id: REQ-033
     title: Game đầu tiên trên máy
-    description: Một game web do nhóm tự thiết kế, chơi được trên màn hình máy. Luật game viết một lần dưới dạng bước tất định để dùng chung cho giao diện, huấn luyện và chấm điểm bot.
-    status: draft
+    description: Một game web do nhóm tự thiết kế, chơi được trên màn hình máy. Thể loại là đấu chiến thuật theo lượt, một đối một trên lưới nhỏ, luật do nhóm tự thiết kế. Luật game viết một lần dưới dạng bước tất định để dùng chung cho giao diện, huấn luyện và chấm điểm bot. Ở M2 người chơi đấu một mình với bot dùng luật đơn giản; hai người thật đấu nhau cần room server và để M5.
+    status: accepted
     priority: must
     milestone: M2
     area: web-3d
-    sources: [mentor-followup, mentor-chat-arena]
+    sources: [mentor-followup, mentor-chat-arena, team-decision]
   - id: REQ-034
     title: Màn hình chung của tiệm
     description: Mỗi tiệm có màn hình lớn do chủ tiệm chọn nội dung như video xem chung, trận đấu đang diễn ra, bảng xếp hạng. Nội dung đồng bộ bằng trạng thái, mỗi máy tự hiển thị.

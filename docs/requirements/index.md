@@ -30,7 +30,7 @@ Trang này được sinh từ `docs/requirements/registry.yaml`. Sửa trong t�
 | --- | --- | --- | --- | --- |
 | REQ-006 | Lưu trữ và phân phối asset 3D | Đã chốt | Bắt buộc | `media` |
 | REQ-032 | Màn hình máy cá nhân | Đã chốt | Bắt buộc | `web-3d` |
-| REQ-033 | Game đầu tiên trên máy | Nháp | Bắt buộc | `web-3d` |
+| REQ-033 | Game đầu tiên trên máy | Đã chốt | Bắt buộc | `web-3d` |
 | REQ-036 | Vào tiệm dựng sẵn và ngồi máy với room server giả | Đã chốt | Bắt buộc | `web-3d` |
 | REQ-039 | Thế giới mang bối cảnh Sài Gòn cyber | Đã chốt | Nên có | `web-3d` |
 | REQ-040 | Mỗi tiệm có bản sắc riêng | Đã chốt | Bắt buộc | `game-assets` |
@@ -303,9 +303,9 @@ Nguồn: `mentor-demo`, `mentor-followup`
 
 ### REQ-033: Game đầu tiên trên máy
 
-Một game web do nhóm tự thiết kế, chơi được trên màn hình máy. Luật game viết một lần dưới dạng bước tất định để dùng chung cho giao diện, huấn luyện và chấm điểm bot.
+Một game web do nhóm tự thiết kế, chơi được trên màn hình máy. Thể loại là đấu chiến thuật theo lượt, một đối một trên lưới nhỏ, luật do nhóm tự thiết kế. Luật game viết một lần dưới dạng bước tất định để dùng chung cho giao diện, huấn luyện và chấm điểm bot. Ở M2 người chơi đấu một mình với bot dùng luật đơn giản; hai người thật đấu nhau cần room server và để M5.
 
-Nguồn: `mentor-followup`, `mentor-chat-arena`
+Nguồn: `mentor-followup`, `mentor-chat-arena`, `team-decision`
 
 ### REQ-034: Màn hình chung của tiệm
 
