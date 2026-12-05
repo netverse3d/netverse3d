@@ -12,19 +12,19 @@ Hai bên đấu theo lượt trên bàn 7 × 7. Mỗi bên có một lõi cố �
 - Bên A ở phía hàng 1, bên B ở phía hàng 7.
 - Mỗi ô chứa tối đa một quân hoặc một lõi.
 
-| Bên | Lõi | Cận chiến | Cơ động | Tầm xa |
-| --- | --- | --- | --- | --- |
-| A | `d1` | `c2`, `e2` | `d2` | `b1`, `f1` |
-| B | `d7` | `c6`, `e6` | `d6` | `b7`, `f7` |
+| Bên | Lõi  | Cận chiến  | Cơ động | Tầm xa     |
+| --- | ---- | ---------- | ------- | ---------- |
+| A   | `d1` | `c2`, `e2` | `d2`    | `b1`, `f1` |
+| B   | `d7` | `c6`, `e6` | `d6`    | `b7`, `f7` |
 
 ## Lõi và quân
 
-| Loại | Máu | Đi tối đa | Đánh được | Sát thương |
-| --- | --- | --- | --- | --- |
-| Lõi | 8 | không đi | không đánh | — |
-| Cận chiến | 4 | 1 ô | ô kề theo hàng hoặc cột | 2 |
-| Cơ động | 3 | 3 ô | ô kề theo hàng hoặc cột | 1 |
-| Tầm xa | 2 | 1 ô | ô cách đúng 2 ô theo hàng hoặc cột, ô ở giữa phải trống | 2 |
+| Loại      | Máu | Đi tối đa | Đánh được                                               | Sát thương |
+| --------- | --- | --------- | ------------------------------------------------------- | ---------- |
+| Lõi       | 8   | không đi  | không đánh                                              | —          |
+| Cận chiến | 4   | 1 ô       | ô kề theo hàng hoặc cột                                 | 2          |
+| Cơ động   | 3   | 3 ô       | ô kề theo hàng hoặc cột                                 | 1          |
+| Tầm xa    | 2   | 1 ô       | ô cách đúng 2 ô theo hàng hoặc cột, ô ở giữa phải trống | 2          |
 
 ## Một lượt
 
