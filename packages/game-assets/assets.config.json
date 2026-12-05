@@ -125,12 +125,26 @@
     "images": ["display", "decal", "legend"],
     "extra": { "surface": ["grass", "foliage"], "glow": ["warm_lamp", "cool_water"] }
   },
+  "lightmapStandard": { "street": 64, "building": [16, 32], "tolerance": 0.1, "maxSize": 2048 },
+  "roadSurface": {
+    "dryRoughness": 0.85,
+    "wetRoughness": 0.15,
+    "dampShare": 0.3,
+    "puddle": {
+      "scale": [0.55, 1.1],
+      "detailScale": 3.1,
+      "detailWeight": 0.22,
+      "edge": [0.42, 0.65]
+    },
+    "horizontal": [0.72, 0.98]
+  },
   "kits": [
     {
       "file": "station-parts.glb",
       "source": "parts-station.blend",
       "generator": "pipeline/make_station_hero.py",
       "lightmap": true,
+      "lightmapClass": "small",
       "slots": {
         "desk": {
           "variants": ["a", "b", "c"],
@@ -206,6 +220,7 @@
       "source": "environment-kit.blend",
       "generator": "pipeline/make_room_kit.py",
       "lightmap": true,
+      "lightmapClass": "small",
       "slots": {
         "floor": {
           "variants": ["a"],
@@ -282,6 +297,7 @@
       "source": "parts-lounge.blend",
       "generator": "pipeline/make_lounge_kit.py",
       "lightmap": true,
+      "lightmapClass": "small",
       "slots": {
         "sofa": {
           "variants": ["a"],
@@ -318,6 +334,7 @@
       "source": "parts-signs.blend",
       "generator": "pipeline/make_sign_kit.py",
       "lightmap": true,
+      "lightmapClass": "small",
       "slots": {
         "sign": {
           "variants": ["a", "b", "c"],
@@ -360,6 +377,7 @@
       "source": "parts-stall.blend",
       "generator": "pipeline/make_stall_kit.py",
       "lightmap": true,
+      "lightmapClass": "small",
       "slots": {
         "cart": {
           "variants": ["a", "b"],
@@ -398,6 +416,7 @@
       "source": "parts-street.blend",
       "generator": "pipeline/make_street_kit.py",
       "lightmap": true,
+      "lightmapClass": "street",
       "slots": {
         "road": {
           "variants": ["a", "b", "c", "d"],
@@ -521,6 +540,7 @@
       "source": "parts-vehicles.blend",
       "generator": "pipeline/make_vehicle_kit.py",
       "lightmap": true,
+      "lightmapClass": "small",
       "slots": {
         "motorbike": {
           "variants": ["a", "b"],
@@ -541,6 +561,7 @@
       "source": "parts-traffic.blend",
       "generator": "pipeline/make_traffic_kit.py",
       "lightmap": true,
+      "lightmapClass": "street",
       "slots": {
         "signal": {
           "variants": ["a"],
@@ -579,6 +600,7 @@
       "source": "parts-furniture.blend",
       "generator": "pipeline/make_furniture_kit.py",
       "lightmap": true,
+      "lightmapClass": "street",
       "slots": {
         "shelter": {
           "variants": ["a"],
@@ -640,6 +662,8 @@
       "source": "parts-river.blend",
       "generator": "pipeline/make_river_kit.py",
       "lightmap": true,
+      "lightmapClass": "building",
+      "lightmapTarget": 24,
       "slots": {
         "water": {
           "variants": ["a"],
@@ -702,6 +726,7 @@
       "source": "parts-park.blend",
       "generator": "pipeline/make_park_kit.py",
       "lightmap": true,
+      "lightmapClass": "street",
       "slots": {
         "park_tile": {
           "variants": ["a", "b", "c"],
@@ -802,6 +827,7 @@
       "source": "parts-alley.blend",
       "generator": "pipeline/make_alley_kit.py",
       "lightmap": true,
+      "lightmapClass": "street",
       "slots": {
         "tree": {
           "variants": ["a", "b"],
@@ -859,6 +885,7 @@
       "source": "parts-road.blend",
       "generator": "pipeline/make_road_kit.py",
       "lightmap": true,
+      "lightmapClass": "street",
       "slots": {
         "lane": {
           "variants": ["a", "b", "c"],
@@ -938,6 +965,8 @@
       "source": "parts-tower.blend",
       "generator": "pipeline/make_tower_kit.py",
       "lightmap": true,
+      "lightmapClass": "building",
+      "lightmapTarget": 24,
       "slots": {
         "tower_facade": {
           "variants": ["a", "b", "c"],

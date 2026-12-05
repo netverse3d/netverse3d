@@ -327,6 +327,7 @@
         getHolidayEvent,
         getWeatherAtTime,
         isHolidayFireworks,
+        isRoadSurfacePart,
         blockIssues,
         roadLane,
         referenceActorPosition,
@@ -334,6 +335,7 @@
         streetPlan,
       } from '../runtime/street-look.mjs';
       import { applyLighting, lightingFor } from '../runtime/lighting.mjs';
+      import { useWetRoads } from '../runtime/road-surface.mjs';
       import { kitLightmap, shopMaterials } from '../runtime/three-shop.mjs';
       import {
         createTrafficLane,
@@ -589,6 +591,7 @@
       let movingVehicles = [];
       let plan = [];
       let signalLooks = [];
+      let wetRoads = [];
       const crossingLayout = sidewalkCrossings(junction, {
         position: junctionPosition,
         grid: cityMap.grid,
@@ -805,6 +808,8 @@
       function rebuild() {
         for (const look of signalLooks) look.dispose();
         signalLooks = [];
+        for (const road of wetRoads) road.dispose();
+        wetRoads = [];
         disposeGroup(streetGroup);
         const block = blocks[state.blockId];
         const actorPosition = playerPose
@@ -918,6 +923,13 @@
         );
         streetGroup.add(signal);
         signalLooks = [createSignalLook(THREE, signal)];
+        wetRoads = [...materialsByKit.values()]
+          .map((kitMaterials) =>
+            useWetRoads(streetGroup, kitMaterials.surface, isRoadSurfacePart, {
+              wetness: currentWeather.wetness,
+            }),
+          )
+          .filter(Boolean);
         rebuildVehicles(block);
         rebuildPedestrians(block);
         helperLayer();
@@ -1113,7 +1125,7 @@
 
         const weatherLighting = state.fog ? currentWeather : { ...currentWeather, fog: null };
         lightingHandle.update({ fog: weatherLighting.fog ?? null });
-        applyWeatherToOutdoor(lightingHandle, weatherLighting, { materials });
+        applyWeatherToOutdoor(lightingHandle, weatherLighting, { materials, roads: wetRoads });
         rain.update(camera, delta, currentWeather);
         if (fireworks) fireworks.update(delta);
         updateTraffic(elapsed);

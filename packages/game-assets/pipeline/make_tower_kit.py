@@ -21,6 +21,20 @@ def facade_examples():
     return parts
 
 
+MODULE = 4.0
+
+
+def tower_tiling(name):
+    if name.startswith('tower_facade_'):
+        return []
+    offsets = [(-MODULE, 0.0, 0.0), (MODULE, 0.0, 0.0)]
+    if not any(word in name for word in ('shop', 'lobby', 'podium', 'garage')):
+        offsets.append((0.0, 0.0, -MODULE))
+    if not any(word in name for word in ('roof', 'terrace')):
+        offsets.append((0.0, 0.0, MODULE))
+    return offsets
+
+
 def main():
     output = sys.argv[sys.argv.index('--') + 1]
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -37,7 +51,7 @@ def main():
         anchor(ob, 'collision_main', scene.collection, (0, 0, height / 2), (2, 2, height / 2))
     ATLAS.attach(materials[MATERIAL_ORDER.index('decal')])
     bake_isolated(scene, scene.collection, built, materials[0], 'tower-parts-lightmap', 0.5,
-                  ground_for=lambda name: 'shop' in name or 'lobby' in name)
+                  ground_for=lambda name: 'shop' in name or 'lobby' in name, tiling=tower_tiling)
     bpy.ops.wm.save_as_mainfile(filepath=output, compress=True)
 
 

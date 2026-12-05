@@ -1,4 +1,5 @@
 import { calculateRoadRoughness } from './weather.mjs';
+import { ROAD_SURFACE, setRoadWetness } from './road-surface.mjs';
 
 export const STANDARD_BLOOM = {
   strength: 0.35,
@@ -620,10 +621,12 @@ export function applyWeatherToOutdoor(handle, weather, options = {}) {
   }
   if (typeof weather.exposure === 'number') change.exposure = weather.exposure;
   if (Object.keys(change).length) handle.update(change);
-  if (options.materials?.surface && typeof weather.wetness === 'number') {
-    const base = options.baseRoughness ?? 0.85;
+  if (typeof weather.wetness !== 'number') return;
+  if (options.materials?.surface) {
+    const base = options.baseRoughness ?? ROAD_SURFACE.dryRoughness;
     options.materials.surface.roughness = calculateRoadRoughness(base, weather.wetness);
   }
+  for (const road of options.roads ?? []) setRoadWetness(road, weather.wetness);
 }
 
 export const EMISSIVE_SCALE = {
