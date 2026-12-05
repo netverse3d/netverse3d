@@ -153,12 +153,12 @@ requirements:
     sources: [mentor-architecture-full, mentor-architecture-lite]
   - id: REQ-020
     title: Giao lưu giữa người chơi
-    description: Người chơi trò chuyện và kết bạn trong tiệm. Phạm vi chat, voice còn là câu hỏi mở.
-    status: draft
+    description: Người chơi nhắn tin văn bản với người trong cùng tiệm, có lọc từ và báo cáo vi phạm, và kết bạn với nhau - gửi, nhận, huỷ lời mời, xem bạn đang ở tiệm nào. Voice theo REQ-063; nhạc chung và tranh trong tiệm theo REQ-064.
+    status: accepted
     priority: should
     milestone: M5
     area: game
-    sources: [mentor-architecture-lite, mentor-demo]
+    sources: [mentor-architecture-lite, mentor-demo, team-decision]
   - id: REQ-021
     title: Máy bán nước và đồ ăn trong tiệm
     description: Người chơi mua đồ ăn thức uống ảo từ máy bán hàng trong tiệm.
@@ -478,4 +478,20 @@ requirements:
     priority: should
     milestone: M3
     area: shop
+    sources: [team-decision]
+  - id: REQ-063
+    title: Voice trong tiệm
+    description: Người chơi nói chuyện bằng giọng với người trong cùng tiệm. Cách chia kênh, bật tắt micro, kiểm duyệt và hạ tầng truyền giọng còn mở.
+    status: accepted
+    priority: should
+    milestone: M5
+    area: game
+    sources: [team-decision]
+  - id: REQ-064
+    title: Nhạc chung và tranh trong tiệm
+    description: Chủ tiệm phát nhạc chung cho cả tiệm và treo tranh trong tiệm; người trong tiệm nghe và thấy giống nhau. Nguồn nhạc, bản quyền và duyệt nội dung theo REQ-007 và REQ-015 còn mở.
+    status: accepted
+    priority: should
+    milestone: M5
+    area: game
     sources: [team-decision]

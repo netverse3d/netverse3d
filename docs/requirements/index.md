@@ -77,7 +77,7 @@ Trang này được sinh từ `docs/requirements/registry.yaml`. Sửa trong t�
 | REQ-017 | Vào tiệm và di chuyển đa người realtime | Đã chốt | Bắt buộc | `game` |
 | REQ-018 | Ngồi vào máy và giữ chỗ không trùng | Đã chốt | Bắt buộc | `game` |
 | REQ-019 | Từ 100 người trở lên trong một phòng | Nháp | Nên có | `game` |
-| REQ-020 | Giao lưu giữa người chơi | Nháp | Nên có | `game` |
+| REQ-020 | Giao lưu giữa người chơi | Đã chốt | Nên có | `game` |
 | REQ-021 | Máy bán nước và đồ ăn trong tiệm | Nháp | Có thì tốt | `game` |
 | REQ-034 | Màn hình chung của tiệm | Nháp | Nên có | `game` |
 | REQ-037 | Biểu cảm nhân vật khi chơi | Đã chốt | Nên có | `web-3d` |
@@ -85,6 +85,8 @@ Trang này được sinh từ `docs/requirements/registry.yaml`. Sửa trong t�
 | REQ-053 | Nhiệm vụ hằng ngày | Nháp | Có thì tốt | `game` |
 | REQ-056 | Túi đồ của người chơi | Nháp | Có thì tốt | `game` |
 | REQ-058 | Cấp độ người chơi | Nháp | Có thì tốt | `game` |
+| REQ-063 | Voice trong tiệm | Đã chốt | Nên có | `game` |
+| REQ-064 | Nhạc chung và tranh trong tiệm | Đã chốt | Nên có | `game` |
 
 ## M6 · Bot học tăng cường
 
@@ -225,9 +227,9 @@ Nguồn: `mentor-architecture-full`, `mentor-architecture-lite`
 
 ### REQ-020: Giao lưu giữa người chơi
 
-Người chơi trò chuyện và kết bạn trong tiệm. Phạm vi chat, voice còn là câu hỏi mở.
+Người chơi nhắn tin văn bản với người trong cùng tiệm, có lọc từ và báo cáo vi phạm, và kết bạn với nhau - gửi, nhận, huỷ lời mời, xem bạn đang ở tiệm nào. Voice theo REQ-063; nhạc chung và tranh trong tiệm theo REQ-064.
 
-Nguồn: `mentor-architecture-lite`, `mentor-demo`
+Nguồn: `mentor-architecture-lite`, `mentor-demo`, `team-decision`
 
 ### REQ-021: Máy bán nước và đồ ăn trong tiệm
 
@@ -466,5 +468,17 @@ Nguồn: `team-decision`
 ### REQ-062: Khuyến mại nạp Xèng của tiệm
 
 Chủ tiệm tạo chương trình khuyến mại nạp Xèng trong giới hạn nền tảng, dạng nạp một tặng một hoặc tặng theo phần trăm; Xèng tặng ghi riêng là Xèng khuyến mại theo REQ-028 và làm tròn tới 0,01 Xèng, gần nhất, đúng nửa lên. Chương trình chỉ giới hạn theo thời gian diễn ra, không có trần tổng lượt hay ngân sách; chủ tiệm có thể giới hạn số lần mỗi người nhận, trong cả chương trình hoặc theo ngày, tuần, tháng. Lịch và chu kỳ tính theo múi giờ của tiệm, tuần bắt đầu Thứ Hai; đổi múi giờ tiệm không làm đổi chương trình đang chạy. Chủ tiệm chọn đối tượng bằng nhóm có sẵn (tất cả khách, khách chưa từng chơi tại tiệm, khách đã từng chơi tại tiệm) và danh sách chọn tay; chương trình áp dụng cho người thuộc nhóm hoặc được chọn tay. Đã từng chơi nghĩa là đã kết thúc bình thường ít nhất một phiên có máy mở thành công tại tiệm đó. Khi vào tiệm, người chơi được thông báo mọi chương trình và xem trên bảng thông báo của tiệm. Luồng nạp theo bước nhập số tiền, chọn ưu đãi, xác nhận; ưu đãi được tính lại theo số tiền, xếp từ có lợi nhất, tự chọn ưu đãi có lợi nhất và cho người chơi đổi; mỗi đơn một ưu đãi, không cộng chồng; màn xác nhận hiện số nạp, số tặng và tổng nhận. Ưu đãi, điều kiện và chu kỳ được chốt lúc tạo đơn và giữ trong thời hạn đơn; đơn chưa thanh toán giữ tạm suất của người đó; khi suất đang được giữ, người chơi tiếp tục hoặc hủy đơn cũ trước khi tạo đơn mới. Mỗi thanh toán hợp lệ chỉ cộng Xèng và ưu đãi một lần, kể cả khi yêu cầu đồng thời hoặc webhook lặp. Còn mở - giới hạn nền tảng, cách hiện chương trình người chơi không đủ điều kiện và xử lý thanh toán thành công sau khi đơn hết hạn hoặc bị hủy, chờ kết quả nghiên cứu PayOS sandbox.
+
+Nguồn: `team-decision`
+
+### REQ-063: Voice trong tiệm
+
+Người chơi nói chuyện bằng giọng với người trong cùng tiệm. Cách chia kênh, bật tắt micro, kiểm duyệt và hạ tầng truyền giọng còn mở.
+
+Nguồn: `team-decision`
+
+### REQ-064: Nhạc chung và tranh trong tiệm
+
+Chủ tiệm phát nhạc chung cho cả tiệm và treo tranh trong tiệm; người trong tiệm nghe và thấy giống nhau. Nguồn nhạc, bản quyền và duyệt nội dung theo REQ-007 và REQ-015 còn mở.
 
 Nguồn: `team-decision`
