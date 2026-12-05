@@ -16,6 +16,14 @@ export class RefundRepository {
     return db.refunds.findUnique({ where: { id } });
   }
 
+  findByIdempotencyKey(tenantId: string, idempotencyKey: string, db: PrismaDb = this.prisma) {
+    return db.refunds.findUnique({
+      where: {
+        tenant_id_idempotency_key: { tenant_id: tenantId, idempotency_key: idempotencyKey },
+      },
+    });
+  }
+
   findByPublicId(tenantId: string, publicId: string) {
     return this.prisma.refunds.findFirst({
       where: { tenant_id: tenantId, public_id: publicId },

@@ -271,6 +271,7 @@ model refunds {
   failure_reason     String?
   last_reconciled_at DateTime?         @db.Timestamptz(6)
   reconcile_count    Int               @default(0)
+  idempotency_key    String?           @db.VarChar(120)
   created_at         DateTime          @default(now()) @db.Timestamp(6)
   updated_at         DateTime          @default(now()) @updatedAt @db.Timestamp(6)
   tenants            tenants           @relation(fields: [tenant_id], references: [id], onDelete: Cascade)
@@ -280,6 +281,7 @@ model refunds {
 
   @@index([tenant_id, status, created_at(sort: Desc)])
   @@index([payment_intent_id, created_at(sort: Desc)])
+  @@unique([tenant_id, idempotency_key])
   @@index([status, last_reconciled_at])
 }
 

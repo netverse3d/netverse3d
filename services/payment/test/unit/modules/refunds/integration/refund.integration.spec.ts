@@ -338,4 +338,126 @@ describeIntegration('RefundService — tích hợp Postgres', () => {
     });
     expect(createCalls).toBe(0);
   });
+  const expireIdempotencyLease = () =>
+    prisma.idempotency_records.updateMany({
+      data: { locked_until: new Date(Date.now() - 1000) },
+    });
+
+  it('lỗi lưu kết quả idempotency sau khi đã hoàn tiền rồi gọi lại cùng khoá -> một refund, provider gọi một lần', async () => {
+    const service = newService();
+    const finish = jest
+      .spyOn(IdempotencyRepository.prototype, 'finish')
+      .mockRejectedValueOnce(new Error('idempotency store unavailable'));
+    try {
+      await expect(
+        service.create(tenant, PUBLIC_ID, 'rf-interrupted', { amountMinor: 30000 }),
+      ).rejects.toThrow('idempotency store unavailable');
+    } finally {
+      finish.mockRestore();
+    }
+    const first = (await snapshot()).refunds[0]!;
+    await expireIdempotencyLease();
+
+    const retried = (await service.create(tenant, PUBLIC_ID, 'rf-interrupted', {
+      amountMinor: 30000,
+    })) as { id: string };
+
+    const s = await snapshot();
+    expect(retried.id).toBe(first.id);
+    expect(createCalls).toBe(1);
+    expect(s.refunds).toHaveLength(1);
+    expect(s.refunds[0]).toMatchObject({ amount_minor: 30000n, status: 'succeeded' });
+    expect(s.outbox.map((e) => e.event_type)).toEqual(['payment.partially_refunded']);
+  });
+
+  it('dừng sau khi giữ chỗ refund mà chưa gọi provider rồi gọi lại cùng khoá -> trả refund pending, không gọi provider', async () => {
+    const service = newService();
+    const submit = jest
+      .spyOn(RefundService.prototype as never, 'submitToProvider')
+      .mockRejectedValueOnce(new Error('process stopped') as never);
+    try {
+      await expect(
+        service.create(tenant, PUBLIC_ID, 'rf-before-provider', { amountMinor: 30000 }),
+      ).rejects.toThrow('process stopped');
+    } finally {
+      submit.mockRestore();
+    }
+    await expireIdempotencyLease();
+
+    const retried = (await service.create(tenant, PUBLIC_ID, 'rf-before-provider', {
+      amountMinor: 30000,
+    })) as { status: string };
+
+    const s = await snapshot();
+    expect(retried).toMatchObject({ status: 'pending' });
+    expect(createCalls).toBe(0);
+    expect(s.refunds).toHaveLength(1);
+    expect(s.outbox).toHaveLength(0);
+  });
+
+  it('gọi lại cùng khoá khi lần đầu còn chờ provider quá lease -> một refund', async () => {
+    const service = newService();
+    let releaseProvider!: () => void;
+    let providerEntered!: () => void;
+    const entered = new Promise<void>((resolve) => (providerEntered = resolve));
+    const released = new Promise<void>((resolve) => (releaseProvider = resolve));
+    createBehaviour = async () => {
+      if (createCalls === 1) {
+        providerEntered();
+        await released;
+      }
+      return succeeded();
+    };
+
+    const slow = service.create(tenant, PUBLIC_ID, 'rf-slow', { amountMinor: 30000 });
+    await entered;
+    await expireIdempotencyLease();
+    const retried = (await service.create(tenant, PUBLIC_ID, 'rf-slow', {
+      amountMinor: 30000,
+    })) as { id: string };
+    releaseProvider();
+    const original = (await slow) as { id: string };
+
+    const s = await snapshot();
+    expect(retried.id).toBe(original.id);
+    expect(createCalls).toBe(1);
+    expect(s.refunds).toHaveLength(1);
+  });
+  it('khoá đã gắn với refund của payment intent khác -> 409, không tạo refund, không gọi provider', async () => {
+    const service = newService();
+    await service.create(tenant, PUBLIC_ID, 'rf-reused', { amountMinor: 10000 });
+    const other = await prisma.payment_intents.create({
+      data: {
+        tenant_id: tenant.tenantId,
+        public_id: 'pi_refund_other',
+        target_type: 'user_subscription',
+        target_ref: 'user-refund-other',
+        target_snapshot: {},
+        title: 'Refund other',
+        currency: 'VND',
+        subtotal_minor: 50000n,
+        total_minor: 50000n,
+        status: 'succeeded',
+        paid_at: new Date(),
+      },
+    });
+    await prisma.payment_attempts.create({
+      data: {
+        tenant_id: tenant.tenantId,
+        payment_intent_id: other.id,
+        provider_code: 'fakerefund',
+        provider_order_id: 'ord2',
+        provider_payment_id: 'pay2',
+        payment_method_type: 'qr_code',
+        status: 'succeeded',
+      },
+    });
+    await prisma.idempotency_records.deleteMany({});
+
+    await expect(
+      service.create(tenant, 'pi_refund_other', 'rf-reused', { amountMinor: 10000 }),
+    ).rejects.toMatchObject({ status: 409 });
+    expect(createCalls).toBe(1);
+    expect(await prisma.refunds.count({ where: { payment_intent_id: other.id } })).toBe(0);
+  });
 });

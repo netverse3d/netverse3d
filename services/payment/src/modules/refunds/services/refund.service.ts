@@ -24,7 +24,7 @@ import { RefundOutcome, RefundProcessorService } from './refund-processor.servic
 export const IDEMPOTENCY_SCOPE_CREATE_REFUND = 'refunds.create';
 const RECONCILE_BATCH = 25;
 
-type ReservedRefund = Awaited<ReturnType<RefundService['reserve']>>;
+type ReservedRefund = Extract<Awaited<ReturnType<RefundService['reserve']>>, { kind: 'reserved' }>;
 
 @Injectable()
 export class RefundService {
@@ -48,12 +48,13 @@ export class RefundService {
     idempotencyKey: string,
     dto: CreateRefundDto,
   ) {
-    if (!idempotencyKey?.trim()) throw new AppException(PaymentErrorCode.IDEMPOTENCY_KEY_REQUIRED);
+    const key = idempotencyKey?.trim();
+    if (!key) throw new AppException(PaymentErrorCode.IDEMPOTENCY_KEY_REQUIRED);
     return this.idempotencyService.execute(
       {
         tenantId: tenant.tenantId,
         scope: IDEMPOTENCY_SCOPE_CREATE_REFUND,
-        key: idempotencyKey.trim(),
+        key,
         requestPayload: {
           publicId,
           amountMinor: dto.amountMinor ?? null,
@@ -61,8 +62,9 @@ export class RefundService {
         },
       },
       async () => {
-        const reserved = await this.reserve(tenant.tenantId, publicId, dto);
-        const refund = await this.submitToProvider(reserved);
+        const reserved = await this.reserve(tenant.tenantId, publicId, key, dto);
+        const refund =
+          reserved.kind === 'existing' ? reserved.refund : await this.submitToProvider(reserved);
         return {
           resourceType: 'refund',
           resourceId: refund.id,
@@ -117,12 +119,26 @@ export class RefundService {
     return { checked: claimed.length, applied, errors };
   }
 
-  private async reserve(tenantId: string, publicId: string, dto: CreateRefundDto) {
+  private async reserve(
+    tenantId: string,
+    publicId: string,
+    idempotencyKey: string,
+    dto: CreateRefundDto,
+  ) {
     const found = await this.payments.findForTenant(tenantId, publicId);
     if (!found) throw new AppException(PaymentErrorCode.PAYMENT_INTENT_NOT_FOUND);
 
     return this.transactions.run(async (tx) => {
       await this.payments.lockForRefund(found.id, tx);
+      const existing = await this.refundRepository.findByIdempotencyKey(
+        tenantId,
+        idempotencyKey,
+        tx,
+      );
+      if (existing && existing.payment_intent_id !== found.id) {
+        throw new AppException(PaymentErrorCode.IDEMPOTENCY_CONFLICT);
+      }
+      if (existing) return { kind: 'existing' as const, refund: existing };
       const intent = (await this.payments.findForRefund(found.id, tx))!;
       if (intent.status !== 'succeeded' && intent.status !== 'partially_refunded') {
         throw new AppException(PaymentErrorCode.PAYMENT_INTENT_NOT_REFUNDABLE, {
@@ -175,10 +191,11 @@ export class RefundService {
             reason: dto.reason ?? null,
           },
           last_reconciled_at: new Date(),
+          idempotency_key: idempotencyKey,
         },
         tx,
       );
-      return { refund, intent, attempt, provider, isFullRefund };
+      return { kind: 'reserved' as const, refund, intent, attempt, provider, isFullRefund };
     });
   }
 
