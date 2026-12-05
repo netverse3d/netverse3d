@@ -55,3 +55,4 @@ Trang này được sinh từ các tệp ADR trong `docs/decisions`.
 | [ADR-0052](./ADR-0052-license-entitlements-expiry-and-recovery.md) | Thời hạn, bảo toàn phiên và bù quyền license máy | Đã chốt |
 | [ADR-0053](./ADR-0053-license-compensation-audit.md) | Đối soát, điều chỉnh và audit quyền bù license | Đã chốt |
 | [ADR-0054](./ADR-0054-game-rules-in-typescript.md) | Luật game trên máy viết bằng TypeScript, huấn luyện gọi qua tiến trình Node | Đã chốt |
+| [ADR-0055](./ADR-0055-admin-on-web-origin.md) | Trang quản trị chạy cùng origin với web, dưới đường /admin | Đã chốt |

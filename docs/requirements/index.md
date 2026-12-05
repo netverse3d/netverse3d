@@ -135,9 +135,9 @@ Nguồn: `mentor-architecture-full`, `mentor-architecture-lite`, `mentor-demo`
 
 ### REQ-005: Trang quản trị hệ thống
 
-Quản trị viên quản lý người dùng, xem thống kê và cấu hình hệ thống.
+Quản trị viên quản lý người dùng, xem thống kê và cấu hình hệ thống. Ở M1, quản lý người dùng gồm danh sách có phân trang, tìm theo email, xem chi tiết, tạm khoá và mở khoá tài khoản; chưa có xoá tài khoản hay cấp vai trò. Quản trị viên thấy email đầy đủ; thao tác khoá và mở khoá ghi nhật ký kiểm toán. Trang quản trị chạy dưới `/admin` cùng origin với web, theo ADR-0055.
 
-Nguồn: `mentor-architecture-full`, `mentor-architecture-lite`, `mentor-demo`
+Nguồn: `mentor-architecture-full`, `mentor-architecture-lite`, `mentor-demo`, `team-decision`
 
 ### REQ-006: Lưu trữ và phân phối asset 3D
 
