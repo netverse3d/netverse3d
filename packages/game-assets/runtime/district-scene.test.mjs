@@ -76,7 +76,7 @@ test('từ chối cấu trúc thiếu và block không tồn tại trước khi 
   delete invalid.districts[0].roads;
   await assert.rejects(
     buildDistrict(THREE, invalid, { blocks, config, base: '/', loader }),
-    /districts\[0\]\.roads/,
+    /\/districts\/0\/roads/,
   );
   const missing = structuredClone(map);
   missing.districts[0].blocks[0].ref = 'absent';
@@ -84,6 +84,34 @@ test('từ chối cấu trúc thiếu và block không tồn tại trước khi 
     buildDistrict(THREE, missing, { blocks, config, base: '/', loader }),
     /block-missing.*districts\[0\]\.blocks\[0\]\.ref/,
   );
+  assert.equal(loads, 0);
+});
+
+test('từ chối ràng buộc schema trước khi nạp model', async () => {
+  const { byKit } = modelsFor();
+  let loads = 0;
+  const loader = loaderFor(byKit, () => {
+    loads++;
+  });
+  const cases = [
+    { change: (data) => (data.districts[0].junctions[0].signal.green = -1), path: /signal\/green/ },
+    {
+      change: (data) => (data.districts[0].roads[0].lanes = { forward: 5, backward: 0 }),
+      path: /lanes\/forward/,
+    },
+    {
+      change: (data) => (data.districts[0].junctions[0].arms[0].crossing = 'yes'),
+      path: /arms\/0\/crossing/,
+    },
+  ];
+  for (const { change, path } of cases) {
+    const invalid = structuredClone(map);
+    change(invalid);
+    await assert.rejects(
+      buildDistrict(THREE, invalid, { blocks, config, base: '/', loader }),
+      path,
+    );
+  }
   assert.equal(loads, 0);
 });
 

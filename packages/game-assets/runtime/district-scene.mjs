@@ -1,3 +1,5 @@
+import { Ajv2020 } from 'ajv/dist/2020.js';
+import cityMapSchema from '../../contracts/world/v1/city-map.schema.json' with { type: 'json' };
 import { cityMapIssues, cityPlan, mapBounds } from './city-map.mjs';
 import { kitByName, modelUrl } from './model-source.mjs';
 import { buildStreet } from './street-instancing.mjs';
@@ -5,6 +7,7 @@ import { buildStreet } from './street-instancing.mjs';
 const pair = (value) => Array.isArray(value) && value.length === 2 && value.every(Number.isFinite);
 const gridPair = (value) => pair(value) && value.every(Number.isInteger);
 const record = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+const validateCityMap = new Ajv2020({ strict: false }).compile(cityMapSchema);
 const invalid = (path) => {
   throw new TypeError(`Invalid city map at ${path}`);
 };
@@ -166,6 +169,17 @@ export async function buildDistrict(
   )
     throw new TypeError('buildDistrict requires THREE, blocks, assets config, and base URL');
   if (signal?.aborted) throw signal.reason ?? new Error('District build aborted');
+  if (!validateCityMap(map)) {
+    const error = validateCityMap.errors[0];
+    const property =
+      error.keyword === 'required'
+        ? error.params.missingProperty
+        : error.keyword === 'additionalProperties'
+          ? error.params.additionalProperty
+          : null;
+    const path = property ? `${error.instancePath}/${property}` : error.instancePath;
+    throw new TypeError(`Invalid city map at ${path || '/'}: ${error.message}`);
+  }
   checkStructure(map);
   const issues = cityMapIssues(map, { blocks, config });
   if (issues.length) {
