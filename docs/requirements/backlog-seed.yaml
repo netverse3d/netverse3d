@@ -3,17 +3,17 @@ tasks:
     items:
       - title: Tạo GitHub App phát hành và lưu khoá
         size: S
-      - title: Mời thành viên, tạo team core, bật duyệt chéo
+      - title: Mời thành viên vào tổ chức và tạo team core
         size: S
-      - title: Chạy thử trọn vòng phát hành staging và production
+      - title: Chạy thử trọn vòng phát hành staging → production → rollback trên máy chủ thật
         size: S
-      - title: Chuẩn bị server staging và thêm bước deploy thật
+      - title: 'Chuẩn bị máy chủ dùng chung cho các cụm Netverse: quyền hạn chế, kernel, thư mục, mạng, tên miền'
         size: L
       - title: Xử lý cảnh báo bảo mật của công cụ build wiki
         size: S
   - requirement: REQ-001
     items:
-      - title: Ký và xác minh image khi phát hành, làm trước service đầu tiên
+      - title: Chứng nhận nguồn gốc và SBOM cho image phát hành, quét lỗ hổng, chặn image không chứng nhận khi deploy
         size: M
       - title: Xác nhận nguồn gốc và đưa service identity vào repo
         size: L
