@@ -471,3 +471,11 @@ requirements:
     milestone: M1
     area: identity
     sources: [team-decision]
+  - id: REQ-062
+    title: Khuyến mại nạp Xèng của tiệm
+    description: Chủ tiệm tạo chương trình khuyến mại nạp Xèng trong giới hạn nền tảng, dạng nạp một tặng một hoặc tặng theo phần trăm; Xèng tặng ghi riêng là Xèng khuyến mại theo REQ-028 và làm tròn tới 0,01 Xèng, gần nhất, đúng nửa lên. Chương trình chỉ giới hạn theo thời gian diễn ra, không có trần tổng lượt hay ngân sách; chủ tiệm có thể giới hạn số lần mỗi người nhận, trong cả chương trình hoặc theo ngày, tuần, tháng. Lịch và chu kỳ tính theo múi giờ của tiệm, tuần bắt đầu Thứ Hai; đổi múi giờ tiệm không làm đổi chương trình đang chạy. Chủ tiệm chọn đối tượng bằng nhóm có sẵn (tất cả khách, khách chưa từng chơi tại tiệm, khách đã từng chơi tại tiệm) và danh sách chọn tay; chương trình áp dụng cho người thuộc nhóm hoặc được chọn tay. Đã từng chơi nghĩa là đã kết thúc bình thường ít nhất một phiên có máy mở thành công tại tiệm đó. Khi vào tiệm, người chơi được thông báo mọi chương trình và xem trên bảng thông báo của tiệm. Luồng nạp theo bước nhập số tiền, chọn ưu đãi, xác nhận; ưu đãi được tính lại theo số tiền, xếp từ có lợi nhất, tự chọn ưu đãi có lợi nhất và cho người chơi đổi; mỗi đơn một ưu đãi, không cộng chồng; màn xác nhận hiện số nạp, số tặng và tổng nhận. Ưu đãi, điều kiện và chu kỳ được chốt lúc tạo đơn và giữ trong thời hạn đơn; đơn chưa thanh toán giữ tạm suất của người đó; khi suất đang được giữ, người chơi tiếp tục hoặc hủy đơn cũ trước khi tạo đơn mới. Mỗi thanh toán hợp lệ chỉ cộng Xèng và ưu đãi một lần, kể cả khi yêu cầu đồng thời hoặc webhook lặp. Còn mở - giới hạn nền tảng, cách hiện chương trình người chơi không đủ điều kiện và xử lý thanh toán thành công sau khi đơn hết hạn hoặc bị hủy, chờ kết quả nghiên cứu PayOS sandbox.
+    status: draft
+    priority: should
+    milestone: M3
+    area: shop
+    sources: [team-decision]

@@ -52,6 +52,7 @@ Trang này được sinh từ `docs/requirements/registry.yaml`. Sửa trong t�
 | REQ-055 | Thư giữa người chơi | Nháp | Có thì tốt | `notification` |
 | REQ-057 | Món đồ nhân vật cần mở khoá | Nháp | Có thì tốt | `web-3d` |
 | REQ-060 | Phục hồi và đối soát phiên thuê máy | Đã chốt | Bắt buộc | `shop` |
+| REQ-062 | Khuyến mại nạp Xèng của tiệm | Nháp | Nên có | `shop` |
 
 ## M4 · Chủ tiệm
 
@@ -459,5 +460,11 @@ Nguồn: `team-decision`
 ### REQ-061: Một phiên tài khoản và một tab điều khiển game
 
 Một tài khoản người dùng chỉ có một phiên đăng nhập hoạt động; khi đăng nhập thành công ở nơi khác, các phiên tài khoản cũ bị thu hồi và nơi cũ bị yêu cầu đăng nhập lại. Các tab trong cùng phiên browser tiếp tục chia sẻ đăng nhập nhưng chỉ một tab điều khiển game; tab khác chỉ được tiếp quản sau khi người chơi xác nhận. Ở phiên tài khoản cũ, hiển thị hộp thoại giải thích đã đăng nhập ở nơi khác và cho phép đăng nhập lại khi giao diện có thể nhận thông báo; server kiểm và từ chối quyền cũ theo contract, không phụ thuộc hộp thoại; khi không xác minh được quyền hiện hành thì áp dụng quy tắc khóa và đối soát. Khi tiếp quản tab, giữ nguyên phiên thuê và máy đang dùng, từ chối lệnh điều khiển của tab cũ sau khi chuyển quyền; tab cũ hiển thị thông báo quyền điều khiển đã chuyển mà không báo đã đăng xuất tài khoản. Nếu phiên tài khoản cũ đang thuê máy khi bị thay thế, khóa quyền, chốt phần sử dụng hợp lệ và nhả máy sau đối soát theo REQ-060. Nếu không xác minh được quyền phiên hiện hành, khóa máy và tạm dừng tính phí để đối soát theo REQ-060.
+
+Nguồn: `team-decision`
+
+### REQ-062: Khuyến mại nạp Xèng của tiệm
+
+Chủ tiệm tạo chương trình khuyến mại nạp Xèng trong giới hạn nền tảng, dạng nạp một tặng một hoặc tặng theo phần trăm; Xèng tặng ghi riêng là Xèng khuyến mại theo REQ-028 và làm tròn tới 0,01 Xèng, gần nhất, đúng nửa lên. Chương trình chỉ giới hạn theo thời gian diễn ra, không có trần tổng lượt hay ngân sách; chủ tiệm có thể giới hạn số lần mỗi người nhận, trong cả chương trình hoặc theo ngày, tuần, tháng. Lịch và chu kỳ tính theo múi giờ của tiệm, tuần bắt đầu Thứ Hai; đổi múi giờ tiệm không làm đổi chương trình đang chạy. Chủ tiệm chọn đối tượng bằng nhóm có sẵn (tất cả khách, khách chưa từng chơi tại tiệm, khách đã từng chơi tại tiệm) và danh sách chọn tay; chương trình áp dụng cho người thuộc nhóm hoặc được chọn tay. Đã từng chơi nghĩa là đã kết thúc bình thường ít nhất một phiên có máy mở thành công tại tiệm đó. Khi vào tiệm, người chơi được thông báo mọi chương trình và xem trên bảng thông báo của tiệm. Luồng nạp theo bước nhập số tiền, chọn ưu đãi, xác nhận; ưu đãi được tính lại theo số tiền, xếp từ có lợi nhất, tự chọn ưu đãi có lợi nhất và cho người chơi đổi; mỗi đơn một ưu đãi, không cộng chồng; màn xác nhận hiện số nạp, số tặng và tổng nhận. Ưu đãi, điều kiện và chu kỳ được chốt lúc tạo đơn và giữ trong thời hạn đơn; đơn chưa thanh toán giữ tạm suất của người đó; khi suất đang được giữ, người chơi tiếp tục hoặc hủy đơn cũ trước khi tạo đơn mới. Mỗi thanh toán hợp lệ chỉ cộng Xèng và ưu đãi một lần, kể cả khi yêu cầu đồng thời hoặc webhook lặp. Còn mở - giới hạn nền tảng, cách hiện chương trình người chơi không đủ điều kiện và xử lý thanh toán thành công sau khi đơn hết hạn hoặc bị hủy, chờ kết quả nghiên cứu PayOS sandbox.
 
 Nguồn: `team-decision`
