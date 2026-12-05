@@ -159,9 +159,9 @@ Nguồn: `mentor-architecture-full`, `mentor-architecture-lite`
 
 ### REQ-009: Chủ tiệm thuê đất để mở tiệm
 
-Muốn mở tiệm net, người dùng phải thuê một khu đất trong thế giới trước. Chủ tiệm mới thuê khu đất đầu tiên bằng điểm khởi đầu do hệ thống cấp một lần, theo ADR-0033.
+Muốn mở tiệm net, người dùng phải thuê một khu đất trong thế giới trước. Chủ tiệm mới thuê khu đất đầu tiên bằng điểm khởi đầu do hệ thống cấp một lần, theo ADR-0033. Lô đất vẽ sẵn trên bản đồ, có vài cỡ; thuê theo kỳ và gia hạn bằng điểm doanh thu. Hết kỳ không gia hạn thì tiệm đóng cửa, hết ân hạn thì thu đất và cất bố cục vào kho, theo ADR-0056.
 
-Nguồn: `mentor-brief`, `mentor-architecture-full`
+Nguồn: `mentor-brief`, `mentor-architecture-full`, `team-decision`
 
 ### REQ-010: Thanh toán qua PayOS
 
@@ -183,15 +183,15 @@ Nguồn: `mentor-architecture-lite`
 
 ### REQ-013: Chủ tiệm xây dựng và bài trí tiệm
 
-Sau khi thuê đất, chủ tiệm vào chế độ xây dựng để đặt máy, bàn ghế, trang trí và chọn màu nhấn của tiệm.
+Sau khi thuê đất, chủ tiệm vào chế độ xây dựng để đặt máy, bàn ghế, trang trí và chọn màu nhấn của tiệm. Chủ tiệm sửa bản nháp, khách thấy bản đã phát hành. Bàn ghế và trang trí tốn điểm doanh thu theo món; đặt máy không tốn điểm, bật máy theo license, theo ADR-0056.
 
-Nguồn: `mentor-brief`, `mentor-architecture-lite`
+Nguồn: `mentor-brief`, `mentor-architecture-lite`, `team-decision`
 
 ### REQ-014: Người chơi khám phá và chọn tiệm bất kỳ
 
-Người chơi xem danh sách tiệm, số máy còn trống, số người online và chọn tiệm để vào.
+Người chơi xem danh sách tiệm, số máy còn trống, số người online và chọn tiệm để vào. Ở M4 chỉ có số máy trống; số người trong tiệm hiện từ M5 khi có room thật, theo ADR-0056.
 
-Nguồn: `mentor-brief`, `mentor-architecture-lite`
+Nguồn: `mentor-brief`, `mentor-architecture-lite`, `team-decision`
 
 ### REQ-015: Duyệt tiệm và nội dung
 
