@@ -290,7 +290,7 @@ requirements:
   - id: REQ-037
     title: Biểu cảm nhân vật khi chơi
     description: Người chơi đổi được giữa mười hai biểu cảm khi đang chơi và người xung quanh nhìn thấy. Biểu cảm là trạng thái lúc chơi, không lưu trong công thức nhân vật.
-    status: draft
+    status: accepted
     priority: should
     milestone: M5
     area: web-3d
@@ -298,7 +298,7 @@ requirements:
   - id: REQ-038
     title: Bot khách cho tiệm vắng
     description: Tiệm vắng có bot khách đi lại, chọn máy và ngồi chơi như người, luôn hiện rõ là bot. Chỉ tiệm mới nhận điểm doanh thu từ bot khách, có trần theo ngày và thấp hơn nhiều so với khách thật.
-    status: draft
+    status: accepted
     priority: should
     milestone: M5
     area: game

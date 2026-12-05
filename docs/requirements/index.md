@@ -80,8 +80,8 @@ Trang này được sinh từ `docs/requirements/registry.yaml`. Sửa trong t�
 | REQ-020 | Giao lưu giữa người chơi | Nháp | Nên có | `game` |
 | REQ-021 | Máy bán nước và đồ ăn trong tiệm | Nháp | Có thì tốt | `game` |
 | REQ-034 | Màn hình chung của tiệm | Nháp | Nên có | `game` |
-| REQ-037 | Biểu cảm nhân vật khi chơi | Nháp | Nên có | `web-3d` |
-| REQ-038 | Bot khách cho tiệm vắng | Nháp | Nên có | `game` |
+| REQ-037 | Biểu cảm nhân vật khi chơi | Đã chốt | Nên có | `web-3d` |
+| REQ-038 | Bot khách cho tiệm vắng | Đã chốt | Nên có | `game` |
 | REQ-053 | Nhiệm vụ hằng ngày | Nháp | Có thì tốt | `game` |
 | REQ-056 | Túi đồ của người chơi | Nháp | Có thì tốt | `game` |
 | REQ-058 | Cấp độ người chơi | Nháp | Có thì tốt | `game` |
