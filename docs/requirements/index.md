@@ -48,7 +48,7 @@ Trang này được sinh từ `docs/requirements/registry.yaml`. Sửa trong t�
 | REQ-029 | Sổ cái số dư ghi kép | Đã chốt | Bắt buộc | `payment` |
 | REQ-031 | Phút miễn phí hằng ngày do hệ thống cấp | Nháp | Có thì tốt | `payment` |
 | REQ-045 | License máy cho chủ tiệm | Đã chốt | Bắt buộc | `payment` |
-| REQ-046 | Service gọi service bằng định danh riêng | Đã chốt | Bắt buộc | `identity` |
+| REQ-046 | Service gọi service bằng định danh riêng | Đã làm | Bắt buộc | `identity` |
 | REQ-055 | Thư giữa người chơi | Nháp | Có thì tốt | `notification` |
 | REQ-057 | Món đồ nhân vật cần mở khoá | Nháp | Có thì tốt | `web-3d` |
 | REQ-060 | Phục hồi và đối soát phiên thuê máy | Đã chốt | Bắt buộc | `shop` |

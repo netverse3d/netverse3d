@@ -85,6 +85,7 @@ export default withMermaid(
             { text: 'Cấu hình Project', link: '/runbooks/github-project' },
             { text: 'Nghiệm thu dựng nền', link: '/runbooks/acceptance-bootstrap' },
             { text: 'Nghiệm thu cổng vào', link: '/runbooks/acceptance-api-gateway' },
+            { text: 'Nghiệm thu nền tảng', link: '/runbooks/acceptance-platform-requirements' },
           ],
         },
       ],
