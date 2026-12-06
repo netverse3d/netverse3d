@@ -88,7 +88,7 @@ Trang này được sinh từ `docs/requirements/registry.yaml`. Sửa trong t�
 | REQ-063 | Voice và stream màn hình | Đã chốt | Nên có | `game` |
 | REQ-064 | Nhạc chung và tranh trong tiệm | Đã chốt | Nên có | `game` |
 | REQ-065 | Trang cài đặt quyền và thiết bị của người chơi | Đã chốt | Nên có | `web-3d` |
-| REQ-066 | Tương tác với đồ vật trong tiệm | Nháp | Có thì tốt | `game` |
+| REQ-066 | Tương tác với đồ vật trong tiệm | Đã chốt | Có thì tốt | `game` |
 
 ## M6 · Bot học tăng cường
 
@@ -493,6 +493,6 @@ Nguồn: `team-decision`
 
 ### REQ-066: Tương tác với đồ vật trong tiệm
 
-Người chơi tương tác với đồ vật trong tiệm ngoài việc ngồi máy, như ngồi sofa, xem TV, đứng ở quầy; người khác trong tiệm thấy tương tác đó. Danh sách đồ vật và hành động cụ thể còn mở, cần chốt trước khi REQ chuyển accepted.
+Ngoài việc ngồi máy, người chơi có ba hành động với đồ vật trong tiệm là ngồi sofa hoặc ghế chờ, xem TV hoặc màn hình chung, và đứng tựa quầy. Mỗi món khai điểm tương tác của mình; phím dùng gọi hành động của món gần nhất. Trạng thái tương tác đi qua giao thức phòng để người khác trong tiệm thấy, làm trước trên phòng giả rồi mới nối máy chủ phòng thật.
 
 Nguồn: `team-decision`
