@@ -9,7 +9,6 @@ Trang này được sinh từ `docs/requirements/registry.yaml`. Sửa trong t�
 | REQ-027 | Tách staging và production, phát hành theo tag | Đã chốt | Bắt buộc | `infra` |
 | REQ-044 | Bố cục monorepo thống nhất và chỉ mục toàn repo | Đã chốt | Nên có | `infra` |
 | REQ-049 | Gộp PR theo tiêu chí issue và pipeline, không bắt approval | Đã chốt | Bắt buộc | `infra` |
-| REQ-050 | Secret và cấu hình môi trường quản lý trên GitHub | Đã chốt | Bắt buộc | `infra` |
 
 ## M1 · Giao diện và Identity
 
@@ -112,6 +111,7 @@ Trang này được sinh từ `docs/requirements/registry.yaml`. Sửa trong t�
 | --- | --- | --- | --- | --- |
 | REQ-025 | Quan sát hệ thống bằng metric, log và trace | Đã chốt | Nên có | `infra` |
 | REQ-026 | Triển khai production trên Kubernetes | Đã chốt | Bắt buộc | `infra` |
+| REQ-050 | Secret và cấu hình môi trường quản lý trên GitHub | Đã chốt | Bắt buộc | `infra` |
 | REQ-051 | Sao lưu ngoài máy chủ và diễn tập khôi phục | Đã chốt | Bắt buộc | `infra` |
 
 ## Chi tiết
@@ -382,7 +382,7 @@ Nguồn: `team-decision`, `mentor-backend-sample`
 
 ### REQ-045: License máy cho chủ tiệm
 
-Chủ tiệm trả tiền thật qua PayOS để có quyền bật máy tại một tiệm. Mỗi khoản mua có số quyền và thời hạn riêng; thời hạn bắt đầu khi thanh toán được xác minh và quyền được cấp thành công. Tiệm chỉ bật máy trong giới hạn quyền còn hiệu lực và không cấp phiên mới vượt giới hạn này; khi quyền hết hạn, phân bổ quyền còn lại và bảo toàn phiên hiện có theo ngoại lệ tại ADR-0052. Quyền chỉ được cấp sau webhook được xác thực và số tiền khớp đơn, xử lý an toàn với webhook lặp. Phần quyền không sử dụng được do lỗi hệ thống được đối soát và bù tương ứng sau khi xác minh. License không tạo ra Xèng hay điểm doanh thu, không chuyển cho tiệm khác và không hoàn lại. Giá mẫu 1.000đ một máy trong 30 ngày chỉ để thử; giá và chu kỳ chính thức còn mở. Theo ADR-0021 và ADR-0052.
+Chủ tiệm trả tiền thật qua PayOS để có quyền bật máy tại một tiệm. Mỗi khoản mua có số quyền và thời hạn riêng; thời hạn bắt đầu khi thanh toán được xác minh và quyền được cấp thành công. Tiệm chỉ bật máy trong giới hạn quyền còn hiệu lực và không cấp phiên mới vượt giới hạn này; khi quyền hết hạn, phân bổ quyền còn lại và bảo toàn phiên hiện có theo ngoại lệ tại ADR-0052. Quyền chỉ được cấp sau webhook được xác thực và số tiền khớp đơn, xử lý an toàn với webhook lặp. Phần quyền không sử dụng được do lỗi hệ thống được đối soát và bù tương ứng sau khi xác minh. License không tạo ra Xèng hay điểm doanh thu, không chuyển cho tiệm khác và không hoàn lại. Giá 1.000đ một máy trong 30 ngày, là cấu hình. Theo ADR-0021 và ADR-0052.
 
 Nguồn: `team-decision`, `mentor-backend-sample`, `mentor-architecture-full`
 

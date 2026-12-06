@@ -33,12 +33,13 @@ Ngày 2026-12-06, chủ dự án duyệt bảng v0 dưới đây. Mọi giá tr�
 | Giá món bài trí              | 5–50 điểm; ghế 10, bàn 20, tranh 15                                                        |
 | Gỡ món                       | hoàn 50% điểm đã trả                                                                       |
 | Tiệm được tính là mới (#104) | 14 ngày đầu kể từ khi mở                                                                   |
-| Điểm từ khách bot (#104)     | 50% điểm của khách thật, tối đa 100 điểm mỗi ngày mỗi tiệm                                 |
+| Điểm từ khách bot (#104)     | 50% × giá giờ của máy × số giờ bot ngồi, tối đa 100 điểm mỗi ngày mỗi tiệm                 |
 
 Kèm theo:
 
-1. M4 mở một khu đầu tiên quanh khu mẫu của #256.
-2. Bố cục đặt món theo lưới 0,5 m. Khi đặt lại bố cục vào lô nhỏ hơn, món nằm ngoài lô được trả về kho.
+1. M4 mở một khu đầu tiên quanh khu mẫu của #256. Vị trí và cỡ của 12 lô khai trong dữ liệu bản đồ khu mẫu; world đọc từ đó, không khai lô riêng.
+2. Bot khách không tạo phiên thuê và không trả Xèng. Shop ghi lượt ngồi của bot (máy, thời gian thực); thời gian ngồi do bộ luật của bot quyết định. Điểm tính theo dòng "Điểm từ khách bot" ở bảng trên, chỉ cho tiệm còn được tính là mới.
+3. Bố cục đặt món theo lưới 0,5 m. Khi đặt lại bố cục vào lô nhỏ hơn, món nằm ngoài lô được trả về kho.
 
 ## Phạm vi và điều còn mở
 

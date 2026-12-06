@@ -24,6 +24,7 @@ Vì vậy nhiều REQ không thể nghiệm thu ở milestone của chính nó.
   - M7: chatbot, TTS và NPC.
   - M8: production.
 - M2 dùng một room server giả theo giao thức nháp trong `packages/contracts/realtime`. Bản giả nằm cùng công cụ phát triển của `apps/web-3d`, chỉ phục vụ phát triển và test giao diện. Nó không được triển khai lên staging hay production và không nằm ở `services/game`.
+- Giao thức nháp chỉ đổi theo cách tương thích: thêm loại thông điệp mới hoặc trường tuỳ chọn, tăng phiên bản phụ; đổi phá vỡ phải có ADR. Mỗi issue thêm thông điệp ghi rõ thông điệp mới trong hợp đồng và chạy `pnpm --filter @netverse/contracts check`. Bổ sung ngày 2026-12-06.
 
 ## Hệ quả
 

@@ -21,13 +21,18 @@ Ngày 2026-11-18, chủ dự án chốt:
 
 1. Staging và production chạy trên một máy chủ dùng chung (D1). Cụm chạy bằng k3d, không cài k3s thẳng lên máy (D9).
 2. Ba cụm k3d: `netverse-stg`, `netverse-prod`, `netverse-ops`, cùng mạng Docker `netverse-k3d` (`10.200.0.0/24`). Manifest ứng dụng giữ namespace `netverse`, `netverse-data` như ADR-0035.
-3. Deploy bằng push từ GitHub Actions; vào cụm bằng OIDC token của workflow (D2). Kube API của mỗi cụm chỉ tin token của đúng repo, đúng Environment, đúng workflow. Không Jenkins, không SSH từ CI, không khoá cá nhân.
+3. Deploy bằng push từ GitHub Actions; vào cụm bằng OIDC token của workflow (D2). Kube API của mỗi cụm chỉ tin token của đúng repo, đúng Environment, đúng workflow trong danh sách cho phép, mỗi workflow một quyền RBAC tối thiểu:
+   - `netverse-stg`, `netverse-prod`: deploy, platform, xoay secret, và workflow kiểm chỉ đọc;
+   - `netverse-ops`: platform và diễn tập khôi phục.
+
+   Không Jenkins, không SSH từ CI, không khoá cá nhân.
+
 4. TLS kết thúc ở reverse proxy sẵn có của máy, đang giữ cổng 80 và 443. Traefik trong cụm chỉ nghe HTTP trong mạng `netverse-k3d`. Không dùng cert-manager.
 5. Tên miền gốc `netverse3d.qizhub.com` (D6). Host phẳng một cấp dưới `qizhub.com` vì Universal SSL của Cloudflare chỉ phủ một cấp:
    - qua proxy Cloudflare: `netverse3d`, `netverse3d-stg`, `netverse3d-ops`;
    - chỉ DNS, tránh giới hạn upload 100 MB: `netverse3d-storage`, `netverse3d-stg-storage`.
 6. Tầng nền (dữ liệu, route, RBAC, quan sát) áp bằng workflow `platform` từ `main`, qua Environment `platform` có duyệt, staging trước production cùng một commit. Tag chỉ dành cho thành phần có Dockerfile.
-7. Production có một lượt duyệt lúc tạo tag. Rollback và xoay secret production chạy tay vẫn cần duyệt (D7).
+7. Production có một lượt duyệt lúc tạo tag. Rollback và xoay secret production chạy tay vẫn cần duyệt (D7), qua một job dùng Environment `production-release` chạy trước.
 8. Bước cần quyền root trên máy chỉ đi qua một script do root sở hữu, được whitelist trong sudoers (D8).
 
 ## Hệ quả

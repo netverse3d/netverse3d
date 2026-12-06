@@ -23,16 +23,16 @@ Ngày 2026-11-18, chủ dự án chốt:
 3. Token gửi thông báo vận hành là secret cấp repo.
 4. Fail-closed: thiếu bất kỳ khoá nào mà thành phần khai là cần thì deploy dừng, không chạy với giá trị mặc định hay giá trị mẫu.
 5. Khoá một chiều, mất là không khôi phục được dữ liệu (như khoá mã hoá), phải có bản offline do chủ dự án giữ.
-6. Có sổ kê secret theo thành phần và quy trình xoay. Xoay secret production chạy tay và cần duyệt (ADR-0037 mục 7).
+6. Có sổ kê secret theo thành phần và quy trình xoay. Xoay secret production chạy tay và cần duyệt qua job dùng `production-release` (ADR-0037 mục 7).
 7. Environment:
 
-| Environment          | Dùng cho                                           | Ref được dùng           | Duyệt                                                            |
-| -------------------- | -------------------------------------------------- | ----------------------- | ---------------------------------------------------------------- |
-| `release-staging`    | Workflow release tạo tag staging                   | `staging`               | Không                                                            |
-| `production-release` | Workflow release tạo tag production                | `main`                  | Một thành viên khác duyệt                                        |
-| `staging`            | Deploy thành phần và đọc secret lên cụm staging    | tag `*/stg-v*`, `main`  | Không                                                            |
-| `production`         | Deploy thành phần và đọc secret lên cụm production | tag `*/prod-v*`, `main` | Đã duyệt lúc tạo tag; rollback và xoay secret chạy tay cần duyệt |
-| `platform`           | Workflow platform áp tầng nền                      | `main`                  | Một thành viên khác duyệt                                        |
+| Environment          | Dùng cho                                           | Ref được dùng                   | Duyệt                                                                               |
+| -------------------- | -------------------------------------------------- | ------------------------------- | ----------------------------------------------------------------------------------- |
+| `release-staging`    | Workflow release tạo tag staging                   | `staging`                       | Không                                                                               |
+| `production-release` | Workflow release tạo tag production                | `main`                          | Một thành viên khác duyệt                                                           |
+| `staging`            | Deploy thành phần và đọc secret lên cụm staging    | tag `*/stg-v*`, nhánh `staging` | Không                                                                               |
+| `production`         | Deploy thành phần và đọc secret lên cụm production | tag `*/prod-v*`, nhánh `main`   | Không; đã duyệt lúc tạo tag, rollback và xoay secret duyệt qua `production-release` |
+| `platform`           | Workflow platform áp tầng nền                      | `main`                          | Một thành viên khác duyệt                                                           |
 
 ## Hệ quả
 
