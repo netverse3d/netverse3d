@@ -2,6 +2,7 @@
 
 - Trạng thái: accepted
 - Ngày: 2026-11-08
+- Một phần được thay bởi [ADR-0064](./ADR-0064-team-built-game-core.md): M5 không chờ core của mentor nữa, nhóm tự viết game server; REQ-017 và REQ-018 nghiệm thu trên core của nhóm.
 
 ## Bối cảnh
 

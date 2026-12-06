@@ -329,7 +329,7 @@ Nguồn: `mentor-followup`, `mentor-chat-npc`, `mentor-chat-arena`
 
 ### REQ-036: Vào tiệm dựng sẵn và ngồi máy với room server giả
 
-Trong lúc chờ core của mentor, người chơi vào một tiệm dựng sẵn bằng tài khoản khách, đi lại, thuê miễn phí và ngồi vào máy một mình trên room server giả theo giao thức nháp. Trừ Xèng được nối ở M3. Bản giả chỉ dùng để phát triển và test, không triển khai.
+Trước khi có core realtime ở M5, người chơi vào một tiệm dựng sẵn bằng tài khoản khách, đi lại, thuê miễn phí và ngồi vào máy một mình trên room server giả theo giao thức nháp. Trừ Xèng được nối ở M3. Bản giả chỉ dùng để phát triển và test, không triển khai.
 
 Nguồn: `team-decision`, `mentor-architecture-lite`
 

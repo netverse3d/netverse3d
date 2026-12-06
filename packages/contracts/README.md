@@ -20,7 +20,7 @@ Mỗi loại hợp đồng có thư mục phiên bản: `<loại>/v<N>/<tên>`, 
 - Bước kiểm chỉ đỏ lúc hợp đồng sai cú pháp, thiếu thông tin bắt buộc, đặt tên sai quy ước, hoặc một tệp `.proto` lấy số của field đã bỏ để đặt cho field khác kiểu.
 - Mở thư mục phiên bản mới như `events/v2` lúc cần hai bản chạy song song.
 
-`realtime/v1/protocol` hiện là nháp, chờ core của mentor. Xem [ADR-0004](../../docs/decisions/ADR-0004-game-core-boundary.md).
+`realtime/v1/protocol` hiện là nháp, tiến hoá tương thích cho tới khi core của nhóm chạy thật. Xem [ADR-0064](../../docs/decisions/ADR-0064-team-built-game-core.md).
 
 ## Hợp đồng hiện có
 

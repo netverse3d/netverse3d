@@ -112,9 +112,8 @@ tasks:
         size: M
   - requirement: REQ-017
     items:
-      - title: Nhận core của mentor và cập nhật giao thức realtime
+      - title: Dựng core realtime của nhóm thay room server giả
         size: L
-        labels: [waiting-mentor]
   - requirement: REQ-020
     items:
       - title: Chốt phạm vi chat, voice, nhạc và tranh trong tiệm

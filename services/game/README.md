@@ -2,7 +2,7 @@
 
 Service: Game Gateway và Authoritative Room Server.
 
-- Stack dự kiến: Go theo bản mẫu của mentor, chưa nhận mã
+- Stack dự kiến: TypeScript, Node
 - Milestone: M5
 - Trạng thái: chỉ giữ chỗ, chưa có mã
 

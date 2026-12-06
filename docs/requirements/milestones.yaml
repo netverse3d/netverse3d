@@ -16,7 +16,7 @@ milestones:
     goal: Chủ tiệm thuê đất, xây và bài trí tiệm, nhận điểm doanh thu; người chơi khám phá và chọn tiệm.
   - id: M5
     title: M5 · Tích hợp game core
-    goal: Nhận core của mentor thay room server giả; nhiều tiệm, nhiều phòng, giao lưu, màn hình chung và từ 100 người mỗi phòng.
+    goal: Core realtime của nhóm thay room server giả; nhiều tiệm, nhiều phòng, giao lưu, màn hình chung và từ 100 người mỗi phòng.
   - id: M6
     title: M6 · Bot học tăng cường
     goal: Bot huấn luyện bằng học tăng cường chơi game trên máy, đấu với người và xuất hiện trong tiệm.

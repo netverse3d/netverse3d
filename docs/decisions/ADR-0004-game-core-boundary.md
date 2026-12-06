@@ -1,7 +1,8 @@
 # ADR-0004: Game core do mentor làm ở repo riêng, nhóm kế thừa sau
 
-- Trạng thái: accepted
+- Trạng thái: superseded
 - Ngày: 2026-11-07
+- Bị thay bởi [ADR-0064](./ADR-0064-team-built-game-core.md) ngày 2026-12-06: nhóm tự viết core realtime bằng TypeScript.
 - Xem thêm: room server giả chỉ để test giao diện ở [ADR-0013](./ADR-0013-vertical-slice-roadmap.md)
 
 ## Bối cảnh

@@ -7,7 +7,7 @@ Trang này được sinh từ các tệp ADR trong `docs/decisions`.
 | [ADR-0001](./ADR-0001-monorepo.md) | Dùng một monorepo cho toàn bộ dự án | Đã chốt |
 | [ADR-0002](./ADR-0002-product-scope.md) | Tiệm net là sản phẩm chính, AI làm sau | Đã chốt |
 | [ADR-0003](./ADR-0003-seven-services.md) | Dựng theo kiến trúc 7 service | Đã chốt |
-| [ADR-0004](./ADR-0004-game-core-boundary.md) | Game core do mentor làm ở repo riêng, nhóm kế thừa sau | Đã chốt |
+| [ADR-0004](./ADR-0004-game-core-boundary.md) | Game core do mentor làm ở repo riêng, nhóm kế thừa sau | Đã thay thế |
 | [ADR-0005](./ADR-0005-public-repository.md) | Repo công khai, giữ bản quyền, kiểm soát nguồn gốc mã | Đã chốt |
 | [ADR-0006](./ADR-0006-docs-as-wiki.md) | Wiki nằm trong repo | Đã chốt |
 | [ADR-0007](./ADR-0007-branching-and-release.md) | Hai môi trường, phát hành bằng tag qua nút Release | Đã chốt |
@@ -67,3 +67,4 @@ Trang này được sinh từ các tệp ADR trong `docs/decisions`.
 | [ADR-0061](./ADR-0061-machine-tiers.md) | Hai hạng máy, giá giờ do chủ tiệm chọn trong khung của hạng | Đã chốt |
 | [ADR-0062](./ADR-0062-helm-through-kustomize.md) | Dùng chart Helm chỉ qua Kustomize, chart ghim phiên bản | Đã chốt |
 | [ADR-0063](./ADR-0063-reminder-worker.md) | Khung nhắc hạn có cấu hình ở workers/jobs, viết bằng NestJS và pg-boss | Đã chốt |
+| [ADR-0064](./ADR-0064-team-built-game-core.md) | Nhóm tự viết core realtime bằng TypeScript trên Node, dùng chung mô phỏng với client | Đã chốt |
