@@ -2,7 +2,6 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { postgresConfig, hostCompose } from './postgres-config.mjs';
-import { preflight } from './postgres.mjs';
 import {
   ALL_SERVICES,
   findUnhealthyServices,
@@ -91,6 +90,7 @@ async function smoke() {
 async function main() {
   const command = process.argv[2];
   if (PG_CONFIG.host) {
+    const { preflight } = await import('./postgres.mjs');
     if (['up', 'smoke', 'apps'].includes(command)) {
       await preflight(PG_CONFIG, { development: true });
       const existing = spawnSync(
