@@ -87,6 +87,7 @@ Trang này được sinh từ `docs/requirements/registry.yaml`. Sửa trong t�
 | REQ-058 | Cấp độ người chơi | Nháp | Có thì tốt | `game` |
 | REQ-063 | Voice và stream màn hình | Đã chốt | Nên có | `game` |
 | REQ-064 | Nhạc chung và tranh trong tiệm | Đã chốt | Nên có | `game` |
+| REQ-065 | Trang cài đặt quyền và thiết bị của người chơi | Đã chốt | Nên có | `web-3d` |
 
 ## M6 · Bot học tăng cường
 
@@ -299,7 +300,7 @@ Nguồn: `mentor-demo`, `team-decision`
 
 ### REQ-032: Màn hình máy cá nhân
 
-Ngồi vào máy thì mở lớp màn hình 2D gồm game của Netverse, trình duyệt nhúng theo danh sách cho phép và video nhúng. Người khác thấy ảnh xem trước trên màn hình 3D của máy đó.
+Ngồi vào máy thì mở lớp màn hình 2D gồm game của Netverse, trình duyệt nhúng theo danh sách cho phép và video nhúng. Người khác thấy ảnh xem trước trên màn hình 3D của máy đó; xem video màn hình chỉ khi khách chủ động chia sẻ, theo REQ-063 và ADR-0011.
 
 Nguồn: `mentor-demo`, `mentor-followup`
 
@@ -473,12 +474,18 @@ Nguồn: `team-decision`
 
 ### REQ-063: Voice và stream màn hình
 
-Người chơi nói chuyện bằng giọng trong nhóm ở bất cứ đâu trong thành phố và trong kênh chung của tiệm, và phát màn hình máy mình đang chơi cho người khác xem. Mặc định bấm để nói, tự tắt tiếng từng người, chủ tiệm khoá micro trong kênh tiệm, có báo cáo, không ghi âm. Hạ tầng theo ADR-0058; phần stream màn hình phải khớp quyết định của
+Người chơi nói chuyện bằng giọng trong nhóm ở bất cứ đâu trong thành phố và trong kênh chung của tiệm, và phát màn hình máy mình đang chơi cho người khác xem. Mặc định bấm để nói, tự tắt tiếng từng người, chủ tiệm khoá micro trong kênh tiệm, có báo cáo, không ghi âm. Hạ tầng theo ADR-0058. Chia sẻ màn hình chỉ khi khách đồng ý từng phiên và chỉ phát nội dung do Netverse vẽ; chủ tiệm có bảng quản lý máy, nhân viên cần quyền xem riêng; ghi hình chỉ khi có sự cố, lưu 7 ngày; tất cả theo ADR-0011.
 
 Nguồn: `team-decision`
 
 ### REQ-064: Nhạc chung và tranh trong tiệm
 
 Chủ tiệm phát nhạc chung cho cả tiệm và treo tranh trong tiệm; người trong tiệm nghe và thấy giống nhau. Nhạc lấy từ thư viện nhạc có giấy phép tự do do nhóm chọn; người chơi bấm bật nhạc tiệm một lần, lệch giữa hai người nghe tối đa 1 giây. Khung tranh là món bài trí tốn điểm, tối đa 10 tranh mỗi tiệm; ảnh tranh duyệt theo REQ-007 và REQ-015.
+
+Nguồn: `team-decision`
+
+### REQ-065: Trang cài đặt quyền và thiết bị của người chơi
+
+Người chơi có một trang cài đặt chia nhóm rõ ràng gồm micro và giọng (bấm để nói hay nói tự do, thiết bị micro), màn hình và chia sẻ (hỏi mỗi phiên, luôn cho bạn bè xem, không bao giờ), riêng tư (hiện tiệm mình đang ở cho bạn bè, ai được mời kết bạn, danh sách đã chặn), thông báo, đồ hoạ và âm thanh. Quyền của trình duyệt chỉ xin đúng lúc cần lần đầu, lựa chọn được nhớ và sửa được trong trang này, để người chơi không bị hỏi quyền lặp lại. Theo ADR-0011 và ADR-0058.
 
 Nguồn: `team-decision`

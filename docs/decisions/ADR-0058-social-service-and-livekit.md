@@ -36,5 +36,6 @@ Ngày 2026-12-06, chủ dự án chọn:
 
 ## Phạm vi và điều còn mở
 
-- Stream màn hình chạm tới ADR-0011 và REQ-032; cách phát và ai được xem phải khớp quyết định của #538.
-- Giới hạn số bạn, ẩn việc cho bạn thấy mình ở tiệm nào, và quyền tạo nhóm chưa chốt; ghi ở #592.
+- Stream màn hình theo ADR-0011, chốt ngày 2026-12-06 (#538).
+- Cập nhật 2026-12-06 (#592): mỗi người tối đa 200 bạn, số này là cấu hình; mặc định bạn bè thấy mình ở tiệm nào, tắt được trong trang cài đặt (REQ-065).
+- Quyền tạo nhóm ngoài bạn bè chưa chốt.

@@ -249,7 +249,7 @@ requirements:
     sources: [mentor-demo, team-decision]
   - id: REQ-032
     title: Màn hình máy cá nhân
-    description: Ngồi vào máy thì mở lớp màn hình 2D gồm game của Netverse, trình duyệt nhúng theo danh sách cho phép và video nhúng. Người khác thấy ảnh xem trước trên màn hình 3D của máy đó.
+    description: Ngồi vào máy thì mở lớp màn hình 2D gồm game của Netverse, trình duyệt nhúng theo danh sách cho phép và video nhúng. Người khác thấy ảnh xem trước trên màn hình 3D của máy đó; xem video màn hình chỉ khi khách chủ động chia sẻ, theo REQ-063 và ADR-0011.
     status: accepted
     priority: must
     milestone: M2
@@ -481,7 +481,7 @@ requirements:
     sources: [team-decision]
   - id: REQ-063
     title: Voice và stream màn hình
-    description: Người chơi nói chuyện bằng giọng trong nhóm ở bất cứ đâu trong thành phố và trong kênh chung của tiệm, và phát màn hình máy mình đang chơi cho người khác xem. Mặc định bấm để nói, tự tắt tiếng từng người, chủ tiệm khoá micro trong kênh tiệm, có báo cáo, không ghi âm. Hạ tầng theo ADR-0058; phần stream màn hình phải khớp quyết định của #538 về ADR-0011.
+    description: Người chơi nói chuyện bằng giọng trong nhóm ở bất cứ đâu trong thành phố và trong kênh chung của tiệm, và phát màn hình máy mình đang chơi cho người khác xem. Mặc định bấm để nói, tự tắt tiếng từng người, chủ tiệm khoá micro trong kênh tiệm, có báo cáo, không ghi âm. Hạ tầng theo ADR-0058. Chia sẻ màn hình chỉ khi khách đồng ý từng phiên và chỉ phát nội dung do Netverse vẽ; chủ tiệm có bảng quản lý máy, nhân viên cần quyền xem riêng; ghi hình chỉ khi có sự cố, lưu 7 ngày; tất cả theo ADR-0011.
     status: accepted
     priority: should
     milestone: M5
@@ -494,4 +494,12 @@ requirements:
     priority: should
     milestone: M5
     area: game
+    sources: [team-decision]
+  - id: REQ-065
+    title: Trang cài đặt quyền và thiết bị của người chơi
+    description: Người chơi có một trang cài đặt chia nhóm rõ ràng gồm micro và giọng (bấm để nói hay nói tự do, thiết bị micro), màn hình và chia sẻ (hỏi mỗi phiên, luôn cho bạn bè xem, không bao giờ), riêng tư (hiện tiệm mình đang ở cho bạn bè, ai được mời kết bạn, danh sách đã chặn), thông báo, đồ hoạ và âm thanh. Quyền của trình duyệt chỉ xin đúng lúc cần lần đầu, lựa chọn được nhớ và sửa được trong trang này, để người chơi không bị hỏi quyền lặp lại. Theo ADR-0011 và ADR-0058.
+    status: accepted
+    priority: should
+    milestone: M5
+    area: web-3d
     sources: [team-decision]

@@ -1,7 +1,7 @@
 # ADR-0014: Bối cảnh Sài Gòn cyber, nhân vật và bot do nhóm tự thiết kế
 
-- Trạng thái: proposed
-- Ngày: 2026-11-09
+- Trạng thái: accepted
+- Ngày: 2026-11-09, chốt 2026-12-06
 
 ## Bối cảnh
 
@@ -14,7 +14,7 @@ Nhóm đã thử nhiều hướng trên một bản phác dựng bằng mã, đ�
 **Sản phẩm**
 
 - Thể loại nghiêng về tycoon: mở tiệm, phục vụ khách, mở rộng.
-- Trọng tâm là cả game lẫn ứng dụng AI. Nếu được chốt, điểm này thay phần "AI làm sau" trong [ADR-0002](./ADR-0002-product-scope.md).
+- Cập nhật 2026-12-06 (#538): ADR này chỉ chốt sản phẩm, bối cảnh, mỹ thuật, nhân vật và bot. Thứ tự giữa game và ứng dụng AI, cùng việc thay phần "AI làm sau" của [ADR-0002](./ADR-0002-product-scope.md), quyết định ở #537.
 - Hướng thiết kế: khách có nhu cầu riêng về giá, cấu hình máy, độ đông và dịch vụ, để các tiệm khác nhau ở thứ người chơi cảm nhận được. Cơ chế cụ thể còn nằm ở câu hỏi mở.
 
 **Bối cảnh**
