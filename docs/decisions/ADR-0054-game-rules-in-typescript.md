@@ -24,5 +24,5 @@ REQ-033 yêu cầu luật game đầu tiên viết một lần dưới dạng b�
 
 ## Phạm vi và điều còn mở
 
-- Chỉ chốt ngôn ngữ và ranh giới của luật. Phần còn lại của ADR-0012, gồm thứ tự học tăng cường so với chatbot, vẫn proposed và theo #537.
+- Chỉ chốt ngôn ngữ và ranh giới của luật. Thứ tự học tăng cường so với chatbot chốt ở ADR-0060 ngày 2026-12-06.
 - Giao thức JSON giữa Python và tiến trình Node, cùng tốc độ huấn luyện chấp nhận được, thiết kế khi làm #94.

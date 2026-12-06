@@ -6,7 +6,7 @@ Netverse 3D là thế giới tiệm net 3D chạy trên trình duyệt. Một ng
 
 Theo [ADR-0014](../../decisions/ADR-0014-saigon-cyber-and-own-characters.md), chốt ngày 2026-12-06:
 
-- Thể loại nghiêng về tycoon mở tiệm net. Thứ tự giữa game và ứng dụng AI quyết định ở issue 537.
+- Thể loại nghiêng về tycoon mở tiệm net. Bot học tăng cường làm trước chatbot theo [ADR-0060](../../decisions/ADR-0060-rl-bots-before-chatbot.md).
 - Khách trong tiệm có thể là người thật hoặc bot, nên tiệm vẫn có sức sống khi vắng người. Chiếc máy trong tiệm là cửa vào web, game và các trận đấu với bot.
 - Thế giới là hẻm, nhà ống, biển hiệu tiếng Việt của Sài Gòn dưới ánh đèn đêm. Đồ vật tối và trầm, màu đến từ ánh đèn.
 - Nhân vật người là chibi do nhóm tự thiết kế, tự chọn đồ và màu từng phần, có mười hai biểu cảm khi chơi.

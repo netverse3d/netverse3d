@@ -185,7 +185,7 @@ requirements:
     sources: [mentor-architecture-full, mentor-architecture-lite]
   - id: REQ-024
     title: NPC phục vụ quán net huấn luyện bằng Reinforcement Learning
-    description: Bắt đầu từ một NPC giao đồ trong quán, huấn luyện trên mô phỏng headless, kiểm định độc lập rồi mới đưa vào tiệm.
+    description: Bắt đầu từ một NPC giao đồ trong quán, huấn luyện trên mô phỏng headless, kiểm định độc lập rồi mới đưa vào tiệm. Làm ở M7, sau bot chơi game của REQ-035, theo ADR-0060.
     status: draft
     priority: could
     milestone: M7
@@ -273,7 +273,7 @@ requirements:
     sources: [mentor-followup, mentor-demo]
   - id: REQ-035
     title: Bot học tăng cường chơi game trên máy
-    description: Bot huấn luyện bằng học tăng cường trên mô phỏng headless, kiểm định độc lập rồi mới được vào tiệm. Bot ngồi máy, chơi và đấu với người, luôn hiện rõ là bot. Chỉ bot khách tạo điểm doanh thu, theo REQ-038.
+    description: Bot huấn luyện bằng học tăng cường trên mô phỏng headless, kiểm định độc lập rồi mới được vào tiệm. Bot ngồi máy, chơi và đấu với người, luôn hiện rõ là bot. Chỉ bot khách tạo điểm doanh thu, theo REQ-038. Bot khách theo luật cố định thuộc REQ-038, NPC phục vụ thuộc REQ-024; thứ tự và phạm vi đấu với người theo ADR-0060.
     status: draft
     priority: should
     milestone: M6
@@ -502,4 +502,12 @@ requirements:
     priority: should
     milestone: M5
     area: web-3d
+    sources: [team-decision]
+  - id: REQ-066
+    title: Tương tác với đồ vật trong tiệm
+    description: Người chơi tương tác với đồ vật trong tiệm ngoài việc ngồi máy, như ngồi sofa, xem TV, đứng ở quầy; người khác trong tiệm thấy tương tác đó. Danh sách đồ vật và hành động cụ thể còn mở, cần chốt trước khi REQ chuyển accepted.
+    status: draft
+    priority: could
+    milestone: M5
+    area: game
     sources: [team-decision]

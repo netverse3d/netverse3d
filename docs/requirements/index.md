@@ -88,6 +88,7 @@ Trang này được sinh từ `docs/requirements/registry.yaml`. Sửa trong t�
 | REQ-063 | Voice và stream màn hình | Đã chốt | Nên có | `game` |
 | REQ-064 | Nhạc chung và tranh trong tiệm | Đã chốt | Nên có | `game` |
 | REQ-065 | Trang cài đặt quyền và thiết bị của người chơi | Đã chốt | Nên có | `web-3d` |
+| REQ-066 | Tương tác với đồ vật trong tiệm | Nháp | Có thì tốt | `game` |
 
 ## M6 · Bot học tăng cường
 
@@ -252,7 +253,7 @@ Nguồn: `mentor-architecture-full`, `mentor-architecture-lite`
 
 ### REQ-024: NPC phục vụ quán net huấn luyện bằng Reinforcement Learning
 
-Bắt đầu từ một NPC giao đồ trong quán, huấn luyện trên mô phỏng headless, kiểm định độc lập rồi mới đưa vào tiệm.
+Bắt đầu từ một NPC giao đồ trong quán, huấn luyện trên mô phỏng headless, kiểm định độc lập rồi mới đưa vào tiệm. Làm ở M7, sau bot chơi game của REQ-035, theo ADR-0060.
 
 Nguồn: `mentor-chat-npc`, `mentor-chat-arena`
 
@@ -318,7 +319,7 @@ Nguồn: `mentor-followup`, `mentor-demo`
 
 ### REQ-035: Bot học tăng cường chơi game trên máy
 
-Bot huấn luyện bằng học tăng cường trên mô phỏng headless, kiểm định độc lập rồi mới được vào tiệm. Bot ngồi máy, chơi và đấu với người, luôn hiện rõ là bot. Chỉ bot khách tạo điểm doanh thu, theo REQ-038.
+Bot huấn luyện bằng học tăng cường trên mô phỏng headless, kiểm định độc lập rồi mới được vào tiệm. Bot ngồi máy, chơi và đấu với người, luôn hiện rõ là bot. Chỉ bot khách tạo điểm doanh thu, theo REQ-038. Bot khách theo luật cố định thuộc REQ-038, NPC phục vụ thuộc REQ-024; thứ tự và phạm vi đấu với người theo ADR-0060.
 
 Nguồn: `mentor-followup`, `mentor-chat-npc`, `mentor-chat-arena`
 
@@ -487,5 +488,11 @@ Nguồn: `team-decision`
 ### REQ-065: Trang cài đặt quyền và thiết bị của người chơi
 
 Người chơi có một trang cài đặt chia nhóm rõ ràng gồm micro và giọng (bấm để nói hay nói tự do, thiết bị micro), màn hình và chia sẻ (hỏi mỗi phiên, luôn cho bạn bè xem, không bao giờ), riêng tư (hiện tiệm mình đang ở cho bạn bè, ai được mời kết bạn, danh sách đã chặn), thông báo, đồ hoạ và âm thanh. Quyền của trình duyệt chỉ xin đúng lúc cần lần đầu, lựa chọn được nhớ và sửa được trong trang này, để người chơi không bị hỏi quyền lặp lại. Theo ADR-0011 và ADR-0058.
+
+Nguồn: `team-decision`
+
+### REQ-066: Tương tác với đồ vật trong tiệm
+
+Người chơi tương tác với đồ vật trong tiệm ngoài việc ngồi máy, như ngồi sofa, xem TV, đứng ở quầy; người khác trong tiệm thấy tương tác đó. Danh sách đồ vật và hành động cụ thể còn mở, cần chốt trước khi REQ chuyển accepted.
 
 Nguồn: `team-decision`

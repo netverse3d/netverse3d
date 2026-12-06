@@ -3,7 +3,7 @@
 - Trạng thái: accepted
 - Ngày: 2026-11-07
 - Thứ tự giai đoạn đã được thay bằng [ADR-0013](./ADR-0013-vertical-slice-roadmap.md), chốt ngày 2026-11-10.
-- Đang xem lại: phần học tăng cường và đấu trường theo [ADR-0012](./ADR-0012-games-for-rl-bots.md); phần "AI làm sau" theo [ADR-0014](./ADR-0014-saigon-cyber-and-own-characters.md). Trong lúc chờ chốt, độ ưu tiên của bot theo các bản đề xuất đó.
+- Phần thứ tự AI và câu loại trừ đấu trường AI đã được thay bằng [ADR-0060](./ADR-0060-rl-bots-before-chatbot.md), chốt ngày 2026-12-06: bot học tăng cường làm trước chatbot, bot được đấu với người.
 
 ## Bối cảnh
 

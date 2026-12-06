@@ -1,7 +1,7 @@
 # ADR-0012: Game trên máy do nhóm làm, bot học tăng cường chơi cùng người
 
-- Trạng thái: proposed
-- Ngày: 2026-11-08
+- Trạng thái: accepted
+- Ngày: 2026-11-08, chốt 2026-12-06 theo [ADR-0060](./ADR-0060-rl-bots-before-chatbot.md)
 
 ## Bối cảnh
 
@@ -23,7 +23,6 @@ Sổ yêu cầu cũng chưa trả lời người chơi ngồi vào máy để l�
 
 - Kéo học tăng cường lên M6, trước chatbot.
 - Mentor có thể huấn luyện song song từ M2.
-- Còn mở: thể loại game đầu tiên, ngôn ngữ viết luật, bộ công cụ huấn luyện. Chat của mentor nhắc Python, Gymnasium, PettingZoo và PPO.
-- Nếu luật viết bằng Python thì server chạy trận, giao diện chỉ hiển thị; hợp với game theo lượt hoặc nhịp chậm.
+- Cập nhật 2026-12-06: thể loại game đầu tiên theo REQ-033, ngôn ngữ viết luật theo [ADR-0054](./ADR-0054-game-rules-in-typescript.md), bộ công cụ huấn luyện theo [ADR-0057](./ADR-0057-training-toolkit.md).
 
 Liên quan: REQ-033, REQ-035, REQ-038.

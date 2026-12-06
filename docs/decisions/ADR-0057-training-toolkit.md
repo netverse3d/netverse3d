@@ -25,6 +25,6 @@ Ngày 2026-12-05, chủ dự án chọn:
 
 ## Phạm vi và điều còn mở
 
-- Không đổi thứ tự M6 và M7; việc đó vẫn theo #537.
+- Không đổi thứ tự M6 và M7; thứ tự này chốt ở ADR-0060 ngày 2026-12-06.
 - Giao thức JSON với tiến trình Node, tốc độ huấn luyện chấp nhận được, ngưỡng kiểm định trước khi bot vào tiệm, và nơi chạy suy luận ONNX sẽ thiết kế ở các issue huấn luyện của REQ-035.
 - Thêm phụ thuộc Python vào repo phải khai nguồn gốc và giấy phép theo chuẩn thành phần.
