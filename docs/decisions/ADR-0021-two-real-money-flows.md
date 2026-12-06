@@ -28,7 +28,7 @@ Người dẫn dắt nhóm chốt ngày 2026-11-12: giữ Xèng cho người ch�
 4. License thay cho việc mua máy bằng điểm doanh thu. Điểm doanh thu chỉ còn dùng để thuê đất, nâng cấp và bài trí tiệm.
 5. Hai dòng không chạm nhau. Mua license không tạo ra Xèng hay điểm doanh thu. Xèng và điểm doanh thu không dùng để trả license. License không chuyển cho tiệm khác, không hoàn lại thành tiền.
 6. Quyền chỉ được cấp sau lúc webhook được xác thực và số tiền khớp đơn. Xử lý phải an toàn với webhook lặp, ghi sổ cái và sự kiện trong cùng một giao dịch.
-7. Giá mẫu lấy theo mentor: 1.000đ cho một máy trong 30 ngày. Đây là số để dựng và thử, chưa phải giá chốt.
+7. Giá mẫu lấy theo mentor: 1.000đ cho một máy trong 30 ngày. Cập nhật 2026-12-06 (#549): chủ dự án chốt đây là giá chính thức của bản đồ án, mua theo số máy, mỗi khoản mua 30 ngày; giá và độ dài chu kỳ là cấu hình.
 8. Như ADR-0010, lúc bảo vệ đồ án chỉ chạy môi trường thử của PayOS.
 
 ## Hệ quả
@@ -37,11 +37,7 @@ Người dẫn dắt nhóm chốt ngày 2026-11-12: giữ Xèng cho người ch�
 - Cần một hợp đồng sự kiện báo license của tiệm thay đổi để `shop` cập nhật bản sao quyền.
 - REQ-010 không còn giới hạn PayOS cho riêng việc nạp Xèng. REQ-030 và ADR-0010 bỏ phần mua máy bằng điểm.
 - Chủ tiệm mới bật được máy ngay sau lúc mua license, không phải chờ có điểm doanh thu. Câu hỏi thuê khu đất đầu tiên bằng gì vẫn mở ở ADR-0010.
-- Còn mở:
-  - Giá và độ dài chu kỳ chính thức.
-  - Có tính theo ngày còn lại, ân hạn hay gia hạn tự động không.
-  - License hết hạn thì các máy đang bật xử lý thế nào, người đang ngồi có bị ngắt không.
-  - Giảm số máy giữa chu kỳ có được không.
+- Cập nhật 2026-12-06 (#549): không tự gia hạn, không ân hạn riêng, không tính theo ngày còn lại, không giảm số máy giữa chu kỳ; muốn ít máy hơn thì để khoản mua hết hạn. License hết hạn khi máy đang bật xử lý theo ADR-0052.
 - Nếu sau này chạy bằng tiền thật, cần người có chuyên môn pháp lý xem lại cùng với ADR-0010.
 
 Liên quan: REQ-010, REQ-011, REQ-029, REQ-030, REQ-045.

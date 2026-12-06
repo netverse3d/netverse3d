@@ -26,7 +26,8 @@ ADR này thay phần mô tả mua thêm thì cộng máy và kéo dài một h�
 
 ## Hệ quả và điều còn mở
 
-- Giá, chu kỳ chính thức, giảm số máy, cách tính và làm tròn bù, xử lý nhiều sự cố chồng lấn và đối soát hoàn tất tại mốc hết hạn cần được quyết định hoặc review riêng; không coi giá mẫu là giá chính thức.
+- Cập nhật 2026-12-06 (#549): giá chính thức 1.000đ cho một máy trong 30 ngày, là cấu hình; không tự gia hạn, không ân hạn riêng, không tính theo ngày còn lại, không giảm số máy giữa chu kỳ (ADR-0021).
+- Cách tính và làm tròn bù, xử lý nhiều sự cố chồng lấn và đối soát hoàn tất tại mốc hết hạn cần được quyết định hoặc review riêng; không coi giá mẫu là giá chính thức.
 - Cần contract cho nguồn mốc, snapshot số dư, phân định phiên cùng thời điểm, cạnh tranh nạp/hết hạn/cấp quyền, outbox, timeout và kết quả chưa xác định; không giả định transaction xuyên service. #551 theo dõi contract, #549 theo dõi feature.
 - Cần kiểm tương thích với quyền của khách đang chơi hoặc giữ chỗ, chống cấp quyền và quyền bù trùng, và bằng chứng thanh toán sandbox. Tài liệu này không chứng minh implementation hay hành vi PayOS sandbox.
 
