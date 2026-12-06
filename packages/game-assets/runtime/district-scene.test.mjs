@@ -62,7 +62,37 @@ test('lắp đúng kế hoạch logic, giới hạn và pending của khu mẫu'
   assert.deepEqual(result.placements, cityPlan(map, { blocks }).placements);
   assert.deepEqual(result.pendingPlacements, cityPlan(map, { blocks }).pendingPlacements);
   assert.deepEqual(result.bounds, mapBounds(map, { blocks }));
-  assert.ok(result.group.children.length > 0);
+  const expectedKits = new Map();
+  for (const placement of result.placements) {
+    if (!expectedKits.has(placement.kit)) expectedKits.set(placement.kit, new Map());
+    const parts = expectedKits.get(placement.kit);
+    if (!parts.has(placement.part)) parts.set(placement.part, []);
+    parts.get(placement.part).push(placement);
+  }
+  assert.equal(result.group.children.length, expectedKits.size);
+  for (const [kitIndex, parts] of [...expectedKits.values()].entries()) {
+    const meshes = result.group.children[kitIndex].children;
+    assert.equal(meshes.length, parts.size);
+    for (const mesh of meshes) {
+      const placements = parts.get(mesh.userData.part);
+      assert.equal(mesh.count, placements.length);
+      for (const [index, placement] of placements.entries()) {
+        const actual = new THREE.Matrix4();
+        mesh.getMatrixAt(index, actual);
+        const expected = new THREE.Matrix4().compose(
+          new THREE.Vector3(...placement.position),
+          new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), placement.yaw),
+          new THREE.Vector3(1, 1, 1),
+        );
+        assert.ok(
+          actual.elements.every(
+            (value, axis) =>
+              Number.isFinite(value) && Math.abs(value - expected.elements[axis]) < 0.0001,
+          ),
+        );
+      }
+    }
+  }
   result.dispose();
 });
 
@@ -268,4 +298,115 @@ test('dispose lặp chỉ dọn material riêng, giữ geometry và texture chun
       (item) => item.geometry === 0 && item.material === 0 && item.texture === 0,
     ),
   );
+});
+
+test('từ chối block sai cấu trúc trước khi nạp và không tạo tọa độ NaN', async () => {
+  const invalid = structuredClone(block);
+  invalid.props[0].at[0] = 'oops';
+  let loads = 0;
+  await assert.rejects(
+    buildDistrict(THREE, map, {
+      blocks: { 'hem-mau': invalid },
+      config,
+      base: '/assets',
+      loader: {
+        loadAsync() {
+          loads++;
+          throw new Error('must not load');
+        },
+      },
+    }),
+    /hem-mau.*props\/0\/at\/0/,
+  );
+  assert.equal(loads, 0);
+});
+
+test('hủy dọn ngay nguồn đã nhận dù một model khác chưa hoàn tất', async () => {
+  const { byKit, sourceResources } = modelsFor();
+  const controller = new AbortController();
+  let releaseLate;
+  let calls = 0;
+  const build = buildDistrict(THREE, map, {
+    blocks,
+    config,
+    base: '/assets',
+    ownsLoadedModels: true,
+    signal: controller.signal,
+    loader: loaderFor(byKit, () => {
+      calls++;
+      if (calls === 3)
+        return new Promise((resolve) => {
+          releaseLate = resolve;
+        });
+    }),
+  });
+  await new Promise((resolve) => setImmediate(resolve));
+  controller.abort();
+  await assert.rejects(build, { name: 'AbortError' });
+  assert.ok(sourceResources.some((resource) => resource.geometry === 1));
+  releaseLate(undefined);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.ok(
+    sourceResources.every(
+      (resource) => resource.geometry === 1 && resource.material === 1 && resource.texture === 1,
+    ),
+  );
+});
+
+test('lỗi tải báo ngay và dọn nguồn đã nhận khi model khác còn chờ', async () => {
+  const { byKit, sourceResources } = modelsFor();
+  let releaseLate;
+  let fail;
+  let calls = 0;
+  const build = buildDistrict(THREE, map, {
+    blocks,
+    config,
+    base: '/assets',
+    ownsLoadedModels: true,
+    loader: loaderFor(byKit, () => {
+      calls++;
+      if (calls === 2)
+        return new Promise((_, reject) => {
+          fail = reject;
+        });
+      if (calls === 3)
+        return new Promise((resolve) => {
+          releaseLate = resolve;
+        });
+    }),
+  });
+  await new Promise((resolve) => setImmediate(resolve));
+  fail(new Error('parse failed'));
+  await assert.rejects(build, /Failed to load model.*parse failed/);
+  assert.ok(sourceResources.some((resource) => resource.geometry === 1));
+  releaseLate(undefined);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.ok(
+    sourceResources.every(
+      (resource) => resource.geometry <= 1 && resource.material <= 1 && resource.texture <= 1,
+    ),
+  );
+});
+
+test('từ chối tọa độ NaN và vô cực trong block trước khi tải', async () => {
+  for (const coordinate of [NaN, Infinity, -Infinity]) {
+    const invalid = structuredClone(block);
+    invalid.props[0].at[0] = coordinate;
+    let loads = 0;
+    await assert.rejects(
+      buildDistrict(THREE, map, {
+        blocks: { 'hem-mau': invalid },
+        config,
+        base: '/assets',
+        loader: {
+          loadAsync() {
+            loads++;
+            throw new Error('must not load');
+          },
+        },
+      }),
+      /hem-mau.*props\/0\/at\/0/,
+    );
+    assert.equal(loads, 0);
+  }
 });

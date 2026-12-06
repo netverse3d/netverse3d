@@ -11,7 +11,9 @@
     "check": "node tools/check.mjs",
     "check:recipes": "node tools/check-recipes.mjs",
     "library": "node tools/serve-library.mjs",
-    "sketch": "node tools/blender-socket.mjs"
+    "sketch": "node tools/blender-socket.mjs",
+    "validators:generate": "node tools/district-validators.mjs",
+    "validators:check": "node tools/district-validators.mjs --check"
   },
   "dependencies": {
     "@netverse/contracts": "workspace:*",
