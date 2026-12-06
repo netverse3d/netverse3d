@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join, win32 } from 'node:path';
@@ -90,4 +91,15 @@ export function checkFreeDisk({ path, freeBytes, minFreeGb }) {
     : [
         `only ${freeGb} GB free where Docker stores data (${path}); at least ${minFreeGb} GB is required before building images`,
       ];
+}
+
+export function runCommand(command, args, { capture = false, input } = {}) {
+  const result = spawnSync(command, args, {
+    encoding: 'utf8',
+    maxBuffer: 256 * 1024 * 1024,
+    input,
+    stdio: input !== undefined ? ['pipe', 'inherit', 'inherit'] : capture ? 'pipe' : 'inherit',
+  });
+  if (result.error && result.error.code !== 'ENOENT') throw result.error;
+  return result;
 }

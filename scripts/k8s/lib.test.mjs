@@ -5,6 +5,7 @@ import {
   IMAGES,
   checkFreeDisk,
   dockerDataPath,
+  runCommand,
   generatedIdentityKeys,
   secretManifest,
   checkToolVersions,
@@ -110,4 +111,31 @@ test('dừng build khi ổ chứa Docker còn dưới ngưỡng', () => {
   assert.deepEqual(checkFreeDisk({ path: 'E:/docker', freeBytes: 10.5 * gib, minFreeGb: 25 }), [
     'only 10.5 GB free where Docker stores data (E:/docker); at least 25 GB is required before building images',
   ]);
+});
+
+test('đọc đủ output render lớn hơn buffer mặc định mà không cắt nội dung', () => {
+  const bytes = 4 * 1024 * 1024;
+  const result = runCommand(
+    process.execPath,
+    ['-e', `process.stdout.write('x'.repeat(${bytes}))`],
+    { capture: true },
+  );
+  assert.equal(result.status, 0);
+  assert.equal(result.stdout.length, bytes);
+  assert.equal(result.stdout, 'x'.repeat(bytes));
+});
+
+test('giữ mã thoát và stderr của công cụ lỗi', () => {
+  const result = runCommand(
+    process.execPath,
+    ['-e', "process.stderr.write('fixture error');process.exit(7)"],
+    { capture: true },
+  );
+  assert.equal(result.status, 7);
+  assert.equal(result.stderr, 'fixture error');
+});
+
+test('giữ lỗi thiếu công cụ để đường gọi có thể báo rõ', () => {
+  const result = runCommand('netverse-command-that-does-not-exist', [], { capture: true });
+  assert.equal(result.error?.code, 'ENOENT');
 });

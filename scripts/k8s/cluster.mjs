@@ -1,4 +1,3 @@
-import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, statfsSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { parseAllDocuments } from 'yaml';
@@ -20,6 +19,7 @@ import {
   parseK3dVersion,
   parseKubectlMinor,
   secretManifest,
+  runCommand as run,
 } from './lib.mjs';
 
 const OPERATORS = [
@@ -28,16 +28,6 @@ const OPERATORS = [
   ['netverse-system', 'traefik', '180s'],
 ];
 const APP_DEPLOYMENTS = [...IMAGES.map((image) => image.id), 'gateway-probe'];
-
-function run(command, args, { capture = false, input } = {}) {
-  const result = spawnSync(command, args, {
-    encoding: 'utf8',
-    input,
-    stdio: input !== undefined ? ['pipe', 'inherit', 'inherit'] : capture ? 'pipe' : 'inherit',
-  });
-  if (result.error && result.error.code !== 'ENOENT') throw result.error;
-  return result;
-}
 
 function mustRun(command, args) {
   const result = run(command, args);
