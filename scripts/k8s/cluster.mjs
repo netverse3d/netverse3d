@@ -1,6 +1,9 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, statfsSync } from 'node:fs';
 import { dirname } from 'node:path';
+import { parseAllDocuments } from 'yaml';
+import { postgresConfig, hostKubernetes, hostPlatform } from '../infra/postgres-config.mjs';
+import { preflight } from '../infra/postgres.mjs';
 import {
   CLUSTER_CONFIG,
   CLUSTER_NAME,
@@ -140,11 +143,40 @@ function images() {
   importImages();
 }
 
-function up() {
+async function up() {
+  const pgConfig = postgresConfig();
+  if (pgConfig.host) await preflight(pgConfig, { development: true });
   const versions = loadVersions();
   checkTools(versions);
-  buildImages();
   const listed = run('k3d', ['cluster', 'list', '-o', 'json'], { capture: true }).stdout;
+  if (pgConfig.host && clusterExists(listed, CLUSTER_NAME)) {
+    const apis = run(
+      'kubectl',
+      ['--context', CONTEXT, 'api-resources', '--api-group=postgresql.cnpg.io', '-o', 'name'],
+      { capture: true },
+    );
+    if (apis.status !== 0)
+      throw new Error('Could not inspect existing cluster PostgreSQL resources');
+    if (apis.stdout.split('\n').includes('clusters.postgresql.cnpg.io')) {
+      const existing = run(
+        'kubectl',
+        [
+          '--context',
+          CONTEXT,
+          '-n',
+          'netverse-data',
+          'get',
+          'clusters.postgresql.cnpg.io',
+          '-o',
+          'json',
+        ],
+        { capture: true },
+      );
+      if (existing.status !== 0 || JSON.parse(existing.stdout).items.length)
+        throw new Error('Verify existing cluster PostgreSQL resources before using host mode');
+    }
+  }
+  buildImages();
   if (!clusterExists(listed, CLUSTER_NAME)) {
     mustRun('k3d', ['cluster', 'create', '--config', CLUSTER_CONFIG]);
   }
@@ -163,22 +195,47 @@ function up() {
     'crd/gatewayclasses.gateway.networking.k8s.io',
     '--timeout=120s',
   ]);
-  kubectl(['apply', '--server-side', '--force-conflicts', '-k', PLATFORM_DIR]);
+  if (pgConfig.host) {
+    const platform = run('kubectl', ['kustomize', PLATFORM_DIR], { capture: true });
+    if (platform.status !== 0) throw new Error('Platform render failed');
+    const items = hostPlatform(parseAllDocuments(platform.stdout).map((doc) => doc.toJSON()));
+    const applied = run(
+      'kubectl',
+      ['--context', CONTEXT, 'apply', '--server-side', '--force-conflicts', '-f', '-'],
+      { input: JSON.stringify({ apiVersion: 'v1', kind: 'List', items }) },
+    );
+    if (applied.status !== 0) throw new Error('Platform apply failed');
+  } else kubectl(['apply', '--server-side', '--force-conflicts', '-k', PLATFORM_DIR]);
   kubectl(['wait', '--for=condition=Established', 'crd', '--all', '--timeout=120s']);
   for (const [namespace, deployment, timeout] of OPERATORS) {
+    if (pgConfig.host && namespace === 'cnpg-system') continue;
     kubectl(['-n', namespace, 'rollout', 'status', `deploy/${deployment}`, `--timeout=${timeout}`]);
   }
   ensureIdentityKeys();
   requireDirectory(LOCAL_OVERLAY);
-  kubectl(['apply', '--server-side', '--force-conflicts', '-k', LOCAL_OVERLAY]);
-  kubectl([
-    '-n',
-    'netverse-data',
-    'wait',
-    'cluster.postgresql.cnpg.io/netverse-pg',
-    '--for=condition=Ready',
-    '--timeout=600s',
-  ]);
+  if (pgConfig.host) {
+    const rendered = run('kubectl', ['kustomize', LOCAL_OVERLAY], { capture: true });
+    if (rendered.status !== 0) throw new Error('Local overlay render failed');
+    const items = hostKubernetes(
+      parseAllDocuments(rendered.stdout).map((doc) => doc.toJSON()),
+      pgConfig,
+    );
+    const applied = run(
+      'kubectl',
+      ['--context', CONTEXT, 'apply', '--server-side', '--force-conflicts', '-f', '-'],
+      { input: JSON.stringify({ apiVersion: 'v1', kind: 'List', items }) },
+    );
+    if (applied.status !== 0) throw new Error('Host overlay apply failed');
+  } else kubectl(['apply', '--server-side', '--force-conflicts', '-k', LOCAL_OVERLAY]);
+  if (!pgConfig.host)
+    kubectl([
+      '-n',
+      'netverse-data',
+      'wait',
+      'cluster.postgresql.cnpg.io/netverse-pg',
+      '--for=condition=Ready',
+      '--timeout=600s',
+    ]);
   kubectl([
     '-n',
     'netverse-data',
@@ -205,4 +262,11 @@ if (!command) {
   console.error(`Usage: node scripts/k8s/cluster.mjs <${Object.keys(commands).join('|')}>`);
   process.exit(1);
 }
-command();
+Promise.resolve()
+  .then(command)
+  .catch(() => {
+    console.error(
+      'Cluster operation stopped; check PostgreSQL host configuration and cluster prerequisites.',
+    );
+    process.exitCode = 1;
+  });

@@ -17,7 +17,7 @@
     "start:prod": "node dist/main",
     "lint": "tsc --noEmit --incremental false",
     "test": "jest --runInBand",
-    "test:e2e": "prisma migrate deploy && jest --config test/jest-e2e.json --runInBand",
+    "test:e2e": "node ../../scripts/infra/test-database.mjs payment",
     "openapi:export": "ts-node -r tsconfig-paths/register scripts/export-openapi.ts",
     "prisma:generate": "prisma generate",
     "prisma:migrate:deploy": "prisma migrate deploy",

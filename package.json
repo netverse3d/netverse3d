@@ -51,7 +51,12 @@
     "k8s:images": "node scripts/k8s/cluster.mjs images",
     "k8s:check": "node scripts/k8s/check.mjs",
     "smoke:k8s": "node scripts/k8s/smoke-env.mjs",
-    "test:k8s": "node --test \"tests/e2e/k8s/*.test.mjs\""
+    "test:k8s": "node --test \"tests/e2e/k8s/*.test.mjs\"",
+    "db:init": "node scripts/infra/postgres-dev.mjs",
+    "db:test": "node scripts/infra/test-database.mjs",
+    "db:status": "node scripts/infra/test-database.mjs status",
+    "db:reap": "node scripts/infra/test-database.mjs reap",
+    "infra:apps": "node scripts/infra/compose.mjs apps"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.2.4",
@@ -59,6 +64,7 @@
     "@eslint/js": "^10.0.1",
     "eslint": "^10.14.0",
     "globals": "^17.14.0",
+    "pg": "^8.23.1",
     "prettier": "^3.9.10",
     "turbo": "^2.11.10",
     "typescript": "~6.0.3",

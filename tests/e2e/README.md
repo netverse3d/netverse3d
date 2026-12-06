@@ -19,3 +19,7 @@ Kiểm đầu cuối trên cả hệ: dựng các service bằng `infra/compose`
 Chạy với Compose: `GATEWAY_WS_PROBE=1 pnpm test:gateway`. Chạy với cụm local: đặt thêm `GATEWAY_URL=http://127.0.0.1:58180` và `GATEWAY_STORAGE_URL=http://127.0.0.1:58335`. Ca giới hạn tần suất dùng hết hạn mức của đường xác thực trong một phút, nên chờ một phút trước khi chạy lại.
 
 `lib/http.mjs` gửi yêu cầu với đường dẫn nguyên văn và kiểm WebSocket ở mức giao thức; unit test của nó chạy bằng `pnpm test:e2e-lib`.
+
+## PostgreSQL trên máy phát triển đã cấu hình host
+
+Máy phát triển của người dẫn dắt dùng PostgreSQL host cho dev/test/k3d theo ADR-0035 mục 13. Dùng wrapper `infra:apps`, `k8s:up` và `test:e2e` thay cho dựng PostgreSQL riêng. Xem [cấu hình và vòng đời database test](../../docs/runbooks/postgres-local.md). CI tiếp tục dùng database riêng của runner.

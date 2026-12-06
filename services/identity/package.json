@@ -18,7 +18,7 @@
     "lint": "pnpm grpc:generate && tsc --noEmit --incremental false",
     "grpc:generate": "proto-loader-gen-types --longs=String --enums=String --defaults --oneofs --grpcLib=@grpc/grpc-js --outDir=src/generated/grpc ../../packages/contracts/grpc/v1/notification.proto",
     "test": "jest",
-    "test:e2e": "prisma migrate deploy && jest --config test/jest-e2e.json --runInBand",
+    "test:e2e": "node ../../scripts/infra/test-database.mjs identity",
     "openapi:export": "ts-node scripts/export-openapi.ts",
     "prisma:generate": "prisma generate",
     "prisma:migrate:dev": "prisma migrate dev",

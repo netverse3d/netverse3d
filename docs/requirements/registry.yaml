@@ -377,7 +377,7 @@ requirements:
     sources: [mentor-architecture-full, team-decision]
   - id: REQ-048
     title: Chạy toàn hệ thống trên Kubernetes local và trong CI
-    description: Cụm k3d chạy cổng Traefik theo Gateway API, các service, PostgreSQL bằng CloudNativePG, Kafka bằng Strimzi và object storage; manifest đóng gói bằng Kustomize; CI dựng cụm và chạy bộ kiểm cổng cùng kịch bản xuyên service, theo ADR-0035.
+    description: Cụm k3d chạy cổng Traefik theo Gateway API, các service, Kafka bằng Strimzi và object storage; manifest đóng gói bằng Kustomize; CI dựng cụm và chạy bộ kiểm cổng cùng kịch bản xuyên service, với PostgreSQL riêng bằng CloudNativePG. Trên máy phát triển của người dẫn dắt, dev, test và k3d dùng chung PostgreSQL đã cài trên host tại cổng 5432; không dựng PostgreSQL khác bằng container và không tự chuyển sang server khác khi thiếu kết nối. Compose vẫn giữ PostgreSQL cho stack đầy đủ nhưng đường chạy trên máy này không khởi động nó. Database test phải có chủ sở hữu, được cô lập và thu hồi sau lượt chạy; phần sót sau crash phải có cơ chế thu hồi an toàn. Ngoại lệ này không đổi cấu hình PostgreSQL của CI, staging, production hoặc máy phát triển khác, theo ADR-0035.
     status: accepted
     priority: must
     milestone: M1
