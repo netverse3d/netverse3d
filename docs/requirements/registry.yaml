@@ -274,7 +274,7 @@ requirements:
   - id: REQ-035
     title: Bot học tăng cường chơi game trên máy
     description: Bot huấn luyện bằng học tăng cường trên mô phỏng headless, kiểm định độc lập rồi mới được vào tiệm. Bot ngồi máy, chơi và đấu với người, luôn hiện rõ là bot. Chỉ bot khách tạo điểm doanh thu, theo REQ-038. Bot khách theo luật cố định thuộc REQ-038, NPC phục vụ thuộc REQ-024; thứ tự và phạm vi đấu với người theo ADR-0060.
-    status: draft
+    status: accepted
     priority: should
     milestone: M6
     area: worker-ai

@@ -95,7 +95,7 @@ Trang này được sinh từ `docs/requirements/registry.yaml`. Sửa trong t�
 
 | Mã | Yêu cầu | Trạng thái | Ưu tiên | Thành phần |
 | --- | --- | --- | --- | --- |
-| REQ-035 | Bot học tăng cường chơi game trên máy | Nháp | Nên có | `worker-ai` |
+| REQ-035 | Bot học tăng cường chơi game trên máy | Đã chốt | Nên có | `worker-ai` |
 
 ## M7 · Chatbot, TTS và NPC
 

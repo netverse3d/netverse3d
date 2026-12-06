@@ -65,3 +65,4 @@ Trang này được sinh từ các tệp ADR trong `docs/decisions`.
 | [ADR-0059](./ADR-0059-economy-numbers-v0.md) | Bảng số kinh tế v0 cho thuê đất, điểm doanh thu và bài trí | Đã chốt |
 | [ADR-0060](./ADR-0060-rl-bots-before-chatbot.md) | Bot học tăng cường làm trước chatbot, bot được đấu với người | Đã chốt |
 | [ADR-0061](./ADR-0061-machine-tiers.md) | Hai hạng máy, giá giờ do chủ tiệm chọn trong khung của hạng | Đã chốt |
+| [ADR-0062](./ADR-0062-helm-through-kustomize.md) | Dùng chart Helm chỉ qua Kustomize, chart ghim phiên bản | Đã chốt |
