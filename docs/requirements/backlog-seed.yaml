@@ -83,6 +83,8 @@ tasks:
         size: M
       - title: Màn hình chọn và thuê đất
         size: L
+      - title: Chọn lô đất ngay trong cảnh thành phố 3D
+        size: M
   - requirement: REQ-010
     items:
       - title: Xác minh môi trường thử và tài khoản PayOS
@@ -117,9 +119,15 @@ tasks:
     items:
       - title: Chốt phạm vi chat, voice, nhạc và tranh trong tiệm
         size: S
-      - title: Nhắn tin văn bản trong tiệm
+      - title: Chat kênh tiệm, lưu lịch sử và báo cáo
         size: M
       - title: Kết bạn và xem bạn đang ở tiệm nào
+        size: M
+      - title: Dựng service social
+        size: M
+      - title: Nhóm, kênh chat chung và nhắn riêng giữa bạn bè
+        size: L
+      - title: Xử lý báo cáo chat và voice trên trang quản trị
         size: M
   - requirement: REQ-028
     items:
@@ -207,8 +215,10 @@ tasks:
         size: S
   - requirement: REQ-063
     items:
-      - title: Voice trong tiệm
+      - title: Voice nhóm và kênh tiệm
         size: L
+      - title: Dựng LiveKit tự host và cấp token phòng qua social
+        size: M
   - requirement: REQ-064
     items:
       - title: Phát nhạc chung trong tiệm
