@@ -49,7 +49,7 @@ Trang này được sinh từ `docs/requirements/registry.yaml`. Sửa trong t�
 | REQ-031 | Phút miễn phí hằng ngày do hệ thống cấp | Nháp | Có thì tốt | `payment` |
 | REQ-045 | License máy cho chủ tiệm | Đã chốt | Bắt buộc | `payment` |
 | REQ-046 | Service gọi service bằng định danh riêng | Đã làm | Bắt buộc | `identity` |
-| REQ-055 | Thư giữa người chơi | Nháp | Có thì tốt | `notification` |
+| REQ-055 | Thư giữa người chơi | Đã bỏ | Có thì tốt | `notification` |
 | REQ-057 | Món đồ nhân vật cần mở khoá | Nháp | Có thì tốt | `web-3d` |
 | REQ-060 | Phục hồi và đối soát phiên thuê máy | Đã chốt | Bắt buộc | `shop` |
 | REQ-062 | Khuyến mại nạp Xèng của tiệm | Nháp | Nên có | `shop` |
@@ -85,7 +85,7 @@ Trang này được sinh từ `docs/requirements/registry.yaml`. Sửa trong t�
 | REQ-053 | Nhiệm vụ hằng ngày | Nháp | Có thì tốt | `game` |
 | REQ-056 | Túi đồ của người chơi | Nháp | Có thì tốt | `game` |
 | REQ-058 | Cấp độ người chơi | Nháp | Có thì tốt | `game` |
-| REQ-063 | Voice trong tiệm | Đã chốt | Nên có | `game` |
+| REQ-063 | Voice và stream màn hình | Đã chốt | Nên có | `game` |
 | REQ-064 | Nhạc chung và tranh trong tiệm | Đã chốt | Nên có | `game` |
 
 ## M6 · Bot học tăng cường
@@ -161,7 +161,7 @@ Nguồn: `mentor-architecture-full`, `mentor-architecture-lite`
 
 ### REQ-009: Chủ tiệm thuê đất để mở tiệm
 
-Muốn mở tiệm net, người dùng phải thuê một khu đất trong thế giới trước. Chủ tiệm mới thuê khu đất đầu tiên bằng điểm khởi đầu do hệ thống cấp một lần, theo ADR-0033. Lô đất vẽ sẵn trên bản đồ, có vài cỡ; thuê theo kỳ và gia hạn bằng điểm doanh thu. Hết kỳ không gia hạn thì tiệm đóng cửa, hết ân hạn thì thu đất và cất bố cục vào kho, theo ADR-0056.
+Muốn mở tiệm net, người dùng phải thuê một khu đất trong thế giới trước. Chủ tiệm mới thuê khu đất đầu tiên bằng điểm khởi đầu do hệ thống cấp một lần, theo ADR-0033. Lô đất vẽ sẵn trên bản đồ, có vài cỡ; thuê theo kỳ và gia hạn bằng điểm doanh thu. Hết kỳ không gia hạn thì tiệm đóng cửa, hết ân hạn thì thu đất và cất bố cục vào kho, theo ADR-0056. Cỡ lô, giá, kỳ thuê và ân hạn theo bảng v0 của ADR-0059.
 
 Nguồn: `mentor-brief`, `mentor-architecture-full`, `team-decision`
 
@@ -185,7 +185,7 @@ Nguồn: `mentor-architecture-lite`
 
 ### REQ-013: Chủ tiệm xây dựng và bài trí tiệm
 
-Sau khi thuê đất, chủ tiệm vào chế độ xây dựng để đặt máy, bàn ghế, trang trí và chọn màu nhấn của tiệm. Chủ tiệm sửa bản nháp, khách thấy bản đã phát hành. Bàn ghế và trang trí tốn điểm doanh thu theo món; đặt máy không tốn điểm, bật máy theo license, theo ADR-0056.
+Sau khi thuê đất, chủ tiệm vào chế độ xây dựng để đặt máy, bàn ghế, trang trí và chọn màu nhấn của tiệm. Chủ tiệm sửa bản nháp, khách thấy bản đã phát hành. Bàn ghế và trang trí tốn điểm doanh thu theo món; đặt máy không tốn điểm, bật máy theo license, theo ADR-0056. Giá món và hoàn điểm theo ADR-0059.
 
 Nguồn: `mentor-brief`, `mentor-architecture-lite`, `team-decision`
 
@@ -227,7 +227,7 @@ Nguồn: `mentor-architecture-full`, `mentor-architecture-lite`
 
 ### REQ-020: Giao lưu giữa người chơi
 
-Người chơi nhắn tin văn bản với người trong cùng tiệm, có lọc từ và báo cáo vi phạm, và kết bạn với nhau - gửi, nhận, huỷ lời mời, xem bạn đang ở tiệm nào. Voice theo REQ-063; nhạc chung và tranh trong tiệm theo REQ-064.
+Người chơi chat văn bản trong kênh của tiệm, kênh chung toàn app, nhóm và nhắn riêng giữa bạn bè; lịch sử chat lưu 90 ngày, có lọc từ và báo cáo vi phạm. Người chơi tìm người theo tên hiển thị, kết bạn, chặn, lập nhóm và xem bạn đang ở tiệm nào. Phần này thuộc service social theo ADR-0058. Voice và stream màn hình theo REQ-063; nhạc chung và tranh trong tiệm theo REQ-064.
 
 Nguồn: `mentor-architecture-lite`, `mentor-demo`, `team-decision`
 
@@ -287,7 +287,7 @@ Nguồn: `team-decision`
 
 ### REQ-030: Điểm doanh thu của chủ tiệm
 
-Xèng người chơi trả cho giờ máy bị huỷ, hệ thống cấp điểm doanh thu cho chủ tiệm theo một tỷ lệ. Chủ tiệm mới được cấp điểm khởi đầu một lần, đủ thuê lô đất nhỏ nhất, theo ADR-0033. Điểm chỉ dùng để thuê đất, nâng cấp và bài trí tiệm, theo ADR-0021; không chuyển, không đổi ra Xèng. Chủ tiệm dùng máy tiệm mình không tạo điểm; bot khách tạo điểm có giới hạn theo REQ-038.
+Xèng người chơi trả cho giờ máy bị huỷ, hệ thống cấp điểm doanh thu cho chủ tiệm theo một tỷ lệ. Chủ tiệm mới được cấp điểm khởi đầu một lần, đủ thuê lô đất nhỏ nhất, theo ADR-0033. Điểm chỉ dùng để thuê đất, nâng cấp và bài trí tiệm, theo ADR-0021; không chuyển, không đổi ra Xèng. Chủ tiệm dùng máy tiệm mình không tạo điểm; bot khách tạo điểm có giới hạn theo REQ-038. Tỷ lệ cấp điểm, điểm khởi đầu và trần điểm từ bot theo ADR-0059.
 
 Nguồn: `team-decision`, `mentor-architecture-lite`
 
@@ -425,7 +425,7 @@ Nguồn: `team-decision`
 
 ### REQ-055: Thư giữa người chơi
 
-Người chơi gửi và nhận thư với người chơi khác, đọc lại trong hộp thư. Hộp thư thông báo của hệ thống đã thuộc REQ-008. Ai được gửi cho ai, duyệt nội dung theo REQ-015, chặn và báo cáo, việc đính kèm còn ở câu hỏi mở; không được dùng thư để chuyển Xèng.
+Người chơi gửi và nhận thư với người chơi khác, đọc lại trong hộp thư. Hộp thư thông báo của hệ thống đã thuộc REQ-008. Ai được gửi cho ai, duyệt nội dung theo REQ-015, chặn và báo cáo, việc đính kèm còn ở câu hỏi mở; không được dùng thư để chuyển Xèng. Bỏ ngày 2026-12-06 vì nhắn riêng giữa bạn bè gộp vào REQ-020 theo ADR-0058.
 
 Nguồn: `team-decision`
 
@@ -471,14 +471,14 @@ Chủ tiệm tạo chương trình khuyến mại nạp Xèng trong giới hạn
 
 Nguồn: `team-decision`
 
-### REQ-063: Voice trong tiệm
+### REQ-063: Voice và stream màn hình
 
-Người chơi nói chuyện bằng giọng với người trong cùng tiệm. Cách chia kênh, bật tắt micro, kiểm duyệt và hạ tầng truyền giọng còn mở.
+Người chơi nói chuyện bằng giọng trong nhóm ở bất cứ đâu trong thành phố và trong kênh chung của tiệm, và phát màn hình máy mình đang chơi cho người khác xem. Mặc định bấm để nói, tự tắt tiếng từng người, chủ tiệm khoá micro trong kênh tiệm, có báo cáo, không ghi âm. Hạ tầng theo ADR-0058; phần stream màn hình phải khớp quyết định của
 
 Nguồn: `team-decision`
 
 ### REQ-064: Nhạc chung và tranh trong tiệm
 
-Chủ tiệm phát nhạc chung cho cả tiệm và treo tranh trong tiệm; người trong tiệm nghe và thấy giống nhau. Nguồn nhạc, bản quyền và duyệt nội dung theo REQ-007 và REQ-015 còn mở.
+Chủ tiệm phát nhạc chung cho cả tiệm và treo tranh trong tiệm; người trong tiệm nghe và thấy giống nhau. Nhạc lấy từ thư viện nhạc có giấy phép tự do do nhóm chọn; người chơi bấm bật nhạc tiệm một lần, lệch giữa hai người nghe tối đa 1 giây. Khung tranh là món bài trí tốn điểm, tối đa 10 tranh mỗi tiệm; ảnh tranh duyệt theo REQ-007 và REQ-015.
 
 Nguồn: `team-decision`

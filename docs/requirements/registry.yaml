@@ -65,7 +65,7 @@ requirements:
     sources: [mentor-architecture-full, mentor-architecture-lite]
   - id: REQ-009
     title: Chủ tiệm thuê đất để mở tiệm
-    description: Muốn mở tiệm net, người dùng phải thuê một khu đất trong thế giới trước. Chủ tiệm mới thuê khu đất đầu tiên bằng điểm khởi đầu do hệ thống cấp một lần, theo ADR-0033. Lô đất vẽ sẵn trên bản đồ, có vài cỡ; thuê theo kỳ và gia hạn bằng điểm doanh thu. Hết kỳ không gia hạn thì tiệm đóng cửa, hết ân hạn thì thu đất và cất bố cục vào kho, theo ADR-0056.
+    description: Muốn mở tiệm net, người dùng phải thuê một khu đất trong thế giới trước. Chủ tiệm mới thuê khu đất đầu tiên bằng điểm khởi đầu do hệ thống cấp một lần, theo ADR-0033. Lô đất vẽ sẵn trên bản đồ, có vài cỡ; thuê theo kỳ và gia hạn bằng điểm doanh thu. Hết kỳ không gia hạn thì tiệm đóng cửa, hết ân hạn thì thu đất và cất bố cục vào kho, theo ADR-0056. Cỡ lô, giá, kỳ thuê và ân hạn theo bảng v0 của ADR-0059.
     status: accepted
     priority: must
     milestone: M4
@@ -97,7 +97,7 @@ requirements:
     sources: [mentor-architecture-lite]
   - id: REQ-013
     title: Chủ tiệm xây dựng và bài trí tiệm
-    description: Sau khi thuê đất, chủ tiệm vào chế độ xây dựng để đặt máy, bàn ghế, trang trí và chọn màu nhấn của tiệm. Chủ tiệm sửa bản nháp, khách thấy bản đã phát hành. Bàn ghế và trang trí tốn điểm doanh thu theo món; đặt máy không tốn điểm, bật máy theo license, theo ADR-0056.
+    description: Sau khi thuê đất, chủ tiệm vào chế độ xây dựng để đặt máy, bàn ghế, trang trí và chọn màu nhấn của tiệm. Chủ tiệm sửa bản nháp, khách thấy bản đã phát hành. Bàn ghế và trang trí tốn điểm doanh thu theo món; đặt máy không tốn điểm, bật máy theo license, theo ADR-0056. Giá món và hoàn điểm theo ADR-0059.
     status: accepted
     priority: must
     milestone: M4
@@ -153,7 +153,7 @@ requirements:
     sources: [mentor-architecture-full, mentor-architecture-lite]
   - id: REQ-020
     title: Giao lưu giữa người chơi
-    description: Người chơi nhắn tin văn bản với người trong cùng tiệm, có lọc từ và báo cáo vi phạm, và kết bạn với nhau - gửi, nhận, huỷ lời mời, xem bạn đang ở tiệm nào. Voice theo REQ-063; nhạc chung và tranh trong tiệm theo REQ-064.
+    description: Người chơi chat văn bản trong kênh của tiệm, kênh chung toàn app, nhóm và nhắn riêng giữa bạn bè; lịch sử chat lưu 90 ngày, có lọc từ và báo cáo vi phạm. Người chơi tìm người theo tên hiển thị, kết bạn, chặn, lập nhóm và xem bạn đang ở tiệm nào. Phần này thuộc service social theo ADR-0058. Voice và stream màn hình theo REQ-063; nhạc chung và tranh trong tiệm theo REQ-064.
     status: accepted
     priority: should
     milestone: M5
@@ -233,7 +233,7 @@ requirements:
     sources: [team-decision]
   - id: REQ-030
     title: Điểm doanh thu của chủ tiệm
-    description: Xèng người chơi trả cho giờ máy bị huỷ, hệ thống cấp điểm doanh thu cho chủ tiệm theo một tỷ lệ. Chủ tiệm mới được cấp điểm khởi đầu một lần, đủ thuê lô đất nhỏ nhất, theo ADR-0033. Điểm chỉ dùng để thuê đất, nâng cấp và bài trí tiệm, theo ADR-0021; không chuyển, không đổi ra Xèng. Chủ tiệm dùng máy tiệm mình không tạo điểm; bot khách tạo điểm có giới hạn theo REQ-038.
+    description: Xèng người chơi trả cho giờ máy bị huỷ, hệ thống cấp điểm doanh thu cho chủ tiệm theo một tỷ lệ. Chủ tiệm mới được cấp điểm khởi đầu một lần, đủ thuê lô đất nhỏ nhất, theo ADR-0033. Điểm chỉ dùng để thuê đất, nâng cấp và bài trí tiệm, theo ADR-0021; không chuyển, không đổi ra Xèng. Chủ tiệm dùng máy tiệm mình không tạo điểm; bot khách tạo điểm có giới hạn theo REQ-038. Tỷ lệ cấp điểm, điểm khởi đầu và trần điểm từ bot theo ADR-0059.
     status: accepted
     priority: must
     milestone: M4
@@ -417,8 +417,8 @@ requirements:
     sources: [team-decision]
   - id: REQ-055
     title: Thư giữa người chơi
-    description: Người chơi gửi và nhận thư với người chơi khác, đọc lại trong hộp thư. Hộp thư thông báo của hệ thống đã thuộc REQ-008. Ai được gửi cho ai, duyệt nội dung theo REQ-015, chặn và báo cáo, việc đính kèm còn ở câu hỏi mở; không được dùng thư để chuyển Xèng.
-    status: draft
+    description: Người chơi gửi và nhận thư với người chơi khác, đọc lại trong hộp thư. Hộp thư thông báo của hệ thống đã thuộc REQ-008. Ai được gửi cho ai, duyệt nội dung theo REQ-015, chặn và báo cáo, việc đính kèm còn ở câu hỏi mở; không được dùng thư để chuyển Xèng. Bỏ ngày 2026-12-06 vì nhắn riêng giữa bạn bè gộp vào REQ-020 theo ADR-0058.
+    status: deprecated
     priority: could
     milestone: M3
     area: notification
@@ -480,8 +480,8 @@ requirements:
     area: shop
     sources: [team-decision]
   - id: REQ-063
-    title: Voice trong tiệm
-    description: Người chơi nói chuyện bằng giọng với người trong cùng tiệm. Cách chia kênh, bật tắt micro, kiểm duyệt và hạ tầng truyền giọng còn mở.
+    title: Voice và stream màn hình
+    description: Người chơi nói chuyện bằng giọng trong nhóm ở bất cứ đâu trong thành phố và trong kênh chung của tiệm, và phát màn hình máy mình đang chơi cho người khác xem. Mặc định bấm để nói, tự tắt tiếng từng người, chủ tiệm khoá micro trong kênh tiệm, có báo cáo, không ghi âm. Hạ tầng theo ADR-0058; phần stream màn hình phải khớp quyết định của #538 về ADR-0011.
     status: accepted
     priority: should
     milestone: M5
@@ -489,7 +489,7 @@ requirements:
     sources: [team-decision]
   - id: REQ-064
     title: Nhạc chung và tranh trong tiệm
-    description: Chủ tiệm phát nhạc chung cho cả tiệm và treo tranh trong tiệm; người trong tiệm nghe và thấy giống nhau. Nguồn nhạc, bản quyền và duyệt nội dung theo REQ-007 và REQ-015 còn mở.
+    description: Chủ tiệm phát nhạc chung cho cả tiệm và treo tranh trong tiệm; người trong tiệm nghe và thấy giống nhau. Nhạc lấy từ thư viện nhạc có giấy phép tự do do nhóm chọn; người chơi bấm bật nhạc tiệm một lần, lệch giữa hai người nghe tối đa 1 giây. Khung tranh là món bài trí tốn điểm, tối đa 10 tranh mỗi tiệm; ảnh tranh duyệt theo REQ-007 và REQ-015.
     status: accepted
     priority: should
     milestone: M5

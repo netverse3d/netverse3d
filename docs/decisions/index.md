@@ -58,3 +58,5 @@ Trang này được sinh từ các tệp ADR trong `docs/decisions`.
 | [ADR-0055](./ADR-0055-admin-on-web-origin.md) | Trang quản trị chạy cùng origin với web, dưới đường /admin | Đã chốt |
 | [ADR-0056](./ADR-0056-land-lease-and-shop-building.md) | Thuê đất theo kỳ trên lô cố định, xây tiệm tốn điểm theo món | Đã chốt |
 | [ADR-0057](./ADR-0057-training-toolkit.md) | Huấn luyện bot bằng PettingZoo và PPO của Stable-Baselines3 | Đã chốt |
+| [ADR-0058](./ADR-0058-social-service-and-livekit.md) | Service social cho giao lưu, voice qua LiveKit tự host | Đã chốt |
+| [ADR-0059](./ADR-0059-economy-numbers-v0.md) | Bảng số kinh tế v0 cho thuê đất, điểm doanh thu và bài trí | Đã chốt |
