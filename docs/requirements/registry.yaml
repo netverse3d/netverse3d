@@ -265,8 +265,8 @@ requirements:
     sources: [mentor-followup, mentor-chat-arena, team-decision]
   - id: REQ-034
     title: Màn hình chung của tiệm
-    description: Mỗi tiệm có màn hình lớn do chủ tiệm chọn nội dung như video xem chung, trận đấu đang diễn ra, bảng xếp hạng. Nội dung đồng bộ bằng trạng thái, mỗi máy tự hiển thị.
-    status: draft
+    description: Mỗi tiệm có màn hình lớn, chủ tiệm chọn một trong ba loại nội dung là video xem chung, trận game trên máy đang diễn ra tại máy của tiệm, và bảng xếp hạng top 10 theo số trận thắng tại tiệm trong tuần (không tính trận với bot). Nội dung đồng bộ bằng trạng thái, mỗi máy tự hiển thị, theo ADR-0011.
+    status: accepted
     priority: should
     milestone: M5
     area: game

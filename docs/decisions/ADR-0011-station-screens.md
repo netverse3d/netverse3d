@@ -1,7 +1,7 @@
 # ADR-0011: Màn hình máy là lớp 2D, chia sẻ video khi khách đồng ý, màn hình chung đồng bộ bằng trạng thái
 
 - Trạng thái: accepted
-- Ngày: 2026-11-08, chốt 2026-12-06
+- Ngày: 2026-11-08, chốt 2026-12-06, bổ sung ảnh xem trước và màn hình chung 2026-12-06
 - Xem thêm: [ADR-0058](./ADR-0058-social-service-and-livekit.md), [ADR-0023](./ADR-0023-media-service-origin-and-object-storage.md)
 
 ## Bối cảnh
@@ -27,7 +27,7 @@ Ngày 2026-12-06, chủ dự án chốt (#538):
 
 **Máy cá nhân**
 
-1. Ngồi vào máy thì mở lớp màn hình 2D (`Desktop`) gồm game của Netverse, trình duyệt nhúng theo danh sách cho phép và video nhúng. Màn hình 3D của máy hiện ảnh xem trước cập nhật thưa.
+1. Ngồi vào máy thì mở lớp màn hình 2D (`Desktop`) gồm game của Netverse, trình duyệt nhúng theo danh sách cho phép và video nhúng. Màn hình 3D của máy hiện ảnh xem trước theo mức chia sẻ của khách: khách đã chia sẻ thì người xung quanh thấy ảnh nội dung do Netverse vẽ; chưa chia sẻ hoặc chọn không bao giờ thì chỉ thấy trạng thái trung tính kèm tên ứng dụng đang mở. Ảnh cập nhật mỗi 10 giây; số giây là cấu hình.
 2. Người chơi khác chỉ xem video màn hình máy khi khách chủ động chia sẻ. Mặc định hỏi một lần mỗi phiên khi ngồi vào máy; trang cài đặt (REQ-065) có ba mức: hỏi mỗi phiên, luôn cho bạn bè xem, không bao giờ. Không xin quyền chia sẻ màn hình của trình duyệt.
 3. Chỉ phát nội dung do Netverse vẽ, qua LiveKit theo ADR-0058. Trang nhúng, video ngoài, hoặc khi khách chưa chia sẻ hay đã tắt, người xem thấy trạng thái trung tính; người chia sẻ được giải thích vì sao nội dung không thu được.
 
@@ -49,7 +49,10 @@ Ngày 2026-12-06, chủ dự án chốt (#538):
 
 **Màn hình chung của tiệm**
 
-11. Màn hình chung (`ShopScreen`) đồng bộ trạng thái như mã video và thời điểm, hoặc trạng thái trận đấu; mỗi máy tự hiển thị. Không gửi video từ server. Chủ tiệm chọn nội dung.
+11. Màn hình chung (`ShopScreen`) đồng bộ trạng thái như mã video và thời điểm, hoặc trạng thái trận đấu; mỗi máy tự hiển thị. Không gửi video từ server. Chủ tiệm chọn một trong ba loại nội dung (REQ-034):
+    - Video xem chung: video trong danh sách cho phép của ô Video ở mục 5.
+    - Trận đấu đang diễn ra: một trận game trên máy (REQ-033) đang chơi ở máy của tiệm, kể cả trận người đấu bot. Màn hình hiện bàn cờ dựng từ trạng thái trận, không phải video màn hình máy, nên không cần khách chia sẻ.
+    - Bảng xếp hạng: top 10 người chơi theo số trận thắng tại máy của tiệm trong tuần, tuần bắt đầu thứ Hai; trận với bot không tính. Kết quả trận do room server (`services/game`) ghi, không nhận từ trình duyệt của máy.
 
 ## Hệ quả
 

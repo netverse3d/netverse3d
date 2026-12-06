@@ -79,7 +79,7 @@ Trang này được sinh từ `docs/requirements/registry.yaml`. Sửa trong t�
 | REQ-019 | Từ 100 người trở lên trong một phòng | Nháp | Nên có | `game` |
 | REQ-020 | Giao lưu giữa người chơi | Đã chốt | Nên có | `game` |
 | REQ-021 | Máy bán nước và đồ ăn trong tiệm | Nháp | Có thì tốt | `game` |
-| REQ-034 | Màn hình chung của tiệm | Nháp | Nên có | `game` |
+| REQ-034 | Màn hình chung của tiệm | Đã chốt | Nên có | `game` |
 | REQ-037 | Biểu cảm nhân vật khi chơi | Đã chốt | Nên có | `web-3d` |
 | REQ-038 | Bot khách cho tiệm vắng | Đã chốt | Nên có | `game` |
 | REQ-053 | Nhiệm vụ hằng ngày | Nháp | Có thì tốt | `game` |
@@ -313,7 +313,7 @@ Nguồn: `mentor-followup`, `mentor-chat-arena`, `team-decision`
 
 ### REQ-034: Màn hình chung của tiệm
 
-Mỗi tiệm có màn hình lớn do chủ tiệm chọn nội dung như video xem chung, trận đấu đang diễn ra, bảng xếp hạng. Nội dung đồng bộ bằng trạng thái, mỗi máy tự hiển thị.
+Mỗi tiệm có màn hình lớn, chủ tiệm chọn một trong ba loại nội dung là video xem chung, trận game trên máy đang diễn ra tại máy của tiệm, và bảng xếp hạng top 10 theo số trận thắng tại tiệm trong tuần (không tính trận với bot). Nội dung đồng bộ bằng trạng thái, mỗi máy tự hiển thị, theo ADR-0011.
 
 Nguồn: `mentor-followup`, `mentor-demo`
 
