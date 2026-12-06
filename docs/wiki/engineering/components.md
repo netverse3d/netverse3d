@@ -31,7 +31,7 @@ Trang này được sinh từ `docs/catalog.yaml`.
 | `services/game` | service | Go theo bản mẫu của mentor, chưa nhận mã | Game Gateway và Authoritative Room Server | M5 |
 | `workers/asset` | worker | Chưa chốt | Xử lý GLB, nén, chuyển đổi asset | M2 |
 | `workers/ai` | worker | Python | Mô phỏng headless, huấn luyện và chạy bot học tăng cường; hàng đợi LLM, TTS | M6 |
-| `workers/jobs` | worker | Chưa chốt | Gia hạn, dọn dữ liệu, thống kê định kỳ | M3 |
+| `workers/jobs` | worker | NestJS, Prisma, PostgreSQL, pg-boss | Gia hạn, dọn dữ liệu, thống kê định kỳ | M3 |
 | `packages/contracts` | package | OpenAPI, JSON Schema | Hợp đồng HTTP, sự kiện Kafka và giao thức realtime | M0 |
 | `packages/game-shared` | package | TypeScript | Luật di chuyển và va chạm dùng chung giữa client và game server | M2 |
 | `packages/ui` | package | CSS, JavaScript | Thành phần giao diện dùng chung | M1 |

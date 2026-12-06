@@ -2,7 +2,7 @@
 
 Worker: Gia hạn, dọn dữ liệu, thống kê định kỳ.
 
-- Stack dự kiến: Chưa chốt
+- Stack dự kiến: NestJS, Prisma, PostgreSQL, pg-boss
 - Milestone: M3
 - Trạng thái: chỉ giữ chỗ, chưa có mã
 

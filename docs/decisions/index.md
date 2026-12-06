@@ -66,3 +66,4 @@ Trang này được sinh từ các tệp ADR trong `docs/decisions`.
 | [ADR-0060](./ADR-0060-rl-bots-before-chatbot.md) | Bot học tăng cường làm trước chatbot, bot được đấu với người | Đã chốt |
 | [ADR-0061](./ADR-0061-machine-tiers.md) | Hai hạng máy, giá giờ do chủ tiệm chọn trong khung của hạng | Đã chốt |
 | [ADR-0062](./ADR-0062-helm-through-kustomize.md) | Dùng chart Helm chỉ qua Kustomize, chart ghim phiên bản | Đã chốt |
+| [ADR-0063](./ADR-0063-reminder-worker.md) | Khung nhắc hạn có cấu hình ở workers/jobs, viết bằng NestJS và pg-boss | Đã chốt |

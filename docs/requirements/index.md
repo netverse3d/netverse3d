@@ -53,6 +53,7 @@ Trang này được sinh từ `docs/requirements/registry.yaml`. Sửa trong t�
 | REQ-057 | Món đồ nhân vật cần mở khoá | Nháp | Có thì tốt | `web-3d` |
 | REQ-060 | Phục hồi và đối soát phiên thuê máy | Đã chốt | Bắt buộc | `shop` |
 | REQ-062 | Khuyến mại nạp Xèng của tiệm | Nháp | Nên có | `shop` |
+| REQ-068 | Nhắc hạn có cấu hình | Đã chốt | Nên có | `notification` |
 
 ## M4 · Chủ tiệm
 
@@ -515,5 +516,11 @@ Nguồn: `team-decision`
 ### REQ-067: Hạng máy và giá giờ theo hạng
 
 Tiệm có hai hạng máy là Thường và Tốt. Chủ tiệm gán hạng cho từng máy và chọn giá giờ cho từng hạng trong khung của hạng, v0 là 5–10 và 10–20 Xèng mỗi giờ. Người chơi thấy hạng và giá trước khi ngồi. platform_admin cấu hình bộ mẫu đồ, tính năng, ứng dụng, game và khung giá của từng hạng. License máy như nhau cho mọi hạng. Theo ADR-0061.
+
+Nguồn: `team-decision`
+
+### REQ-068: Nhắc hạn có cấu hình
+
+Hệ thống nhắc trước khi một quyền có hạn hết hạn, license máy làm đầu tiên. platform_admin đặt bộ mốc nhắc mặc định và phạm vi; chủ tiệm bật, tắt và chọn mốc cho tiệm mình trong phạm vi đó. Nhắc tự động theo mốc, nhắc khi chủ tiệm hoặc nhân viên có quyền đăng nhập, gửi qua hộp thư trong game và email; platform_admin gửi nhắc tay tới chủ tiệm. Nhân viên có quyền quản lý license xem và nhận nhắc, chỉ chủ tiệm mua và gia hạn; khách đang ngồi chỉ được báo khi phiên bị ảnh hưởng. Theo ADR-0063 và ADR-0052.
 
 Nguồn: `team-decision`

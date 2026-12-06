@@ -81,7 +81,7 @@ components:
   - id: worker-jobs
     path: workers/jobs
     kind: worker
-    stack: Chưa chốt
+    stack: NestJS, Prisma, PostgreSQL, pg-boss
     summary: Gia hạn, dọn dữ liệu, thống kê định kỳ
     milestone: M3
   - id: contracts

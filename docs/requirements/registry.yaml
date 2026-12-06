@@ -535,3 +535,11 @@ requirements:
     milestone: M4
     area: shop
     sources: [team-decision]
+  - id: REQ-068
+    title: Nhắc hạn có cấu hình
+    description: Hệ thống nhắc trước khi một quyền có hạn hết hạn, license máy làm đầu tiên. platform_admin đặt bộ mốc nhắc mặc định và phạm vi; chủ tiệm bật, tắt và chọn mốc cho tiệm mình trong phạm vi đó. Nhắc tự động theo mốc, nhắc khi chủ tiệm hoặc nhân viên có quyền đăng nhập, gửi qua hộp thư trong game và email; platform_admin gửi nhắc tay tới chủ tiệm. Nhân viên có quyền quản lý license xem và nhận nhắc, chỉ chủ tiệm mua và gia hạn; khách đang ngồi chỉ được báo khi phiên bị ảnh hưởng. Theo ADR-0063 và ADR-0052.
+    status: accepted
+    priority: should
+    milestone: M3
+    area: notification
+    sources: [team-decision]
