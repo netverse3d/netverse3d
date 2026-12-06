@@ -35,7 +35,7 @@ Trang này được sinh từ `docs/requirements/registry.yaml`. Sửa trong t�
 | REQ-036 | Vào tiệm dựng sẵn và ngồi máy với room server giả | Đã chốt | Bắt buộc | `web-3d` |
 | REQ-039 | Thế giới mang bối cảnh Sài Gòn cyber | Đã chốt | Nên có | `web-3d` |
 | REQ-040 | Mỗi tiệm có bản sắc riêng | Đã chốt | Bắt buộc | `game-assets` |
-| REQ-041 | Góc console trong tiệm | Nháp | Nên có | `game-assets` |
+| REQ-041 | Góc console trong tiệm | Đã bỏ | Nên có | `game-assets` |
 
 ## M3 · Xèng và Payment
 
@@ -70,6 +70,7 @@ Trang này được sinh từ `docs/requirements/registry.yaml`. Sửa trong t�
 | REQ-043 | Thời tiết ngẫu nhiên trong thành phố | Đã chốt | Nên có | `web-3d` |
 | REQ-054 | Bản đồ nhỏ và định vị trong thành phố | Nháp | Có thì tốt | `web-3d` |
 | REQ-059 | Sự kiện cộng đồng | Nháp | Có thì tốt | `shop` |
+| REQ-067 | Hạng máy và giá giờ theo hạng | Đã chốt | Nên có | `shop` |
 
 ## M5 · Tích hợp game core
 
@@ -357,7 +358,7 @@ Nguồn: `team-decision`
 
 ### REQ-041: Góc console trong tiệm
 
-Tiệm có thể có một góc giải trí riêng với sofa, bàn trà, máy console, tay cầm và TV lớn để người chơi ngồi chơi chung. Bộ mô hình dùng chung cơ chế ô đồ và đổi màu theo công thức tiệm; vị trí của góc này trong bố cục tiệm chốt sau.
+Tiệm có thể có một góc giải trí riêng với sofa, bàn trà, máy console, tay cầm và TV lớn để người chơi ngồi chơi chung. Bỏ ngày 2026-12-06 vì sofa, bàn trà, console, tay cầm, TV là món chủ tiệm đặt trong chế độ xây dựng theo REQ-013 và ADR-0061.
 
 Nguồn: `team-decision`
 
@@ -508,5 +509,11 @@ Nguồn: `team-decision`
 ### REQ-066: Tương tác với đồ vật trong tiệm
 
 Ngoài việc ngồi máy, người chơi có ba hành động với đồ vật trong tiệm là ngồi sofa hoặc ghế chờ, xem TV hoặc màn hình chung, và đứng tựa quầy. Mỗi món khai điểm tương tác của mình; phím dùng gọi hành động của món gần nhất. Trạng thái tương tác đi qua giao thức phòng để người khác trong tiệm thấy, làm trước trên phòng giả rồi mới nối máy chủ phòng thật.
+
+Nguồn: `team-decision`
+
+### REQ-067: Hạng máy và giá giờ theo hạng
+
+Tiệm có hai hạng máy là Thường và Tốt. Chủ tiệm gán hạng cho từng máy và chọn giá giờ cho từng hạng trong khung của hạng, v0 là 5–10 và 10–20 Xèng mỗi giờ. Người chơi thấy hạng và giá trước khi ngồi. platform_admin cấu hình bộ mẫu đồ, tính năng, ứng dụng, game và khung giá của từng hạng. License máy như nhau cho mọi hạng. Theo ADR-0061.
 
 Nguồn: `team-decision`

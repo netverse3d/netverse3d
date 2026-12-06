@@ -321,8 +321,8 @@ requirements:
     sources: [team-decision]
   - id: REQ-041
     title: Góc console trong tiệm
-    description: Tiệm có thể có một góc giải trí riêng với sofa, bàn trà, máy console, tay cầm và TV lớn để người chơi ngồi chơi chung. Bộ mô hình dùng chung cơ chế ô đồ và đổi màu theo công thức tiệm; vị trí của góc này trong bố cục tiệm chốt sau.
-    status: draft
+    description: Tiệm có thể có một góc giải trí riêng với sofa, bàn trà, máy console, tay cầm và TV lớn để người chơi ngồi chơi chung. Bỏ ngày 2026-12-06 vì sofa, bàn trà, console, tay cầm, TV là món chủ tiệm đặt trong chế độ xây dựng theo REQ-013 và ADR-0061.
+    status: deprecated
     priority: should
     milestone: M2
     area: game-assets
@@ -526,4 +526,12 @@ requirements:
     priority: could
     milestone: M5
     area: game
+    sources: [team-decision]
+  - id: REQ-067
+    title: Hạng máy và giá giờ theo hạng
+    description: Tiệm có hai hạng máy là Thường và Tốt. Chủ tiệm gán hạng cho từng máy và chọn giá giờ cho từng hạng trong khung của hạng, v0 là 5–10 và 10–20 Xèng mỗi giờ. Người chơi thấy hạng và giá trước khi ngồi. platform_admin cấu hình bộ mẫu đồ, tính năng, ứng dụng, game và khung giá của từng hạng. License máy như nhau cho mọi hạng. Theo ADR-0061.
+    status: accepted
+    priority: should
+    milestone: M4
+    area: shop
     sources: [team-decision]
