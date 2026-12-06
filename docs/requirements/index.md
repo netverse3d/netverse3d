@@ -9,6 +9,7 @@ Trang này được sinh từ `docs/requirements/registry.yaml`. Sửa trong t�
 | REQ-027 | Tách staging và production, phát hành theo tag | Đã chốt | Bắt buộc | `infra` |
 | REQ-044 | Bố cục monorepo thống nhất và chỉ mục toàn repo | Đã chốt | Nên có | `infra` |
 | REQ-049 | Gộp PR theo tiêu chí issue và pipeline, không bắt approval | Đã chốt | Bắt buộc | `infra` |
+| REQ-050 | Secret và cấu hình môi trường quản lý trên GitHub | Đã chốt | Bắt buộc | `infra` |
 
 ## M1 · Giao diện và Identity
 
@@ -108,8 +109,9 @@ Trang này được sinh từ `docs/requirements/registry.yaml`. Sửa trong t�
 
 | Mã | Yêu cầu | Trạng thái | Ưu tiên | Thành phần |
 | --- | --- | --- | --- | --- |
-| REQ-025 | Quan sát hệ thống bằng metric, log và trace | Nháp | Nên có | `infra` |
-| REQ-026 | Triển khai production trên Kubernetes | Nháp | Bắt buộc | `infra` |
+| REQ-025 | Quan sát hệ thống bằng metric, log và trace | Đã chốt | Nên có | `infra` |
+| REQ-026 | Triển khai production trên Kubernetes | Đã chốt | Bắt buộc | `infra` |
+| REQ-051 | Sao lưu ngoài máy chủ và diễn tập khôi phục | Đã chốt | Bắt buộc | `infra` |
 
 ## Chi tiết
 
@@ -259,13 +261,13 @@ Nguồn: `mentor-chat-npc`, `mentor-chat-arena`
 
 ### REQ-025: Quan sát hệ thống bằng metric, log và trace
 
-Có Prometheus, Grafana, Loki và OpenTelemetry cho mọi service.
+Metric, log, trace cho mọi service và hạ tầng (máy chủ, cụm, Postgres, Kafka, object storage, cổng, sao lưu); cảnh báo qua Telegram, email và issue sự cố; probe ngoài cụm báo khi bộ quan sát ngừng, theo ADR-0039.
 
-Nguồn: `mentor-architecture-full`
+Nguồn: `mentor-architecture-full`, `team-decision`
 
 ### REQ-026: Triển khai production trên Kubernetes
 
-Hệ thống chạy trên Kubernetes, có Kafka cho sự kiện và hàng đợi việc nền. Nền móng chạy local và CI ở REQ-048.
+Staging và production chạy trên một máy chủ dùng chung, mỗi môi trường một cụm k3d; deploy từ GitHub Actions qua OIDC, theo ADR-0037. Hệ thống có Kafka cho sự kiện và hàng đợi việc nền. Nền móng chạy local và CI ở REQ-048.
 
 Nguồn: `mentor-architecture-full`, `team-decision`
 
@@ -404,6 +406,18 @@ Nguồn: `team-decision`
 ### REQ-049: Gộp PR theo tiêu chí issue và pipeline, không bắt approval
 
 PR công việc vào staging phải đóng issue có REQ hoặc ADR và đáp ứng mục Xong khi nào của issue; người merge xác nhận chức năng đạt yêu cầu và mọi check bắt buộc xanh. PR promote staging lên main tuân theo điều kiện phát hành ở ADR-0007 và được miễn issue/REQ như quy định hiện có. Cả hai luồng PR đều không cần approval; review và bình luận là tùy chọn. Nếu review CHANGES_REQUESTED đang chặn theo quy tắc của GitHub, người merge được quyền dismiss sau khi kiểm tra tiêu chí issue hoặc điều kiện promote cùng trạng thái pipeline. Approval của lần phát hành production vẫn bắt buộc theo ADR-0007.
+
+Nguồn: `team-decision`
+
+### REQ-050: Secret và cấu hình môi trường quản lý trên GitHub
+
+Nguồn duy nhất của secret bên ngoài là GitHub Environments; deploy thất bại khi thiếu khoá; có sổ kê secret và quy trình xoay; theo ADR-0038.
+
+Nguồn: `team-decision`
+
+### REQ-051: Sao lưu ngoài máy chủ và diễn tập khôi phục
+
+Production sao lưu ra ngoài máy, diễn tập khôi phục hằng tháng có số đo RPO/RTO; theo ADR-0039.
 
 Nguồn: `team-decision`
 

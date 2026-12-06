@@ -115,6 +115,29 @@ Controller nhận và trả dữ liệu giao thức, uỷ quyền ca sử dụng
 
 `pnpm boundaries:check` tự tìm controller trong `services/*/src` và kiểm import tĩnh, import động và `require` có đường dẫn chữ, kể cả alias `@app/` và một số dạng export lại. Bộ kiểm phát hiện controller phụ thuộc repository, hạ tầng Prisma hoặc gói mật mã Node; module nhập repository module khác; và service/use case trong `src` truy cập Prisma hoặc SQL trực tiếp. Service/use case được nhận diện theo hậu tố `.service`, các thư mục `services`, `application`, `use-cases`, `usecases`, hoặc lớp có hậu tố `Service`; thư mục repository, adapter, infrastructure và mã sinh được loại khỏi phép kiểm service. Phát hiện repository dựa vào thư mục `repositories`, hậu tố tệp `.repository`/`.repo` hoặc tên lớp `Repository`/`Repo`. Bộ kiểm không chứng minh được toàn bộ logic nghiệp vụ đã đúng tầng; nó không phân tích đầy đủ giá trị tạo lúc chạy, mọi alias TypeScript, mọi kiểu export, scope hay luồng dữ liệu của transaction. Review vẫn phải kiểm service, job, adapter, transaction và ranh giới giữa module. Trong payment, một số API nội bộ vẫn truyền transaction và kiểu Prisma để bảo toàn giao dịch xuyên module; đây là phụ thuộc hạ tầng còn tồn tại.
 
+## Môi trường chạy
+
+Staging và production chạy trên một máy chủ dùng chung, mỗi môi trường một cụm k3d; cụm thứ ba giữ bộ quan sát. GitHub Actions deploy vào cụm bằng OIDC token. Xem [ADR-0037](../../decisions/ADR-0037-deploy-on-shared-host-with-k3d.md), [ADR-0038](../../decisions/ADR-0038-secrets-from-github-environments.md), [ADR-0039](../../decisions/ADR-0039-observability-alerting-and-backup.md).
+
+```mermaid
+flowchart LR
+  gha[GitHub Actions] -- OIDC --> stg
+  gha -- OIDC --> prod
+  gha -- OIDC --> ops
+  proxy[Reverse proxy TLS] --> stg
+  proxy --> prod
+  proxy --> ops
+  subgraph host[Máy chủ dùng chung, mạng netverse-k3d]
+    stg[netverse-stg]
+    prod[netverse-prod]
+    ops[netverse-ops: Prometheus, Loki, Tempo, Grafana]
+  end
+  stg -- Alloy --> ops
+  prod -- Alloy --> ops
+  prod -- sao lưu --> offsite[(Đích ngoài máy)]
+  probe[Probe ngoài cụm] --> proxy
+```
+
 ## Hạ tầng dev
 
 `pnpm infra:up` chạy PostgreSQL, Redis, Kafka, object storage, Prometheus, Grafana, Loki và OpenTelemetry Collector bằng Docker Compose. Stack ứng dụng trong Compose dùng cổng web `http://localhost:58080` và cổng storage `http://localhost:58334`. Object storage ở dev là SeaweedFS, nói giao thức S3, theo [ADR-0023](../../decisions/ADR-0023-media-service-origin-and-object-storage.md).

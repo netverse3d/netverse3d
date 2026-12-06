@@ -40,6 +40,9 @@ Trang này được sinh từ các tệp ADR trong `docs/decisions`.
 | [ADR-0034](./ADR-0034-api-gateway.md) | Cổng vào duy nhất bằng Traefik, định tuyến theo tên service | Đã chốt |
 | [ADR-0035](./ADR-0035-kubernetes-platform.md) | Chạy hệ thống trên Kubernetes local bằng k3d, Kustomize và operator dữ liệu | Đã chốt |
 | [ADR-0036](./ADR-0036-pr-merge-policy.md) | Gộp PR theo tiêu chí issue và pipeline, không bắt approval | Đã chốt |
+| [ADR-0037](./ADR-0037-deploy-on-shared-host-with-k3d.md) | Staging và production chạy trên một máy chủ dùng chung, mỗi môi trường một cụm k3d, deploy từ GitHub Actions qua OIDC | Đã chốt |
+| [ADR-0038](./ADR-0038-secrets-from-github-environments.md) | Secret bên ngoài lấy từ GitHub Environments, secret nội bộ sinh trong cụm | Đã chốt |
+| [ADR-0039](./ADR-0039-observability-alerting-and-backup.md) | Quan sát tự host, cảnh báo qua Telegram, email và issue, sao lưu production ra ngoài máy | Đã chốt |
 | [ADR-0040](./ADR-0040-saigon-soft-future-ui.md) | Saigon Soft-Future là ngôn ngữ của giao diện 2D | Đã chốt |
 | [ADR-0041](./ADR-0041-registered-interface-components.md) | Giao diện chỉ ghép từ component đã đăng ký | Đã chốt |
 | [ADR-0042](./ADR-0042-radix-headless-behaviour.md) | Hành vi component giao diện dùng Radix headless | Đã chốt |

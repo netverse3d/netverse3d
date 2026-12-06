@@ -3,6 +3,7 @@
 - Trạng thái: accepted
 - Ngày: 2026-11-15
 - Bổ sung: 2026-12-06 — PostgreSQL host cho máy phát triển của người dẫn dắt, theo quyết định của người sở hữu dự án.
+- Một phần được thay bởi [ADR-0037](./ADR-0037-deploy-on-shared-host-with-k3d.md), [ADR-0038](./ADR-0038-secrets-from-github-environments.md), [ADR-0039](./ADR-0039-observability-alerting-and-backup.md): mục 4 (overlay staging), mục 8 (bộ quan sát), mục 11 (Secret của staging và production).
 - Xem thêm: [ADR-0003](./ADR-0003-seven-services.md), [ADR-0022](./ADR-0022-per-component-release-tags.md), [ADR-0023](./ADR-0023-media-service-origin-and-object-storage.md), [ADR-0028](./ADR-0028-service-to-service-communication.md), [ADR-0034](./ADR-0034-api-gateway.md)
 
 ## Bối cảnh

@@ -76,4 +76,4 @@ Workflow **build-staging** chỉ build thành phần của tag. Nếu build lỗ
 
 ## Hiện trạng
 
-Chưa có server, nên hai workflow mới build và kiểm tra image; bước deploy thật sẽ thêm khi có hạ tầng. Chưa có tag nào được phát hành.
+Máy chủ đang dựng theo [ADR-0037](../decisions/ADR-0037-deploy-on-shared-host-with-k3d.md), xem lộ trình vận hành #376. Đến khi xong, hai workflow mới build và kiểm tra image; bước deploy thật thêm theo lộ trình đó. Chưa có tag nào được phát hành.

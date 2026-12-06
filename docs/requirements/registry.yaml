@@ -193,16 +193,16 @@ requirements:
     sources: [mentor-chat-npc, mentor-chat-arena]
   - id: REQ-025
     title: Quan sát hệ thống bằng metric, log và trace
-    description: Có Prometheus, Grafana, Loki và OpenTelemetry cho mọi service.
-    status: draft
+    description: Metric, log, trace cho mọi service và hạ tầng (máy chủ, cụm, Postgres, Kafka, object storage, cổng, sao lưu); cảnh báo qua Telegram, email và issue sự cố; probe ngoài cụm báo khi bộ quan sát ngừng, theo ADR-0039.
+    status: accepted
     priority: should
     milestone: M8
     area: infra
-    sources: [mentor-architecture-full]
+    sources: [mentor-architecture-full, team-decision]
   - id: REQ-026
     title: Triển khai production trên Kubernetes
-    description: Hệ thống chạy trên Kubernetes, có Kafka cho sự kiện và hàng đợi việc nền. Nền móng chạy local và CI ở REQ-048.
-    status: draft
+    description: Staging và production chạy trên một máy chủ dùng chung, mỗi môi trường một cụm k3d; deploy từ GitHub Actions qua OIDC, theo ADR-0037. Hệ thống có Kafka cho sự kiện và hàng đợi việc nền. Nền móng chạy local và CI ở REQ-048.
+    status: accepted
     priority: must
     milestone: M8
     area: infra
@@ -389,6 +389,22 @@ requirements:
     status: accepted
     priority: must
     milestone: M0
+    area: infra
+    sources: [team-decision]
+  - id: REQ-050
+    title: Secret và cấu hình môi trường quản lý trên GitHub
+    description: Nguồn duy nhất của secret bên ngoài là GitHub Environments; deploy thất bại khi thiếu khoá; có sổ kê secret và quy trình xoay; theo ADR-0038.
+    status: accepted
+    priority: must
+    milestone: M0
+    area: infra
+    sources: [team-decision]
+  - id: REQ-051
+    title: Sao lưu ngoài máy chủ và diễn tập khôi phục
+    description: Production sao lưu ra ngoài máy, diễn tập khôi phục hằng tháng có số đo RPO/RTO; theo ADR-0039.
+    status: accepted
+    priority: must
+    milestone: M8
     area: infra
     sources: [team-decision]
   - id: REQ-052
