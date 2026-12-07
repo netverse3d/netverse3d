@@ -1,0 +1,122 @@
+'use client';
+
+import { isClaimedKey } from '@netverse/ui/keys';
+import { HudFrame, HudZone, IconButton, NotificationBell } from '@netverse/ui/react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useSelector } from 'react-redux';
+import type { RootState } from '../state/store.ts';
+import type { InboxClient } from '../types/inbox.ts';
+import AccountPanel, { type AccountPanelProps } from './account-panel.tsx';
+import { escapeTarget, hasOpenOverlay, playerModeOf, zoneStates } from './hud-zones.ts';
+import InboxPanel from './inbox-panel.tsx';
+import Notices from './notices.tsx';
+import PwaActions from './pwa-actions.tsx';
+import SeatDesktop from './seat-desktop.tsx';
+import StatusCard from './status-card.tsx';
+import { useUiLocale } from './text/locale-provider.tsx';
+import styles from './player-hud.module.css';
+
+export type HudInbox = { subject: string; client: InboxClient };
+
+export default function PlayerHud({
+  scene,
+  debug,
+  account,
+  inbox,
+}: {
+  scene: ReactNode;
+  debug: ReactNode;
+  account: AccountPanelProps;
+  inbox: HudInbox | null;
+}) {
+  const { messages, format } = useUiLocale();
+  const mode = useSelector((state: RootState) => playerModeOf(state.shop));
+  const zones = zoneStates(mode);
+  const seated = mode === 'seated';
+  const [screenOpen, setScreenOpen] = useState(true);
+  const [inboxOpen, setInboxOpen] = useState(false);
+  const [unread, setUnread] = useState<number | null>(null);
+  const closeInbox = useCallback(() => setInboxOpen(false), []);
+
+  useEffect(() => {
+    if (!seated) setScreenOpen(true);
+  }, [seated]);
+
+  useEffect(() => {
+    if (inbox) return;
+    setInboxOpen(false);
+    setUnread(null);
+  }, [inbox]);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      const target = escapeTarget({
+        claimed: isClaimedKey(event),
+        overlayOpen: hasOpenOverlay(document),
+        zones,
+      });
+      if (target !== 'state-bar' || !seated || !screenOpen) return;
+      event.preventDefault();
+      setScreenOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [zones, seated, screenOpen]);
+
+  const inboxLabel = unread
+    ? format(messages.inbox.withUnread, { count: unread })
+    : messages.inbox.title;
+
+  return (
+    <>
+      <HudFrame label={messages.hud.label} scene={scene} data-player-mode={mode}>
+        <HudZone zone="status" state={zones.status} className={styles.status}>
+          <StatusCard
+            bell={
+              inbox && (
+                <NotificationBell
+                  count={unread ?? 0}
+                  label={inboxLabel}
+                  aria-haspopup="dialog"
+                  onClick={() => setInboxOpen(true)}
+                />
+              )
+            }
+          >
+            <AccountPanel {...account} />
+          </StatusCard>
+          {debug}
+        </HudZone>
+        <HudZone zone="launcher" state={zones.launcher}>
+          {inbox && (
+            <IconButton
+              icon="mail"
+              label={messages.launcher.inbox}
+              aria-haspopup="dialog"
+              onClick={() => setInboxOpen(true)}
+              data-launcher="inbox"
+            />
+          )}
+          <PwaActions />
+        </HudZone>
+        <HudZone zone="notices" state={zones.notices}>
+          <Notices />
+        </HudZone>
+        <HudZone zone="context-action" state={zones['context-action']} />
+        <HudZone zone="state-bar" state={zones['state-bar']}>
+          {seated && <SeatDesktop open={screenOpen} onOpenChange={setScreenOpen} />}
+        </HudZone>
+      </HudFrame>
+      {inbox && (
+        <InboxPanel
+          key={inbox.subject}
+          client={inbox.client}
+          open={inboxOpen}
+          onClose={closeInbox}
+          onUnreadChange={setUnread}
+        />
+      )}
+    </>
+  );
+}

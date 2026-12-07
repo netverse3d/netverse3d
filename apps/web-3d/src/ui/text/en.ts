@@ -107,6 +107,7 @@ export const en: Messages = {
     },
   },
   hud: {
+    label: 'Player HUD',
     fps: 'FPS',
     calls: 'draw calls',
     triangles: 'triangles',
@@ -115,6 +116,12 @@ export const en: Messages = {
     contactShadows: 'Contact shadows',
     measuring: 'Measuring for 30 seconds…',
     frameMetrics: '{fps} FPS · median {median} ms · p95 {p95} ms · {duration} s',
+  },
+  statusCard: {
+    label: 'Status card',
+  },
+  launcher: {
+    inbox: 'Mailbox',
   },
   quality: {
     low: 'Low',
@@ -138,7 +145,8 @@ export const en: Messages = {
     machine: 'Computer {seatId}',
     desktopLabel: '{machine} desktop',
     minimizeDesktop: 'Minimize desktop',
-    restoreDesktop: 'Open {machine}',
+    machineScreen: 'Computer screen',
+    sessionBarLabel: '{machine} session',
     comingSoon: 'Coming soon',
     denied: {
       occupied: 'This computer is in use',

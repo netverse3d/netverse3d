@@ -3,17 +3,15 @@
 import { useState } from 'react';
 import { Provider } from 'react-redux';
 import { createAppStore } from '../src/state/store.ts';
-import PwaActions from '../src/ui/pwa-actions.tsx';
-import AccountEntry from './account-entry.tsx';
+import { useAccountEntry } from './account-entry.tsx';
 import ShopView from './shop-view.tsx';
 
 export default function GameRoot() {
   const [app] = useState(createAppStore);
+  const entry = useAccountEntry();
   return (
     <Provider store={app.store}>
-      <ShopView app={app} />
-      <AccountEntry />
-      <PwaActions />
+      <ShopView app={app} entry={entry} />
     </Provider>
   );
 }

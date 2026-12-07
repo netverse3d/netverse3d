@@ -1,12 +1,13 @@
-.accountBar {
-  position: absolute;
-  z-index: var(--ui-layer-chrome);
-  top: var(--ui-space-3);
-  right: var(--ui-space-3);
+.account {
   display: flex;
   align-items: center;
-  gap: var(--ui-space-2);
-  max-width: min(48vw, 420px);
+  gap: var(--ui-gap-inline);
+  min-width: 0;
+}
+
+.account > :last-child {
+  flex: none;
+  white-space: nowrap;
 }
 
 .accountName {
@@ -14,11 +15,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.duringSeat {
-  top: auto;
-  bottom: var(--ui-space-3);
 }
 
 .form {
@@ -31,19 +27,4 @@
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 0 var(--ui-space-3);
-}
-
-@media (max-width: 520px) {
-  .accountBar {
-    top: auto;
-    bottom: var(--ui-space-3);
-    max-width: calc(100% - var(--ui-space-6));
-  }
-
-  .accountName {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-  }
 }

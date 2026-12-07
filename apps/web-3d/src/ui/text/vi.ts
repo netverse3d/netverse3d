@@ -100,6 +100,7 @@ export const vi = {
     },
   },
   hud: {
+    label: 'HUD người chơi',
     fps: 'FPS',
     calls: 'lời gọi vẽ',
     triangles: 'tam giác',
@@ -108,6 +109,12 @@ export const vi = {
     contactShadows: 'Bóng tiếp đất',
     measuring: 'Đang đo 30 giây…',
     frameMetrics: '{fps} FPS · trung vị {median} ms · p95 {p95} ms · {duration} giây',
+  },
+  statusCard: {
+    label: 'Thẻ trạng thái',
+  },
+  launcher: {
+    inbox: 'Hộp thư',
   },
   quality: {
     low: 'thấp',
@@ -131,7 +138,8 @@ export const vi = {
     machine: 'Máy {seatId}',
     desktopLabel: 'Màn hình điều khiển {machine}',
     minimizeDesktop: 'Thu nhỏ màn hình điều khiển',
-    restoreDesktop: 'Mở {machine}',
+    machineScreen: 'Màn hình máy',
+    sessionBarLabel: 'Phiên thuê {machine}',
     comingSoon: 'Sắp có',
     denied: {
       occupied: 'Máy này đang có người ngồi',

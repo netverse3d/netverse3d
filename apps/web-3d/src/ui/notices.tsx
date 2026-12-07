@@ -12,7 +12,6 @@ import {
   visibleNotices,
 } from '../state/notice-slice.ts';
 import type { AppDispatch, RootState } from '../state/store.ts';
-import styles from './notices.module.css';
 import { useUiLocale } from './text/locale-provider.tsx';
 
 export default function Notices() {
@@ -33,7 +32,6 @@ export default function Notices() {
 
   return (
     <ToastStack
-      className={styles.stack}
       label={messages.notices.label}
       closeLabel={messages.notices.close}
       onDismiss={(id) => dispatch(noticeDismissed(Number(id)))}

@@ -29,12 +29,12 @@ import type { Seat } from '../src/game/seats.ts';
 import { createRoomSession, type RoomSession } from '../src/net/room-session.ts';
 import { connectSeatRequests } from '../src/game/seat-requests.ts';
 import Hud from '../src/ui/hud.tsx';
-import Notices from '../src/ui/notices.tsx';
+import PlayerHud from '../src/ui/player-hud.tsx';
 import RecoveryOverlay from '../src/ui/recovery-overlay.tsx';
 import SeatPrompt from '../src/ui/seat-prompt.tsx';
-import SeatDesktop from '../src/ui/seat-desktop.tsx';
 import { applyInterfaceTheme, readThemePalette } from '../src/ui/interface-theme.ts';
 import { useUiLocale } from '../src/ui/text/locale-provider.tsx';
+import type { AccountEntry } from './account-entry.tsx';
 import styles from './shop-view.module.css';
 
 const ASSETS_BASE = '/game-assets';
@@ -63,7 +63,13 @@ function pickRecipe(ids: string[], requested: string | null): string {
   return ids[0] ?? DEFAULT_RECIPE;
 }
 
-export default function ShopView({ app }: { app: ReturnType<typeof createAppStore> }) {
+export default function ShopView({
+  app,
+  entry,
+}: {
+  app: ReturnType<typeof createAppStore>;
+  entry: AccountEntry;
+}) {
   const { messages } = useUiLocale();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const shopRef = useRef<ShopScene | null>(null);
@@ -235,26 +241,30 @@ export default function ShopView({ app }: { app: ReturnType<typeof createAppStor
       data-restored={String(scene.restored)}
       data-quality={scene.quality}
     >
-      <canvas
-        id="gl"
-        className={styles.canvas}
-        ref={canvasRef}
-        aria-label={messages.app.stageLabel}
+      <PlayerHud
+        scene={
+          <canvas
+            id="gl"
+            className={styles.canvas}
+            ref={canvasRef}
+            aria-label={messages.app.stageLabel}
+          />
+        }
+        account={entry.account}
+        inbox={entry.inbox}
+        debug={
+          <Hud
+            contactShadows={contactShadows}
+            measuring={measuring}
+            frameMetrics={frameMetrics}
+            onContactShadowsChange={(enabled) => {
+              contactShadowsRef.current = enabled;
+              setContactShadows(enabled);
+              shopRef.current?.setContactShadows(enabled);
+            }}
+          />
+        }
       />
-      <div className={styles.corner}>
-        <Hud
-          contactShadows={contactShadows}
-          measuring={measuring}
-          frameMetrics={frameMetrics}
-          onContactShadowsChange={(enabled) => {
-            contactShadowsRef.current = enabled;
-            setContactShadows(enabled);
-            shopRef.current?.setContactShadows(enabled);
-          }}
-        />
-        <SeatDesktop />
-        <Notices />
-      </div>
       <SeatPrompt />
       <RecoveryOverlay />
     </div>

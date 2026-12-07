@@ -1,5 +1,5 @@
 import { Alert, Button, Dialog, Text, TextField, TextLink } from '@netverse/ui/react';
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useUiLocale } from './text/locale-provider.tsx';
 import type { Messages } from './text/message-types.ts';
 import styles from './account-panel.module.css';
@@ -8,15 +8,13 @@ type Mode = 'login' | 'register' | 'verify' | 'forgot' | 'reset';
 type Fields = { email: string; password: string; code: string; displayName: string };
 type Actions = Record<Mode, (fields: Fields) => Promise<unknown>>;
 
-type Props = {
-  desktopActive: boolean;
+export type AccountPanelProps = {
   checking: boolean;
   account: { label: string } | null;
   sessionError: string | null;
   actions: Actions;
   resend: (email: string) => Promise<unknown>;
   logout: () => Promise<void>;
-  children?: ReactNode;
 };
 
 type AccountMessages = Messages['account'];
@@ -36,15 +34,13 @@ function messageFor(code: string, text: AccountMessages) {
 }
 
 export default function AccountPanel({
-  desktopActive,
   checking,
   account,
   sessionError,
   actions,
   resend,
   logout,
-  children,
-}: Props) {
+}: AccountPanelProps) {
   const {
     messages: { account: text },
   } = useUiLocale();
@@ -141,11 +137,7 @@ export default function AccountPanel({
 
   return (
     <>
-      <div
-        className={`${styles.accountBar} ${desktopActive ? styles.duringSeat : ''}`}
-        role="group"
-        aria-label={text.accountLabel}
-      >
+      <div className={styles.account} role="group" aria-label={text.accountLabel}>
         {account && (
           <Text as="span" variant="meta" className={styles.accountName}>
             {account.label}
@@ -171,7 +163,6 @@ export default function AccountPanel({
             {checking ? text.checking : text.actions.login}
           </Button>
         )}
-        {children}
       </div>
       <Dialog
         open={open}

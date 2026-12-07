@@ -1,16 +1,16 @@
 'use client';
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
-import { useSelector } from 'react-redux';
 import { identityApi } from '../src/net/identity-api.ts';
 import { createIdentitySession } from '../src/net/identity-session.ts';
 import { createInboxClient } from '../src/net/notification-inbox.ts';
-import type { RootState } from '../src/state/store.ts';
-import AccountPanel from '../src/ui/account-panel.tsx';
-import InboxPanel from '../src/ui/inbox-panel.tsx';
+import type { AccountPanelProps } from '../src/ui/account-panel.tsx';
+import type { HudInbox } from '../src/ui/player-hud.tsx';
 import { useUiLocale } from '../src/ui/text/locale-provider.tsx';
 
-export default function AccountEntry() {
+export type AccountEntry = { account: AccountPanelProps; inbox: HudInbox | null };
+
+export function useAccountEntry(): AccountEntry {
   const { messages } = useUiLocale();
   const [session] = useState(createIdentitySession);
   const { checking, profile, retryAt, error } = useSyncExternalStore(
@@ -19,13 +19,14 @@ export default function AccountEntry() {
     session.serverSnapshot,
   );
   const subject = profile?.id;
-  const desktopActive = useSelector((state: RootState) => {
-    const { scene, session, seating } = state.shop;
-    return Boolean(scene.seatReady && session && seating.seated === session.seatId);
-  });
   const inbox = useMemo(
     () =>
-      subject ? createInboxClient((operation) => session.authorized(subject, operation)) : null,
+      subject
+        ? {
+            subject,
+            client: createInboxClient((operation) => session.authorized(subject, operation)),
+          }
+        : null,
     [session, subject],
   );
 
@@ -37,28 +38,24 @@ export default function AccountEntry() {
     return () => clearTimeout(timer);
   }, [retryAt, session]);
 
-  return (
-    <AccountPanel
-      desktopActive={desktopActive}
-      checking={checking}
-      account={
-        profile
-          ? { label: profile.displayName || profile.email || messages.account.signedIn }
-          : null
-      }
-      sessionError={error}
-      actions={{
+  return {
+    inbox,
+    account: {
+      checking,
+      account: profile
+        ? { label: profile.displayName || profile.email || messages.account.signedIn }
+        : null,
+      sessionError: error,
+      actions: {
         login: ({ email, password }) => session.login(email, password),
         register: ({ email, password, displayName }) =>
           identityApi.register(email, password, displayName),
         verify: ({ email, code }) => identityApi.verify(email, code),
         forgot: ({ email }) => identityApi.forgot(email),
         reset: ({ email, code, password }) => identityApi.reset(email, code, password),
-      }}
-      resend={identityApi.resend}
-      logout={session.logout}
-    >
-      {inbox && <InboxPanel key={subject} client={inbox} />}
-    </AccountPanel>
-  );
+      },
+      resend: identityApi.resend,
+      logout: session.logout,
+    },
+  };
 }

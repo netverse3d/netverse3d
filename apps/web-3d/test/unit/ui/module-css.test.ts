@@ -78,37 +78,29 @@ test('chữ báo lỗi dùng màu lỗi, chỉ chữ từ chối dùng màu cả
   }
 });
 
-function layerOf(css: string, selector: string): string | undefined {
-  return rules(css)
-    .find((rule) => rule.selector === selector)
-    ?.body.match(/z-index:\s*var\((--ui-layer-[\w-]+)\)/)?.[1];
-}
+const ZONED_SHEETS = [
+  'app/shop-view.module.css',
+  'src/ui/account-panel.module.css',
+  'src/ui/hud.module.css',
+  'src/ui/inbox-panel.module.css',
+  'src/ui/player-hud.module.css',
+  'src/ui/seat-desktop.module.css',
+  'src/ui/status-card.module.css',
+];
 
-test('thanh ứng dụng nằm dưới panel phiên thuê máy và desktop', () => {
+test('màn đã chuyển vào khung vùng HUD không tự đặt vị trí hay lớp trên #stage', () => {
   const sheets = Object.fromEntries(
     moduleSheets().map(({ path, css }) => [path.split(sep).join('/'), css]),
   );
-  const order = [
-    '--ui-layer-canvas',
-    '--ui-layer-world',
-    '--ui-layer-chrome',
-    '--ui-layer-hud',
-    '--ui-layer-toast',
-    '--ui-layer-dialog',
-    '--ui-layer-recovery',
-  ];
-  const rank = (sheet: string, selector: string) =>
-    order.indexOf(layerOf(sheets[sheet] ?? '', selector) ?? '');
-  const chrome = [
-    rank('src/ui/account-panel.module.css', '.accountBar'),
-    rank('src/ui/pwa-actions.module.css', '.actions'),
-  ];
-  const play = [
-    rank('src/ui/seat-prompt.module.css', '.session'),
-    rank('src/ui/seat-desktop.module.css', '.desktop'),
-  ];
-  for (const value of [...chrome, ...play]) assert.ok(value >= 0);
-  assert.ok(Math.max(...chrome) < Math.min(...play));
+  for (const sheet of ZONED_SHEETS) {
+    const css = sheets[sheet];
+    assert.ok(css !== undefined, sheet);
+    assert.doesNotMatch(
+      css,
+      /(?:^|[;{\s])(position|top|right|bottom|left|inset|z-index)\s*:/,
+      sheet,
+    );
+  }
 });
 
 test('màu nhấn của tiệm không dùng làm màu chữ', () => {

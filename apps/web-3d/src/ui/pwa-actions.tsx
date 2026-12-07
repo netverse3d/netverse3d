@@ -6,7 +6,6 @@ import { useDispatch, useSelector } from 'react-redux';
 import { noticeAdded } from '../state/notice-slice.ts';
 import type { AppDispatch, RootState } from '../state/store.ts';
 import { useUiLocale } from './text/locale-provider.tsx';
-import styles from './pwa-actions.module.css';
 
 type InstallPrompt = Event & { prompt: () => Promise<unknown> };
 type UpdateAction = ServiceWorker | 'reload';
@@ -103,18 +102,16 @@ export default function PwaActions() {
   if (update || !install) return null;
 
   return (
-    <div className={styles.actions} aria-live="polite">
-      <Button
-        surface="neon"
-        tone="cyan"
-        duo="magenta"
-        onClick={() => {
-          setInstall(null);
-          void install.prompt().catch(() => undefined);
-        }}
-      >
-        {messages.pwa.install}
-      </Button>
-    </div>
+    <Button
+      surface="neon"
+      tone="cyan"
+      duo="magenta"
+      onClick={() => {
+        setInstall(null);
+        void install.prompt().catch(() => undefined);
+      }}
+    >
+      {messages.pwa.install}
+    </Button>
   );
 }

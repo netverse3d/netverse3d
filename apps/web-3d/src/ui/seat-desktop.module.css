@@ -1,51 +1,41 @@
 .desktop {
-  position: absolute;
-  top: var(--ui-space-3);
-  right: var(--ui-space-3);
-  z-index: var(--ui-layer-hud);
-  width: min(360px, calc(100% - var(--ui-space-6)));
-  pointer-events: auto;
+  width: min(360px, 100%);
+}
+
+.body {
+  display: grid;
+  gap: var(--ui-gap-stack);
 }
 
 .tiles {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--ui-space-2);
+  gap: var(--ui-gap-actions);
 }
 
-.restore {
-  position: absolute;
-  top: var(--ui-space-3);
-  right: var(--ui-space-3);
-  z-index: var(--ui-layer-hud);
+.bar {
+  min-width: 0;
 }
 
-@media (max-width: 1123px) {
-  .desktop {
-    top: 0;
-    right: 0;
-    width: min(360px, calc(100% - 300px - var(--ui-space-3)));
-  }
-
-  .restore {
-    top: 0;
-    right: 0;
-  }
-}
-
-@media (max-width: 699px) and (orientation: portrait) {
-  .desktop {
-    position: relative;
-    width: min(360px, 100%);
-  }
-
-  .restore {
-    position: relative;
-    align-self: flex-end;
-  }
+.barRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ui-gap-actions);
 }
 
 .timer,
 .timerWarning {
   white-space: nowrap;
+}
+
+@media (max-height: 480px) {
+  .desktop {
+    width: min(560px, 100%);
+  }
+
+  .body {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
 }
