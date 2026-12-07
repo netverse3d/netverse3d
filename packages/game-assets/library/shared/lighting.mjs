@@ -280,7 +280,7 @@ async function main() {
         modelMixer = new THREE.AnimationMixer(model);
         const clip = gltf.animations.find(({ name }) => name === 'idle');
         if (clip) modelMixer.clipAction(clip).play();
-      } else if (choice.kind !== 'scene') {
+      } else if (choice.kind !== 'scene' && choice.file !== 'credit-coin.glb') {
         modelMaterials = shopMaterials(THREE, recipe, rows, {
           glowBoost: kitGlowBoost(choice.file),
           lightmap: kitLightmap(gltf.scene),

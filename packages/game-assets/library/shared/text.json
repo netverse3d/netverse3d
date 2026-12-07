@@ -47,9 +47,11 @@
       "road-parts.glb": "Đường lớn",
       "tower-parts.glb": "Module toà nhà",
       "lighting-probes.glb": "Tham chiếu ánh sáng",
-      "contact-shadow.glb": "Bóng tiếp đất"
+      "contact-shadow.glb": "Bóng tiếp đất",
+      "credit-coin.glb": "Xèng"
     },
     "slots": {
+      "credit_coin": "Đồng Xèng",
       "tower_facade": "Mặt tiền dùng chung",
       "lane": "Làn đường lớn",
       "median": "Dải phân cách",
@@ -170,6 +172,7 @@
       "contact_shadow": "Bóng tiếp đất"
     },
     "variantNames": {
+      "credit_coin_a": "Đồng Xèng chữ N",
       "bollard_b": "Cột chắn xe vuông có phản quang",
       "shopfront_b": "Tầng trệt kính và cửa trượt",
       "storey_c": "Tầng lam chắn nắng",

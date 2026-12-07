@@ -58,6 +58,8 @@ Trang cũ nhiều tab giờ là `library/studio.html`. Tab Hành động của n
 | `parts-river.blend`     | Bộ sông và cầu: `water`, `quay`, `quaystep`, `pier`, `deck`, `pylon`, `ramp`                                       | Sửa hoặc thêm hạ tầng sông và cầu (REQ-042, Issue #254) |
 | `parts-road.blend`      | Bộ đường lớn và nút giao: `lane`, `median`, `verge`, `mark`, `junction`, `crossing`, `kerb_corner`, `island`       | Sửa đường lớn hoặc nút giao (REQ-042, Issue #247, #248) |
 
+Đồng Xèng dùng `parts-credit-coin.blend` làm nguồn trung gian. Chạy `pnpm assets:generate parts-credit-coin` để sinh lại từ `pipeline/credit_coin.py`, rồi chạy `pnpm assets:export`. Bộ `credit-coin.glb` giữ vật liệu đồng thau khi xem trong thư viện và khai `libraryOnly`, nên công thức tiệm không chọn biến thể Xèng. Trần 800 tam giác nằm ở `assets.config.json` theo quyết định trong [#760](https://github.com/netverse3d/netverse3d/issues/760).
+
 Đối tượng tên `guide_...` là khung dây để canh khoảng cách. Chúng không được xuất ra.
 
 Có hai loại tệp gốc (ADR-0018). Nhân vật, clip, tóc, phụ kiện và `props-station.blend` dựng tay trong Blender nên `.blend` là gốc. Bộ ô đồ bàn máy, module phòng và cảnh tiệm giới thiệu sinh từ script Python chạy trong Blender, nằm ở `packages/game-assets/pipeline/`; với chúng, script là gốc, còn `.blend` là kết quả trung gian được commit để lệnh xuất và Git LFS làm việc như cũ, không sửa tay. Tệp nào sinh từ script thì khai `generator` ngay cạnh `source` trong `assets.config.json`; tệp không có `generator` là dựng tay.

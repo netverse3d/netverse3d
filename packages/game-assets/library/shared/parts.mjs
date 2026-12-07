@@ -235,7 +235,7 @@ async function main() {
     for (const card of cards) {
       const set = materialSets[card.kit];
       card.group.traverse((mesh) => {
-        if (!mesh.isMesh) return;
+        if (!mesh.isMesh || card.kit === 'credit-coin.glb') return;
         const row = mesh.userData.row;
         mesh.material =
           card.name === 'contact_shadow_a'

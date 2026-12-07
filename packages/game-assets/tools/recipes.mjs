@@ -56,7 +56,9 @@ function checkRecipeKeyboard(recipe, label) {
 
 function checkRecipeVariants(recipe, kits, label) {
   const errors = [];
-  const slots = new Map(kits.flatMap((kit) => Object.entries(kit.slots)));
+  const slots = new Map(
+    kits.filter((kit) => kit.libraryOnly !== true).flatMap((kit) => Object.entries(kit.slots)),
+  );
   for (const [slot, spec] of slots) {
     const variant = recipe.variants[slot];
     if (variant === undefined) errors.push(`${label}: no variant chosen for slot ${slot}`);

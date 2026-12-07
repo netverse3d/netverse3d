@@ -1113,6 +1113,20 @@
       }
     },
     {
+      "file": "credit-coin.glb",
+      "source": "parts-credit-coin.blend",
+      "generator": "pipeline/credit_coin.py",
+      "libraryOnly": true,
+      "dataTextures": ["credit-coin-reeding"],
+      "slots": {
+        "credit_coin": {
+          "variants": ["a"],
+          "maxTriangles": 800,
+          "size": [0.051, 0.051, 0.008]
+        }
+      }
+    },
+    {
       "file": "contact-shadow.glb",
       "source": "contact-shadow.blend",
       "generator": "pipeline/make_contact_shadow.py",

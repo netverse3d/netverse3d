@@ -134,6 +134,23 @@ test('công thức đúng hợp đồng thì đạt', () => {
   assert.equal(errorsOf({}), '');
 });
 
+test('bộ chỉ dùng trong thư viện không thuộc biến thể của công thức tiệm', () => {
+  const config = {
+    ...CONFIG,
+    kits: [
+      ...CONFIG.kits,
+      {
+        file: 'credit-coin.glb',
+        libraryOnly: true,
+        slots: { credit_coin: { variants: ['a'], maxTriangles: 800 } },
+      },
+    ],
+  };
+  assert.deepEqual(checkRecipes(rootWith(RECIPE), config), []);
+  const recipe = { ...RECIPE, variants: { ...RECIPE.variants, credit_coin: 'a' } };
+  assert.deepEqual(checkRecipes(rootWith(recipe), config), ['tim-neon: unknown slot credit_coin']);
+});
+
 test('công thức trỏ tới biến thể không tồn tại bị từ chối', () => {
   assert.match(errorsOf({ variants: { chair: 'z' } }), /tim-neon: slot chair has no variant z/);
 });

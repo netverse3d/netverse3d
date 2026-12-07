@@ -1023,7 +1023,7 @@
               mesh.material = roadsignDecalMaterial(name);
             } else if (matName === 'decal' && name === 'notice_a') {
               mesh.material = vacantNotice;
-            } else {
+            } else if (file !== 'credit-coin.glb') {
               mesh.material = set[matName] ?? set.surface;
             }
             mesh.frustumCulled = false;
@@ -1333,6 +1333,9 @@
         if (name === 'wire') {
           eachMaterial((material) => {
             material.wireframe = state.wire;
+          });
+          kits['credit-coin.glb']?.scene.traverse((mesh) => {
+            if (mesh.isMesh) mesh.material.wireframe = state.wire;
           });
         }
         if (name === 'ao') {

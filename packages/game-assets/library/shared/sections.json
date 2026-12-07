@@ -31,7 +31,13 @@
     "summary": "Mọi món của bàn máy và góc console, đủ các biến thể: đổi bộ màu tiệm, bộ màu phím và LED, lọc theo bộ, xem số tam giác so với mức trần.",
     "href": "catalog.html?section=parts",
     "state": "rebuilt",
-    "kits": ["station-parts.glb", "lounge-parts.glb", "lighting-probes.glb", "contact-shadow.glb"],
+    "kits": [
+      "station-parts.glb",
+      "lounge-parts.glb",
+      "lighting-probes.glb",
+      "contact-shadow.glb",
+      "credit-coin.glb"
+    ],
     "pages": [
       {
         "title": "Soi từng món",
