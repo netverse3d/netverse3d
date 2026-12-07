@@ -71,3 +71,4 @@ Trang này được sinh từ các tệp ADR trong `docs/decisions`.
 | [ADR-0065](./ADR-0065-rental-hold-evidence-and-warnings.md) | Thời gian giữ máy, giữ khi sự cố, nhịp bằng chứng và cảnh báo số dư của phiên thuê | Đã chốt |
 | [ADR-0066](./ADR-0066-rental-session-contract.md) | Hợp đồng phiên thuê máy: shop quyết định, game báo bằng chứng qua gRPC, lease 30 giây | Đã chốt |
 | [ADR-0067](./ADR-0067-go-game-core-and-wasm.md) | Core realtime, mô phỏng và luật game viết một lần bằng Go, trình duyệt chạy bản WASM | Đã chốt |
+| [ADR-0068](./ADR-0068-go-service-kit.md) | Bộ khung go-kit cho service Go giữ cùng hành vi trên dây với nest-kit | Đã chốt |
