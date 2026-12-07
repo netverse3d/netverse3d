@@ -252,7 +252,8 @@
       "surface": "Bề mặt",
       "glow": "Phát sáng",
       "size": "Cỡ",
-      "state": "Trạng thái"
+      "state": "Trạng thái",
+      "zone": "Vùng"
     },
     "code": "Tham số tương ứng",
     "registry": "Sổ đăng ký component",
@@ -294,6 +295,45 @@
       "recoveryTitle": "Đang dựng lại đồ hoạ",
       "recoveryBody": "Trình duyệt vừa mất ngữ cảnh WebGL. Tài khoản và phiên thuê máy vẫn giữ nguyên.",
       "recoveryCaption": "Mất WebGL: lớp khôi phục nằm trên mọi thứ"
+    },
+    "hud": {
+      "title": "Khung vùng HUD",
+      "intro": "Năm vùng cố định của HUD người chơi. Mỗi vùng mở, gọn hoặc ẩn; vùng ẩn không chiếm chỗ và không nhận focus. Khung bên trái là màn rộng, khung bên phải là màn 390px.",
+      "label": "HUD người chơi",
+      "wide": "Màn rộng",
+      "narrow": "Màn 390px",
+      "zones": {
+        "status": "status",
+        "context-action": "context-action",
+        "launcher": "launcher",
+        "state-bar": "state-bar",
+        "notices": "notices"
+      },
+      "states": {
+        "expanded": "Mở",
+        "compact": "Gọn",
+        "hidden": "Ẩn"
+      },
+      "time": "21:40",
+      "shop": "Tiệm Ánh Neon",
+      "coinsLabel": "Xèng",
+      "coins": "1.250",
+      "mailbox": "Hộp thư",
+      "toggleZone": "Đổi trạng thái vùng",
+      "openLauncher": "Mở thanh ứng dụng",
+      "launcher": {
+        "bag": "Nhân vật",
+        "friends": "Bạn bè",
+        "chat": "Chat",
+        "gear": "Cài đặt"
+      },
+      "action": "Thuê máy 07",
+      "rentLeft": "42:10",
+      "machineScreen": "Màn hình máy",
+      "endSession": "Kết thúc phiên",
+      "noticesLabel": "Thông báo",
+      "noticeClose": "Đóng thông báo",
+      "noticeSamples": ["Linh vừa vào tiệm", "Còn 10 phút giờ thuê"]
     }
   }
 }

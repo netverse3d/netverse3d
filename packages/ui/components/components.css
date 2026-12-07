@@ -2282,6 +2282,178 @@
     height: 12px;
   }
 
+  .nv-hud {
+    container: nv-hud / inline-size;
+    display: grid;
+    inline-size: 100%;
+    block-size: 100%;
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+      env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+    pointer-events: none;
+  }
+
+  .nv-hud__frame {
+    --nv-hud-inset: var(--nv-cut);
+    --nv-hud-zone-cut: var(--ui-cut-md);
+    --nv-hud-gap: var(--ui-space-3);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      'status . launcher'
+      'status . notices'
+      'status . notices'
+      '. context-action .'
+      '. state-bar .';
+    column-gap: var(--nv-hud-gap);
+    min-block-size: 0;
+    padding: var(--nv-hud-inset);
+  }
+
+  .nv-hud__frame::before {
+    clip-path: polygon(
+      evenodd,
+      var(--nv-cut) 0,
+      calc(100% - var(--nv-cut)) 0,
+      100% var(--nv-cut),
+      100% calc(100% - var(--nv-cut)),
+      calc(100% - var(--nv-cut)) 100%,
+      var(--nv-cut) 100%,
+      0 calc(100% - var(--nv-cut)),
+      0 var(--nv-cut),
+      var(--nv-cut) 0,
+      calc(var(--nv-line) + var(--nv-cut-in)) var(--nv-line),
+      calc(100% - var(--nv-line) - var(--nv-cut-in)) var(--nv-line),
+      calc(100% - var(--nv-line)) calc(var(--nv-line) + var(--nv-cut-in)),
+      calc(100% - var(--nv-line)) calc(100% - var(--nv-line) - var(--nv-cut-in)),
+      calc(100% - var(--nv-line) - var(--nv-cut-in)) calc(100% - var(--nv-line)),
+      calc(var(--nv-line) + var(--nv-cut-in)) calc(100% - var(--nv-line)),
+      var(--nv-line) calc(100% - var(--nv-line) - var(--nv-cut-in)),
+      var(--nv-line) calc(var(--nv-line) + var(--nv-cut-in)),
+      calc(var(--nv-line) + var(--nv-cut-in)) var(--nv-line)
+    );
+  }
+
+  .nv-hud__frame::after {
+    content: none;
+  }
+
+  .nv-hud__scene {
+    position: absolute;
+    inset: var(--nv-line);
+    z-index: var(--ui-layer-canvas);
+    display: grid;
+    overflow: hidden;
+    clip-path: var(--nv-inner);
+    pointer-events: auto;
+  }
+
+  .nv-hud-zone {
+    position: relative;
+    z-index: var(--ui-layer-hud);
+    display: flex;
+    align-items: flex-start;
+    gap: var(--ui-space-2);
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    pointer-events: auto;
+  }
+
+  .nv-hud-zone > .nv-shape {
+    --nv-cut: var(--nv-hud-zone-cut);
+  }
+
+  .nv-hud-zone[data-state='hidden'] {
+    display: none;
+  }
+
+  .nv-hud-zone[data-zone='status'] {
+    grid-area: status;
+    justify-self: start;
+    align-self: start;
+  }
+
+  .nv-hud-zone[data-zone='launcher'] {
+    grid-area: launcher;
+    justify-self: end;
+    align-self: start;
+    margin-block-end: var(--nv-hud-gap);
+  }
+
+  .nv-hud-zone[data-zone='notices'] {
+    grid-area: notices;
+    z-index: var(--ui-layer-toast);
+    flex-direction: column;
+    align-items: stretch;
+    justify-self: end;
+    align-self: start;
+    inline-size: min(340px, 100%);
+  }
+
+  .nv-hud-zone[data-zone='notices'][data-state='compact'] {
+    inline-size: auto;
+  }
+
+  .nv-hud-zone[data-zone='context-action'] {
+    grid-area: context-action;
+    justify-self: center;
+    margin-block-start: var(--nv-hud-gap);
+  }
+
+  .nv-hud-zone[data-zone='state-bar'] {
+    grid-area: state-bar;
+    justify-self: center;
+    margin-block-start: var(--nv-hud-gap);
+  }
+
+  .nv-hud-zone .nv-toast-stack {
+    position: static;
+    inline-size: 100%;
+    max-inline-size: 100%;
+    transform: none;
+  }
+
+  @container nv-hud (max-width: 699px) {
+    .nv-hud__frame {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+      grid-template-areas:
+        'status launcher'
+        '. launcher'
+        'notices notices'
+        'context-action context-action'
+        'state-bar state-bar';
+    }
+
+    .nv-hud-zone[data-zone='launcher'] {
+      flex-direction: column;
+      margin-block-end: 0;
+    }
+
+    .nv-hud-zone[data-zone='notices'] {
+      justify-self: stretch;
+      inline-size: auto;
+      margin-block-start: var(--nv-hud-gap);
+    }
+
+    .nv-hud-zone[data-zone='state-bar'] {
+      justify-self: stretch;
+    }
+
+    .nv-hud-zone[data-zone='state-bar'] > * {
+      flex: 1 1 auto;
+    }
+
+    .nv-hud-zone[data-zone='notices'][data-state='compact'],
+    .nv-hud-zone[data-zone='state-bar'][data-state='compact'] {
+      justify-self: center;
+    }
+
+    .nv-hud-zone[data-zone='state-bar'][data-state='compact'] > * {
+      flex: 0 1 auto;
+    }
+  }
+
   @keyframes nv-fade-in {
     from {
       opacity: 0;

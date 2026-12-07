@@ -22,6 +22,7 @@ export function Button(props: ButtonProps) {
   const { data, rest } = splitVariants(props, VARIANTS.Button, {
     surface: 'filled',
     duo: 'magenta',
+    glow: 'none',
   });
   const { block, className, children, disabled, type = 'button', ...native } = rest as ButtonProps;
   const interaction = buttonInteraction(props.state ?? 'idle', disabled);
@@ -48,6 +49,7 @@ export function IconButton(props: IconButtonProps) {
   const { data, rest } = splitVariants(props, VARIANTS.IconButton, {
     tone: 'cyan',
     surface: 'neon',
+    glow: 'none',
   });
   const { icon, label, className, type = 'button', ...native } = rest as IconButtonProps;
   return (

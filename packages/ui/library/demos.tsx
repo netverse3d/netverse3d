@@ -16,6 +16,8 @@ import {
   DropdownMenu,
   EmptyState,
   Heading,
+  HudFrame,
+  HudZone,
   ItemGrid,
   IconButton,
   KeyHint,
@@ -51,6 +53,8 @@ import {
   ToastStack,
   Tooltip,
   TooltipGroup,
+  type HudZoneName,
+  type HudZoneState,
 } from '../react/index.ts';
 import { Icon } from '../react/icon.tsx';
 import { componentProps } from '../src/registry.mjs';
@@ -68,10 +72,10 @@ export type RegistryEntry = {
 };
 
 const DEMO_DEFAULTS: Record<string, DemoValues> = {
-  button: { shape: 'bevel', surface: 'filled', duo: 'magenta' },
+  button: { shape: 'bevel', surface: 'filled', duo: 'magenta', glow: 'none' },
   panel: { shape: 'bevel', surface: 'glass', duo: 'cyan' },
   card: { shape: 'bevel-all', surface: 'glass', duo: 'cyan', cut: 'lg' },
-  icon: { shape: 'hex', surface: 'neon', tone: 'cyan' },
+  icon: { shape: 'hex', surface: 'neon', tone: 'cyan', glow: 'none' },
   'key-hint': { shape: 'bevel', surface: 'glass', duo: 'cyan' },
   profile: { shape: 'notch', tone: 'magenta', duo: 'cyan', cut: 'sm' },
 };
@@ -287,7 +291,172 @@ function MachineDetails({ text }: { text: ComponentText }) {
   );
 }
 
+export const HUD_ZONES: readonly HudZoneName[] = [
+  'status',
+  'context-action',
+  'launcher',
+  'state-bar',
+  'notices',
+];
+export const HUD_STATES: readonly HudZoneState[] = ['expanded', 'compact', 'hidden'];
+export type HudStates = Record<HudZoneName, HudZoneState>;
+
+export function expandedHud(): HudStates {
+  return Object.fromEntries(HUD_ZONES.map((zone) => [zone, 'expanded'])) as HudStates;
+}
+
+const LAUNCHER_ICONS = ['bag', 'friends', 'chat', 'gear'] as const;
+
+function nextState(state: HudZoneState): HudZoneState {
+  return state === 'expanded' ? 'compact' : 'expanded';
+}
+
+export function HudPreview({
+  text,
+  states,
+  onChange,
+  className,
+}: {
+  text: ComponentText;
+  states: HudStates;
+  onChange: (zone: HudZoneName, state: HudZoneState) => void;
+  className?: string;
+}) {
+  const hud = text.hud;
+  const toggle = (zone: HudZoneName) => (
+    <IconButton
+      icon={states[zone] === 'compact' ? 'restore' : 'minimize'}
+      label={hud.toggleZone}
+      surface="ghost"
+      tone="neutral"
+      onClick={() => onChange(zone, nextState(states[zone]))}
+    />
+  );
+  return (
+    <HudFrame
+      className={className}
+      label={hud.label}
+      scene={<div className="nv-demo-hud-scene" aria-hidden="true" />}
+    >
+      <HudZone zone="status" state={states.status}>
+        <Panel shape="bevel" surface="glass" tone="cyan" duo="magenta">
+          <div className="nv-demo-hud-status" data-state={states.status}>
+            <div className="nv-demo-hud-pair">
+              <Text as="time" variant="value">
+                {hud.time}
+              </Text>
+              {states.status === 'expanded' && (
+                <Text variant="meta" tone="muted">
+                  {hud.shop}
+                </Text>
+              )}
+            </div>
+            {toggle('status')}
+            {states.status === 'expanded' && <Divider className="nv-demo-hud-rule" />}
+            <div className="nv-demo-hud-pair">
+              {states.status === 'expanded' && (
+                <Text variant="label" tone="muted">
+                  {hud.coinsLabel}
+                </Text>
+              )}
+              <Text variant="value" tone="success">
+                {states.status === 'expanded' ? hud.coins : `${hud.coins} ${hud.coinsLabel}`}
+              </Text>
+            </div>
+            {states.status === 'expanded' && <NotificationBell count={2} label={hud.mailbox} />}
+          </div>
+        </Panel>
+      </HudZone>
+      <HudZone zone="launcher" state={states.launcher}>
+        {states.launcher === 'compact' ? (
+          <IconButton
+            icon="chevron"
+            label={hud.openLauncher}
+            shape="notch"
+            onClick={() => onChange('launcher', 'expanded')}
+          />
+        ) : (
+          <>
+            {LAUNCHER_ICONS.map((icon) => (
+              <IconButton
+                key={icon}
+                icon={icon}
+                label={hud.launcher[icon]}
+                shape="bevel-all"
+                tone={icon === 'gear' ? 'magenta' : 'cyan'}
+              />
+            ))}
+            <IconButton
+              icon="minimize"
+              label={hud.toggleZone}
+              shape="bevel-all"
+              surface="glass"
+              tone="neutral"
+              onClick={() => onChange('launcher', 'compact')}
+            />
+          </>
+        )}
+      </HudZone>
+      <HudZone zone="notices" state={states.notices}>
+        <ToastStack
+          label={hud.noticesLabel}
+          closeLabel={hud.noticeClose}
+          onDismiss={() => onChange('notices', 'compact')}
+          items={hud.noticeSamples
+            .slice(0, states.notices === 'compact' ? 1 : undefined)
+            .map((message, index) => ({
+              id: index,
+              tone: index === 0 ? ('info' as const) : ('warning' as const),
+              message,
+            }))}
+        />
+      </HudZone>
+      <HudZone zone="context-action" state={states['context-action']}>
+        <KeyHint keyLabel="E" tone="accent" surface="glass">
+          {hud.action}
+        </KeyHint>
+      </HudZone>
+      <HudZone zone="state-bar" state={states['state-bar']}>
+        <Panel shape="bevel-all" surface="glass" tone="primary" duo="cyan">
+          <div className="nv-demo-hud-bar">
+            {toggle('state-bar')}
+            <Text variant="value" tone="warning">
+              {hud.rentLeft}
+            </Text>
+            {states['state-bar'] === 'expanded' && (
+              <>
+                <Button size="sm" surface="glass" tone="cyan">
+                  {hud.machineScreen}
+                </Button>
+                <Button size="sm" surface="neon" tone="danger">
+                  {hud.endSession}
+                </Button>
+              </>
+            )}
+          </div>
+        </Panel>
+      </HudZone>
+    </HudFrame>
+  );
+}
+
+function HudDemo({ text, values }: DemoProps) {
+  const [states, setStates] = useState<HudStates>(expandedHud);
+  const wanted = values.zone ? { [values.zone]: values.state ?? 'expanded' } : {};
+  const shown = { ...states, ...wanted } as HudStates;
+  return (
+    <div className="nv-demo-hud">
+      <HudPreview
+        text={text}
+        states={shown}
+        onChange={(zone, state) => setStates({ ...states, [zone]: state })}
+      />
+    </div>
+  );
+}
+
 export const DEMOS: Record<string, (props: DemoProps) => ReactNode> = {
+  hud: (props) => <HudDemo {...props} />,
   panel: ({ text, values }) => <QuestPanel text={text} values={values} />,
   button: ({ text, values }) => <Button {...variants(values)}>{text.buttonLabel}</Button>,
   icon: ({ text, values }) => (

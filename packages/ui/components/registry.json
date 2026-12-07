@@ -594,6 +594,29 @@
       "demo": "tile"
     },
     {
+      "id": "hud-frame",
+      "kind": "component",
+      "react": "HudFrame",
+      "className": "nv-hud",
+      "uses": [],
+      "props": {},
+      "criteria": ["L1", "L2", "N5", "H3"],
+      "demo": "hud"
+    },
+    {
+      "id": "hud-zone",
+      "kind": "component",
+      "react": "HudZone",
+      "className": "nv-hud-zone",
+      "uses": [],
+      "props": {
+        "zone": ["status", "context-action", "launcher", "state-bar", "notices"],
+        "state": ["expanded", "compact", "hidden"]
+      },
+      "criteria": ["K3", "K4", "L1"],
+      "demo": "hud"
+    },
+    {
       "id": "dialog-panel",
       "kind": "part",
       "className": "nv-dialog",

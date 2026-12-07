@@ -10,6 +10,7 @@ import {
   KeyHint,
   Panel,
   ProgressBar,
+  SegmentedControl,
   Skeleton,
   Spinner,
   Text,
@@ -19,6 +20,10 @@ import { componentProps, registeredComponents } from '../src/registry.mjs';
 import registry from '../components/registry.json';
 import {
   DEMOS,
+  expandedHud,
+  HUD_STATES,
+  HUD_ZONES,
+  HudPreview,
   initialValues,
   LoginForm,
   PlayerDemo,
@@ -26,6 +31,7 @@ import {
   ShopDemo,
   type ComponentText,
   type DemoValues,
+  type HudStates,
 } from './demos.tsx';
 
 type Entry = Parameters<typeof initialValues>[1] & {
@@ -332,6 +338,44 @@ function InteractionPatterns({ text }: { text: ComponentText }) {
   );
 }
 
+function HudShowcase({ text }: { text: ComponentText }) {
+  const hud = text.hud;
+  const [states, setStates] = useState<HudStates>(expandedHud);
+  const change = (zone: keyof HudStates, state: HudStates[keyof HudStates]) =>
+    setStates({ ...states, [zone]: state });
+  return (
+    <div className="nv-hud-preview">
+      <div className="nv-hud-preview__controls">
+        {HUD_ZONES.map((zone) => (
+          <div key={zone} className="nv-hud-preview__control">
+            <Text variant="label">{hud.zones[zone]}</Text>
+            <SegmentedControl
+              label={hud.zones[zone]}
+              value={states[zone]}
+              options={HUD_STATES.map((state) => ({ value: state, label: hud.states[state] }))}
+              onValueChange={(next) => change(zone, next as HudStates[typeof zone])}
+            />
+          </div>
+        ))}
+      </div>
+      <div className="nv-hud-preview__frames">
+        <figure className="nv-hud-preview__wide" data-hud-view="wide">
+          <figcaption>{hud.wide}</figcaption>
+          <div className="nv-hud-preview__screen">
+            <HudPreview text={text} states={states} onChange={change} />
+          </div>
+        </figure>
+        <figure className="nv-hud-preview__narrow" data-hud-view="narrow">
+          <figcaption>{hud.narrow}</figcaption>
+          <div className="nv-hud-preview__screen">
+            <HudPreview text={text} states={states} onChange={change} />
+          </div>
+        </figure>
+      </div>
+    </div>
+  );
+}
+
 function Playground({ text }: { text: ComponentText }) {
   const [targetId, setTargetId] = useState(entries[0]?.id ?? '');
   const target = entries.find((entry) => entry.id === targetId) ?? entries[0];
@@ -438,6 +482,9 @@ export function ComponentShowcase({ text }: { text: ComponentText }) {
       <IconSet text={text} />
       <h3 className="library-subhead">{text.scene}</h3>
       <Scene text={text} />
+      <h3 className="library-subhead">{text.hud.title}</h3>
+      <p className="lead">{text.hud.intro}</p>
+      <HudShowcase text={text} />
       <h3 className="library-subhead">{text.buttons}</h3>
       <ButtonMatrix text={text} />
       <h3 className="library-subhead">{text.form}</h3>

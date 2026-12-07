@@ -196,6 +196,13 @@ export interface ListItemVariants {
 
 export type TileVariants = Record<never, never>;
 
+export type HudFrameVariants = Record<never, never>;
+
+export interface HudZoneVariants {
+  zone?: 'status' | 'context-action' | 'launcher' | 'state-bar' | 'notices';
+  state?: 'expanded' | 'compact' | 'hidden';
+}
+
 export const VARIANTS = {
   Panel: {"shape":["bevel","bevel-all","notch","round","pill","hex"],"cut":["md","sm","lg"],"tone":["accent","primary","magenta","cyan","success","warning","danger","neutral"],"duo":["none","magenta","cyan"],"surface":["glass","solid","neon","filled","ghost"],"glow":["soft","none","strong"]},
   Button: {"shape":["bevel","bevel-all","notch","round","pill","hex"],"cut":["md","sm","lg"],"tone":["accent","primary","magenta","cyan","success","warning","danger","neutral"],"duo":["none","magenta","cyan"],"surface":["glass","solid","neon","filled","ghost"],"glow":["soft","none","strong"],"size":["md","sm","lg"],"state":["idle","pending","disabled"]},
@@ -248,4 +255,6 @@ export const VARIANTS = {
   Toast: {"shape":["bevel","bevel-all","notch","round","pill","hex"],"cut":["md","sm","lg"],"tone":["accent","primary","magenta","cyan","success","warning","danger","neutral"],"duo":["none","magenta","cyan"],"surface":["glass","solid","neon","filled","ghost"],"glow":["soft","none","strong"]},
   ListItem: {"state":["read","unread"]},
   Tile: {},
+  HudFrame: {},
+  HudZone: {"zone":["status","context-action","launcher","state-bar","notices"],"state":["expanded","compact","hidden"]},
 } as const;
