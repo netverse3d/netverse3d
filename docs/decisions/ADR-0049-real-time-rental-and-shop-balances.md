@@ -23,7 +23,7 @@ Hai phương án đã cân nhắc: giữ block và số nguyên giúp tính toá
 8. Khi người chơi mất mạng, tiếp tục tính phí khi máy còn mở, trừ khi room server gián đoạn hoặc sự kiện khác yêu cầu ngừng tính; không suy ra quyền đã bị thu hồi. Nếu kết nối đang hoạt động nhưng hệ thống không xác minh được phiên đăng nhập, khóa máy và tạm dừng tính phí từ lúc khóa đến khi xác thực lại.
 9. Khi người chơi chủ động đăng xuất tại máy, yêu cầu xác nhận, sau đó chốt phí hợp lệ và rời máy. Khi đăng xuất từ thiết bị khác, khóa quyền, chốt phí đến lúc khóa và nhả máy sau đối soát. Khi quản trị khóa tài khoản, khóa quyền ngay, ngừng tính phí, giữ số dư và chứng cứ, chốt phần sử dụng hợp lệ rồi nhả máy.
 10. Khi nạp được xác minh thành công, cộng đúng một lần và chỉ tự mở lại máy khi người chơi đã xác nhận trước, quyền giữ còn hiệu lực và máy còn thuộc phiên đó. Nếu không đủ điều kiện, giữ Xèng tại tiệm và thông báo; chưa xác định được kết quả thì hiển thị đang đối soát, không khẳng định thành công hay thất bại.
-11. Bảo toàn các nguyên tắc sổ cái ghi kép và xử lý lặp an toàn của REQ-029. Giá, thời hạn, nguồn thời gian, hợp đồng sự kiện, mức cảnh báo, giới hạn giữ chính thức và quy trình đối soát chi tiết cần được quyết định hoặc thiết kế riêng trước khi task liên quan sẵn sàng triển khai.
+11. Bảo toàn các nguyên tắc sổ cái ghi kép và xử lý lặp an toàn của REQ-029. Giá, thời hạn, nguồn thời gian, hợp đồng sự kiện, mức cảnh báo, giới hạn giữ chính thức và quy trình đối soát chi tiết cần được quyết định hoặc thiết kế riêng trước khi task liên quan sẵn sàng triển khai. Thời hạn giữ, giới hạn giữ, nhịp bằng chứng và mức cảnh báo chốt ở [ADR-0065](./ADR-0065-rental-hold-evidence-and-warnings.md) ngày 2026-12-07.
 
 ## Đối chiếu trường hợp chưa xác định
 

@@ -54,6 +54,10 @@ export default withMermaid(
             { text: 'Chuẩn ánh sáng', link: '/wiki/engineering/lighting' },
             { text: 'Ngân sách hiệu năng', link: '/wiki/engineering/performance-budget' },
             {
+              text: 'Hợp đồng phiên thuê (nháp)',
+              link: '/wiki/engineering/rental-session-contract',
+            },
+            {
               text: 'Thư viện 3D',
               link: 'https://netverse3d.github.io/netverse3d/game-assets/library/',
             },
