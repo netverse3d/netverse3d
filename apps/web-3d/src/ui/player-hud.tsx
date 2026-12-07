@@ -93,6 +93,8 @@ export default function PlayerHud({
             <IconButton
               icon="mail"
               label={messages.launcher.inbox}
+              shape="bevel-all"
+              cut="md"
               aria-haspopup="dialog"
               onClick={() => setInboxOpen(true)}
               data-launcher="inbox"

@@ -103,6 +103,8 @@ export default function PwaActions() {
 
   return (
     <Button
+      shape="bevel-all"
+      cut="md"
       surface="neon"
       tone="cyan"
       duo="magenta"
