@@ -78,7 +78,7 @@ Trang này được sinh từ `docs/requirements/registry.yaml`. Sửa trong t�
 | --- | --- | --- | --- | --- |
 | REQ-017 | Vào tiệm và di chuyển đa người realtime | Đã chốt | Bắt buộc | `game` |
 | REQ-018 | Ngồi vào máy và giữ chỗ không trùng | Đã chốt | Bắt buộc | `game` |
-| REQ-019 | Từ 100 người trở lên trong một phòng | Nháp | Nên có | `game` |
+| REQ-019 | Từ 100 người trở lên trong một phòng | Đã chốt | Nên có | `game` |
 | REQ-020 | Giao lưu giữa người chơi | Đã chốt | Nên có | `game` |
 | REQ-021 | Máy bán nước và đồ ăn trong tiệm | Nháp | Có thì tốt | `game` |
 | REQ-034 | Màn hình chung của tiệm | Đã chốt | Nên có | `game` |
@@ -227,7 +227,7 @@ Nguồn: `mentor-brief`, `mentor-architecture-full`, `mentor-demo`
 
 ### REQ-019: Từ 100 người trở lên trong một phòng
 
-Một phòng giữ được tối thiểu 100 người chơi ổn định; game server mở rộng được theo chiều ngang.
+Một phòng giữ ổn định ít nhất 100 người chơi thật; tiệm đông hơn thì mở thêm bản sao song song của tiệm. Game server mở rộng được theo chiều ngang. Ngưỡng đạt đo trên pod giới hạn tài nguyên theo ADR-0064.
 
 Nguồn: `mentor-architecture-full`, `mentor-architecture-lite`
 

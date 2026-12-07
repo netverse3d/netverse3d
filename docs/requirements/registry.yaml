@@ -145,8 +145,8 @@ requirements:
     sources: [mentor-brief, mentor-architecture-full, mentor-demo]
   - id: REQ-019
     title: Từ 100 người trở lên trong một phòng
-    description: Một phòng giữ được tối thiểu 100 người chơi ổn định; game server mở rộng được theo chiều ngang.
-    status: draft
+    description: Một phòng giữ ổn định ít nhất 100 người chơi thật; tiệm đông hơn thì mở thêm bản sao song song của tiệm. Game server mở rộng được theo chiều ngang. Ngưỡng đạt đo trên pod giới hạn tài nguyên theo ADR-0064.
+    status: accepted
     priority: should
     milestone: M5
     area: game

@@ -40,8 +40,11 @@ Ngày 2026-12-06, chủ dự án chọn:
 7. Phòng thủ khi đột biến người dùng là phần của core: giới hạn số lượt vào phòng, client nối lại với thời gian chờ tăng dần có ngẫu nhiên, token nối lại phiên, rút người chơi từ từ khi deploy, client chậm chỉ nhận snapshot mới nhất.
 8. Đổi định dạng snapshot (lượng tử hoá, chỉ gửi phần đổi, lọc theo vùng) làm qua REQ hoặc ADR riêng.
 9. Xét lại ngôn ngữ chỉ khi đo tải phòng 100 người ở 30 tick/giây trên pod k3d cho thấy Node không đạt ngưỡng tick đã chốt.
+10. Bổ sung 2026-12-07: một phòng giữ ít nhất 100 người chơi thật; tiệm đông hơn mở thêm bản sao song song của tiệm (REQ-019).
+11. Bổ sung 2026-12-07: đo tải đạt khi thời lượng tick p99 dưới 25 ms, tức 75% ngân sách 33 ms, trên pod `services/game` giới hạn 1 vCPU và 1 GB, giữ được ít nhất 2 phòng 100 người mỗi pod.
+12. Bổ sung 2026-12-07: giới hạn lượt vào phòng và thời gian giữ token nối lại là cấu hình, giá trị khởi tạo 20 lượt mỗi giây mỗi worker và 60 giây; chỉnh theo kết quả đo tải.
 
 ## Phạm vi và điều còn mở
 
-- Ngưỡng tick p99, số phòng mỗi pod và kịch bản đo tải chốt ở issue đo tải.
+- Ngưỡng tick, tài nguyên pod và số phòng mỗi pod chốt ở mục 11; kịch bản đo tải ở #688. Mức băng thông ra tối đa cho game chốt sau khi có số đo.
 - REQ-017 và REQ-018 được nghiệm thu trên core của nhóm ở M5.
