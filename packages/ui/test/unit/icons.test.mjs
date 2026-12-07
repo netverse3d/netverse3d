@@ -3,7 +3,17 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { loadDemos } from '../support/demos.mjs';
 
-const ICONS_IN_USE = ['bell', 'close', 'check', 'chevron', 'chevronDown', 'lock', 'mail', 'alert'];
+const ICONS_IN_USE = [
+  'bell',
+  'close',
+  'check',
+  'chevron',
+  'chevronDown',
+  'lock',
+  'mail',
+  'alert',
+  'credit',
+];
 
 test('mọi tên icon đăng ký vẽ ra được hình', async () => {
   const { ICON_NAMES, renderIcon } = await loadDemos();
