@@ -29,12 +29,12 @@ Mức chất lượng hiện chọn trên HUD phát triển (`apps/web-3d/src/ui
 5. Vỏ bảng: `Dialog` cỡ `xl` đặt giữa màn hình. Cột nhóm bên trái, nội dung nhóm bên phải, hai bên chia bằng `Divider` dọc. Đầu nội dung là tên nhóm và một dòng mô tả, các dòng cài đặt xếp liền bên dưới, ngăn bằng `Divider`. Màn 390px: hộp chiếm toàn màn, cột nhóm thành một hàng trên cùng cuộn ngang. Bảng mở từ vùng `launcher` của ADR-0070.
 6. Áp ngay khi đổi, không có nút Lưu. Mục `undoable` hiện nút Hoàn tác ngay trong nhóm đang mở, vì lớp phủ của hộp che vùng `notices`. Mỗi nhóm có khôi phục mặc định: nút ghi số cài đặt sẽ đổi và tắt khi nhóm đã ở mặc định; bấm thì mở hộp xác nhận liệt kê từng cài đặt với giá trị hiện tại và mặc định, nói rõ nhóm khác giữ nguyên; xác nhận xong có Hoàn tác trong nhóm để trả lại toàn bộ giá trị cũ.
 7. Mục `device` lưu trên trình duyệt theo phiên bản của sổ. Giá trị đọc không được, sai kiểu hoặc ngoài giá trị cho phép thì dùng mặc định và không làm hỏng các mục khác. Mục `account` lưu ở service social theo REQ-065.
-8. Đợt đầu có nhóm Đồ hoạ (mức chất lượng của #743) và Giao diện (trạng thái vùng HUD của ADR-0070). Nhóm khác thêm mục vào sổ khi tính năng của nó được làm.
+8. Đợt đầu có nhóm Đồ hoạ (mức chất lượng của #743) và Giao diện (trạng thái vùng HUD của ADR-0070). Nhóm khác thêm mục vào sổ khi tính năng của nó được làm. Mức chất lượng có bốn lựa chọn Tự động, Thấp, Vừa, Cao; mặc định là Tự động, nghĩa là dùng mức tự chọn theo máy của ADR-0017. Khôi phục mặc định đưa mục này về Tự động.
 
 ## Hệ quả
 
 - Thêm một cài đặt là thêm một mục vào sổ; bảng, lưu, mặc định và test kiểu đi theo.
-- Mức chất lượng từ #743 được nhớ trên thiết bị thay vì mất khi tải lại; tự chọn mức theo máy của ADR-0017 chỉ dùng khi chưa có giá trị lưu.
+- Mức chất lượng từ #743 được nhớ trên thiết bị thay vì mất khi tải lại; tự chọn mức theo máy của ADR-0017 chạy khi giá trị là Tự động, gồm cả khi chưa có giá trị lưu.
 - #630 dựng các nhóm của REQ-065 trên khung này thay vì dựng trang riêng.
 - Đổi kiểu giá trị của một mục đã phát hành là đổi phiên bản sổ; giá trị cũ không hợp lệ rơi về mặc định.
 
