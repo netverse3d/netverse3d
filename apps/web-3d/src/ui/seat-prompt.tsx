@@ -13,9 +13,10 @@ import {
 import type { AppDispatch, RootState } from '../state/store.ts';
 import { formatSessionDuration } from './session-time.ts';
 import styles from './seat-prompt.module.css';
-import { vi } from './text/vi.ts';
+import { useUiLocale } from './text/locale-provider.tsx';
 
 export default function SeatPrompt() {
+  const { messages } = useUiLocale();
   const dispatch = useDispatch<AppDispatch>();
   const nearbySeat = useSelector((state: RootState) => state.shop.nearbySeat);
   const seating = useSelector((state: RootState) => state.shop.seating);
@@ -67,12 +68,12 @@ export default function SeatPrompt() {
           surface="solid"
         >
           <Text variant="label" tone="info">
-            {vi.seat.rentPriceLabel}
+            {messages.seat.rentPriceLabel}
           </Text>
-          <Heading id="rental-title">{vi.seat.rentTitle}</Heading>
-          <Text variant="meta">{vi.seat.rentMessage}</Text>
+          <Heading id="rental-title">{messages.seat.rentTitle}</Heading>
+          <Text variant="meta">{messages.seat.rentMessage}</Text>
           <div>
-            <Badge tone="highlight">{vi.seat.freePrice}</Badge>
+            <Badge tone="highlight">{messages.seat.freePrice}</Badge>
           </div>
           <form
             className={styles.actions}
@@ -87,10 +88,10 @@ export default function SeatPrompt() {
               data-rental-cancel
               onClick={() => dispatch(rentalConfirmationCancelled())}
             >
-              {vi.seat.cancel}
+              {messages.seat.cancel}
             </Button>
             <Button type="submit" autoFocus>
-              {vi.seat.rentConfirm}
+              {messages.seat.rentConfirm}
             </Button>
           </form>
         </Panel>
@@ -109,7 +110,7 @@ export default function SeatPrompt() {
         className={styles.session}
         data-seat={seatId}
         data-seated="true"
-        aria-label={vi.seat.sessionLabel}
+        aria-label={messages.seat.sessionLabel}
         shape="notch"
         cut="sm"
         tone="cyan"
@@ -117,7 +118,7 @@ export default function SeatPrompt() {
       >
         <div className={styles.sessionDetails}>
           <Text as="span" variant="label">
-            {vi.seat.sessionLabel}
+            {messages.seat.sessionLabel}
           </Text>
           <Text
             as="time"
@@ -136,7 +137,9 @@ export default function SeatPrompt() {
           state={seating.pending?.action === 'leave' ? 'pending' : 'idle'}
           onClick={() => dispatch(useRequested())}
         >
-          {seating.pending?.action === 'leave' ? vi.seat.pendingLeave : vi.seat.endSession}
+          {seating.pending?.action === 'leave'
+            ? messages.seat.pendingLeave
+            : messages.seat.endSession}
         </Button>
       </Panel>
     );
@@ -149,18 +152,18 @@ export default function SeatPrompt() {
       aria-busy={waiting || undefined}
     >
       {!seated && seating.denied?.seatId === seatId && (
-        <Alert tone="warning">{vi.seat.denied[seating.denied.reason]}</Alert>
+        <Alert tone="warning">{messages.seat.denied[seating.denied.reason]}</Alert>
       )}
-      {seating.error && <Alert tone="error">{vi.seat.roomError}</Alert>}
-      <KeyHint className={styles.hint} keyLabel={vi.seat.key} aria-live="polite">
-        {waiting ? vi.seat.pendingSit : vi.seat.prompt}
+      {seating.error && <Alert tone="error">{messages.seat.roomError}</Alert>}
+      <KeyHint className={styles.hint} keyLabel={messages.seat.key} aria-live="polite">
+        {waiting ? messages.seat.pendingSit : messages.seat.prompt}
       </KeyHint>
       <Button
         className={styles.button}
         state={waiting ? 'pending' : 'idle'}
         onClick={() => dispatch(useRequested())}
       >
-        {waiting ? vi.seat.pendingSit : vi.seat.sit}
+        {waiting ? messages.seat.pendingSit : messages.seat.sit}
       </Button>
     </div>
   );

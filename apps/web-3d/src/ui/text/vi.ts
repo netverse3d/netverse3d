@@ -1,3 +1,5 @@
+import { pluralMessage } from './locale-messages.ts';
+
 export const vi = {
   app: {
     title: 'Netverse 3D',
@@ -23,8 +25,8 @@ export const vi = {
   inbox: {
     title: 'Thông báo',
     close: 'Đóng thông báo',
-    withUnread: (count: number) => `Thông báo, ${count} chưa đọc`,
-    unread: (count: number) => `${count} chưa đọc`,
+    withUnread: pluralMessage('count', { other: 'Thông báo, {count} chưa đọc' }),
+    unread: pluralMessage('count', { other: '{count} chưa đọc' }),
     markRead: 'Đánh dấu đã đọc',
     readAll: 'Đọc tất cả',
     loading: 'Đang tải thông báo…',
@@ -36,7 +38,7 @@ export const vi = {
     pages: 'Trang thông báo',
     previous: 'Trang trước',
     next: 'Trang sau',
-    page: (page: number, total: number) => `Trang ${page} / ${total}`,
+    page: 'Trang {page} / {total}',
   },
   account: {
     accountLabel: 'Tài khoản',
@@ -101,8 +103,7 @@ export const vi = {
     quality: 'Chất lượng',
     contactShadows: 'Bóng tiếp đất',
     measuring: 'Đang đo 30 giây…',
-    frameMetrics: (fps: number, median: number, p95: number, duration: number) =>
-      `${Math.round(fps)} FPS · trung vị ${median.toFixed(1)} ms · p95 ${p95.toFixed(1)} ms · ${(duration / 1000).toFixed(1)} giây`,
+    frameMetrics: '{fps} FPS · trung vị {median} ms · p95 {p95} ms · {duration} giây',
   },
   quality: {
     low: 'thấp',
@@ -123,10 +124,10 @@ export const vi = {
     cancel: 'Hủy',
     sessionLabel: 'Phiên đang mở',
     endSession: 'Kết thúc phiên',
-    machine: (seatId: string) => `Máy ${seatId.replace(/^seat-/, '')}`,
-    desktopLabel: (machine: string) => `Màn hình điều khiển ${machine}`,
+    machine: 'Máy {seatId}',
+    desktopLabel: 'Màn hình điều khiển {machine}',
     minimizeDesktop: 'Thu nhỏ màn hình điều khiển',
-    restoreDesktop: (machine: string) => `Mở ${machine}`,
+    restoreDesktop: 'Mở {machine}',
     comingSoon: 'Sắp có',
     denied: {
       occupied: 'Máy này đang có người ngồi',
@@ -144,6 +145,6 @@ export const vi = {
     ready: 'Sẵn sàng',
     restored: 'Đã dựng lại sau khi mất ngữ cảnh',
     lost: 'Mất ngữ cảnh WebGL, đang chờ khôi phục',
-    error: (reason: string) => `Không vẽ được tiệm: ${reason}`,
+    error: 'Không vẽ được tiệm: {reason}',
   },
 } as const;

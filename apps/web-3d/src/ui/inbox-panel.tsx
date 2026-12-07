@@ -12,15 +12,18 @@ import {
 } from '@netverse/ui/react';
 import { useEffect, useRef, useState } from 'react';
 import type { InboxClient, InboxPage } from '../types/inbox.ts';
-import { vi } from './text/vi.ts';
+import { useUiLocale } from './text/locale-provider.tsx';
 import styles from './inbox-panel.module.css';
 
-const text = vi.inbox;
 const REFRESH_MS = 30000;
 const PLACEHOLDER_ROWS = ['first', 'second', 'third'] as const;
-const dateFormat = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'medium', timeStyle: 'short' });
 
 export default function InboxPanel({ client }: { client: InboxClient }) {
+  const {
+    messages: { inbox: text },
+    format,
+    dateTime,
+  } = useUiLocale();
   const activeLoad = useRef<AbortController | null>(null);
   const writing = useRef(false);
   const [open, setOpen] = useState(false);
@@ -87,7 +90,7 @@ export default function InboxPanel({ client }: { client: InboxClient }) {
     <>
       <NotificationBell
         count={unread ?? 0}
-        label={hasUnread ? text.withUnread(unread) : text.title}
+        label={hasUnread ? format(text.withUnread, { count: unread }) : text.title}
         aria-haspopup="dialog"
         onClick={() => {
           setPageNumber(1);
@@ -105,7 +108,7 @@ export default function InboxPanel({ client }: { client: InboxClient }) {
       >
         <div className={styles.toolbar} aria-busy={saving}>
           <Text variant="meta" role="status">
-            {unread !== null && text.unread(unread)}
+            {unread !== null && format(text.unread, { count: unread })}
           </Text>
           <Button
             size="sm"
@@ -165,7 +168,7 @@ export default function InboxPanel({ client }: { client: InboxClient }) {
                   <div className={styles.meta}>
                     <Text as="span" variant="meta">
                       <time dateTime={item.createdAt}>
-                        {dateFormat.format(new Date(item.createdAt))}
+                        {dateTime.format(new Date(item.createdAt))}
                       </time>
                     </Text>
                     {item.readAt === null && (
@@ -194,7 +197,7 @@ export default function InboxPanel({ client }: { client: InboxClient }) {
             label={text.pages}
             previousLabel={text.previous}
             nextLabel={text.next}
-            pageLabel={text.page}
+            pageLabel={(page, total) => format(text.page, { page, total })}
           />
         )}
       </Dialog>

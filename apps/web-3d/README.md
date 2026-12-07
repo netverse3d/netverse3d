@@ -19,6 +19,12 @@ pnpm --filter @netverse/web-3d test
 
 Test khói chỉ chạy khi mô hình là tệp thật; trên máy chưa `git lfs pull` hoặc trên CI chưa tải LFS thì ca đó được ghi là bỏ qua, không phải xanh.
 
+## Gói ngôn ngữ
+
+Bản xuất mặc định dùng Tiếng Việt. Gói chữ ở `src/ui/text/`, danh mục tại `locale-catalog.ts`. Next.js tách gói theo phiên bản và trình duyệt chỉ yêu cầu gói được chọn. Mã giao diện dùng khoá chuỗi và định dạng theo locale.
+
+Khi thêm locale, cung cấp cùng bộ khoá và tham số. Bước build kiểm cấu trúc, tham số và nhánh số nhiều. Chạy `NETVERSE_LOCALE_PREVIEW=1 pnpm --filter @netverse/web-3d build` để dựng bản kiểm chữ dài ở màn 390px. Điều kiện chuyển locale trong phiên theo ADR-0072.
+
 ## Cài Netverse trên thiết bị
 
 - Mở bản web qua HTTPS hoặc dùng `pnpm --filter @netverse/web-3d build` rồi `preview` trên `localhost` để thử trên máy phát triển.
@@ -65,7 +71,7 @@ src/game/             đọc phím, chuột, chạm thành ý định di chuyể
 src/net/              phiên làm việc với phòng: vào phòng, xin máy, rời máy, và tóm tắt chuyện ngồi máy cho giao diện
 src/types/            khai kiểu cho mã chạy JavaScript của game-assets
 src/ui/               giao diện React phủ trên canvas, đọc kho bằng useSelector và gửi lệnh bằng dispatch
-src/ui/text/vi.ts     mọi câu người chơi thấy, component gọi theo khoá
+src/ui/text/          danh mục locale, gói chữ và định dạng hiển thị
 dev/                  room server giả chạy trong trình duyệt theo giao thức nháp; chỉ được nạp khi bật cờ `NEXT_PUBLIC_ROOM=fake`
 scripts/              chép tài sản vào public, máy chủ xem bản xuất tĩnh
 test/                 thử trang bằng Chrome headless trên bản xuất tĩnh

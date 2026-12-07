@@ -137,9 +137,9 @@ Kho trạng thái dùng Redux Toolkit.
 
 ## Chữ hiển thị
 
-- Mọi chữ người chơi nhìn thấy nằm trong `src/ui/text/vi.ts`, component gọi theo khoá. Mã không chứa câu tiếng Việt.
-- Hiện chỉ có tiếng Việt. Thêm ngôn ngữ khác là thêm một tệp cùng bộ khoá.
-- Mã lỗi từ server là khoá để tra câu hiển thị, không hiện thẳng thông điệp của server.
+- Chữ giao diện nằm trong các gói ở `src/ui/text/`. Component đọc khoá từ locale đã áp. Tiếng Việt là mặc định và tiếng Anh dùng cùng đường nạp theo nhu cầu.
+- Thêm locale ở `locale-catalog.ts`, cung cấp gói cùng bộ khoá và tham số. Bản build kiểm các khoá, tham số và quy tắc số nhiều theo [ADR-0072](../../decisions/ADR-0072-web-game-localization.md).
+- Mã lỗi từ server là khoá để tra câu hiển thị. Tên và nội dung người chơi tạo giữ nguyên.
 
 ## CSS
 

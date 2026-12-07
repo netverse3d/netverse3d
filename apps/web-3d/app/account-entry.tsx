@@ -8,9 +8,10 @@ import { createInboxClient } from '../src/net/notification-inbox.ts';
 import type { RootState } from '../src/state/store.ts';
 import AccountPanel from '../src/ui/account-panel.tsx';
 import InboxPanel from '../src/ui/inbox-panel.tsx';
-import { vi } from '../src/ui/text/vi.ts';
+import { useUiLocale } from '../src/ui/text/locale-provider.tsx';
 
 export default function AccountEntry() {
+  const { messages } = useUiLocale();
   const [session] = useState(createIdentitySession);
   const { checking, profile, retryAt, error } = useSyncExternalStore(
     session.subscribe,
@@ -41,7 +42,9 @@ export default function AccountEntry() {
       desktopActive={desktopActive}
       checking={checking}
       account={
-        profile ? { label: profile.displayName || profile.email || vi.account.signedIn } : null
+        profile
+          ? { label: profile.displayName || profile.email || messages.account.signedIn }
+          : null
       }
       sessionError={error}
       actions={{

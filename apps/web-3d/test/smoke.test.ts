@@ -43,6 +43,9 @@ let origin = '';
 let workerRevision = 1;
 let apiRequests = 0;
 let disconnectHome = false;
+let languageUnavailable = false;
+let failedLanguageRequests = 0;
+const VIETNAMESE_PACK_TEXT = 'Phòng chưa phản hồi yêu cầu của bạn.';
 
 function fileFor(pathname: string): string | null {
   const clean = pathname.split('?')[0] ?? '/';
@@ -82,6 +85,13 @@ before(async () => {
         .writeHead(200, { 'Content-Type': 'text/javascript', 'Cache-Control': 'no-cache' })
         .end(`${readFileSync(file, 'utf8')}\n/* test revision ${workerRevision} */`);
       return;
+    }
+    if (languageUnavailable && pathname?.startsWith('/_next/static/') && file.endsWith('.js')) {
+      if (readFileSync(file, 'utf8').includes(VIETNAMESE_PACK_TEXT)) {
+        failedLanguageRequests += 1;
+        response.writeHead(503, { 'Cache-Control': 'no-store' }).end();
+        return;
+      }
     }
     response.writeHead(200, { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream' });
     createReadStream(file).pipe(response);
@@ -301,6 +311,98 @@ test('bản xuất tĩnh có sẵn trước khi thử', () => {
     existsSync(join(OUT, 'index.html')),
     'thiếu out/index.html: chạy pnpm --filter @netverse/web-3d build trước',
   );
+});
+
+test('bản xuất Việt chỉ tải một gói ngôn ngữ', async (context) => {
+  if (!browserReady(context, false)) return;
+  if (!readFileSync(join(OUT, 'index.html'), 'utf8').includes('<html lang="vi">')) {
+    context.skip('ca này cần bản xuất dùng tiếng Việt');
+    return;
+  }
+  const browser = await launchChrome({ width: 390, height: 844 });
+  try {
+    await browser.openPage(origin);
+    await browser.waitFor(
+      "document.querySelector('#gl')?.getAttribute('aria-label') === 'Tiệm net 3D'",
+      PAGE_TIMEOUT,
+    );
+    const requests = (await browser.evaluate(
+      "performance.getEntriesByType('resource').map((resource) => new URL(resource.name).pathname)",
+    )) as string[];
+    const scripts = requests.filter(
+      (url) => url.startsWith('/_next/static/') && url.endsWith('.js'),
+    );
+    const responses = scripts.map((url) => readFileSync(join(OUT, url), 'utf8'));
+    assert.equal(responses.filter((text) => text.includes(VIETNAMESE_PACK_TEXT)).length, 1);
+    assert.equal(
+      responses.some((text) => text.includes('The room did not respond. Try again in a moment.')),
+      false,
+    );
+  } finally {
+    await browser.close();
+  }
+});
+
+test('thử lại gói chữ sau lỗi mạng ngay trên cùng trang', async (context) => {
+  if (!browserReady(context, false)) return;
+  if (!readFileSync(join(OUT, 'index.html'), 'utf8').includes('<html lang="vi">')) {
+    context.skip('ca này cần bản xuất dùng tiếng Việt');
+    return;
+  }
+  const browser = await launchChrome({ width: 390, height: 844 });
+  const before = failedLanguageRequests;
+  try {
+    languageUnavailable = true;
+    await browser.openPage(origin);
+    await browser.waitFor(
+      "document.querySelector('main [role=alert]')?.textContent.includes('Chưa tải được ngôn ngữ.')",
+      PAGE_TIMEOUT,
+    );
+    assert.ok(failedLanguageRequests > before);
+    const navigation = await browser.evaluate('performance.timeOrigin');
+    languageUnavailable = false;
+    await browser.evaluate("document.querySelector('main button')?.click()");
+    await browser.waitFor(
+      "document.querySelector('#gl')?.getAttribute('aria-label') === 'Tiệm net 3D'",
+      PAGE_TIMEOUT,
+    );
+    assert.equal(await browser.evaluate('performance.timeOrigin'), navigation);
+  } finally {
+    languageUnavailable = false;
+    await browser.close();
+  }
+});
+
+test('locale giả giữ thao tác và chiều ngang HUD ở 390px', async (context) => {
+  if (!browserReady(context, false)) return;
+  if (!readFileSync(join(OUT, 'index.html'), 'utf8').includes('<html lang="qps-ploc">')) {
+    context.skip('ca này cần NETVERSE_LOCALE_PREVIEW=1 lúc build');
+    return;
+  }
+  const browser = await launchChrome({ width: 390, height: 844 });
+  try {
+    await browser.openPage(origin);
+    await browser.waitFor(
+      "document.querySelector('[data-hud-quality]')?.textContent.includes('⟦')",
+      PAGE_TIMEOUT,
+    );
+    assert.equal(
+      await browser.evaluate(
+        'document.documentElement.scrollWidth === 390 && document.documentElement.clientWidth === 390',
+      ),
+      true,
+    );
+    await browser.evaluate(`(() => {
+      const account = document.querySelector('button[aria-haspopup="dialog"]');
+      if (account?.getBoundingClientRect().right > 390) throw new Error('Account button overflows the viewport');
+      account?.click();
+    })()`);
+    await browser.waitFor("document.querySelector('#account-title')?.textContent.startsWith('⟦')");
+    const screenshot = process.env.NETVERSE_LOCALE_SCREENSHOT;
+    if (screenshot) await browser.screenshot(screenshot);
+  } finally {
+    await browser.close();
+  }
 });
 
 test('trang thử có canvas và nhân vật có mặt, không lỗi console', async (context) => {

@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
+import { DEFAULT_LOCALE, PREVIEW_LOCALE } from '../src/ui/text/locale-catalog.ts';
+import { LocaleProvider } from '../src/ui/text/locale-provider.tsx';
 import { vi } from '../src/ui/text/vi.ts';
 import '@netverse/ui/tokens.css';
 import '@netverse/ui/components.css';
@@ -18,9 +20,12 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: '#0d0a18' };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
+  const locale = process.env.NETVERSE_LOCALE_PREVIEW === '1' ? PREVIEW_LOCALE : DEFAULT_LOCALE;
   return (
-    <html lang="vi">
-      <body>{children}</body>
+    <html lang={locale}>
+      <body>
+        <LocaleProvider locale={locale}>{children}</LocaleProvider>
+      </body>
     </html>
   );
 }

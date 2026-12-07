@@ -34,7 +34,7 @@ import RecoveryOverlay from '../src/ui/recovery-overlay.tsx';
 import SeatPrompt from '../src/ui/seat-prompt.tsx';
 import SeatDesktop from '../src/ui/seat-desktop.tsx';
 import { applyInterfaceTheme, readThemePalette } from '../src/ui/interface-theme.ts';
-import { vi } from '../src/ui/text/vi.ts';
+import { useUiLocale } from '../src/ui/text/locale-provider.tsx';
 import styles from './shop-view.module.css';
 
 const ASSETS_BASE = '/game-assets';
@@ -64,6 +64,7 @@ function pickRecipe(ids: string[], requested: string | null): string {
 }
 
 export default function ShopView({ app }: { app: ReturnType<typeof createAppStore> }) {
+  const { messages } = useUiLocale();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const shopRef = useRef<ShopScene | null>(null);
   const contactShadowsRef = useRef(true);
@@ -234,7 +235,12 @@ export default function ShopView({ app }: { app: ReturnType<typeof createAppStor
       data-restored={String(scene.restored)}
       data-quality={scene.quality}
     >
-      <canvas id="gl" className={styles.canvas} ref={canvasRef} aria-label={vi.app.stageLabel} />
+      <canvas
+        id="gl"
+        className={styles.canvas}
+        ref={canvasRef}
+        aria-label={messages.app.stageLabel}
+      />
       <div className={styles.corner}>
         <Hud
           contactShadows={contactShadows}

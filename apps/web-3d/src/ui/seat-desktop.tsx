@@ -7,10 +7,11 @@ import { isClaimedKey } from '@netverse/ui/keys';
 import { remainingSeconds, useRequested } from '../state/shop-slice.ts';
 import type { AppDispatch, RootState } from '../state/store.ts';
 import { formatSessionDuration } from './session-time.ts';
-import { vi } from './text/vi.ts';
+import { useUiLocale } from './text/locale-provider.tsx';
 import styles from './seat-desktop.module.css';
 
 export default function SeatDesktop() {
+  const { messages, format } = useUiLocale();
   const dispatch = useDispatch<AppDispatch>();
   const scene = useSelector((state: RootState) => state.shop.scene);
   const seated = useSelector((state: RootState) => state.shop.seating.seated);
@@ -44,7 +45,7 @@ export default function SeatDesktop() {
   if (!active || !session) return null;
 
   const seconds = remainingSeconds(session.endsAt, now, session.offset);
-  const machine = vi.seat.machine(session.seatId);
+  const machine = format(messages.seat.machine, { seatId: session.seatId.replace(/^seat-/, '') });
   if (minimized) {
     return (
       <Button
@@ -53,10 +54,10 @@ export default function SeatDesktop() {
         tone="cyan"
         duo="magenta"
         onClick={() => setMinimized(false)}
-        aria-label={vi.seat.restoreDesktop(machine)}
+        aria-label={format(messages.seat.restoreDesktop, { machine })}
         data-desktop-restore
       >
-        {vi.seat.restoreDesktop(machine)}
+        {format(messages.seat.restoreDesktop, { machine })}
       </Button>
     );
   }
@@ -64,7 +65,7 @@ export default function SeatDesktop() {
   return (
     <Panel
       className={styles.desktop}
-      aria-label={vi.seat.desktopLabel(machine)}
+      aria-label={format(messages.seat.desktopLabel, { machine })}
       data-seat-desktop
       data-desktop-open="true"
       data-seat={session.seatId}
@@ -88,7 +89,7 @@ export default function SeatDesktop() {
       action={
         <IconButton
           icon="minimize"
-          label={vi.seat.minimizeDesktop}
+          label={messages.seat.minimizeDesktop}
           tone="neutral"
           surface="glass"
           onClick={() => setMinimized(true)}
@@ -99,7 +100,7 @@ export default function SeatDesktop() {
       <div className={styles.tiles}>
         {[1, 2, 3].map((number) => (
           <Button key={number} surface="glass" tone="neutral" state="disabled" aria-disabled="true">
-            {vi.seat.comingSoon}
+            {messages.seat.comingSoon}
           </Button>
         ))}
       </div>
@@ -110,7 +111,7 @@ export default function SeatDesktop() {
         onClick={() => dispatch(useRequested())}
         data-end-session
       >
-        {leaving ? vi.seat.pendingLeave : vi.seat.endSession}
+        {leaving ? messages.seat.pendingLeave : messages.seat.endSession}
       </Button>
     </Panel>
   );

@@ -3,10 +3,11 @@
 import { Overlay, Panel, Spinner, Text } from '@netverse/ui/react';
 import { useSelector } from 'react-redux';
 import type { RootState } from '../state/store.ts';
-import { vi } from './text/vi.ts';
+import { useUiLocale } from './text/locale-provider.tsx';
 import styles from './recovery-overlay.module.css';
 
 export default function RecoveryOverlay() {
+  const { messages } = useUiLocale();
   const lost = useSelector((state: RootState) => state.shop.scene.lost);
   if (!lost) return null;
   return (
@@ -19,10 +20,10 @@ export default function RecoveryOverlay() {
         tone="cyan"
         duo="magenta"
         surface="solid"
-        title={vi.recovery.title}
+        title={messages.recovery.title}
         action={<Spinner />}
       >
-        <Text variant="meta">{vi.recovery.body}</Text>
+        <Text variant="meta">{messages.recovery.body}</Text>
       </Panel>
     </Overlay>
   );

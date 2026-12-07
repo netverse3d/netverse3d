@@ -13,9 +13,10 @@ import {
 } from '../state/notice-slice.ts';
 import type { AppDispatch, RootState } from '../state/store.ts';
 import styles from './notices.module.css';
-import { vi } from './text/vi.ts';
+import { useUiLocale } from './text/locale-provider.tsx';
 
 export default function Notices() {
+  const { messages } = useUiLocale();
   const dispatch = useDispatch<AppDispatch>();
   const notices = useSelector((state: RootState) => state.notices);
   const expiry = nextExpiry(notices);
@@ -33,8 +34,8 @@ export default function Notices() {
   return (
     <ToastStack
       className={styles.stack}
-      label={vi.notices.label}
-      closeLabel={vi.notices.close}
+      label={messages.notices.label}
+      closeLabel={messages.notices.close}
       onDismiss={(id) => dispatch(noticeDismissed(Number(id)))}
       items={shown.map((notice) => {
         const spec = NOTICE_SPECS[notice.kind];
@@ -42,9 +43,9 @@ export default function Notices() {
           id: notice.id,
           name: notice.kind,
           tone: spec.tone,
-          message: vi.notices.messages[notice.kind],
+          message: messages.notices.messages[notice.kind],
           action: spec.action && {
-            label: vi.notices.actions[spec.action],
+            label: messages.notices.actions[spec.action],
             onAction: () => dispatch(noticeActionChosen(notice.id)),
           },
         };

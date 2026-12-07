@@ -12,13 +12,12 @@ import {
 } from '../state/shop-slice.ts';
 import type { AppDispatch, RootState } from '../state/store.ts';
 import styles from './hud.module.css';
-import { vi } from './text/vi.ts';
+import { useUiLocale } from './text/locale-provider.tsx';
 
-function statusOf(state: SceneState, error: string | null): string {
-  if (error) return vi.status.error(error);
-  if (state.lost) return vi.status.lost;
-  if (!state.ready) return vi.status.loading;
-  return state.restored ? vi.status.restored : vi.status.ready;
+function statusOf(state: SceneState) {
+  if (state.lost) return 'lost';
+  if (!state.ready) return 'loading';
+  return state.restored ? 'restored' : 'ready';
 }
 
 export default function Hud({
@@ -32,6 +31,7 @@ export default function Hud({
   measuring: boolean;
   frameMetrics: FrameMeasurement | null;
 }) {
+  const { messages, format, number, decimal } = useUiLocale();
   const dispatch = useDispatch<AppDispatch>();
   const stats = useSelector((state: RootState) => state.shop.stats);
   const scene = useSelector((state: RootState) => state.shop.scene);
@@ -50,27 +50,27 @@ export default function Hud({
     >
       <div className={styles.stats}>
         <Text as="span" variant="meta" data-hud-stat="fps">
-          {vi.hud.fps}{' '}
+          {messages.hud.fps}{' '}
           <Text as="strong" variant="value" className={styles.counter}>
-            {stats.fps}
+            {number.format(stats.fps)}
           </Text>
         </Text>
         <Text as="span" variant="meta" data-hud-stat="calls">
-          {vi.hud.calls}{' '}
+          {messages.hud.calls}{' '}
           <Text as="strong" variant="value" className={styles.counter}>
-            {stats.calls}
+            {number.format(stats.calls)}
           </Text>
         </Text>
         <Text as="span" variant="meta" data-hud-stat="triangles">
-          {vi.hud.triangles}{' '}
+          {messages.hud.triangles}{' '}
           <Text as="strong" variant="value">
-            {stats.triangles.toLocaleString('vi-VN')}
+            {number.format(stats.triangles)}
           </Text>
         </Text>
       </div>
       <div className={styles.fields}>
         <Select
-          label={vi.hud.shop}
+          label={messages.hud.shop}
           value={scene.recipeId}
           options={recipes.map((recipe) => ({ value: recipe.id, label: recipe.name }))}
           onValueChange={(value) => {
@@ -80,9 +80,12 @@ export default function Hud({
           data-hud-shop
         />
         <Select
-          label={vi.hud.quality}
+          label={messages.hud.quality}
           value={scene.quality}
-          options={QUALITY_LEVELS.map((level) => ({ value: level, label: vi.quality[level] }))}
+          options={QUALITY_LEVELS.map((level) => ({
+            value: level,
+            label: messages.quality[level],
+          }))}
           onValueChange={(value) => {
             if (isQualityLevel(value)) dispatch(qualityRequested(value));
           }}
@@ -91,7 +94,7 @@ export default function Hud({
         />
       </div>
       <Switch
-        label={vi.hud.contactShadows}
+        label={messages.hud.contactShadows}
         data-hud-contact-shadows
         checked={contactShadows}
         onCheckedChange={onContactShadowsChange}
@@ -99,17 +102,19 @@ export default function Hud({
       {measuring && (
         <Text variant="meta" data-hud-frame-metrics>
           {frameMetrics
-            ? vi.hud.frameMetrics(
-                frameMetrics.fps,
-                frameMetrics.median,
-                frameMetrics.p95,
-                frameMetrics.duration,
-              )
-            : vi.hud.measuring}
+            ? format(messages.hud.frameMetrics, {
+                fps: Math.round(frameMetrics.fps),
+                median: decimal.format(frameMetrics.median),
+                p95: decimal.format(frameMetrics.p95),
+                duration: decimal.format(frameMetrics.duration / 1000),
+              })
+            : messages.hud.measuring}
         </Text>
       )}
       <Text variant="meta" tone={warn ? 'error' : 'info'}>
-        {statusOf(scene, error)}
+        {error
+          ? format(messages.status.error, { reason: error })
+          : messages.status[statusOf(scene)]}
       </Text>
     </Panel>
   );

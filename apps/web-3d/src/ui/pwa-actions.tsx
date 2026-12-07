@@ -5,13 +5,14 @@ import { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { noticeAdded } from '../state/notice-slice.ts';
 import type { AppDispatch, RootState } from '../state/store.ts';
-import { vi } from './text/vi.ts';
+import { useUiLocale } from './text/locale-provider.tsx';
 import styles from './pwa-actions.module.css';
 
 type InstallPrompt = Event & { prompt: () => Promise<unknown> };
 type UpdateAction = ServiceWorker | 'reload';
 
 export default function PwaActions() {
+  const { messages } = useUiLocale();
   const [install, setInstall] = useState<InstallPrompt | null>(null);
   const [update, setUpdate] = useState<UpdateAction | null>(null);
   const activating = useRef(false);
@@ -112,7 +113,7 @@ export default function PwaActions() {
           void install.prompt().catch(() => undefined);
         }}
       >
-        {vi.pwa.install}
+        {messages.pwa.install}
       </Button>
     </div>
   );
