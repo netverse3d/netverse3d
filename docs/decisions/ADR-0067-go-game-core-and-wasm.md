@@ -43,9 +43,10 @@ Ngày 2026-12-07, chủ dự án chọn:
 12. Giữ nguyên các ngưỡng đã chốt ở ADR-0064: một phòng ít nhất 100 người chơi thật, tiệm đông hơn mở bản sao song song (REQ-019); đo tải đạt khi tick p99 dưới 25 ms trên pod `services/game` giới hạn 1 vCPU và 1 GB, giữ được ít nhất 2 phòng 100 người; giới hạn lượt vào phòng và thời gian giữ token nối lại là cấu hình, khởi tạo 20 lượt mỗi giây và 60 giây.
 13. `services/game` theo cùng chuẩn vận hành với các service khác: cấu hình qua biến môi trường, log JSON, healthz, OpenTelemetry. Chuẩn này có bản cho Go cạnh `packages/nest-kit`.
 14. `services/game` không chạy Node. Cách chạy suy luận ONNX khi bot đấu với người chốt ở #675.
+15. Bổ sung 2026-12-07: suy luận ONNX khi bot đấu với người chạy trong tiến trình `services/game` bằng runtime ONNX viết bằng Go thuần, không cgo. Runtime phải chọn đúng nước đi như onnxruntime của Python trên bộ vector quan sát, mặt nạ và nước đi sinh từ các ván kiểm định của mô hình đang dùng; không đạt thì dùng onnxruntime_go với cgo trong cùng pod và ghi bổ sung vào ADR này. Không dựng service suy luận riêng.
+16. Bổ sung 2026-12-07: giới hạn lượt vào phòng ở mục 12 tính theo pod bằng một token bucket, cả lượt vào mới lẫn lượt nối lại bằng token đều tính; không dùng kho chung giữa các pod. Phòng vẫn giữ trần người chơi của REQ-019.
 
 ## Phạm vi và điều còn mở
 
 - Phiên bản Go tối thiểu, thư viện WebSocket, Go chuẩn hay TinyGo cho WASM, cỡ tệp WASM chấp nhận được chốt khi làm các issue tương ứng, dựa trên số đo.
-- ADR-0064 mục 12 tính giới hạn 20 lượt vào phòng mỗi giây theo worker của Node; đơn vị tương ứng với Go chốt ở #687.
 - REQ-017 và REQ-018 nghiệm thu trên core Go của nhóm ở M5.
