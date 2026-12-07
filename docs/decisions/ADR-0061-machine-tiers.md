@@ -33,7 +33,7 @@ Ngày 2026-12-06, chủ dự án chốt (#170):
 6. Khi `platform_admin` đổi khung giá mà giá một tiệm đang đặt nằm ngoài khung mới, giá cho khách mới tự về sàn hoặc trần gần nhất của khung, chủ tiệm nhận thông báo và chọn lại được; máy vẫn nhận khách. Phiên đang chạy giữ giá đã xác nhận theo ADR-0049.
 7. License máy như nhau cho mọi hạng: 1.000đ mỗi máy mỗi 30 ngày theo ADR-0052.
 8. Shop giữ bản ghi máy gồm hạng, trạng thái bật và license. Bố cục của world chỉ giữ vị trí và mã máy, phát sự kiện khi đặt hoặc gỡ máy để shop cập nhật. Cảnh tiệm lấy hạng của máy từ shop. Chốt ngày 2026-12-06 khi soát chồng lấn giữa #659 và #170.
-9. Trước khi có chế độ xây dựng (M3), mọi máy là Thường và giá giờ lấy từ cấu hình của tiệm, mặc định bằng sàn khung Thường. Phiên thuê ghi hạng và giá đã xác nhận ngay từ M3.
+9. Trước khi có chế độ xây dựng (M4; sửa ngày 2026-12-07, trước đó ghi nhầm M3), mọi máy là Thường và giá giờ lấy từ cấu hình của tiệm, mặc định bằng sàn khung Thường. Phiên thuê ghi hạng và giá đã xác nhận ngay từ M3.
 
 ## Hệ quả
 

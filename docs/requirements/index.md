@@ -204,7 +204,7 @@ Nguồn: `mentor-brief`, `mentor-architecture-lite`, `team-decision`
 
 ### REQ-015: Duyệt tiệm và nội dung
 
-Quản trị viên duyệt tiệm và xử lý nội dung vi phạm.
+Quản trị viên hậu kiểm tiệm và xử lý nội dung vi phạm. Tiệm mở cửa ngay khi đủ điều kiện thuê đất và license, không chờ duyệt trước. Quản trị viên xem danh sách tiệm, ẩn hoặc khóa tiệm vi phạm kèm lý do, mọi thao tác có dấu vết. Khi tiệm bị khóa, tiệm không nhận khách mới; phiên thuê đang chạy bị khóa máy và chốt phần đã dùng theo ADR-0049, khách được báo; số dư Xèng của khách tại tiệm giữ nguyên và dùng lại được khi tiệm mở lại.
 
 Nguồn: `mentor-architecture-lite`
 
@@ -270,7 +270,7 @@ Nguồn: `mentor-architecture-full`, `team-decision`
 
 ### REQ-026: Triển khai production trên Kubernetes
 
-Staging và production chạy trên một máy chủ dùng chung, mỗi môi trường một cụm k3d; deploy từ GitHub Actions qua OIDC, theo ADR-0037. Hệ thống có Kafka cho sự kiện và hàng đợi việc nền. Nền móng chạy local và CI ở REQ-048.
+Staging và production chạy trên một máy chủ dùng chung, mỗi môi trường một cụm k3d; deploy từ GitHub Actions qua OIDC, theo ADR-0037. Hệ thống có Kafka cho sự kiện; việc nền định kỳ chạy ở `workers/jobs` bằng pg-boss theo ADR-0063. Nền móng chạy local và CI ở REQ-048.
 
 Nguồn: `mentor-architecture-full`, `team-decision`
 
