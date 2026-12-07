@@ -22,9 +22,13 @@ Ngày 2026-12-05, chủ dự án chọn:
 2. Thuật toán ban đầu là PPO có mặt nạ nước đi (`MaskablePPO` của `sb3-contrib`). Nước đi không hợp lệ bị che bằng danh sách nước đi hợp lệ của luật.
 3. Bot học bằng tự đấu với các bản cũ của chính nó; bot luật của M2 dùng làm đối thủ chuẩn để đo.
 4. Mô hình đã huấn luyện xuất ra ONNX để chạy ngoài môi trường huấn luyện.
+5. Bổ sung 2026-12-07: bot coi là huấn luyện xong và qua kiểm định để vào tiệm khi thắng bot luật của M2 ít nhất 70% trên 1.000 ván với seed không dùng lúc huấn luyện, và không đi nước sai ván nào.
+6. Bổ sung 2026-12-07: cầu JSON tới tiến trình Node đạt ít nhất 1.000 bước mỗi giây mỗi luồng, đo trên máy dev của nhóm; một lượt huấn luyện đầy đủ chạy không quá 24 giờ.
+7. Bổ sung 2026-12-07: mô hình qua kiểm định lưu ở object storage của hệ thống ([ADR-0023](./ADR-0023-media-service-origin-and-object-storage.md)) trong bucket riêng; checkpoint chỉ ở máy huấn luyện. platform_admin duyệt đưa mô hình mới vào dùng, thao tác có dấu vết.
+8. Bổ sung 2026-12-07: suy luận ONNX khi đấu với người chạy trong `services/game` ([ADR-0064](./ADR-0064-team-built-game-core.md)) bằng onnxruntime-node, trong worker riêng để không làm trễ nhịp phòng.
 
 ## Phạm vi và điều còn mở
 
 - Không đổi thứ tự M6 và M7; thứ tự này chốt ở ADR-0060 ngày 2026-12-06.
-- Giao thức JSON với tiến trình Node, tốc độ huấn luyện chấp nhận được, ngưỡng kiểm định trước khi bot vào tiệm, và nơi chạy suy luận ONNX sẽ thiết kế ở các issue huấn luyện của REQ-035.
+- Tốc độ, ngưỡng kiểm định, nơi lưu và nơi chạy suy luận chốt ở mục 5–8. Chi tiết giao thức JSON với tiến trình Node thiết kế ở #671.
 - Thêm phụ thuộc Python vào repo phải khai nguồn gốc và giấy phép theo chuẩn thành phần.
