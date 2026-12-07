@@ -192,7 +192,23 @@ export function SettingsDemo({
         })}
         titleId={confirmTitleId}
         titleLevel={2}
+        size="lg"
         closeLabel={text.cancelLabel}
+        actions={
+          <>
+            <Button glow="none" surface="ghost" tone="neutral" onClick={() => setConfirming(null)}>
+              {text.cancel}
+            </Button>
+            <Button
+              glow="none"
+              surface="neon"
+              tone="warning"
+              onClick={() => confirming && reset(confirming)}
+            >
+              {text.confirm}
+            </Button>
+          </>
+        }
       >
         <Text>{text.confirmBody}</Text>
         <Table
@@ -211,19 +227,6 @@ export function SettingsDemo({
             { key: 'default', header: text.confirmColumns.default, cell: (row) => row.target },
           ]}
         />
-        <div className="nv-settings-demo__actions">
-          <Button glow="none" surface="ghost" tone="neutral" onClick={() => setConfirming(null)}>
-            {text.cancel}
-          </Button>
-          <Button
-            glow="none"
-            surface="neon"
-            tone="warning"
-            onClick={() => confirming && reset(confirming)}
-          >
-            {text.confirm}
-          </Button>
-        </div>
       </Dialog>
     </div>
   );

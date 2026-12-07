@@ -72,6 +72,7 @@ export type DialogProps = DialogVariants &
     closeLabel: string;
     onClose: () => void;
     busy?: boolean;
+    actions?: ReactNode;
     children: ReactNode;
   };
 
@@ -83,6 +84,7 @@ export function Dialog({
   closeLabel,
   onClose,
   busy = false,
+  actions,
   size,
   className,
   children,
@@ -135,6 +137,7 @@ export function Dialog({
           }
         >
           {children}
+          {actions !== undefined && <div className="nv-dialog__actions">{actions}</div>}
         </Panel>
       )}
     </dialog>
