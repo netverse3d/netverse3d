@@ -543,3 +543,11 @@ requirements:
     milestone: M3
     area: notification
     sources: [team-decision]
+  - id: REQ-069
+    title: Trang mở đầu và chuyển tiếp vào game
+    description: Trang mở đầu giới thiệu Netverse bằng cảnh thật của game, hiện lần đầu trên mỗi trình duyệt hoặc thiết bị và khi người chơi chủ động quay lại. Khi chuẩn bị vào game có đoạn trình diễn, thời lượng là cấu hình, khởi tạo 15 giây. Trình diễn và trạng thái game sẵn sàng độc lập nhau; bỏ qua trình diễn không có nghĩa là game đã sẵn sàng. Người chơi đã bỏ qua thì tự vào game khi sẵn sàng; chưa bỏ qua thì hiện nút vào game khi sẵn sàng và chờ người chơi chọn, kể cả khi trình diễn đã hết. Trình diễn hết trước khi game sẵn sàng thì giữ màn tải có cảnh chuyển động nhẹ. Khởi tạo lỗi thì giải thích, cho thử lại hoặc về trang mở đầu, không bắt đăng nhập lại. Âm thanh mặc định tắt. Thiết bị không giữ được 30 khung hình ở phân vị 5% theo ADR-0017 thì xem video quay sẵn của cùng cảnh. Cảnh chọn sau bản xem thử từ bốn nguồn khu mẫu đầu tiên, tiệm mẫu bên trong, đi từ phố vào tiệm và hai tháp điểm nhấn.
+    status: accepted
+    priority: should
+    milestone: M2
+    area: web-3d
+    sources: [team-decision]

@@ -35,6 +35,7 @@ Trang này được sinh từ `docs/requirements/registry.yaml`. Sửa trong t�
 | REQ-039 | Thế giới mang bối cảnh Sài Gòn cyber | Đã chốt | Nên có | `web-3d` |
 | REQ-040 | Mỗi tiệm có bản sắc riêng | Đã chốt | Bắt buộc | `game-assets` |
 | REQ-041 | Góc console trong tiệm | Đã bỏ | Nên có | `game-assets` |
+| REQ-069 | Trang mở đầu và chuyển tiếp vào game | Đã chốt | Nên có | `web-3d` |
 
 ## M3 · Xèng và Payment
 
@@ -522,5 +523,11 @@ Nguồn: `team-decision`
 ### REQ-068: Nhắc hạn có cấu hình
 
 Hệ thống nhắc trước khi một quyền có hạn hết hạn, license máy làm đầu tiên. platform_admin đặt bộ mốc nhắc mặc định và phạm vi; chủ tiệm bật, tắt và chọn mốc cho tiệm mình trong phạm vi đó. Nhắc tự động theo mốc, nhắc khi chủ tiệm hoặc nhân viên có quyền đăng nhập, gửi qua hộp thư trong game và email; platform_admin gửi nhắc tay tới chủ tiệm. Nhân viên có quyền quản lý license xem và nhận nhắc, chỉ chủ tiệm mua và gia hạn; khách đang ngồi chỉ được báo khi phiên bị ảnh hưởng. Theo ADR-0063 và ADR-0052.
+
+Nguồn: `team-decision`
+
+### REQ-069: Trang mở đầu và chuyển tiếp vào game
+
+Trang mở đầu giới thiệu Netverse bằng cảnh thật của game, hiện lần đầu trên mỗi trình duyệt hoặc thiết bị và khi người chơi chủ động quay lại. Khi chuẩn bị vào game có đoạn trình diễn, thời lượng là cấu hình, khởi tạo 15 giây. Trình diễn và trạng thái game sẵn sàng độc lập nhau; bỏ qua trình diễn không có nghĩa là game đã sẵn sàng. Người chơi đã bỏ qua thì tự vào game khi sẵn sàng; chưa bỏ qua thì hiện nút vào game khi sẵn sàng và chờ người chơi chọn, kể cả khi trình diễn đã hết. Trình diễn hết trước khi game sẵn sàng thì giữ màn tải có cảnh chuyển động nhẹ. Khởi tạo lỗi thì giải thích, cho thử lại hoặc về trang mở đầu, không bắt đăng nhập lại. Âm thanh mặc định tắt. Thiết bị không giữ được 30 khung hình ở phân vị 5% theo ADR-0017 thì xem video quay sẵn của cùng cảnh. Cảnh chọn sau bản xem thử từ bốn nguồn khu mẫu đầu tiên, tiệm mẫu bên trong, đi từ phố vào tiệm và hai tháp điểm nhấn.
 
 Nguồn: `team-decision`
