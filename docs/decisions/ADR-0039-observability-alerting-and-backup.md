@@ -26,11 +26,13 @@ Ngày 2026-11-18, chủ dự án chốt:
    - warning: Telegram;
    - staging: chỉ Telegram, có tiền tố `[STG]`.
 6. Staging không sao lưu. Production sao lưu PostgreSQL (WAL liên tục và base backup) và bucket object storage ra ngoài máy chủ.
-7. Đích sao lưu ngoài máy chưa chốt (D5); chốt ở issue sao lưu thuộc REQ-051.
+7. Đích sao lưu ngoài máy (D5) chốt ở mục 9.
 8. Diễn tập khôi phục hằng tháng chạy trong cụm `netverse-ops`, ghi số đo RPO và RTO; dữ liệu diễn tập không rời máy chủ.
+9. Bổ sung 2026-12-07: đích sao lưu production là Cloudflare R2. R2 tương thích S3 và không tính phí tải ra, nên diễn tập khôi phục hằng tháng không tốn tiền tải về; tên miền đã ở Cloudflare. Đã cân nhắc Backblaze B2 và object storage của nhà cung cấp máy chủ; loại phương án sau vì mất tài khoản nhà cung cấp là mất cả máy lẫn bản sao.
 
 ## Hệ quả
 
 - ADR-0035 mục 8 thay đổi: bộ quan sát lên cụm `netverse-ops`. Redis vẫn chưa lên cụm.
 - Cụm `netverse-ops` chiếm thêm tài nguyên của máy dùng chung.
-- Khi chưa chốt đích sao lưu, production chưa đủ điều kiện mở cho người ngoài nhóm.
+- Khi sao lưu lên R2 chưa chạy và chưa có cảnh báo, production chưa đủ điều kiện mở cho người ngoài nhóm.
+- Bản sao lưu và DNS cùng nằm ở một tài khoản Cloudflare, nên mất tài khoản này là mất cả hai. Khoá truy cập dùng cho sao lưu không có quyền xoá bucket, theo #390.
