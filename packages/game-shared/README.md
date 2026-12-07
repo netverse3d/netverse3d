@@ -6,9 +6,11 @@ Package dùng chung: luật chơi chạy giống nhau ở client và game server
 - Milestone: M2
 - Trạng thái: có di chuyển và va chạm, hộp va chạm lấy từ mô hình, nhịp mô phỏng cố định, giao diện kết nối phòng
 
+Theo [ADR-0067](../../docs/decisions/ADR-0067-go-game-core-and-wasm.md), mô phỏng, di chuyển, va chạm, giữ chỗ và luật game chuyển sang `packages/game-sim` viết bằng Go. Gói này còn giữ `room-client`, `room-protocol` và lớp nạp bản WASM; các phần mô phỏng và luật TypeScript bên dưới được gỡ khi bản WASM thay được.
+
 ## Đấu lõi
 
-`@netverse/game-shared/core-duel` là nguồn luật v0 dùng chung cho giao diện và huấn luyện theo [ADR-0054](../../docs/decisions/ADR-0054-game-rules-in-typescript.md), [luật đã duyệt](../../docs/wiki/product/first-game-rules.md) và #92. Không có DOM, Three.js, mạng hoặc dependency mới.
+`@netverse/game-shared/core-duel` là bản luật v0 hiện chạy, theo [luật đã duyệt](../../docs/wiki/product/first-game-rules.md) và #92. Không có DOM, Three.js, mạng hoặc dependency mới.
 
 ```ts
 import {

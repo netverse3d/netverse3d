@@ -62,7 +62,7 @@ components:
   - id: game
     path: services/game
     kind: service
-    stack: TypeScript, Node
+    stack: Go
     summary: Game Gateway và Authoritative Room Server
     milestone: M5
     maps_to: Game server
@@ -95,8 +95,14 @@ components:
     path: packages/game-shared
     kind: package
     stack: TypeScript
-    summary: Luật di chuyển và va chạm dùng chung giữa client và game server
+    summary: Room client, giao thức phòng và lớp nạp bản WASM của game-sim cho trình duyệt
     milestone: M2
+  - id: game-sim
+    path: packages/game-sim
+    kind: package
+    stack: Go, WebAssembly
+    summary: Mô phỏng, di chuyển, va chạm, giữ chỗ và luật game viết một lần cho server, trình duyệt và huấn luyện
+    milestone: M5
   - id: ui
     path: packages/ui
     kind: package

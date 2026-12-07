@@ -2,7 +2,7 @@
 
 Bản v0 đã duyệt ngày 2026-12-07 ở #551; bốn điểm kiến trúc ở mục 14 ghi tại [ADR-0066](../../decisions/ADR-0066-rental-session-contract.md). Chưa có mã nào chạy theo hợp đồng này. Schema sự kiện, tệp `.proto` và thông điệp realtime được viết vào `packages/contracts` ở các issue triển khai theo mục 16; đổi nghĩa một điều ở đây thì sửa trang này trong cùng PR.
 
-Căn cứ: REQ-011, REQ-028, REQ-029, REQ-045, REQ-060, REQ-061; [ADR-0010](../../decisions/ADR-0010-one-way-virtual-currency.md), [ADR-0021](../../decisions/ADR-0021-two-real-money-flows.md), [ADR-0028](../../decisions/ADR-0028-service-to-service-communication.md), [ADR-0045](../../decisions/ADR-0045-browser-session-cookie.md), [ADR-0049](../../decisions/ADR-0049-real-time-rental-and-shop-balances.md), [ADR-0050](../../decisions/ADR-0050-single-account-session-game-control.md), [ADR-0051](../../decisions/ADR-0051-auth-verification-outage-recovery.md), [ADR-0052](../../decisions/ADR-0052-license-entitlements-expiry-and-recovery.md), [ADR-0061](../../decisions/ADR-0061-machine-tiers.md), [ADR-0064](../../decisions/ADR-0064-team-built-game-core.md), [ADR-0065](../../decisions/ADR-0065-rental-hold-evidence-and-warnings.md), [ADR-0066](../../decisions/ADR-0066-rental-session-contract.md).
+Căn cứ: REQ-011, REQ-028, REQ-029, REQ-045, REQ-060, REQ-061; [ADR-0010](../../decisions/ADR-0010-one-way-virtual-currency.md), [ADR-0021](../../decisions/ADR-0021-two-real-money-flows.md), [ADR-0028](../../decisions/ADR-0028-service-to-service-communication.md), [ADR-0045](../../decisions/ADR-0045-browser-session-cookie.md), [ADR-0049](../../decisions/ADR-0049-real-time-rental-and-shop-balances.md), [ADR-0050](../../decisions/ADR-0050-single-account-session-game-control.md), [ADR-0051](../../decisions/ADR-0051-auth-verification-outage-recovery.md), [ADR-0052](../../decisions/ADR-0052-license-entitlements-expiry-and-recovery.md), [ADR-0061](../../decisions/ADR-0061-machine-tiers.md), [ADR-0067](../../decisions/ADR-0067-go-game-core-and-wasm.md), [ADR-0065](../../decisions/ADR-0065-rental-hold-evidence-and-warnings.md), [ADR-0066](../../decisions/ADR-0066-rental-session-contract.md).
 
 ## 1. Ai quyết định gì
 
@@ -19,7 +19,7 @@ Nơi quyết định phiên thuê đặt trong `services/shop` (ADR-0066 mục 1
 
 - #63 đã đặt logic phiên và tính phí ở shop; shop đã giữ máy, hạng và giá theo ADR-0061 mục 8.
 - Shop là một database cho mọi tiệm, nên "một tài khoản chỉ thuê hoặc giữ một máy trên toàn nền tảng" là một chỉ mục duy nhất có điều kiện trên bảng phiên thuê, không cần service mới.
-- Ràng buộc giữ chỗ ở database của game (ADR-0064 mục 6) vẫn là lớp chặn cuối cho chỗ ngồi trong phòng. Với máy thuê, game chỉ cho ngồi khi có lệnh mở từ shop mang phiên và version hợp lệ.
+- Ràng buộc giữ chỗ ở database của game (ADR-0067 mục 9) vẫn là lớp chặn cuối cho chỗ ngồi trong phòng. Với máy thuê, game chỉ cho ngồi khi có lệnh mở từ shop mang phiên và version hợp lệ.
 
 ## 2. Định danh và version
 

@@ -1,6 +1,6 @@
 # Luật game đầu tiên trên máy
 
-Game chơi trên màn hình máy trong tiệm, theo REQ-033. Tên tạm: Đấu lõi. Luật viết bằng TypeScript theo ADR-0054. Đây là bộ luật v0; các số máu, sát thương, tầm và giới hạn lượt sẽ được chỉnh sau khi chơi thử, bằng PR sửa trang này.
+Game chơi trên màn hình máy trong tiệm, theo REQ-033. Tên tạm: Đấu lõi. Luật viết bằng Go trong `packages/game-sim` theo ADR-0067; bản TypeScript hiện có trong `packages/game-shared` được gỡ khi bản WASM thay được. Đây là bộ luật v0; các số máu, sát thương, tầm và giới hạn lượt sẽ được chỉnh sau khi chơi thử, bằng PR sửa trang này.
 
 ## Tóm tắt
 
@@ -45,7 +45,7 @@ Mục tiêu bị trừ máu bằng sát thương của quân đánh. Quân về 
 
 ## Tất định
 
-Cùng seed và cùng chuỗi nước đi luôn cho cùng diễn biến và cùng kết quả. Trạng thái và nước đi tuần tự hoá được thành JSON. Giao diện, bot và huấn luyện dùng chung bộ luật này, theo ADR-0054.
+Cùng seed và cùng chuỗi nước đi luôn cho cùng diễn biến và cùng kết quả. Trạng thái và nước đi tuần tự hoá được thành JSON. Giao diện, bot và huấn luyện dùng chung bộ luật này, theo ADR-0067.
 
 ## Bot luật ở M2
 
