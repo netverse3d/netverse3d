@@ -69,3 +69,4 @@ Trang này được sinh từ các tệp ADR trong `docs/decisions`.
 | [ADR-0063](./ADR-0063-reminder-worker.md) | Khung nhắc hạn có cấu hình ở workers/jobs, viết bằng NestJS và pg-boss | Đã chốt |
 | [ADR-0064](./ADR-0064-team-built-game-core.md) | Nhóm tự viết core realtime bằng TypeScript trên Node, dùng chung mô phỏng với client | Đã chốt |
 | [ADR-0065](./ADR-0065-rental-hold-evidence-and-warnings.md) | Thời gian giữ máy, giữ khi sự cố, nhịp bằng chứng và cảnh báo số dư của phiên thuê | Đã chốt |
+| [ADR-0066](./ADR-0066-rental-session-contract.md) | Hợp đồng phiên thuê máy: shop quyết định, game báo bằng chứng qua gRPC, lease 30 giây | Đã chốt |

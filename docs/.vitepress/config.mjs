@@ -54,7 +54,7 @@ export default withMermaid(
             { text: 'Chuẩn ánh sáng', link: '/wiki/engineering/lighting' },
             { text: 'Ngân sách hiệu năng', link: '/wiki/engineering/performance-budget' },
             {
-              text: 'Hợp đồng phiên thuê (nháp)',
+              text: 'Hợp đồng phiên thuê',
               link: '/wiki/engineering/rental-session-contract',
             },
             {

@@ -1,8 +1,8 @@
 # Hợp đồng phiên thuê máy v0
 
-Bản nháp để review ở #551. Đây chưa phải hợp đồng chính thức và chưa có mã nào chạy theo nó. Schema sự kiện, tệp `.proto` và thông điệp realtime chỉ được viết vào `packages/contracts` ở issue triển khai, sau khi chủ dự án và các bên dùng duyệt bản này.
+Bản v0 đã duyệt ngày 2026-12-07 ở #551; bốn điểm kiến trúc ở mục 14 ghi tại [ADR-0066](../../decisions/ADR-0066-rental-session-contract.md). Chưa có mã nào chạy theo hợp đồng này. Schema sự kiện, tệp `.proto` và thông điệp realtime được viết vào `packages/contracts` ở các issue triển khai theo mục 16; đổi nghĩa một điều ở đây thì sửa trang này trong cùng PR.
 
-Căn cứ: REQ-011, REQ-028, REQ-029, REQ-045, REQ-060, REQ-061; [ADR-0010](../../decisions/ADR-0010-one-way-virtual-currency.md), [ADR-0021](../../decisions/ADR-0021-two-real-money-flows.md), [ADR-0028](../../decisions/ADR-0028-service-to-service-communication.md), [ADR-0045](../../decisions/ADR-0045-browser-session-cookie.md), [ADR-0049](../../decisions/ADR-0049-real-time-rental-and-shop-balances.md), [ADR-0050](../../decisions/ADR-0050-single-account-session-game-control.md), [ADR-0051](../../decisions/ADR-0051-auth-verification-outage-recovery.md), [ADR-0052](../../decisions/ADR-0052-license-entitlements-expiry-and-recovery.md), [ADR-0061](../../decisions/ADR-0061-machine-tiers.md), [ADR-0064](../../decisions/ADR-0064-team-built-game-core.md), [ADR-0065](../../decisions/ADR-0065-rental-hold-evidence-and-warnings.md).
+Căn cứ: REQ-011, REQ-028, REQ-029, REQ-045, REQ-060, REQ-061; [ADR-0010](../../decisions/ADR-0010-one-way-virtual-currency.md), [ADR-0021](../../decisions/ADR-0021-two-real-money-flows.md), [ADR-0028](../../decisions/ADR-0028-service-to-service-communication.md), [ADR-0045](../../decisions/ADR-0045-browser-session-cookie.md), [ADR-0049](../../decisions/ADR-0049-real-time-rental-and-shop-balances.md), [ADR-0050](../../decisions/ADR-0050-single-account-session-game-control.md), [ADR-0051](../../decisions/ADR-0051-auth-verification-outage-recovery.md), [ADR-0052](../../decisions/ADR-0052-license-entitlements-expiry-and-recovery.md), [ADR-0061](../../decisions/ADR-0061-machine-tiers.md), [ADR-0064](../../decisions/ADR-0064-team-built-game-core.md), [ADR-0065](../../decisions/ADR-0065-rental-hold-evidence-and-warnings.md), [ADR-0066](../../decisions/ADR-0066-rental-session-contract.md).
 
 ## 1. Ai quyết định gì
 
@@ -15,7 +15,7 @@ Căn cứ: REQ-011, REQ-028, REQ-029, REQ-045, REQ-060, REQ-061; [ADR-0010](../.
 | Quyền điều khiển tab                                                 | game                           | client                | BroadcastChannel hay UI đã đóng không chứng minh lệnh tab cũ bị từ chối.       |
 | Hiển thị số dư, thời gian còn lại, xác nhận của người chơi           | client hiển thị, shop ghi nhận | người chơi            | Số hiển thị đã làm tròn không dùng để ghi sổ hay xác định mốc khóa.            |
 
-Đề xuất đặt nơi quyết định phiên thuê trong `services/shop`:
+Nơi quyết định phiên thuê đặt trong `services/shop` (ADR-0066 mục 1):
 
 - #63 đã đặt logic phiên và tính phí ở shop; shop đã giữ máy, hạng và giá theo ADR-0061 mục 8.
 - Shop là một database cho mọi tiệm, nên "một tài khoản chỉ thuê hoặc giữ một máy trên toàn nền tảng" là một chỉ mục duy nhất có điều kiện trên bảng phiên thuê, không cần service mới.
@@ -78,11 +78,11 @@ Shop trả lời mỗi bằng chứng `alive` bằng một lease: mốc `continu
 
 - Game khóa máy khi tới `continueUntil` mà chưa có lease mới. Lý do khóa là `AUTH_UNVERIFIED` nếu shop không trả lời, `BALANCE_DEPLETED` nếu tới mốc hết số dư.
 - Trước khi gia hạn lease, shop kiểm phiên đăng nhập còn hiện hành. Shop giữ trạng thái phiên đăng nhập theo sự kiện thu hồi của identity và gọi `GetSessionState` khi trạng thái đã cũ hơn độ dài lease. Identity không trả lời thì shop không gia hạn.
-- Độ dài lease là thời gian tối đa một máy còn chạy sau khi mất xác minh, và là độ trễ tối đa từ lúc thu hồi phiên tới lúc khóa máy. **Đề xuất 3 nhịp, tức 30 giây, là cấu hình; cần chủ dự án chốt khi review.**
+- Độ dài lease là thời gian tối đa một máy còn chạy sau khi mất xác minh, và là độ trễ tối đa từ lúc thu hồi phiên tới lúc khóa máy. Độ dài lease là 3 nhịp, tức 30 giây, cấu hình (ADR-0066 mục 2).
 
 Mất mạng riêng của khách không làm mất lease: game vẫn phát `alive` khi máy còn mở, nên phiên tiếp tục tính phí theo REQ-060.
 
-## 6. Lệnh gRPC đề xuất
+## 6. Lệnh gRPC
 
 Mọi lệnh có hạn chờ và `requestId` theo ADR-0028 mục 14. Hết hạn chờ là kết quả chưa biết: gọi lệnh tra cứu hoặc gửi lại cùng `requestId`, không tạo khoá mới, không báo thất bại.
 
@@ -92,6 +92,7 @@ Mọi lệnh có hạn chờ và `requestId` theo ADR-0028 mục 14. Hết hạn
 | `ReserveBalance`        | shop → payment  | `rentalId`, `accountId`, `shopId`, `requestId`                   | `RESERVED` kèm cent khuyến mại và cent nạp, `INSUFFICIENT`, `CONFLICT`                            |
 | `ExtendReservation`     | shop → payment  | `rentalId`, `creditId` của khoản nạp, `requestId`                | `EXTENDED`, `NOT_ELIGIBLE`, `CONFLICT`                                                            |
 | `CaptureAndRelease`     | shop → payment  | `rentalId`, cent cần thu, `rentalVersion` cuối, `requestId`      | `CAPTURED` kèm phần khuyến mại, phần nạp, phần giải phóng; `ALREADY_CAPTURED`; `CONFLICT`         |
+| `GetShopEntitlements`   | shop → payment  | `shopId`                                                         | danh sách khoản quyền còn hiệu lực kèm `entitlementVersion`                                       |
 | `GetLedgerOperation`    | shop → payment  | `requestId`                                                      | kết quả đã ghi, hoặc `NOT_FOUND`                                                                  |
 | `OpenMachine`           | shop → game     | `rentalId`, `rentalVersion`, `machineId`, `accountId`, lease đầu | `OPENED` kèm bằng chứng `opened`, `STALE_VERSION`, `SEAT_TAKEN`, `PLAYER_ABSENT`                  |
 | `LockMachine`           | shop → game     | `rentalId`, `rentalVersion`, lý do                               | `LOCKED` kèm bằng chứng `locked`, `STALE_VERSION`                                                 |
@@ -101,7 +102,7 @@ Mọi lệnh có hạn chờ và `requestId` theo ADR-0028 mục 14. Hết hạn
 
 Người chơi gọi shop qua gateway bằng HTTP (ADR-0028 mục 15) để bắt đầu thuê, xác nhận giá mới, xác nhận tự mở lại sau khi nạp, và kết thúc phiên. Bắt đầu thuê trả `CREATED` kèm `rentalId`, hoặc `ACCOUNT_BUSY`, `MACHINE_BUSY`, `NO_LICENSE`, `QUOTE_STALE`, `INSUFFICIENT_BALANCE`. Các endpoint này nằm ở `openapi/v1/shop.yaml` khi triển khai.
 
-## 7. Sự kiện Kafka đề xuất
+## 7. Sự kiện Kafka
 
 Theo vỏ chung `events/v1/envelope`, bên nghe ghi mã sự kiện đã xử lý (ADR-0028 mục 10). Không mang token hay bằng chứng thu hồi (ADR-0050 mục 8).
 
@@ -158,6 +159,8 @@ Game giữ `controlEpoch` theo tài khoản. Khi tab mới được người ch�
 
 - Payment là nguồn khoản license; shop giữ bản chiếu có version, cập nhật từ `license.granted` và `license.expired`, và tra payment khi bản chiếu chưa đủ tin cậy.
 - Phân bổ quyền cho phiên ghi trong transaction của shop, mỗi ô quyền một dòng có chỉ mục duy nhất, để một quyền không gán cho hai phiên.
+- Mỗi khoản quyền có hiệu lực trong khoảng nửa mở `[startsAt, expiresAt)` theo UTC do payment ghi lúc cấp quyền; đúng `expiresAt` là đã hết. Shop so mốc này với giờ của shop khi nhận `license.expired` hoặc khi tra `GetShopEntitlements`, không dùng giờ client.
+- "Bắt đầu sớm nhất" xếp theo số thứ tự tạo phiên trong database shop, tăng đơn điệu, nên không có hai phiên cùng hạng.
 - Khi quyền giảm, shop xếp phiên đang chơi và đang giữ theo mốc bắt đầu sớm nhất; phiên không còn ô quyền chuyển sang bảo toàn theo số dư đã dành tại mốc hết hạn (ADR-0052 mục 3). Máy trống không còn quyền được `LockMachine` với lý do `LICENSE_EXPIRED`.
 
 ## 11. Tương thích với realtime v1
@@ -169,6 +172,8 @@ Game giữ `controlEpoch` theo tài khoản. Khi tab mới được người ch�
 - Không thêm giá trị mới vào enum `seat.denied.reason` hay `seat.ended.reason`, vì client cũ có thể từ chối giá trị lạ; dùng kiểu thông điệp mới.
 
 Room giả `apps/web-3d/dev/fake-room.ts` và `room-session.ts` sửa trong cùng PR đổi protocol (ADR-0029). Chưa có dữ liệu thuê thật nào cần chuyển, vì shop chưa có mã và payment mới có cổng thanh toán.
+
+Mọi thay đổi ở mục 16 chỉ thêm lệnh gRPC, kiểu sự kiện, kiểu thông điệp hoặc trường tuỳ chọn, nên quay về bản trước bằng cách triển khai lại bản cũ của service: bên nhận cũ bỏ qua kiểu lạ. Trước khi quay về shop, đưa mọi phiên `ACTIVE` sang `LOCKED` với lý do `ROOM_INTERRUPTED` để đoạn tính phí đóng ở bằng chứng cuối; phiên chưa chốt được xử lý tiếp sau khi bản mới chạy lại. Kế hoạch này chưa được diễn tập.
 
 ## 12. Ma trận kiểm thử
 
@@ -188,7 +193,7 @@ Room giả `apps/web-3d/dev/fake-room.ts` và `room-session.ts` sửa trong cùn
 | Quyền license giảm khi có phiên đang chơi và đang giữ      | Phiên bắt đầu sớm giữ ô quyền; một ô không gán hai phiên                      | #568, #569 |
 | Webhook PayOS lặp, đến muộn, đảo thứ tự                    | Kiểm trên sandbox, không kết luận từ fake                                     | #546, #62  |
 
-## 13. Thứ tự triển khai đề xuất
+## 13. Thứ tự triển khai
 
 1. #84: sổ cái, `ReserveBalance`, `ExtendReservation`, `CaptureAndRelease`, `GetLedgerOperation`.
 2. #557: `session.revoked` và `GetSessionState` ở identity.
@@ -199,13 +204,34 @@ Room giả `apps/web-3d/dev/fake-room.ts` và `room-session.ts` sửa trong cùn
 7. #558: hộp thoại phiên bị thay và tiếp quản tab.
 8. #570: bù quyền license.
 
-## 14. Cần chủ dự án chốt khi review
+## 14. Đã chốt khi review
+
+Chủ dự án duyệt ngày 2026-12-07, ghi ở ADR-0066:
 
 - Nơi quyết định phiên thuê đặt trong `services/shop` như mục 1.
-- Độ dài lease ở mục 5, đề xuất 30 giây.
-- Bằng chứng máy đi từ game sang shop bằng gRPC, vì game cần lease trả về ngay; shop phát sự kiện sau khi ghi.
-- Thu hồi phiên qua sự kiện `session.revoked` cộng tra `GetSessionState`, độ trễ khóa tối đa bằng độ dài lease.
+- Độ dài lease 30 giây, cấu hình.
+- Bằng chứng máy đi từ game sang shop bằng gRPC, shop trả lease; shop phát sự kiện sau khi ghi.
+- Thu hồi phiên qua sự kiện `session.revoked` cộng tra `GetSessionState`; độ trễ khóa tối đa bằng độ dài lease.
 
 ## 15. Chưa kiểm
 
 Mọi điều trên là thiết kế. Chưa có kết quả chạy cho shop, game, sổ cái hay luồng thu hồi. Hành vi PayOS chỉ kết luận sau #546 trên sandbox của #60.
+
+## 16. Tệp hợp đồng và issue viết chúng
+
+| Tệp trong `packages/contracts`     | Nội dung                                                                         | Issue                             |
+| ---------------------------------- | -------------------------------------------------------------------------------- | --------------------------------- |
+| `grpc/v1/payment.proto`            | `ReserveBalance`, `ExtendReservation`, `CaptureAndRelease`, `GetLedgerOperation` | #84                               |
+| `grpc/v1/payment.proto`            | `GetShopEntitlements`                                                            | #567                              |
+| `events/v1/payment.schema.json`    | `credit.topped-up`                                                               | #85                               |
+| `events/v1/payment.schema.json`    | `license.granted`, `license.expired`                                             | #567                              |
+| `grpc/v1/identity.proto`           | `GetSessionState`                                                                | #557                              |
+| `events/v1/identity.schema.json`   | `session.revoked`                                                                | #557                              |
+| `grpc/v1/shop.proto`               | `ReportMachineEvidence`                                                          | #63                               |
+| `grpc/v1/game.proto`               | `OpenMachine`, `LockMachine`, `ReleaseMachine`, `GetMachineState`                | #63 viết, #67 hiện thực phía game |
+| `events/v1/shop.schema.json`       | `rental.*`                                                                       | #63                               |
+| `openapi/v1/shop.yaml`             | Bắt đầu thuê, xác nhận giá, xác nhận tự mở lại, kết thúc phiên                   | #63                               |
+| `realtime/v1/protocol.schema.json` | `seat.locked`, `seat.resumed`, `balance.warning`, trường `rentalId`              | #63                               |
+| `realtime/v1/protocol.schema.json` | Thông điệp tiếp quản tab và `controlEpoch`                                       | #558                              |
+
+Issue đầu tiên cần một tệp thì tạo tệp đó; issue sau chỉ thêm phần của mình. Khi chưa có `services/game` (#67), #63 kiểm phía shop bằng game giả theo `grpc/v1/game.proto`.
