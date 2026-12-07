@@ -73,4 +73,4 @@ Trang này được sinh từ các tệp ADR trong `docs/decisions`.
 | [ADR-0067](./ADR-0067-go-game-core-and-wasm.md) | Core realtime, mô phỏng và luật game viết một lần bằng Go, trình duyệt chạy bản WASM | Đã chốt |
 | [ADR-0068](./ADR-0068-go-service-kit.md) | Bộ khung go-kit cho service Go giữ cùng hành vi trên dây với nest-kit | Đã chốt |
 | [ADR-0069](./ADR-0069-username-as-player-id.md) | Username duy nhất là ID người chơi, room dùng id tài khoản | Đã chốt |
-| [ADR-0070](./ADR-0070-player-hud-zones.md) | HUD người chơi dựng trên khung vùng của packages/ui | Đề xuất |
+| [ADR-0070](./ADR-0070-player-hud-zones.md) | HUD người chơi dựng trên khung vùng của packages/ui | Đã chốt |

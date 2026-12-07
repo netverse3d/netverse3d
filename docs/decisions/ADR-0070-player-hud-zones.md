@@ -1,6 +1,6 @@
 # ADR-0070: HUD người chơi dựng trên khung vùng của packages/ui
 
-- Trạng thái: proposed
+- Trạng thái: accepted
 - Ngày: 2026-12-07
 - Xem thêm: [ADR-0040](./ADR-0040-saigon-soft-future-ui.md), [ADR-0041](./ADR-0041-registered-interface-components.md), [ADR-0017](./ADR-0017-web-client-layers.md)
 

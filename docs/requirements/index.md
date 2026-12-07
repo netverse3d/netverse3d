@@ -24,7 +24,7 @@ Trang này được sinh từ `docs/requirements/registry.yaml`. Sửa trong t�
 | REQ-052 | Giao diện thống nhất theo hệ thiết kế | Đã chốt | Bắt buộc | `ui` |
 | REQ-061 | Một phiên tài khoản và một tab điều khiển game | Đã chốt | Bắt buộc | `identity` |
 | REQ-070 | Username duy nhất làm ID người chơi | Đã chốt | Bắt buộc | `identity` |
-| REQ-071 | HUD người chơi theo vùng và theo trạng thái | Nháp | Bắt buộc | `ui` |
+| REQ-071 | HUD người chơi theo vùng và theo trạng thái | Đã chốt | Bắt buộc | `ui` |
 
 ## M2 · Lát cắt đầu
 
