@@ -75,3 +75,4 @@ Trang này được sinh từ các tệp ADR trong `docs/decisions`.
 | [ADR-0069](./ADR-0069-username-as-player-id.md) | Username duy nhất là ID người chơi, room dùng id tài khoản | Đã chốt |
 | [ADR-0070](./ADR-0070-player-hud-zones.md) | HUD người chơi dựng trên khung vùng của packages/ui | Đã chốt |
 | [ADR-0071](./ADR-0071-player-settings-catalog.md) | Cài đặt người chơi khai một lần trong sổ, bảng Cài đặt sinh từ sổ | Đã chốt |
+| [ADR-0072](./ADR-0072-web-game-localization.md) | Nạp gói ngôn ngữ và thoại NPC theo nhu cầu | Đã chốt |

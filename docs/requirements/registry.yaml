@@ -583,3 +583,11 @@ requirements:
     milestone: M5
     area: game-assets
     sources: [team-decision]
+  - id: REQ-074
+    title: Giao diện và thoại NPC đa ngôn ngữ trên Web 3D và PWA
+    description: Người chơi dùng Web 3D và PWA bằng Tiếng Việt hoặc English. Trong Cài đặt của HUD, họ đổi ngôn ngữ giao diện và giọng thoại NPC, bật hoặc tắt phụ đề. Giao diện đổi khi gói chữ sẵn sàng và giữ cảnh, kết nối phòng cùng phiên đang chơi. Gói ngôn ngữ và clip thoại tải theo nhu cầu. Giọng mặc định theo giao diện và có thể chọn riêng. Phụ đề mặc định bật và theo giao diện. Câu đang phát giữ giọng đã bắt đầu, câu tiếp theo dùng lựa chọn mới. Mốc đầu có một lời chào NPC cố định được thu bằng cả hai ngôn ngữ trong một tiệm mẫu. Lựa chọn nhớ trên thiết bị theo REQ-072. Trang báo mất mạng của PWA dùng lựa chọn đã lưu khi đọc được. Vòng đời gói và cách thêm ngôn ngữ theo ADR-0072.
+    status: accepted
+    priority: should
+    milestone: M1
+    area: web-3d
+    sources: [team-decision]
