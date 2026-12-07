@@ -42,6 +42,14 @@ Sau khi đăng nhập, nút **Thông báo** mở hộp thư của tài khoản. 
 
 Tham số trên URL: `?shop=<id>` chọn tiệm mẫu, `?quality=low|medium|high` ép mức chất lượng, `?probe=context-loss` giả lập mất ngữ cảnh WebGL để kiểm khôi phục.
 
+## Bảng gỡ lỗi
+
+Bảng gỡ lỗi ở góc trên trái hiện FPS, lời gọi vẽ, tam giác, trạng thái sẵn sàng, ô chọn tiệm, công tắc bóng tiếp đất và ô chọn chất lượng. Người chơi không thấy bảng này.
+
+- Khi chạy `pnpm --filter @netverse/web-3d dev`, bảng luôn hiện.
+- Ở bản build, kể cả bản production và bản build room giả, thêm `debug` vào URL để bật, ví dụ `/?debug` hoặc `/?quality=low&measure=1&debug` khi đo khung hình trên máy thật. Không cần build riêng, không có cờ trong `docs/flags.yaml`.
+- Khi bảng ẩn, các thuộc tính `data-*` của `#stage` (`data-ready`, `data-quality`, `data-frames`, `data-rebuilds`, `data-recipe`, `data-lighting` và các thuộc tính khác) vẫn có, nên smoke và công cụ đo đọc được như cũ. Các thuộc tính `data-hud-*` nằm trong bảng nên chỉ có khi bảng hiện.
+
 ## Điều khiển
 
 | Việc         | Máy tính                  | Điện thoại                      |
@@ -79,7 +87,7 @@ test/                 thử trang bằng Chrome headless trên bản xuất tĩn
 
 Mỗi component có một tệp `.module.css` cạnh nó; màu, cỡ chữ và khoảng cách lấy từ biến trong `app/globals.css`. Kho trạng thái chỉ giữ thứ đổi thưa mà giao diện cần (số đo mỗi nửa giây, mức chất lượng, lỗi, tiệm đang chọn); vị trí và khung xương không đi qua kho. Luật ranh giới giữa các lớp ở `docs/wiki/engineering/web-client.md`.
 
-Bảng đo hiện FPS, lời gọi vẽ và tam giác của mỗi khung, kể cả hậu xử lý. Mức chất lượng chọn theo máy: điện thoại hoặc máy yếu ở mức thấp, đồ hoạ tích hợp ở mức vừa, card rời ở mức cao; đổi được bằng tay. Mất ngữ cảnh WebGL thì cảnh tự dựng lại khi trình duyệt trả lại ngữ cảnh.
+Bảng gỡ lỗi hiện FPS, lời gọi vẽ và tam giác của mỗi khung, kể cả hậu xử lý. Mức chất lượng chọn theo máy: điện thoại hoặc máy yếu ở mức thấp, đồ hoạ tích hợp ở mức vừa, card rời ở mức cao; đổi được bằng tay. Mất ngữ cảnh WebGL thì cảnh tự dựng lại khi trình duyệt trả lại ngữ cảnh.
 
 Docker: build từ gốc repo, `docker build -f apps/web-3d/Dockerfile .`, ra một ảnh nginx phục vụ bản xuất tĩnh.
 

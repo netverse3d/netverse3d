@@ -28,6 +28,7 @@ import type { createAppStore, RootState } from '../src/state/store.ts';
 import type { Seat } from '../src/game/seats.ts';
 import { createRoomSession, type RoomSession } from '../src/net/room-session.ts';
 import { connectSeatRequests } from '../src/game/seat-requests.ts';
+import { debugPanelEnabled } from '../src/ui/debug-panel.ts';
 import Hud from '../src/ui/hud.tsx';
 import PlayerHud from '../src/ui/player-hud.tsx';
 import RecoveryOverlay from '../src/ui/recovery-overlay.tsx';
@@ -76,6 +77,7 @@ export default function ShopView({
   const contactShadowsRef = useRef(true);
   const [contactShadows, setContactShadows] = useState(true);
   const [measuring, setMeasuring] = useState(false);
+  const [showDebug, setShowDebug] = useState(false);
   const [frameMetrics, setFrameMetrics] = useState<FrameMeasurement | null>(null);
   const scene = useSelector((state: RootState) => state.shop.scene);
   const nearbySeat = useSelector((state: RootState) => state.shop.nearbySeat);
@@ -90,6 +92,10 @@ export default function ShopView({
     return applyInterfaceTheme(root, { quality: scene.quality, accent }, palette);
   }, [scene.quality, scene.recipeId, recipes]);
   const [lightingId, setLightingId] = useState('');
+
+  useEffect(() => {
+    setShowDebug(debugPanelEnabled(process.env.NODE_ENV, window.location.search));
+  }, []);
 
   useEffect(() => {
     const { store, listener } = app;
@@ -253,16 +259,18 @@ export default function ShopView({
         account={entry.account}
         inbox={entry.inbox}
         debug={
-          <Hud
-            contactShadows={contactShadows}
-            measuring={measuring}
-            frameMetrics={frameMetrics}
-            onContactShadowsChange={(enabled) => {
-              contactShadowsRef.current = enabled;
-              setContactShadows(enabled);
-              shopRef.current?.setContactShadows(enabled);
-            }}
-          />
+          showDebug && (
+            <Hud
+              contactShadows={contactShadows}
+              measuring={measuring}
+              frameMetrics={frameMetrics}
+              onContactShadowsChange={(enabled) => {
+                contactShadowsRef.current = enabled;
+                setContactShadows(enabled);
+                shopRef.current?.setContactShadows(enabled);
+              }}
+            />
+          )
         }
       />
       <SeatPrompt />

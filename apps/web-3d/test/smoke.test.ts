@@ -111,7 +111,27 @@ type BrowserSession = Awaited<ReturnType<typeof launchChrome>> & {
   waitFor(expression: string, timeout?: number): Promise<void>;
 };
 
-const HUD_PANEL = `document.querySelector('[data-hud-stat]')?.closest('[role="status"]')`;
+const STATUS_CARD = `document.querySelector('[data-status-card]')`;
+const DEBUG_PANEL = `document.querySelector('[data-hud-stat]')?.closest('[role="status"]')`;
+const DEBUG_CONTROLS = [
+  '[data-hud-stat="fps"]',
+  '[data-hud-stat="calls"]',
+  '[data-hud-stat="triangles"]',
+  '[data-hud-shop]',
+  '[data-hud-quality]',
+  '[data-hud-contact-shadows]',
+];
+const MEASURED_STAGE_ATTRIBUTES = [
+  'ready',
+  'face',
+  'recipe',
+  'lighting',
+  'rebuilds',
+  'frames',
+  'restored',
+  'quality',
+  'roomAvailable',
+];
 const SEAT_DESKTOP = `document.querySelector('[data-seat-desktop]')`;
 const DESKTOP_RESTORE = `document.querySelector('[data-desktop-restore]')`;
 const PWA_BUTTON = `[...document.querySelectorAll('button')].find((button) => /^(Cài ứng dụng|Cập nhật ứng dụng)$/.test(button.textContent?.trim() ?? ''))`;
@@ -421,11 +441,60 @@ test('trang thử có canvas và nhân vật có mặt, không lỗi console', a
   assert.deepEqual(page.consoleErrors, []);
 });
 
+test('bản build không có ?debug ẩn bảng gỡ lỗi nhưng cảnh vẫn giữ thuộc tính data để đo', async (context) => {
+  if (!browserReady(context)) return;
+  let shown: string[] = [];
+  let debugPanel = true;
+  const page = await renderPage(
+    '/?quality=low&measure=1',
+    (state) => state.ready === 'true' && Number(state.frames) >= 1,
+    async (browser) => {
+      await sleep(500);
+      shown = await browser.evaluate<string[]>(
+        `${JSON.stringify(DEBUG_CONTROLS)}.filter((selector) => document.querySelector(selector))`,
+      );
+      debugPanel = await browser.evaluate<boolean>(`Boolean(${DEBUG_PANEL})`);
+    },
+  );
+  assert.deepEqual(shown, [], 'bản build production hiện điều khiển gỡ lỗi');
+  assert.equal(debugPanel, false);
+  assert.doesNotMatch(page.dom, /data-hud-frame-metrics/);
+  for (const name of MEASURED_STAGE_ATTRIBUTES) {
+    assert.notEqual(page.state[name], undefined, `thiếu data của cảnh: ${name}`);
+  }
+  assert.equal(page.attribute('quality'), 'low');
+  assert.ok(Number(page.attribute('frames')) >= 1);
+  assert.deepEqual(page.consoleErrors, []);
+});
+
+test('URL có ?debug hiện bảng gỡ lỗi như cũ trên bản build', async (context) => {
+  if (!browserReady(context)) return;
+  let shown: string[] = [];
+  let metrics = false;
+  const page = await renderPage(
+    '/?quality=low&measure=1&debug',
+    (state) => state.ready === 'true' && Number(state.frames) >= 1,
+    async (browser) => {
+      await browser.waitFor(`Boolean(${DEBUG_PANEL})`);
+      shown = await browser.evaluate<string[]>(
+        `${JSON.stringify(DEBUG_CONTROLS)}.filter((selector) => document.querySelector(selector))`,
+      );
+      metrics = await browser.evaluate<boolean>(
+        `Boolean(document.querySelector('[data-hud-frame-metrics]'))`,
+      );
+    },
+  );
+  assert.deepEqual(shown, DEBUG_CONTROLS);
+  assert.equal(metrics, true);
+  assert.equal(page.attribute('quality'), 'low');
+  assert.deepEqual(page.consoleErrors, []);
+});
+
 test('HUD không xê dịch khi số FPS đổi số chữ số', async (context) => {
   if (!browserReady(context)) return;
   let positions: number[] = [];
   await renderPage(
-    '/',
+    '/?debug',
     (state) => state.ready === 'true' && Number(state.frames) >= 1,
     async (browser) => {
       positions = await browser.evaluate<number[]>(`(() => {
@@ -446,7 +515,7 @@ test('công tắc bóng tiếp đất tắt và bật lại các lượt vẽ tr
   if (!browserReady(context)) return;
   const browser = await launchChrome({ width: 1280, height: 720 });
   try {
-    await browser.openPage(`${origin}/?quality=low`);
+    await browser.openPage(`${origin}/?quality=low&debug`);
     await browser.waitFor(
       "document.querySelector('#stage')?.dataset.ready === 'true'",
       PAGE_TIMEOUT,
@@ -521,7 +590,7 @@ test('chế độ đo xuất phân vị sau 30 giây và đặt lại khi tắt 
   if (!browserReady(context)) return;
   const browser = await launchChrome({ width: 1280, height: 720 });
   try {
-    await browser.openPage(`${origin}/?quality=low&measure=1`);
+    await browser.openPage(`${origin}/?quality=low&measure=1&debug`);
     await browser.waitFor(
       "document.querySelector('#stage')?.dataset.ready === 'true'",
       PAGE_TIMEOUT,
@@ -583,7 +652,7 @@ test('đổi tiệm cập nhật preset ánh sáng theo cả hai chiều', async
   if (!browserReady(context)) return;
   const browser = await launchChrome({ width: 1280, height: 720 });
   try {
-    await browser.openPage(origin);
+    await browser.openPage(`${origin}/?debug`);
     const waitForStage = async (settled: (state: StageState) => boolean) => {
       let state: StageState = {};
       const deadline = Date.now() + PAGE_TIMEOUT;
@@ -856,7 +925,7 @@ test('bóng tiếp đất vẫn bật tắt khi nhân vật đã ngồi', async 
   }
   if (!browserReady(context)) return;
   const page = await renderPage(
-    '/?quality=low',
+    '/?quality=low&debug',
     (state) => state.ready === 'true' && Number(state.frames) >= 1,
     async (browser) => {
       await browser.waitFor(
@@ -1155,7 +1224,7 @@ test('thuê miễn phí cần xác nhận, đồng hồ chạy và kết thúc t
       assert.equal(mobileLayout.pwaPresent, true);
       assert.equal(mobileLayout.pwaOverlapArea, 0);
       assert.equal(
-        await overlapArea(browser, SEAT_DESKTOP, HUD_PANEL),
+        await overlapArea(browser, SEAT_DESKTOP, STATUS_CARD),
         0,
         'bảng desktop che HUD ở khổ 390px',
       );
@@ -1186,7 +1255,7 @@ test('thuê miễn phí cần xác nhận, đồng hồ chạy và kết thúc t
       assert.ok(minimizedBounds.left >= 0 && minimizedBounds.right <= mobileLayout.width);
       assert.ok(minimizedBounds.height >= 44);
       assert.equal(
-        await overlapArea(browser, DESKTOP_RESTORE, HUD_PANEL),
+        await overlapArea(browser, DESKTOP_RESTORE, STATUS_CARD),
         0,
         'nút mở lại che HUD ở khổ 390px',
       );
@@ -1209,7 +1278,7 @@ test('thuê miễn phí cần xác nhận, đồng hồ chạy và kết thúc t
         );
         assert.ok(desktopBottom <= height, `bảng desktop tràn khỏi màn hình ở khổ ${size}`);
         assert.equal(
-          await overlapArea(browser, SEAT_DESKTOP, HUD_PANEL),
+          await overlapArea(browser, SEAT_DESKTOP, STATUS_CARD),
           0,
           `bảng desktop che HUD ở khổ ${size}`,
         );
@@ -1397,7 +1466,7 @@ test('bản PWA cài được, cập nhật theo yêu cầu và báo mất kết
           await overlapArea(
             browser,
             `document.querySelector('[data-notice="app-update"]')`,
-            HUD_PANEL,
+            STATUS_CARD,
           ),
           0,
           `thông báo che HUD ở khổ ${width}×${height}`,
@@ -1591,7 +1660,7 @@ test('Esc đóng lớp nổi trên cùng trước, rồi tới thanh theo trạn
   }
   if (!browserReady(context)) return;
   const page = await renderPage(
-    '/',
+    '/?debug',
     (state) => state.ready === 'true' && Number(state.frames) >= 1,
     async (browser) => {
       const screenOpen = `Boolean(document.querySelector('[data-seat-desktop]'))`;
