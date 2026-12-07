@@ -57,7 +57,7 @@ Trang này được sinh từ các tệp ADR trong `docs/decisions`.
 | [ADR-0051](./ADR-0051-auth-verification-outage-recovery.md) | Phục hồi máy sau sự cố xác minh quyền | Đã chốt |
 | [ADR-0052](./ADR-0052-license-entitlements-expiry-and-recovery.md) | Thời hạn, bảo toàn phiên và bù quyền license máy | Đã chốt |
 | [ADR-0053](./ADR-0053-license-compensation-audit.md) | Đối soát, điều chỉnh và audit quyền bù license | Đã chốt |
-| [ADR-0054](./ADR-0054-game-rules-in-typescript.md) | Luật game trên máy viết bằng TypeScript, huấn luyện gọi qua tiến trình Node | Đã chốt |
+| [ADR-0054](./ADR-0054-game-rules-in-typescript.md) | Luật game trên máy viết bằng TypeScript, huấn luyện gọi qua tiến trình Node | Đã thay thế |
 | [ADR-0055](./ADR-0055-admin-on-web-origin.md) | Trang quản trị chạy cùng origin với web, dưới đường /admin | Đã chốt |
 | [ADR-0056](./ADR-0056-land-lease-and-shop-building.md) | Thuê đất theo kỳ trên lô cố định, xây tiệm tốn điểm theo món | Đã chốt |
 | [ADR-0057](./ADR-0057-training-toolkit.md) | Huấn luyện bot bằng PettingZoo và PPO của Stable-Baselines3 | Đã chốt |
@@ -67,6 +67,7 @@ Trang này được sinh từ các tệp ADR trong `docs/decisions`.
 | [ADR-0061](./ADR-0061-machine-tiers.md) | Hai hạng máy, giá giờ do chủ tiệm chọn trong khung của hạng | Đã chốt |
 | [ADR-0062](./ADR-0062-helm-through-kustomize.md) | Dùng chart Helm chỉ qua Kustomize, chart ghim phiên bản | Đã chốt |
 | [ADR-0063](./ADR-0063-reminder-worker.md) | Khung nhắc hạn có cấu hình ở workers/jobs, viết bằng NestJS và pg-boss | Đã chốt |
-| [ADR-0064](./ADR-0064-team-built-game-core.md) | Nhóm tự viết core realtime bằng TypeScript trên Node, dùng chung mô phỏng với client | Đã chốt |
+| [ADR-0064](./ADR-0064-team-built-game-core.md) | Nhóm tự viết core realtime bằng TypeScript trên Node, dùng chung mô phỏng với client | Đã thay thế |
 | [ADR-0065](./ADR-0065-rental-hold-evidence-and-warnings.md) | Thời gian giữ máy, giữ khi sự cố, nhịp bằng chứng và cảnh báo số dư của phiên thuê | Đã chốt |
 | [ADR-0066](./ADR-0066-rental-session-contract.md) | Hợp đồng phiên thuê máy: shop quyết định, game báo bằng chứng qua gRPC, lease 30 giây | Đã chốt |
+| [ADR-0067](./ADR-0067-go-game-core-and-wasm.md) | Core realtime, mô phỏng và luật game viết một lần bằng Go, trình duyệt chạy bản WASM | Đã chốt |

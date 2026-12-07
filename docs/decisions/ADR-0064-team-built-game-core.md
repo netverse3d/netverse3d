@@ -1,6 +1,7 @@
 # ADR-0064: Nhóm tự viết core realtime bằng TypeScript trên Node, dùng chung mô phỏng với client
 
-- Trạng thái: accepted
+- Trạng thái: superseded
+- Bị thay bởi [ADR-0067](./ADR-0067-go-game-core-and-wasm.md) ngày 2026-12-07: core, mô phỏng và luật game viết bằng Go, trình duyệt chạy bản WASM.
 - Ngày: 2026-12-06
 - Thay: [ADR-0004](./ADR-0004-game-core-boundary.md)
 - Thay một phần: [ADR-0013](./ADR-0013-vertical-slice-roadmap.md) ở dòng M5 chờ core và hai hệ quả về việc không viết game server, nghiệm thu REQ-017 và REQ-018 khi có core của mentor

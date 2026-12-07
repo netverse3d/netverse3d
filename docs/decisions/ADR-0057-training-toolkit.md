@@ -2,6 +2,7 @@
 
 - Trạng thái: accepted
 - Ngày: 2026-12-05
+- Một phần được thay bởi [ADR-0067](./ADR-0067-go-game-core-and-wasm.md) ngày 2026-12-07: mục 1 và 6 gọi binary Go thay tiến trình Node, giữ ngưỡng 1.000 bước mỗi giây; mục 8 bỏ onnxruntime-node, cách chạy suy luận chốt ở #675.
 - Xem thêm: [ADR-0012](./ADR-0012-games-for-rl-bots.md), [ADR-0054](./ADR-0054-game-rules-in-typescript.md)
 
 ## Bối cảnh

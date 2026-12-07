@@ -1,6 +1,7 @@
 # ADR-0054: Luật game trên máy viết bằng TypeScript, huấn luyện gọi qua tiến trình Node
 
-- Trạng thái: accepted
+- Trạng thái: superseded
+- Bị thay bởi [ADR-0067](./ADR-0067-go-game-core-and-wasm.md) ngày 2026-12-07: luật game viết bằng Go trong `packages/game-sim`, huấn luyện gọi binary Go.
 - Ngày: 2026-12-05
 - Xem thêm: [ADR-0012](./ADR-0012-games-for-rl-bots.md)
 
