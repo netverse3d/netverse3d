@@ -7,7 +7,8 @@ from mathutils import Vector
 from mathutils.geometry import delaunay_2d_cdt
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from hero_kit import PALETTE_ROWS, rounded_rect
+from credit_coin_finish import ATLAS_HEIGHT, EDGE_ROWS, FACE_SIZE, mint_textures
+from hero_kit import PALETTE_ROWS
 
 NAME = 'credit_coin_a'
 RADIUS = 0.025
@@ -28,13 +29,6 @@ PROFILE = (
 FRONT_MARK = (
     (0.0, 0.0), (0.23, 0.0), (0.77, 0.64), (0.77, 0.0), (1.0, 0.0),
     (1.0, 1.0), (0.77, 1.0), (0.23, 0.36), (0.23, 1.0), (0.0, 1.0),
-)
-MONITOR_OUTLINE = (
-    (0.0088, 0.01), (-0.0088, 0.01), (-0.0102, 0.0086),
-    (-0.0102, -0.003), (-0.0088, -0.0044), (-0.00135, -0.0044),
-    (-0.00135, -0.0081), (-0.0043, -0.0081), (-0.0043, -0.0095),
-    (0.0043, -0.0095), (0.0043, -0.0081), (0.00135, -0.0081),
-    (0.00135, -0.0044), (0.0088, -0.0044), (0.0102, -0.003), (0.0102, 0.0086),
 )
 
 
@@ -61,7 +55,7 @@ def rim_faces():
     return faces
 
 
-def mint_face(vertices, faces, finishes, start, direction, outlines, inset=None):
+def mint_face(vertices, faces, finishes, start, direction, outlines):
     rim = [vertices[index] for index in range(start, start + SEGMENTS)]
     depth = rim[0][1]
     points = [Vector((x, z - RADIUS)) for x, _, z in rim]
@@ -96,7 +90,7 @@ def mint_face(vertices, faces, finishes, start, direction, outlines, inset=None)
         a, b, c = (coords[index] for index in triangle)
         signed_area = (b - a).cross(c - a)
         ordered = list(reversed(triangle)) if signed_area * direction > 0 else triangle
-        stamped = bool(layer) and inset not in layer
+        stamped = bool(layer)
         faces.append(tuple(use_vertex(index, stamped) for index in ordered))
         finishes.append((STAMP if stamped else FIELD, False))
         for a, b in zip(ordered, ordered[1:] + ordered[:1], strict=True):
@@ -114,19 +108,6 @@ def mint_face(vertices, faces, finishes, start, direction, outlines, inset=None)
         finishes.append((EDGE, False))
 
 
-def reed_normal():
-    width = 256
-    image = bpy.data.images.new('credit-coin-reeding', width=width, height=2, alpha=False)
-    image.colorspace_settings.name = 'Non-Color'
-    pixels = []
-    for index in range(width):
-        slope = 0.45 * math.sin(math.tau * 45 * (index + 0.5) / width)
-        pixels.extend((0.5 + slope / 2, 0.5, 0.5 + math.sqrt(1 - slope * slope) / 2, 1.0))
-    image.pixels.foreach_set(pixels + [0.5, 0.5, 1.0, 1.0] * width)
-    image.pack()
-    return image
-
-
 def mint_material():
     brass = bpy.data.materials.new('surface')
     nodes = brass.node_tree.nodes
@@ -136,17 +117,27 @@ def mint_material():
     shader.inputs['Roughness'].default_value = 0.43
     color = nodes.new('ShaderNodeVertexColor')
     color.layer_name = 'Col'
-    links.new(color.outputs['Color'], shader.inputs['Base Color'])
 
     uv = nodes.new('ShaderNodeUVMap')
     uv.uv_map = 'mint'
-    image = nodes.new('ShaderNodeTexImage')
-    image.image = reed_normal()
+    relief_image, tint_image = mint_textures(RADIUS)
+    relief = nodes.new('ShaderNodeTexImage')
+    relief.image = relief_image
     normal = nodes.new('ShaderNodeNormalMap')
     normal.uv_map = uv.uv_map
-    links.new(uv.outputs['UV'], image.inputs['Vector'])
-    links.new(image.outputs['Color'], normal.inputs['Color'])
+    links.new(uv.outputs['UV'], relief.inputs['Vector'])
+    links.new(relief.outputs['Color'], normal.inputs['Color'])
     links.new(normal.outputs['Normal'], shader.inputs['Normal'])
+
+    tint = nodes.new('ShaderNodeTexImage')
+    tint.image = tint_image
+    multiply = nodes.new('ShaderNodeMixRGB')
+    multiply.blend_type = 'MULTIPLY'
+    multiply.inputs[0].default_value = 1
+    links.new(uv.outputs['UV'], tint.inputs['Vector'])
+    links.new(tint.outputs['Color'], multiply.inputs[1])
+    links.new(color.outputs['Color'], multiply.inputs[2])
+    links.new(multiply.outputs['Color'], shader.inputs['Base Color'])
     return brass
 
 
@@ -159,11 +150,9 @@ def make_coin():
         + [(RIM, True)] * (2 * SEGMENTS)
     )
     mark = [((0.5 - x) * 0.0211, (0.5 - y) * 0.0217) for x, y in FRONT_MARK]
-    screen = (
-        MONITOR_OUTLINE,
-        rounded_rect(0.0, 0.0028, 0.0078, 0.0048, 0.0009, corner=1),
-    )
-    mint_face(vertices, faces, finishes, 0, -1, screen, inset=1)
+    back_face = len(faces)
+    faces.append(tuple(range(SEGMENTS)))
+    finishes.append((STAMP, False))
     mint_face(vertices, faces, finishes, (len(PROFILE) - 1) * SEGMENTS, 1, (mark,))
 
     mesh = bpy.data.meshes.new(NAME)
@@ -186,10 +175,15 @@ def make_coin():
                 step = vertex % SEGMENTS
                 if polygon.index % SEGMENTS == SEGMENTS - 1 and step == 0:
                     step = SEGMENTS
-                height = 0.125 if vertex < 3 * SEGMENTS else 0.375
-                mint.data[loop].uv = (step / SEGMENTS, height)
+                height = 4 if vertex < 3 * SEGMENTS else EDGE_ROWS - 4
+                mint.data[loop].uv = (step / SEGMENTS, height / ATLAS_HEIGHT)
+            elif polygon.index == back_face:
+                x, _, z = mesh.vertices[mesh.loops[loop].vertex_index].co
+                u = (x + RADIUS) / (2 * RADIUS)
+                atlas_v = (EDGE_ROWS + z * FACE_SIZE / (2 * RADIUS)) / ATLAS_HEIGHT
+                mint.data[loop].uv = (u, atlas_v)
             else:
-                mint.data[loop].uv = (0.5, 0.75)
+                mint.data[loop].uv = (0.5, (EDGE_ROWS - 1) / ATLAS_HEIGHT)
     mesh.update()
     mesh.materials.append(mint_material())
     coin = bpy.data.objects.new(NAME, mesh)

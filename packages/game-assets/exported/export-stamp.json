@@ -1,5 +1,5 @@
 {
-  "config": "c9d804c288c85c8a547d1e185ede072e63fbc42a4bb826db2c47de780547e60c",
+  "config": "e0a7125f0297484a640ef3652490c73b513ba1ae4c1064a369dc689b4c32446a",
   "sources": {
     "character-base.blend": "d95d6a4244635eb30bb06af70a11946ba1091dce9676af811f9d910123f1b445",
     "clips.blend": "99383511e93e0cab91a401957c879dd4889c5ebd1c446689319f28de676cddfb",
@@ -23,7 +23,7 @@
     "parts-road.blend": "f15f6b295fca63e6630f40c097e9387e0177ea668f26c9b8e205f2b643023fcc",
     "parts-tower.blend": "38ce9e5a84a7fc0717dd32337818dc45b6cfca3cfc8287b5c7e04c2d75542811",
     "lighting-probes.blend": "51b9b9cc1be3c74c64643a3984d9df35f1f5ad3f943d1ec913e4d5c2e4a51a5f",
-    "parts-credit-coin.blend": "fe0489f0781b7f44c6ec846ccd65a1dc1f57a8305a07c86747cd93d5e1757949",
+    "parts-credit-coin.blend": "237ff51c6c8d8faa0be12e73dc9f5f7e25269dfee52811b384e6565af12a3a3a",
     "contact-shadow.blend": "c52bf3847374f1dba208da19435fa308a3639790c41f8a894ebef79e38d050f0",
     "showcase-tim-neon.blend": "9b2c63a3c87b99cbdb1ea0c47c06215efcb433a73615f394e50021966f7c051e",
     "showcase-hem-mau.blend": "bb249285083fa6bd58f533d102c0f9237ec7fe208800fdde8844ab407d87974f"
@@ -49,7 +49,7 @@
     "road-parts.glb": "5ed51ea19515f81d6a2829eb3b66a31ee5d3807526c61d1019873356c3ae1fe8",
     "tower-parts.glb": "a1a114046d63b23dda21dcc285b971763eee5b42ce368dcde0b8a097b58867f7",
     "lighting-probes.glb": "c22521d4e1e8cdba99fd6bbb47488482d9a9a772c99c9cc16525dc0b11747c6d",
-    "credit-coin.glb": "2417f71d2cfb32f29db2127d871660ca90c26cab631480e2115d774b6b6a82d2",
+    "credit-coin.glb": "8d628cf7a27fec72b706cc6babe599612c012191d36d8cfafc405b5a5165324b",
     "contact-shadow.glb": "e14978941244fbfb05510e35766aef3e0442ef76387e02d9cd41018f64e04520",
     "showcase-tim-neon.glb": "edb52b1cf3008bfd4edfc0fa572ae5518e82be709947d9cf97704545178db4b0",
     "showcase-tim-neon-base.jpg": "d2575818116fd37da645d97325f864f09b82278e20415d56d0cf2a727b4d7235",

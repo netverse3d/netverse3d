@@ -1117,7 +1117,7 @@
       "source": "parts-credit-coin.blend",
       "generator": "pipeline/credit_coin.py",
       "libraryOnly": true,
-      "dataTextures": ["credit-coin-reeding"],
+      "dataTextures": ["credit-coin-reeding", "credit-coin-inscription"],
       "slots": {
         "credit_coin": {
           "variants": ["a"],

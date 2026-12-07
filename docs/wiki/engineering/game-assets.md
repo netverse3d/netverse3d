@@ -58,7 +58,7 @@ Trang cũ nhiều tab giờ là `library/studio.html`. Tab Hành động của n
 | `parts-river.blend`     | Bộ sông và cầu: `water`, `quay`, `quaystep`, `pier`, `deck`, `pylon`, `ramp`                                       | Sửa hoặc thêm hạ tầng sông và cầu (REQ-042, Issue #254) |
 | `parts-road.blend`      | Bộ đường lớn và nút giao: `lane`, `median`, `verge`, `mark`, `junction`, `crossing`, `kerb_corner`, `island`       | Sửa đường lớn hoặc nút giao (REQ-042, Issue #247, #248) |
 
-Đồng Xèng dùng `parts-credit-coin.blend` làm nguồn trung gian. Chạy `pnpm assets:generate parts-credit-coin` để sinh lại từ `pipeline/credit_coin.py`, rồi chạy `pnpm assets:export`. Bộ `credit-coin.glb` giữ vật liệu đồng thau khi xem trong thư viện và khai `libraryOnly`, nên công thức tiệm không chọn biến thể Xèng. Trần 800 tam giác nằm ở `assets.config.json` theo quyết định trong [#760](https://github.com/netverse3d/netverse3d/issues/760).
+Đồng Xèng dùng `parts-credit-coin.blend` làm nguồn trung gian. Chạy `pnpm assets:generate parts-credit-coin` để sinh lại từ `pipeline/credit_coin.py`, rồi chạy `pnpm assets:export`. Bộ `credit-coin.glb` giữ vật liệu đồng thau khi xem trong thư viện. Mặt trước dập chữ N bằng hình học, mặt sau tạo dấu dập XÈNG và NETVERSE theo vành qua bản đồ pháp tuyến và sắc độ do `pipeline/credit_coin_finish.py` sinh. Bộ khai `libraryOnly`, nên công thức tiệm không chọn biến thể Xèng. Trần 800 tam giác nằm ở `assets.config.json` theo quyết định trong [#760](https://github.com/netverse3d/netverse3d/issues/760).
 
 Đối tượng tên `guide_...` là khung dây để canh khoảng cách. Chúng không được xuất ra.
 
