@@ -32,6 +32,25 @@ Luật dùng:
 - Màu riêng của tiệm chỉ ghi đè token accent. Đừng dùng accent cho lỗi, cảnh báo hay chữ.
 - Cần một ý nghĩa chưa có token thì thêm token ngữ nghĩa mới, đưa nó vào Thư viện giao diện, chạy test tương phản; không mượn token có ý nghĩa khác.
 
+### Nhịp khoảng cách
+
+Thang `--ui-space-*` chỉ là số. Component và màn hình chọn khoảng theo chỗ dùng, qua token ngữ nghĩa trong `semantic.css` ([#788](https://github.com/netverse3d/netverse3d/issues/788)):
+
+| Chỗ dùng                                                                 | Token               | Khoảng |
+| ------------------------------------------------------------------------ | ------------------- | ------ |
+| Phần tử cùng hàng: nhãn và ô, biểu tượng và chữ, tiêu đề và nút đóng     | `--ui-gap-inline`   | 8px    |
+| Các nút trong hàng hành động                                             | `--ui-gap-actions`  | 12px   |
+| Trong một khối: nhãn và mô tả, các dòng bảng, chú thích bảng và dòng đầu | `--ui-gap-stack`    | 12px   |
+| Giữa các khối trong hộp thoại: tiêu đề, nội dung, bảng, hàng nút         | `--ui-gap-section`  | 24px   |
+| Đệm trong hộp thoại                                                      | `--ui-pad-surface`  | 24px   |
+| Đệm trong panel gọn (thẻ HUD, khung trạng thái)                          | `--ui-pad-compact`  | 16px   |
+| Khoảng chừa tới mép màn của hộp thoại và lớp phủ                         | `--ui-inset-screen` | 16px   |
+
+- `Dialog` tự xếp tiêu đề, từng khối con và hàng nút cách nhau `--ui-gap-section`; màn hình không thêm margin. Nút xác nhận, huỷ truyền qua `actions`, không tự dựng hàng nút.
+- `Panel` thường giữ nhịp gọn: đệm `--ui-pad-compact`, các con cách `--ui-gap-stack`, để thẻ HUD không phình ra.
+- Hộp xác nhận có tiêu đề dài dùng cỡ `lg` để tiêu đề nằm trên một dòng ở màn rộng.
+- CSS của `Dialog`, `Panel`, `Table` và hàng nút không đọc thẳng `--ui-space-*` cho gap hoặc padding; test `spacing.test.mjs` chặn.
+
 Bảng màu đi theo ảnh định hướng ở trang tiêu chí: nền tối ngả tím, tím làm màu nhấn, cùng hồng, xanh da trời nhạt và cam đào. Giá trị cụ thể chỉ nằm trong `primitive.css`; test tương phản quyết định cặp nào dùng được.
 
 ## Kính, nền đặc và chuyển động
