@@ -17,7 +17,7 @@ requirements:
     sources: [mentor-brief, mentor-architecture-full]
   - id: REQ-003
     title: Tạo và chỉnh nhân vật
-    description: Người chơi có thể tạo và chỉnh nhân vật trên bộ xương chung, chọn tóc, áo, quần, giày và tối đa một phụ kiện. M1 có năm mẫu cho mỗi nhóm cùng lựa chọn không dùng; khi không dùng áo, quần hoặc giày tùy chỉnh, nhân vật vẫn có lớp trang phục cơ bản kín đáo. Màu chọn từ bảng cố định. Tài khoản đổi nhân vật tự do và lưu công thức server-side trong module hồ sơ nhân vật của Identity. Khách dùng nhân vật mặc định; tài khoản có thể bỏ qua tạo nhân vật để dùng mặc định và mở lại màn tạo hoặc chỉnh sửa từ bảng tài khoản. Người đã đăng nhập xem được hồ sơ công khai của người chơi khác từ nhân vật hoặc danh sách trong tiệm; M1 cho phép dùng room giả để nghiệm thu luồng. Mở khóa món theo REQ-057, tìm người theo ID và kết bạn không thuộc đợt đầu.
+    description: Người chơi có thể tạo và chỉnh nhân vật trên bộ xương chung, chọn tóc, áo, quần, giày và tối đa một phụ kiện. M1 có năm mẫu cho mỗi nhóm cùng lựa chọn không dùng; khi không dùng áo, quần hoặc giày tùy chỉnh, nhân vật vẫn có lớp trang phục cơ bản kín đáo. Màu chọn từ bảng cố định. Tài khoản đổi nhân vật tự do và lưu công thức server-side trong module hồ sơ nhân vật của Identity. Khách dùng nhân vật mặc định; tài khoản có thể bỏ qua tạo nhân vật để dùng mặc định và mở lại màn tạo hoặc chỉnh sửa từ bảng tài khoản. Người đã đăng nhập xem được hồ sơ công khai của người chơi khác, gồm tên hiển thị, username theo REQ-070 và nhân vật, từ nhân vật hoặc danh sách trong tiệm; M1 cho phép dùng room giả để nghiệm thu luồng. Mở khóa món theo REQ-057, tìm người theo ID và kết bạn không thuộc đợt đầu.
     status: accepted
     priority: must
     milestone: M1
@@ -550,4 +550,12 @@ requirements:
     priority: should
     milestone: M2
     area: web-3d
+    sources: [team-decision]
+  - id: REQ-070
+    title: Username duy nhất làm ID người chơi
+    description: Mỗi tài khoản có một username duy nhất do người chơi tự chọn trước khi vào game, dài 3–20 ký tự gồm a-z, 0-9, dấu chấm và gạch dưới, bắt đầu bằng chữ, không phân biệt hoa thường, có danh sách tên cấm cấu hình được. Tài khoản đã có được hỏi ở lần đăng nhập tới; luồng đăng ký của REQ-001 không đổi. Username đổi được, mỗi lần cách nhau số ngày cấu hình, khởi tạo 30; tên cũ được giữ trong cùng khoảng đó. Hồ sơ công khai hiện username; trong room realtime người chơi được định danh bằng id tài khoản không đổi, theo ADR-0069.
+    status: accepted
+    priority: must
+    milestone: M1
+    area: identity
     sources: [team-decision]
