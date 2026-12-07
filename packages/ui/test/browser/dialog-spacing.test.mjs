@@ -42,7 +42,13 @@ function measure(browser) {
       button.getBoundingClientRect(),
     );
     const title = surface.querySelector('.nv-panel__title');
+    const close = surface.querySelector('.nv-panel__head > .nv-icon-button').getBoundingClientRect();
+    const words = document.createRange();
+    words.selectNodeContents(title);
+    const firstLine = words.getClientRects()[0];
     return {
+      close: [round(close.width), round(close.height)],
+      closeOffset: Math.abs(close.top + close.height / 2 - (firstLine.top + firstLine.height / 2)),
       size: ${INNER}.dataset.size,
       blocks: surface.children.length,
       gaps: blocks.slice(1).map((block, index) => round(block.top - blocks[index].bottom)),
@@ -53,8 +59,7 @@ function measure(browser) {
         round(Math.min(...blocks.map((block) => block.left)) - box.left),
       ],
       buttonGap: round(buttons[1].left - buttons[0].right),
-      titleHeight: title.getBoundingClientRect().height,
-      titleFont: parseFloat(getComputedStyle(title).fontSize),
+      titleLines: new Set([...words.getClientRects()].map((line) => Math.round(line.top))).size,
     };
   })()`);
 }
@@ -75,7 +80,9 @@ test(
       assert.deepEqual(box.gaps, [24, 24, 24]);
       assert.deepEqual(box.padding, [24, 24, 24, 24]);
       assert.equal(box.buttonGap, 12);
-      assert.ok(box.titleHeight < box.titleFont * 2, `${box.titleHeight}`);
+      assert.equal(box.close[0], box.close[1]);
+      assert.ok(box.closeOffset <= 2, `${box.closeOffset}`);
+      assert.equal(box.titleLines, 1);
     } finally {
       await browser.close();
     }
@@ -83,7 +90,7 @@ test(
 );
 
 test(
-  'hộp xác nhận khôi phục ở 390 × 844 không cuộn ngang và không cắt chữ',
+  'hộp xác nhận khôi phục ở 390 × 844 không cuộn ngang, không cắt chữ, nút đóng vẫn vuông khi tiêu đề xuống dòng',
   { timeout: 120000 },
   async (context) => {
     if (!chrome) {
@@ -113,7 +120,11 @@ test(
         })()`),
         [],
       );
-      assert.deepEqual((await measure(browser)).gaps, [24, 24, 24]);
+      const box = await measure(browser);
+      assert.deepEqual(box.gaps, [24, 24, 24]);
+      assert.equal(box.close[0], box.close[1]);
+      assert.ok(box.titleLines > 1, `${box.titleLines}`);
+      assert.ok(box.closeOffset <= 2, `${box.closeOffset}`);
     } finally {
       await browser.close();
     }

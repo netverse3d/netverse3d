@@ -241,6 +241,10 @@
     gap: var(--ui-gap-inline);
   }
 
+  .nv-panel__head > :not(.nv-panel__title) {
+    flex-shrink: 0;
+  }
+
   .nv-panel__title {
     margin: 0;
     color: var(--nv-tone);
@@ -662,8 +666,21 @@
     gap: var(--ui-gap-actions);
   }
 
+  .nv-dialog .nv-panel__head {
+    --nv-close-size: 44px;
+    align-items: flex-start;
+  }
+
   .nv-dialog .nv-panel__title {
+    flex: 1;
+    min-width: 0;
+    padding-block: max(0px, calc((var(--nv-close-size) - 1lh) / 2));
     font-size: var(--ui-text-lg);
+  }
+
+  .nv-dialog .nv-panel__head > .nv-icon-button {
+    width: var(--nv-close-size);
+    height: var(--nv-close-size);
   }
 
   .nv-profile {
