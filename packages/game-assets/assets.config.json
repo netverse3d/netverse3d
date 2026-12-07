@@ -75,6 +75,12 @@
   "character": {
     "file": "player.glb",
     "lodFile": "player-lod.glb",
+    "wardrobe": {
+      "file": "avatar-wardrobe.glb",
+      "source": "avatar-wardrobe.blend",
+      "generator": "pipeline/make_avatar_wardrobe.py",
+      "catalog": "avatar-catalog.json"
+    },
     "rigSource": "character-base.blend",
     "clipSource": "clips.blend",
     "meshes": {

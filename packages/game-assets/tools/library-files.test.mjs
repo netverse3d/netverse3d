@@ -78,6 +78,21 @@ test('phục vụ hợp đồng assets.config.json nhưng không phục vụ t�
   assert.equal(resolveRequestPath(root, '/package.json'), null);
 });
 
+test('bản thư viện có catalog và bundle nhân vật mới, không kèm nguồn Blender', () => {
+  const root = makeRoot();
+  const config = structuredClone(CONFIG);
+  config.character.wardrobe = { file: 'avatar-wardrobe.glb', catalog: 'avatar-catalog.json' };
+  writeFileSync(join(root, 'assets.config.json'), JSON.stringify(config));
+  writeFileSync(join(root, 'avatar-catalog.json'), '{"version":1}');
+  writeFileSync(join(root, 'exported/avatar-wardrobe.glb'), REAL_MODEL);
+  const target = join(root, 'out');
+  assert.deepEqual(copyLibrary(root, target), []);
+  assert.equal(resolveRequestPath(root, '/avatar-catalog.json'), join(root, 'avatar-catalog.json'));
+  assert.equal(readFileSync(join(target, 'avatar-catalog.json'), 'utf8'), '{"version":1}');
+  assert.equal(readFileSync(join(target, 'exported/avatar-wardrobe.glb'), 'utf8'), REAL_MODEL);
+  assert.equal(existsSync(join(target, 'source')), false);
+});
+
 test('khai kiểu nội dung cho mã và JSON', () => {
   assert.equal(contentTypeOf('a.mjs'), 'text/javascript');
   assert.equal(contentTypeOf('a.json'), 'application/json');

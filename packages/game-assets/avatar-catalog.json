@@ -1,0 +1,473 @@
+{
+  "version": 1,
+  "requirement": "REQ-003",
+  "issue": 100,
+  "model": "avatar-wardrobe.glb",
+  "source": "avatar-wardrobe.blend",
+  "rig": "rig",
+  "animationModel": "player.glb",
+  "colors": [
+    {
+      "id": "ink",
+      "name": "Mực",
+      "hex": "#282533"
+    },
+    {
+      "id": "violet",
+      "name": "Tím",
+      "hex": "#6C568C"
+    },
+    {
+      "id": "teal",
+      "name": "Xanh ngọc",
+      "hex": "#326A6C"
+    },
+    {
+      "id": "clay",
+      "name": "Đất nung",
+      "hex": "#985848"
+    },
+    {
+      "id": "cream",
+      "name": "Kem",
+      "hex": "#D2C8AE"
+    },
+    {
+      "id": "slate",
+      "name": "Xám xanh",
+      "hex": "#596878"
+    }
+  ],
+  "base": {
+    "skin": "base_skin",
+    "upper": "base_upper",
+    "lower": "base_lower",
+    "footwear": "base_footwear",
+    "source": "character-base.blend",
+    "budgetSource": "body"
+  },
+  "slots": {
+    "hair": {
+      "none": null,
+      "base": null
+    },
+    "upper": {
+      "none": null,
+      "base": "base_upper"
+    },
+    "lower": {
+      "none": null,
+      "base": "base_lower"
+    },
+    "footwear": {
+      "none": null,
+      "base": "base_footwear"
+    },
+    "accessory": {
+      "none": null,
+      "base": null
+    }
+  },
+  "items": [
+    {
+      "id": "hair_side_swept",
+      "name": "Tóc mái lệch",
+      "slot": "hair",
+      "mesh": "hair_side_swept",
+      "source": "avatar-wardrobe.blend",
+      "sourceInputs": ["hair-default.blend"],
+      "rig": "rig",
+      "budgetSource": "hair",
+      "colorMaterials": ["hair"],
+      "colors": ["ink", "violet", "teal", "clay", "cream", "slate"],
+      "preview": "library/avatar-wardrobe/hair_side_swept.png",
+      "status": "available",
+      "coveredSlots": []
+    },
+    {
+      "id": "hair_crop",
+      "name": "Tóc ngắn dựng",
+      "slot": "hair",
+      "mesh": "hair_crop",
+      "source": "avatar-wardrobe.blend",
+      "sourceInputs": ["hair-default.blend"],
+      "rig": "rig",
+      "budgetSource": "hair",
+      "colorMaterials": ["hair"],
+      "colors": ["ink", "violet", "teal", "clay", "cream", "slate"],
+      "preview": "library/avatar-wardrobe/hair_crop.png",
+      "status": "available",
+      "coveredSlots": []
+    },
+    {
+      "id": "hair_bob",
+      "name": "Tóc bob",
+      "slot": "hair",
+      "mesh": "hair_bob",
+      "source": "avatar-wardrobe.blend",
+      "sourceInputs": ["hair-default.blend"],
+      "rig": "rig",
+      "budgetSource": "hair",
+      "colorMaterials": ["hair"],
+      "colors": ["ink", "violet", "teal", "clay", "cream", "slate"],
+      "preview": "library/avatar-wardrobe/hair_bob.png",
+      "status": "available",
+      "coveredSlots": []
+    },
+    {
+      "id": "hair_ponytail",
+      "name": "Tóc buộc sau",
+      "slot": "hair",
+      "mesh": "hair_ponytail",
+      "source": "avatar-wardrobe.blend",
+      "sourceInputs": ["hair-default.blend"],
+      "rig": "rig",
+      "budgetSource": "hair",
+      "colorMaterials": ["hair"],
+      "colors": ["ink", "violet", "teal", "clay", "cream", "slate"],
+      "preview": "library/avatar-wardrobe/hair_ponytail.png",
+      "status": "available",
+      "coveredSlots": []
+    },
+    {
+      "id": "hair_topknot",
+      "name": "Tóc búi cao",
+      "slot": "hair",
+      "mesh": "hair_topknot",
+      "source": "avatar-wardrobe.blend",
+      "sourceInputs": ["hair-default.blend"],
+      "rig": "rig",
+      "budgetSource": "hair",
+      "colorMaterials": ["hair"],
+      "colors": ["ink", "violet", "teal", "clay", "cream", "slate"],
+      "preview": "library/avatar-wardrobe/hair_topknot.png",
+      "status": "available",
+      "coveredSlots": []
+    },
+    {
+      "id": "upper_hoodie",
+      "name": "Áo hoodie",
+      "slot": "upper",
+      "mesh": "upper_hoodie",
+      "source": "avatar-wardrobe.blend",
+      "sourceInputs": ["character-base.blend"],
+      "rig": "rig",
+      "budgetSource": "body",
+      "colorMaterials": ["hoodie", "rib"],
+      "colors": ["ink", "violet", "teal", "clay", "cream", "slate"],
+      "preview": "library/avatar-wardrobe/upper_hoodie.png",
+      "status": "available",
+      "coveredSlots": []
+    },
+    {
+      "id": "upper_zip",
+      "name": "Hoodie nửa khoá kéo",
+      "slot": "upper",
+      "mesh": "upper_zip",
+      "source": "avatar-wardrobe.blend",
+      "sourceInputs": ["character-base.blend"],
+      "rig": "rig",
+      "budgetSource": "body",
+      "colorMaterials": ["hoodie", "rib"],
+      "colors": ["ink", "violet", "teal", "clay", "cream", "slate"],
+      "preview": "library/avatar-wardrobe/upper_zip.png",
+      "status": "available",
+      "coveredSlots": []
+    },
+    {
+      "id": "upper_pockets",
+      "name": "Hoodie nhiều túi",
+      "slot": "upper",
+      "mesh": "upper_pockets",
+      "source": "avatar-wardrobe.blend",
+      "sourceInputs": ["character-base.blend"],
+      "rig": "rig",
+      "budgetSource": "body",
+      "colorMaterials": ["hoodie", "rib", "wardrobe_cloth"],
+      "colors": ["ink", "violet", "teal", "clay", "cream", "slate"],
+      "preview": "library/avatar-wardrobe/upper_pockets.png",
+      "status": "available",
+      "coveredSlots": []
+    },
+    {
+      "id": "upper_track",
+      "name": "Hoodie thể thao",
+      "slot": "upper",
+      "mesh": "upper_track",
+      "source": "avatar-wardrobe.blend",
+      "sourceInputs": ["character-base.blend"],
+      "rig": "rig",
+      "budgetSource": "body",
+      "colorMaterials": ["hoodie", "rib", "wardrobe_cloth"],
+      "colors": ["ink", "violet", "teal", "clay", "cream", "slate"],
+      "preview": "library/avatar-wardrobe/upper_track.png",
+      "status": "available",
+      "coveredSlots": []
+    },
+    {
+      "id": "upper_shell",
+      "name": "Hoodie dáng dài",
+      "slot": "upper",
+      "mesh": "upper_shell",
+      "source": "avatar-wardrobe.blend",
+      "sourceInputs": ["character-base.blend"],
+      "rig": "rig",
+      "budgetSource": "body",
+      "colorMaterials": ["hoodie", "rib", "wardrobe_cloth"],
+      "colors": ["ink", "violet", "teal", "clay", "cream", "slate"],
+      "preview": "library/avatar-wardrobe/upper_shell.png",
+      "status": "available",
+      "coveredSlots": []
+    },
+    {
+      "id": "lower_jeans",
+      "name": "Quần jeans",
+      "slot": "lower",
+      "mesh": "lower_jeans",
+      "source": "avatar-wardrobe.blend",
+      "sourceInputs": ["character-base.blend"],
+      "rig": "rig",
+      "budgetSource": "body",
+      "colorMaterials": ["jeans", "denim"],
+      "colors": ["ink", "violet", "teal", "clay", "cream", "slate"],
+      "preview": "library/avatar-wardrobe/lower_jeans.png",
+      "status": "available",
+      "coveredSlots": []
+    },
+    {
+      "id": "lower_cargo",
+      "name": "Quần túi hộp",
+      "slot": "lower",
+      "mesh": "lower_cargo",
+      "source": "avatar-wardrobe.blend",
+      "sourceInputs": ["character-base.blend"],
+      "rig": "rig",
+      "budgetSource": "body",
+      "colorMaterials": ["jeans", "denim", "wardrobe_cloth"],
+      "colors": ["ink", "violet", "teal", "clay", "cream", "slate"],
+      "preview": "library/avatar-wardrobe/lower_cargo.png",
+      "status": "available",
+      "coveredSlots": []
+    },
+    {
+      "id": "lower_joggers",
+      "name": "Quần jogger",
+      "slot": "lower",
+      "mesh": "lower_joggers",
+      "source": "avatar-wardrobe.blend",
+      "sourceInputs": ["character-base.blend"],
+      "rig": "rig",
+      "budgetSource": "body",
+      "colorMaterials": ["jeans", "denim"],
+      "colors": ["ink", "violet", "teal", "clay", "cream", "slate"],
+      "preview": "library/avatar-wardrobe/lower_joggers.png",
+      "status": "available",
+      "coveredSlots": []
+    },
+    {
+      "id": "lower_track",
+      "name": "Quần thể thao",
+      "slot": "lower",
+      "mesh": "lower_track",
+      "source": "avatar-wardrobe.blend",
+      "sourceInputs": ["character-base.blend"],
+      "rig": "rig",
+      "budgetSource": "body",
+      "colorMaterials": ["jeans", "denim", "wardrobe_cloth"],
+      "colors": ["ink", "violet", "teal", "clay", "cream", "slate"],
+      "preview": "library/avatar-wardrobe/lower_track.png",
+      "status": "available",
+      "coveredSlots": []
+    },
+    {
+      "id": "lower_work",
+      "name": "Quần bảo hộ",
+      "slot": "lower",
+      "mesh": "lower_work",
+      "source": "avatar-wardrobe.blend",
+      "sourceInputs": ["character-base.blend"],
+      "rig": "rig",
+      "budgetSource": "body",
+      "colorMaterials": ["jeans", "denim", "wardrobe_cloth"],
+      "colors": ["ink", "violet", "teal", "clay", "cream", "slate"],
+      "preview": "library/avatar-wardrobe/lower_work.png",
+      "status": "available",
+      "coveredSlots": []
+    },
+    {
+      "id": "footwear_sneakers",
+      "name": "Giày sneaker",
+      "slot": "footwear",
+      "mesh": "footwear_sneakers",
+      "source": "avatar-wardrobe.blend",
+      "sourceInputs": ["character-base.blend"],
+      "rig": "rig",
+      "budgetSource": "body",
+      "colorMaterials": ["shoe"],
+      "colors": ["ink", "violet", "teal", "clay", "cream", "slate"],
+      "preview": "library/avatar-wardrobe/footwear_sneakers.png",
+      "status": "available",
+      "coveredSlots": []
+    },
+    {
+      "id": "footwear_high_tops",
+      "name": "Giày cổ cao",
+      "slot": "footwear",
+      "mesh": "footwear_high_tops",
+      "source": "avatar-wardrobe.blend",
+      "sourceInputs": ["character-base.blend"],
+      "rig": "rig",
+      "budgetSource": "body",
+      "colorMaterials": ["shoe", "wardrobe_cloth"],
+      "colors": ["ink", "violet", "teal", "clay", "cream", "slate"],
+      "preview": "library/avatar-wardrobe/footwear_high_tops.png",
+      "status": "available",
+      "coveredSlots": []
+    },
+    {
+      "id": "footwear_slip_ons",
+      "name": "Giày đai ngang",
+      "slot": "footwear",
+      "mesh": "footwear_slip_ons",
+      "source": "avatar-wardrobe.blend",
+      "sourceInputs": ["character-base.blend"],
+      "rig": "rig",
+      "budgetSource": "body",
+      "colorMaterials": ["shoe", "wardrobe_cloth"],
+      "colors": ["ink", "violet", "teal", "clay", "cream", "slate"],
+      "preview": "library/avatar-wardrobe/footwear_slip_ons.png",
+      "status": "available",
+      "coveredSlots": []
+    },
+    {
+      "id": "footwear_boots",
+      "name": "Giày boot",
+      "slot": "footwear",
+      "mesh": "footwear_boots",
+      "source": "avatar-wardrobe.blend",
+      "sourceInputs": ["character-base.blend"],
+      "rig": "rig",
+      "budgetSource": "body",
+      "colorMaterials": ["shoe", "wardrobe_cloth"],
+      "colors": ["ink", "violet", "teal", "clay", "cream", "slate"],
+      "preview": "library/avatar-wardrobe/footwear_boots.png",
+      "status": "available",
+      "coveredSlots": []
+    },
+    {
+      "id": "footwear_runners",
+      "name": "Giày chạy bộ",
+      "slot": "footwear",
+      "mesh": "footwear_runners",
+      "source": "avatar-wardrobe.blend",
+      "sourceInputs": ["character-base.blend"],
+      "rig": "rig",
+      "budgetSource": "body",
+      "colorMaterials": ["shoe", "wardrobe_cloth"],
+      "colors": ["ink", "violet", "teal", "clay", "cream", "slate"],
+      "preview": "library/avatar-wardrobe/footwear_runners.png",
+      "status": "available",
+      "coveredSlots": []
+    },
+    {
+      "id": "accessory_glasses",
+      "name": "Kính gọng",
+      "slot": "accessory",
+      "mesh": "accessory_glasses",
+      "source": "avatar-wardrobe.blend",
+      "sourceInputs": ["accessories.blend"],
+      "rig": "rig",
+      "budgetSource": "glasses",
+      "colorMaterials": ["frame"],
+      "colors": ["ink", "violet", "teal", "clay", "cream", "slate"],
+      "preview": "library/avatar-wardrobe/accessory_glasses.png",
+      "status": "available",
+      "coveredSlots": []
+    },
+    {
+      "id": "accessory_headset",
+      "name": "Tai nghe",
+      "slot": "accessory",
+      "mesh": "accessory_headset",
+      "source": "avatar-wardrobe.blend",
+      "sourceInputs": ["accessories.blend"],
+      "rig": "rig",
+      "budgetSource": "headset",
+      "colorMaterials": ["cupshell", "band"],
+      "colors": ["ink", "violet", "teal", "clay", "cream", "slate"],
+      "preview": "library/avatar-wardrobe/accessory_headset.png",
+      "status": "available",
+      "coveredSlots": []
+    },
+    {
+      "id": "accessory_backpack",
+      "name": "Ba lô",
+      "slot": "accessory",
+      "mesh": "accessory_backpack",
+      "source": "avatar-wardrobe.blend",
+      "sourceInputs": ["accessories.blend"],
+      "rig": "rig",
+      "budgetSource": "backpack",
+      "colorMaterials": ["bag", "bag2"],
+      "colors": ["ink", "violet", "teal", "clay", "cream", "slate"],
+      "preview": "library/avatar-wardrobe/accessory_backpack.png",
+      "status": "available",
+      "coveredSlots": []
+    },
+    {
+      "id": "accessory_beanie",
+      "name": "Mũ len",
+      "slot": "accessory",
+      "mesh": "accessory_beanie",
+      "source": "avatar-wardrobe.blend",
+      "sourceInputs": ["character-base.blend"],
+      "rig": "rig",
+      "budgetSource": "glasses",
+      "colorMaterials": ["wardrobe_cloth"],
+      "colors": ["ink", "violet", "teal", "clay", "cream", "slate"],
+      "preview": "library/avatar-wardrobe/accessory_beanie.png",
+      "status": "available",
+      "coveredSlots": ["hair"]
+    },
+    {
+      "id": "accessory_scarf",
+      "name": "Khăn quàng",
+      "slot": "accessory",
+      "mesh": "accessory_scarf",
+      "source": "avatar-wardrobe.blend",
+      "sourceInputs": ["character-base.blend"],
+      "rig": "rig",
+      "budgetSource": "glasses",
+      "colorMaterials": ["wardrobe_cloth"],
+      "colors": ["ink", "violet", "teal", "clay", "cream", "slate"],
+      "preview": "library/avatar-wardrobe/accessory_scarf.png",
+      "status": "available",
+      "coveredSlots": []
+    }
+  ],
+  "defaultSelection": {
+    "version": 1,
+    "items": {
+      "hair": {
+        "id": "hair_side_swept",
+        "color": "ink"
+      },
+      "upper": {
+        "id": null,
+        "color": null
+      },
+      "lower": {
+        "id": null,
+        "color": null
+      },
+      "footwear": {
+        "id": null,
+        "color": null
+      },
+      "accessory": {
+        "id": null,
+        "color": null
+      }
+    }
+  }
+}

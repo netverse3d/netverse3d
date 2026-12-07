@@ -1,10 +1,11 @@
 {
-  "config": "5138ecfa108d8940a825cd36eabe11b26219d03122af1827fc2e2bd7e2bfeb38",
+  "config": "5e41317d7e08113e263740c9dfabf82ea406a4b85f13ee6b43e7d1536c7f2335",
   "sources": {
     "character-base.blend": "d95d6a4244635eb30bb06af70a11946ba1091dce9676af811f9d910123f1b445",
     "clips.blend": "99383511e93e0cab91a401957c879dd4889c5ebd1c446689319f28de676cddfb",
     "hair-default.blend": "bf291876aa4be6fbce039d3705dea15abb870cac53edbdc075a7a16b68ca5475",
     "accessories.blend": "bae0c44ba195ec2b45de426ff2ecf824dabadef2e23db58e244a57733e961778",
+    "avatar-wardrobe.blend": "611b467f493e5df942f4954925e918baaf1cd2e2263bb0b2f7bca08a826b4389",
     "props-station.blend": "d948d1b211f8a2881130f41b9ea208d612fd71196773355f9836e10d9b02e475",
     "parts-station.blend": "566f9e162dc1d05ca8b37c9ec3241e918f7d32e9e89e51415126ed9d47a83a21",
     "environment-kit.blend": "56bd286b8c8a5b5ed6aca5b44cd91f07fae3e3d0665b9f82399d893589d81a5e",
@@ -30,6 +31,7 @@
   "exported": {
     "player.glb": "aa38e78f59488785a874092ee5a7c3b8e2040929203ca6872a4942605b0e78c4",
     "player-lod.glb": "27cee748328fbd9f4132c1080410343a66ff81f3ec1c5112670d7ef995d33335",
+    "avatar-wardrobe.glb": "f1f400d277addc87fcc3c3dd2ccfb4af3bf074c30f8abe4de9ae6fbcd86e7c88",
     "station.glb": "ad8dd5914dab8d8065d5f5a73264d0ebb7ecdcf7e4251af29b560da5d04040f8",
     "station-parts.glb": "127f583cf885f6f2959a7b4e87f587e51d0b1d454c019196101862b65ff2e589",
     "room-kit.glb": "cd9410f4a4b63ec63ffb645dd83a0007e3f0cbf1ef6496719a1751dbe322bffc",

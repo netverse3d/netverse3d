@@ -6,6 +6,8 @@ Hai tháp #479 dùng hệ mặt tiền chung, LOD và sương theo chiều cao; 
 
 Nhân vật và đồ vật nằm ở `packages/game-assets`. Lý do chọn cách làm này ở [ADR-0015](../../decisions/ADR-0015-blender-sources-as-master.md).
 
+Danh mục M1 có năm mẫu mỗi ô, lớp cơ bản khi không dùng đồ và hướng dẫn bàn giao cho #101/#41 ở [bộ đồ nhân vật](./avatar-wardrobe.md).
+
 Ngân sách cho hẻm và khu thành phố, phép đo instancing và quy ước LOD nằm ở [ngân sách hiệu năng thành phố](./performance-budget.md). Tiêu chí mỹ thuật cho hình khối, vật liệu, ánh sáng, mặt đường, xe và thời tiết nằm ở [tiêu chí mỹ thuật thành phố](../product/art-criteria.md) (kèm bảng kiểm duyệt mô hình và cảnh).
 
 Hàm dựng khung, cửa kính lõm và lam dọc dùng chung, vật liệu kính cùng atlas cho LOD xa nằm ở [mặt tiền dùng chung](./facades.md). Cách nướng hiện tại được ghi rõ là tạm trong lúc #237 chốt chuẩn cho công trình.

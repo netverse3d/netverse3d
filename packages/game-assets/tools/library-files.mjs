@@ -18,7 +18,8 @@ const BLOCK_FOLDER = 'blocks';
 const TEST_SUFFIX = '.test.mjs';
 const CONFIG_FILE = 'assets.config.json';
 const KEYBOARDS_FILE = 'keyboards.json';
-const ROOT_FILES = new Set([CONFIG_FILE, KEYBOARDS_FILE]);
+const AVATAR_CATALOG_FILE = 'avatar-catalog.json';
+const ROOT_FILES = new Set([CONFIG_FILE, KEYBOARDS_FILE, AVATAR_CATALOG_FILE]);
 const CONTENT_TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
@@ -85,6 +86,9 @@ export function copyLibrary(root, target) {
   cpSync(join(root, RECIPE_FOLDER), join(target, RECIPE_FOLDER), { recursive: true });
   cpSync(join(root, BLOCK_FOLDER), join(target, BLOCK_FOLDER), { recursive: true });
   cpSync(join(root, 'city-maps'), join(target, 'city-maps'), { recursive: true });
-  for (const file of ROOT_FILES) copyFileSync(join(root, file), join(target, file));
+  for (const file of ROOT_FILES) {
+    if (file === AVATAR_CATALOG_FILE && !loadConfig(root).character?.wardrobe) continue;
+    copyFileSync(join(root, file), join(target, file));
+  }
   return [];
 }

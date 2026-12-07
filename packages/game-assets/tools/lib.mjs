@@ -10,6 +10,12 @@ import {
 } from './coplanar.mjs';
 import { checkOrientation } from './orientation.mjs';
 import { paletteRows } from '../runtime/shop-look.mjs';
+import {
+  avatarCatalogIssues,
+  avatarGeometryIssues,
+  avatarMeshLimits,
+  loadAvatarCatalog,
+} from './avatar-catalog.mjs';
 import { PREVIEW_SUFFIX } from '../runtime/three-shop.mjs';
 
 const GLB_MAGIC = 0x46546c67;
@@ -506,6 +512,7 @@ export function sourceFiles(config) {
       character.rigSource,
       character.clipSource,
       ...Object.values(character.meshes).map((mesh) => mesh.source),
+      ...(character.wardrobe ? [character.wardrobe.source] : []),
       ...props.map((prop) => prop.source),
       ...kits.map((kit) => kit.source),
       ...scenes.map((scene) => scene.source),
@@ -517,6 +524,7 @@ export function outputFiles(config) {
   return [
     config.character.file,
     config.character.lodFile,
+    ...(config.character.wardrobe ? [config.character.wardrobe.file] : []),
     ...config.props.map((prop) => prop.file),
     ...(config.kits ?? []).map((kit) => kit.file),
     ...(config.scenes ?? []).flatMap((scene) => [scene.file, ...Object.values(scene.files)]),
@@ -560,7 +568,7 @@ function kitExpectation(kit, palette) {
   };
 }
 
-function expectations(config) {
+function expectations(config, root) {
   const { bones, clips, character, props, kits = [], palette } = config;
   const limits = (pick) =>
     Object.fromEntries(Object.entries(character.meshes).map(([name, mesh]) => [name, pick(mesh)]));
@@ -579,6 +587,16 @@ function expectations(config) {
     ...props.map((prop) => ({ file: prop.file, meshes: { [prop.object]: prop.maxTriangles } })),
     ...kits.map((kit) => kitExpectation(kit, palette)),
     ...(config.scenes ?? []).map((scene) => sceneExpectation(scene, palette)),
+    ...(character.wardrobe
+      ? [
+          {
+            file: character.wardrobe.file,
+            bones,
+            clips: [],
+            meshes: avatarMeshLimits(loadAvatarCatalog(root, config), config),
+          },
+        ]
+      : []),
   ];
 }
 
@@ -589,7 +607,11 @@ function hashFiles(folder, files) {
 }
 
 function configHash(root) {
-  return contentId(readFileSync(join(root, CONFIG_FILE)));
+  const bytes = readFileSync(join(root, CONFIG_FILE));
+  const wardrobe = JSON.parse(bytes).character?.wardrobe;
+  return contentId(
+    wardrobe ? Buffer.concat([bytes, readFileSync(join(root, wardrobe.catalog))]) : bytes,
+  );
 }
 
 export function buildStamp(root, config) {
@@ -671,7 +693,9 @@ export function checkStamp(root, config) {
 function checkContent(root, config, requireContent) {
   const errors = [];
   const skipped = [];
-  for (const expected of expectations(config)) {
+  if (config.character.wardrobe)
+    errors.push(...avatarCatalogIssues(loadAvatarCatalog(root, config), config));
+  for (const expected of expectations(config, root)) {
     const path = join(root, 'exported', expected.file);
     if (!existsSync(path)) {
       errors.push(`${expected.file} is missing`);
@@ -686,6 +710,8 @@ function checkContent(root, config, requireContent) {
           ? checkScene(expected.file, gltf, expected, bin, root)
           : checkModel(expected.file, gltf, expected, bin)),
       );
+      if (expected.file === config.character.wardrobe?.file)
+        errors.push(...avatarGeometryIssues(loadAvatarCatalog(root, config), config, gltf));
     } else if (requireContent) errors.push(`${expected.file} is an LFS pointer: fetch it first`);
     else skipped.push(expected.file);
   }

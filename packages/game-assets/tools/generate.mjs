@@ -35,7 +35,21 @@ export function generatorTargets(config) {
     kits: scene.kits,
     generator: scene.generator,
   }));
-  return [...kits, ...scenes];
+  const wardrobe = config.character?.wardrobe;
+  return [
+    ...kits,
+    ...scenes,
+    ...(wardrobe
+      ? [
+          {
+            kind: 'wardrobe',
+            name: 'avatar-wardrobe',
+            source: wardrobe.source,
+            generator: wardrobe.generator,
+          },
+        ]
+      : []),
+  ];
 }
 
 function selected(target, wanted) {
@@ -44,7 +58,7 @@ function selected(target, wanted) {
 
 function argumentsFor(target, config) {
   const output = join(root, 'source', target.source);
-  if (target.kind === 'kit') return [output];
+  if (target.kind !== 'scene') return [output];
   const plan = join(root, 'pipeline', 'showcase-plan.json');
   const planData = target.block
     ? buildStreetShowcasePlan(root, target.block, target.recipe)

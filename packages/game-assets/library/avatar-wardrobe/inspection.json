@@ -1,0 +1,532 @@
+[
+  {
+    "filename": "basic.png",
+    "ids": [],
+    "clip": "idle",
+    "metrics": {
+      "calls": 39,
+      "triangles": 78768,
+      "selected": ["base_skin", "base_upper", "base_lower", "base_footwear"]
+    }
+  },
+  {
+    "filename": "hair_side_swept.png",
+    "ids": ["hair_side_swept"],
+    "clip": "idle",
+    "metrics": {
+      "calls": 42,
+      "triangles": 102768,
+      "selected": ["base_skin", "hair_side_swept", "base_upper", "base_lower", "base_footwear"]
+    }
+  },
+  {
+    "filename": "hair_crop.png",
+    "ids": ["hair_crop"],
+    "clip": "idle",
+    "metrics": {
+      "calls": 42,
+      "triangles": 102768,
+      "selected": ["base_skin", "hair_crop", "base_upper", "base_lower", "base_footwear"]
+    }
+  },
+  {
+    "filename": "hair_bob.png",
+    "ids": ["hair_bob"],
+    "clip": "idle",
+    "metrics": {
+      "calls": 42,
+      "triangles": 102768,
+      "selected": ["base_skin", "hair_bob", "base_upper", "base_lower", "base_footwear"]
+    }
+  },
+  {
+    "filename": "hair_ponytail.png",
+    "ids": ["hair_ponytail"],
+    "clip": "idle",
+    "metrics": {
+      "calls": 42,
+      "triangles": 104112,
+      "selected": ["base_skin", "hair_ponytail", "base_upper", "base_lower", "base_footwear"]
+    }
+  },
+  {
+    "filename": "hair_topknot.png",
+    "ids": ["hair_topknot"],
+    "clip": "idle",
+    "metrics": {
+      "calls": 42,
+      "triangles": 103440,
+      "selected": ["base_skin", "hair_topknot", "base_upper", "base_lower", "base_footwear"]
+    }
+  },
+  {
+    "filename": "upper_hoodie.png",
+    "ids": ["upper_hoodie"],
+    "clip": "idle",
+    "metrics": {
+      "calls": 39,
+      "triangles": 78768,
+      "selected": ["base_skin", "upper_hoodie", "base_lower", "base_footwear"]
+    }
+  },
+  {
+    "filename": "upper_zip.png",
+    "ids": ["upper_zip"],
+    "clip": "idle",
+    "metrics": {
+      "calls": 45,
+      "triangles": 79416,
+      "selected": ["base_skin", "upper_zip", "base_lower", "base_footwear"]
+    }
+  },
+  {
+    "filename": "upper_pockets.png",
+    "ids": ["upper_pockets"],
+    "clip": "idle",
+    "metrics": {
+      "calls": 45,
+      "triangles": 80064,
+      "selected": ["base_skin", "upper_pockets", "base_lower", "base_footwear"]
+    }
+  },
+  {
+    "filename": "upper_track.png",
+    "ids": ["upper_track"],
+    "clip": "idle",
+    "metrics": {
+      "calls": 42,
+      "triangles": 79416,
+      "selected": ["base_skin", "upper_track", "base_lower", "base_footwear"]
+    }
+  },
+  {
+    "filename": "upper_shell.png",
+    "ids": ["upper_shell"],
+    "clip": "idle",
+    "metrics": {
+      "calls": 48,
+      "triangles": 80064,
+      "selected": ["base_skin", "upper_shell", "base_lower", "base_footwear"]
+    }
+  },
+  {
+    "filename": "lower_jeans.png",
+    "ids": ["lower_jeans"],
+    "clip": "idle",
+    "metrics": {
+      "calls": 39,
+      "triangles": 78768,
+      "selected": ["base_skin", "base_upper", "lower_jeans", "base_footwear"]
+    }
+  },
+  {
+    "filename": "lower_cargo.png",
+    "ids": ["lower_cargo"],
+    "clip": "idle",
+    "metrics": {
+      "calls": 45,
+      "triangles": 80064,
+      "selected": ["base_skin", "base_upper", "lower_cargo", "base_footwear"]
+    }
+  },
+  {
+    "filename": "lower_joggers.png",
+    "ids": ["lower_joggers"],
+    "clip": "idle",
+    "metrics": {
+      "calls": 39,
+      "triangles": 78768,
+      "selected": ["base_skin", "base_upper", "lower_joggers", "base_footwear"]
+    }
+  },
+  {
+    "filename": "lower_track.png",
+    "ids": ["lower_track"],
+    "clip": "idle",
+    "metrics": {
+      "calls": 42,
+      "triangles": 80712,
+      "selected": ["base_skin", "base_upper", "lower_track", "base_footwear"]
+    }
+  },
+  {
+    "filename": "lower_work.png",
+    "ids": ["lower_work"],
+    "clip": "idle",
+    "metrics": {
+      "calls": 42,
+      "triangles": 79416,
+      "selected": ["base_skin", "base_upper", "lower_work", "base_footwear"]
+    }
+  },
+  {
+    "filename": "footwear_sneakers.png",
+    "ids": ["footwear_sneakers"],
+    "clip": "idle",
+    "metrics": {
+      "calls": 39,
+      "triangles": 78768,
+      "selected": ["base_skin", "base_upper", "base_lower", "footwear_sneakers"]
+    }
+  },
+  {
+    "filename": "footwear_high_tops.png",
+    "ids": ["footwear_high_tops"],
+    "clip": "idle",
+    "metrics": {
+      "calls": 42,
+      "triangles": 79416,
+      "selected": ["base_skin", "base_upper", "base_lower", "footwear_high_tops"]
+    }
+  },
+  {
+    "filename": "footwear_slip_ons.png",
+    "ids": ["footwear_slip_ons"],
+    "clip": "idle",
+    "metrics": {
+      "calls": 42,
+      "triangles": 79416,
+      "selected": ["base_skin", "base_upper", "base_lower", "footwear_slip_ons"]
+    }
+  },
+  {
+    "filename": "footwear_boots.png",
+    "ids": ["footwear_boots"],
+    "clip": "idle",
+    "metrics": {
+      "calls": 45,
+      "triangles": 80064,
+      "selected": ["base_skin", "base_upper", "base_lower", "footwear_boots"]
+    }
+  },
+  {
+    "filename": "footwear_runners.png",
+    "ids": ["footwear_runners"],
+    "clip": "idle",
+    "metrics": {
+      "calls": 42,
+      "triangles": 79416,
+      "selected": ["base_skin", "base_upper", "base_lower", "footwear_runners"]
+    }
+  },
+  {
+    "filename": "accessory_glasses.png",
+    "ids": ["accessory_glasses"],
+    "clip": "idle",
+    "metrics": {
+      "calls": 42,
+      "triangles": 81720,
+      "selected": ["base_skin", "base_upper", "base_lower", "base_footwear", "accessory_glasses"]
+    }
+  },
+  {
+    "filename": "accessory_headset.png",
+    "ids": ["accessory_headset"],
+    "clip": "idle",
+    "metrics": {
+      "calls": 51,
+      "triangles": 86256,
+      "selected": ["base_skin", "base_upper", "base_lower", "base_footwear", "accessory_headset"]
+    }
+  },
+  {
+    "filename": "accessory_backpack.png",
+    "ids": ["accessory_backpack"],
+    "clip": "idle",
+    "metrics": {
+      "calls": 48,
+      "triangles": 82860,
+      "selected": ["base_skin", "base_upper", "base_lower", "base_footwear", "accessory_backpack"]
+    }
+  },
+  {
+    "filename": "accessory_beanie.png",
+    "ids": ["accessory_beanie"],
+    "clip": "idle",
+    "metrics": {
+      "calls": 42,
+      "triangles": 81648,
+      "selected": ["base_skin", "base_upper", "base_lower", "base_footwear", "accessory_beanie"]
+    }
+  },
+  {
+    "filename": "accessory_scarf.png",
+    "ids": ["accessory_scarf"],
+    "clip": "idle",
+    "metrics": {
+      "calls": 42,
+      "triangles": 80628,
+      "selected": ["base_skin", "base_upper", "base_lower", "base_footwear", "accessory_scarf"]
+    }
+  },
+  {
+    "filename": "outfit-1-idle.png",
+    "ids": [
+      "hair_side_swept",
+      "upper_hoodie",
+      "lower_jeans",
+      "footwear_sneakers",
+      "accessory_glasses"
+    ],
+    "clip": "idle",
+    "metrics": {
+      "calls": 45,
+      "triangles": 105720,
+      "selected": [
+        "base_skin",
+        "hair_side_swept",
+        "upper_hoodie",
+        "lower_jeans",
+        "footwear_sneakers",
+        "accessory_glasses"
+      ]
+    }
+  },
+  {
+    "filename": "outfit-1-walk.png",
+    "ids": [
+      "hair_side_swept",
+      "upper_hoodie",
+      "lower_jeans",
+      "footwear_sneakers",
+      "accessory_glasses"
+    ],
+    "clip": "walk",
+    "metrics": {
+      "calls": 45,
+      "triangles": 105720,
+      "selected": [
+        "base_skin",
+        "hair_side_swept",
+        "upper_hoodie",
+        "lower_jeans",
+        "footwear_sneakers",
+        "accessory_glasses"
+      ]
+    }
+  },
+  {
+    "filename": "outfit-1-sit_idle.png",
+    "ids": [
+      "hair_side_swept",
+      "upper_hoodie",
+      "lower_jeans",
+      "footwear_sneakers",
+      "accessory_glasses"
+    ],
+    "clip": "sit_idle",
+    "metrics": {
+      "calls": 45,
+      "triangles": 105720,
+      "selected": [
+        "base_skin",
+        "hair_side_swept",
+        "upper_hoodie",
+        "lower_jeans",
+        "footwear_sneakers",
+        "accessory_glasses"
+      ]
+    }
+  },
+  {
+    "filename": "outfit-2-idle.png",
+    "ids": ["hair_crop", "upper_zip", "lower_cargo", "footwear_high_tops", "accessory_headset"],
+    "clip": "idle",
+    "metrics": {
+      "calls": 69,
+      "triangles": 112848,
+      "selected": [
+        "base_skin",
+        "hair_crop",
+        "upper_zip",
+        "lower_cargo",
+        "footwear_high_tops",
+        "accessory_headset"
+      ]
+    }
+  },
+  {
+    "filename": "outfit-2-walk.png",
+    "ids": ["hair_crop", "upper_zip", "lower_cargo", "footwear_high_tops", "accessory_headset"],
+    "clip": "walk",
+    "metrics": {
+      "calls": 69,
+      "triangles": 112848,
+      "selected": [
+        "base_skin",
+        "hair_crop",
+        "upper_zip",
+        "lower_cargo",
+        "footwear_high_tops",
+        "accessory_headset"
+      ]
+    }
+  },
+  {
+    "filename": "outfit-2-sit_idle.png",
+    "ids": ["hair_crop", "upper_zip", "lower_cargo", "footwear_high_tops", "accessory_headset"],
+    "clip": "sit_idle",
+    "metrics": {
+      "calls": 69,
+      "triangles": 112848,
+      "selected": [
+        "base_skin",
+        "hair_crop",
+        "upper_zip",
+        "lower_cargo",
+        "footwear_high_tops",
+        "accessory_headset"
+      ]
+    }
+  },
+  {
+    "filename": "outfit-3-idle.png",
+    "ids": [
+      "hair_bob",
+      "upper_pockets",
+      "lower_joggers",
+      "footwear_slip_ons",
+      "accessory_backpack"
+    ],
+    "clip": "idle",
+    "metrics": {
+      "calls": 60,
+      "triangles": 108804,
+      "selected": [
+        "base_skin",
+        "hair_bob",
+        "upper_pockets",
+        "lower_joggers",
+        "footwear_slip_ons",
+        "accessory_backpack"
+      ]
+    }
+  },
+  {
+    "filename": "outfit-3-walk.png",
+    "ids": [
+      "hair_bob",
+      "upper_pockets",
+      "lower_joggers",
+      "footwear_slip_ons",
+      "accessory_backpack"
+    ],
+    "clip": "walk",
+    "metrics": {
+      "calls": 60,
+      "triangles": 108804,
+      "selected": [
+        "base_skin",
+        "hair_bob",
+        "upper_pockets",
+        "lower_joggers",
+        "footwear_slip_ons",
+        "accessory_backpack"
+      ]
+    }
+  },
+  {
+    "filename": "outfit-3-sit_idle.png",
+    "ids": [
+      "hair_bob",
+      "upper_pockets",
+      "lower_joggers",
+      "footwear_slip_ons",
+      "accessory_backpack"
+    ],
+    "clip": "sit_idle",
+    "metrics": {
+      "calls": 60,
+      "triangles": 108804,
+      "selected": [
+        "base_skin",
+        "hair_bob",
+        "upper_pockets",
+        "lower_joggers",
+        "footwear_slip_ons",
+        "accessory_backpack"
+      ]
+    }
+  },
+  {
+    "filename": "outfit-4-idle.png",
+    "ids": ["hair_ponytail", "upper_track", "lower_track", "footwear_boots", "accessory_beanie"],
+    "clip": "idle",
+    "metrics": {
+      "calls": 54,
+      "triangles": 85536,
+      "selected": ["base_skin", "upper_track", "lower_track", "footwear_boots", "accessory_beanie"]
+    }
+  },
+  {
+    "filename": "outfit-4-walk.png",
+    "ids": ["hair_ponytail", "upper_track", "lower_track", "footwear_boots", "accessory_beanie"],
+    "clip": "walk",
+    "metrics": {
+      "calls": 54,
+      "triangles": 85536,
+      "selected": ["base_skin", "upper_track", "lower_track", "footwear_boots", "accessory_beanie"]
+    }
+  },
+  {
+    "filename": "outfit-4-sit_idle.png",
+    "ids": ["hair_ponytail", "upper_track", "lower_track", "footwear_boots", "accessory_beanie"],
+    "clip": "sit_idle",
+    "metrics": {
+      "calls": 54,
+      "triangles": 85536,
+      "selected": ["base_skin", "upper_track", "lower_track", "footwear_boots", "accessory_beanie"]
+    }
+  },
+  {
+    "filename": "outfit-5-idle.png",
+    "ids": ["hair_topknot", "upper_shell", "lower_work", "footwear_runners", "accessory_scarf"],
+    "clip": "idle",
+    "metrics": {
+      "calls": 60,
+      "triangles": 107892,
+      "selected": [
+        "base_skin",
+        "hair_topknot",
+        "upper_shell",
+        "lower_work",
+        "footwear_runners",
+        "accessory_scarf"
+      ]
+    }
+  },
+  {
+    "filename": "outfit-5-walk.png",
+    "ids": ["hair_topknot", "upper_shell", "lower_work", "footwear_runners", "accessory_scarf"],
+    "clip": "walk",
+    "metrics": {
+      "calls": 60,
+      "triangles": 107892,
+      "selected": [
+        "base_skin",
+        "hair_topknot",
+        "upper_shell",
+        "lower_work",
+        "footwear_runners",
+        "accessory_scarf"
+      ]
+    }
+  },
+  {
+    "filename": "outfit-5-sit_idle.png",
+    "ids": ["hair_topknot", "upper_shell", "lower_work", "footwear_runners", "accessory_scarf"],
+    "clip": "sit_idle",
+    "metrics": {
+      "calls": 60,
+      "triangles": 107892,
+      "selected": [
+        "base_skin",
+        "hair_topknot",
+        "upper_shell",
+        "lower_work",
+        "footwear_runners",
+        "accessory_scarf"
+      ]
+    }
+  }
+]

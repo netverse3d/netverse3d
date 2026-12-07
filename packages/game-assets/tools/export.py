@@ -1,5 +1,6 @@
 import json
 import os
+import sys
 
 import bpy
 
@@ -184,6 +185,28 @@ def export_character():
     print('EXPORTED', character['lodFile'], {name: triangles(ob) for name, ob in meshes.items()})
 
 
+def export_wardrobe():
+    spec = CONFIG['character'].get('wardrobe')
+    if not spec:
+        return
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    objects = append_objects(spec['source'])
+    rig = next(ob for ob in objects if ob.name == CONFIG['rig'])
+    meshes = [ob for ob in objects if ob.type == 'MESH']
+    for ob in meshes:
+        bind_to_rig(ob, rig)
+    merge_duplicate_materials(meshes)
+    bpy.context.view_layer.update()
+    select_only(meshes + [rig], rig)
+    bpy.ops.export_scene.gltf(
+        filepath=os.path.join(EXPORT_DIR, spec['file']),
+        export_animations=False,
+        export_skins=True,
+        **GLTF_OPTIONS,
+    )
+    print('EXPORTED', spec['file'], {ob.name: triangles(ob) for ob in meshes})
+
+
 def export_prop(prop):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     ob = append_objects(prop['source'], [prop['object']])[0]
@@ -237,10 +260,16 @@ def export_kit(kit):
 
 
 require_blender_version()
-export_character()
-for item in CONFIG['props']:
-    export_prop(item)
-for item in CONFIG.get('kits', []):
-    export_kit(item)
-for item in CONFIG.get('scenes', []):
-    export_scene(item)
+if '--wardrobe-only' in sys.argv:
+    if not CONFIG['character'].get('wardrobe'):
+        raise SystemExit('No avatar wardrobe is registered')
+    export_wardrobe()
+else:
+    export_character()
+    export_wardrobe()
+    for item in CONFIG['props']:
+        export_prop(item)
+    for item in CONFIG.get('kits', []):
+        export_kit(item)
+    for item in CONFIG.get('scenes', []):
+        export_scene(item)
