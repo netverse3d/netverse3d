@@ -417,7 +417,13 @@ export function HudPreview({
         </KeyHint>
       </HudZone>
       <HudZone zone="state-bar" state={states['state-bar']}>
-        <Panel shape="bevel-all" surface="glass" tone="primary" duo="cyan">
+        <Panel
+          className="nv-demo-hud-bar-panel"
+          shape="bevel-all"
+          surface="glass"
+          tone="primary"
+          duo="cyan"
+        >
           <div className="nv-demo-hud-bar">
             {toggle('state-bar')}
             <Text variant="value" tone="warning">

@@ -682,7 +682,16 @@ code {
 
 .nv-demo-hud-bar {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: var(--ui-space-2);
+}
+
+@container nv-hud (max-width: 699px) {
+  .nv-demo-hud-bar-panel {
+    padding-inline: var(--ui-space-2);
+  }
+
+  .nv-demo-hud-bar {
+    gap: var(--ui-space-1);
+  }
 }
