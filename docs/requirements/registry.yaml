@@ -559,3 +559,11 @@ requirements:
     milestone: M1
     area: identity
     sources: [team-decision]
+  - id: REQ-071
+    title: HUD người chơi theo vùng và theo trạng thái
+    description: Khi chơi, giao diện 2D chia thành các vùng cố định, mỗi vùng trả lời một câu hỏi và chỉ một nguồn trạng thái ghi vào. Đợt đầu có bốn vùng. Thẻ trạng thái hiện giờ, tiệm đang đứng, số Xèng và lối tắt tới hộp thư, tài khoản. Gợi ý hành động hiện phím và nhãn của hành động mà vật gần nhất khai, dùng chung cho máy, sofa, TV, quầy và các vật về sau. Thanh mở ứng dụng là cửa vào chung cho nhân vật, bạn bè, chat, hộp thư, cài đặt. Thanh theo trạng thái đổi theo việc người chơi đang làm, ví dụ đang ngồi máy thì có giờ thuê còn lại và nút kết thúc phiên. Vùng nào hiện tuỳ trạng thái người chơi; thông báo nhanh có vùng riêng, không che vùng khác ở màn 390px. Số liệu kỹ thuật như FPS chỉ hiện ở chế độ gỡ lỗi. Bản đồ nhỏ và theo dõi nhiệm vụ không thuộc đợt đầu. Theo ADR-0070.
+    status: draft
+    priority: must
+    milestone: M1
+    area: ui
+    sources: [team-decision]
