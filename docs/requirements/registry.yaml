@@ -2,7 +2,7 @@ requirements:
   - id: REQ-001
     title: Đăng ký và đăng nhập bằng tài khoản
     description: Người dùng tạo tài khoản, đăng nhập và duy trì phiên làm việc an toàn.
-    status: accepted
+    status: implemented
     priority: must
     milestone: M1
     area: identity
