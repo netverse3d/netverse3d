@@ -575,3 +575,11 @@ requirements:
     milestone: M1
     area: ui
     sources: [team-decision]
+  - id: REQ-073
+    title: Thư viện hành động nhân vật và cảnh duyệt
+    description: Thư viện 3D có một danh mục dùng chung để nhóm kiểm duyệt hành động và biểu cảm của nhân vật. Danh mục bao quát di chuyển, lên xuống bậc và phương tiện, mở đóng cửa, thao tác bàn máy, giao tiếp, nhận cầm đặt đồ, ăn uống, khu chờ, quầy phục vụ, console và billiard. Mỗi hành động có mã ổn định, nguồn tài sản, nhân vật và vật thể phù hợp, cảnh đối chiếu, lỗi cần sửa và trạng thái duyệt. Người duyệt phát, tạm dừng, soi từng khung hình và xem nhiều góc. Hành động chỉ sẵn sàng tích hợp sau khi đạt kiểm kỹ thuật và được duyệt bằng mắt trong cảnh sử dụng với bằng chứng kèm theo. Việc tích hợp hành động vào gameplay, đồng bộ phòng, quyền vận hành và giao dịch tuân theo các yêu cầu nghiệp vụ tương ứng.
+    status: accepted
+    priority: should
+    milestone: M5
+    area: game-assets
+    sources: [team-decision]

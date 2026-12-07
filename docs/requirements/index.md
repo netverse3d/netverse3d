@@ -95,6 +95,7 @@ Trang này được sinh từ `docs/requirements/registry.yaml`. Sửa trong t�
 | REQ-064 | Nhạc chung và tranh trong tiệm | Đã chốt | Nên có | `game` |
 | REQ-065 | Trang cài đặt quyền và thiết bị của người chơi | Đã chốt | Nên có | `web-3d` |
 | REQ-066 | Tương tác với đồ vật trong tiệm | Đã chốt | Có thì tốt | `game` |
+| REQ-073 | Thư viện hành động nhân vật và cảnh duyệt | Đã chốt | Nên có | `game-assets` |
 
 ## M6 · Bot học tăng cường
 
@@ -550,5 +551,11 @@ Nguồn: `team-decision`
 ### REQ-072: Bảng cài đặt người chơi theo nhóm
 
 Người chơi mở bảng Cài đặt trong lúc chơi, game vẫn chạy phía sau. Bảng chia theo nhóm; đợt đầu có Đồ hoạ và Giao diện, các nhóm Âm thanh, Điều khiển và các nhóm của REQ-065 gắn vào cùng khung khi có tính năng. Mỗi cài đặt có nhãn, mô tả ngắn và ô điều khiển hợp với kiểu giá trị của nó. Thay đổi áp ngay, không có nút Lưu; thay đổi có thể làm khó thao tác tiếp thì cho hoàn tác. Mỗi nhóm có khôi phục mặc định. Cài đặt lưu trên thiết bị, trừ những cài đặt REQ-065 lưu theo tài khoản; giá trị lưu hỏng hoặc không còn hợp lệ thì dùng mặc định. Bảng dùng được trên màn 390px. Theo ADR-0071.
+
+Nguồn: `team-decision`
+
+### REQ-073: Thư viện hành động nhân vật và cảnh duyệt
+
+Thư viện 3D có một danh mục dùng chung để nhóm kiểm duyệt hành động và biểu cảm của nhân vật. Danh mục bao quát di chuyển, lên xuống bậc và phương tiện, mở đóng cửa, thao tác bàn máy, giao tiếp, nhận cầm đặt đồ, ăn uống, khu chờ, quầy phục vụ, console và billiard. Mỗi hành động có mã ổn định, nguồn tài sản, nhân vật và vật thể phù hợp, cảnh đối chiếu, lỗi cần sửa và trạng thái duyệt. Người duyệt phát, tạm dừng, soi từng khung hình và xem nhiều góc. Hành động chỉ sẵn sàng tích hợp sau khi đạt kiểm kỹ thuật và được duyệt bằng mắt trong cảnh sử dụng với bằng chứng kèm theo. Việc tích hợp hành động vào gameplay, đồng bộ phòng, quyền vận hành và giao dịch tuân theo các yêu cầu nghiệp vụ tương ứng.
 
 Nguồn: `team-decision`
