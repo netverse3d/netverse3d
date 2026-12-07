@@ -7,6 +7,10 @@ export const en: Messages = {
     description: 'Netverse’s 3D gaming café',
     stageLabel: '3D gaming café',
   },
+  dialogue: {
+    speakers: {},
+    subtitles: {},
+  },
   pwa: {
     install: 'Install app',
   },

@@ -11,6 +11,7 @@ export { Select } from './select.tsx';
 export { Alert, Badge, Meter, Overlay, Status, Toast } from './feedback.tsx';
 export { Dialog, ListItem, Panel, ShopCard, Tile } from './surfaces.tsx';
 export { HudFrame, HudZone } from './hud.tsx';
+export { Subtitle } from './subtitle.tsx';
 export type { RadioOption } from './fields.tsx';
 export type { AccordionItem, BreadcrumbItem, SettingRowIds, TableColumn } from './layout.tsx';
 export type { GroupNavItem, SegmentOption, TabItem } from './navigation.tsx';

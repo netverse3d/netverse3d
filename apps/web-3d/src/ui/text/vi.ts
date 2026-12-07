@@ -6,6 +6,10 @@ export const vi = {
     description: 'Tiệm net 3D của Netverse',
     stageLabel: 'Tiệm net 3D',
   },
+  dialogue: {
+    speakers: {},
+    subtitles: {},
+  },
   pwa: {
     install: 'Cài ứng dụng',
   },

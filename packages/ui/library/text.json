@@ -261,6 +261,8 @@
     "registryColumns": ["Tên React", "Class CSS", "Tham số", "Tiêu chí"],
     "headingSample": "Hộp thư",
     "textSample": "Tiệm mở cửa tới 23:00 tối nay.",
+    "subtitleSpeaker": "Chủ tiệm",
+    "subtitleSample": "Mời bạn chọn một máy đang trống.",
     "selectLabel": "Chất lượng",
     "selectOptions": ["Thấp", "Vừa", "Cao"],
     "switchLabel": "Nhạc nền trong tiệm",

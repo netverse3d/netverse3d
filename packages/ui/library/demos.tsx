@@ -43,6 +43,7 @@ import {
   Slider,
   Spinner,
   Status,
+  Subtitle,
   Switch,
   Table,
   Tabs,
@@ -503,6 +504,9 @@ export const DEMOS: Record<string, (props: DemoProps) => ReactNode> = {
   spinner: () => <Spinner />,
   heading: ({ text, values }) => <Heading {...variants(values)}>{text.headingSample}</Heading>,
   text: ({ text, values }) => <Text {...variants(values)}>{text.textSample}</Text>,
+  subtitle: ({ text }) => (
+    <Subtitle speaker={text.subtitleSpeaker} text={text.subtitleSample} lang="vi" />
+  ),
   select: ({ text, values }) => (
     <Select
       {...variants(values)}

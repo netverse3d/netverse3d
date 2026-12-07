@@ -231,6 +231,16 @@
       "demo": "text"
     },
     {
+      "id": "subtitle",
+      "kind": "component",
+      "react": "Subtitle",
+      "className": "nv-subtitle",
+      "uses": ["text"],
+      "props": {},
+      "criteria": ["N1", "N5"],
+      "demo": "subtitle"
+    },
+    {
       "id": "select",
       "kind": "component",
       "react": "Select",

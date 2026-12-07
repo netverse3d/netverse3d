@@ -90,6 +90,8 @@ export interface TextVariants {
   tone?: 'default' | 'muted' | 'info' | 'success' | 'warning' | 'error' | 'highlight';
 }
 
+export type SubtitleVariants = Record<never, never>;
+
 export interface SelectVariants {
   state?: 'idle' | 'disabled';
 }
@@ -226,6 +228,7 @@ export const VARIANTS = {
   Spinner: {},
   Heading: {"level":["2","1","3"]},
   Text: {"variant":["body","meta","label","value"],"tone":["default","muted","info","success","warning","error","highlight"]},
+  Subtitle: {},
   Select: {"state":["idle","disabled"]},
   Switch: {"tone":["accent","cyan","magenta","success"]},
   RadioGroup: {"direction":["column","row"]},
