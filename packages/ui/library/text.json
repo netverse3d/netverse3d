@@ -334,6 +334,91 @@
       "noticesLabel": "Thông báo",
       "noticeClose": "Đóng thông báo",
       "noticeSamples": ["Linh vừa vào tiệm", "Còn 10 phút giờ thuê"]
+    },
+    "settings": {
+      "title": "Bảng Cài đặt",
+      "intro": "Hộp thoại cỡ xl ghép từ điều hướng nhóm và dòng cài đặt. Đổi là áp ngay, không có nút Lưu; khôi phục mặc định chỉ chạm nhóm đang mở và hoàn tác được tại chỗ.",
+      "dialogTitle": "Cài đặt",
+      "close": "Đóng cài đặt",
+      "open": "Mở bảng Cài đặt",
+      "groupsLabel": "Nhóm cài đặt",
+      "lockedLabel": "Sau",
+      "groups": {
+        "graphics": {
+          "label": "Đồ hoạ",
+          "description": "Áp ngay khi đổi, lưu trên thiết bị này."
+        },
+        "interface": {
+          "label": "Giao diện",
+          "description": "Trạng thái từng vùng HUD khi vào game, lưu trên thiết bị này."
+        },
+        "audio": {
+          "label": "Âm thanh"
+        },
+        "controls": {
+          "label": "Điều khiển"
+        },
+        "voice": {
+          "label": "Micro và giọng"
+        },
+        "sharing": {
+          "label": "Màn hình và chia sẻ"
+        },
+        "privacy": {
+          "label": "Riêng tư"
+        },
+        "notices": {
+          "label": "Thông báo"
+        }
+      },
+      "rows": {
+        "quality": {
+          "label": "Mức chất lượng",
+          "description": "Thấp chạy mượt trên máy yếu"
+        },
+        "shadows": {
+          "label": "Bóng tiếp đất",
+          "description": "Tắt để nhẹ máy"
+        },
+        "status": {
+          "label": "Thanh trạng thái",
+          "description": "Tên, cấp và số Xèng ở góc trên"
+        },
+        "launcher": {
+          "label": "Lối mở nhanh",
+          "description": "Hộp thư, bạn bè, túi đồ và cài đặt"
+        },
+        "notices": {
+          "label": "Thông báo nhanh",
+          "description": "Không ẩn được để không lỡ tin quan trọng"
+        }
+      },
+      "values": {
+        "low": "Thấp",
+        "medium": "Vừa",
+        "high": "Cao",
+        "on": "Bật",
+        "off": "Tắt",
+        "expanded": "Mở",
+        "compact": "Gọn",
+        "hidden": "Ẩn"
+      },
+      "reset": "Khôi phục mặc định ({count})",
+      "atDefault": "Đang ở mặc định",
+      "resetDone": "Đã khôi phục {count} cài đặt về mặc định.",
+      "undo": "Hoàn tác",
+      "confirmTitle": "Khôi phục {group} về mặc định?",
+      "confirmBody": "Các cài đặt dưới đây trở về mặc định. Các nhóm khác giữ nguyên.",
+      "confirmCaption": "Thay đổi sẽ áp",
+      "confirmEmpty": "Không có gì để khôi phục",
+      "confirmColumns": {
+        "name": "Cài đặt",
+        "current": "Hiện tại",
+        "default": "Mặc định"
+      },
+      "cancel": "Huỷ",
+      "confirm": "Khôi phục",
+      "cancelLabel": "Huỷ khôi phục"
     }
   }
 }

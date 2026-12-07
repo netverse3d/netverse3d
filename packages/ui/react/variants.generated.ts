@@ -74,7 +74,7 @@ export interface PlayerBadgeVariants {
 }
 
 export interface DialogVariants {
-  size?: 'md' | 'lg';
+  size?: 'md' | 'lg' | 'xl';
 }
 
 export type OverlayVariants = Record<never, never>;
@@ -119,6 +119,10 @@ export type DropdownMenuVariants = Record<never, never>;
 export type PopoverVariants = Record<never, never>;
 
 export type TabsVariants = Record<never, never>;
+
+export type GroupNavVariants = Record<never, never>;
+
+export type SettingRowVariants = Record<never, never>;
 
 export type SegmentedControlVariants = Record<never, never>;
 
@@ -217,7 +221,7 @@ export const VARIANTS = {
   Meter: {},
   Avatar: {},
   PlayerBadge: {"shape":["bevel","bevel-all","notch","round","pill","hex"],"cut":["md","sm","lg"],"tone":["accent","primary","magenta","cyan","success","warning","danger","neutral"],"duo":["none","magenta","cyan"],"surface":["glass","solid","neon","filled","ghost"],"glow":["soft","none","strong"]},
-  Dialog: {"size":["md","lg"]},
+  Dialog: {"size":["md","lg","xl"]},
   Overlay: {},
   Spinner: {},
   Heading: {"level":["2","1","3"]},
@@ -232,6 +236,8 @@ export const VARIANTS = {
   DropdownMenu: {},
   Popover: {},
   Tabs: {},
+  GroupNav: {},
+  SettingRow: {},
   SegmentedControl: {},
   Pagination: {},
   TextLink: {"tone":["cyan","accent"]},

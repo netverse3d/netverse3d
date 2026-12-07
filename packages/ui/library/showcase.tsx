@@ -4,6 +4,7 @@ import {
   Alert,
   Button,
   Chip,
+  Dialog,
   Divider,
   EmptyState,
   IconButton,
@@ -18,6 +19,7 @@ import {
 import { ICON_NAMES, ICON_WEIGHT, ICON_WEIGHTS, Icon } from '../react/icon.tsx';
 import { componentProps, registeredComponents } from '../src/registry.mjs';
 import registry from '../components/registry.json';
+import { SettingsDemo } from './settings-demo.tsx';
 import {
   DEMOS,
   expandedHud,
@@ -268,6 +270,51 @@ function LoginPreview({ text }: { text: ComponentText }) {
       >
         <LoginForm text={text} />
       </Panel>
+    </div>
+  );
+}
+
+function SettingsPreview({ text }: { text: ComponentText }) {
+  const settings = text.settings;
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="nv-settings-preview">
+      <div className="nv-dialog-frame">
+        <Panel
+          as="div"
+          className="nv-dialog nv-settings-frame"
+          shape="bevel-all"
+          cut="lg"
+          tone="primary"
+          duo="magenta"
+          surface="solid"
+          title={settings.dialogTitle}
+          titleLevel={3}
+          action={<IconButton icon="close" label={settings.close} tone="neutral" surface="glass" />}
+        >
+          <SettingsDemo text={settings} headingLevel="3" />
+        </Panel>
+      </div>
+      <Button
+        glow="none"
+        surface="glass"
+        tone="cyan"
+        data-settings-open
+        onClick={() => setOpen(true)}
+      >
+        {settings.open}
+      </Button>
+      <Dialog
+        size="xl"
+        open={open}
+        onClose={() => setOpen(false)}
+        title={settings.dialogTitle}
+        titleId="library-settings-title"
+        titleLevel={2}
+        closeLabel={settings.close}
+      >
+        <SettingsDemo text={settings} headingLevel="3" />
+      </Dialog>
     </div>
   );
 }
@@ -532,6 +579,9 @@ export function ComponentShowcase({ text }: { text: ComponentText }) {
           return Demo ? <Demo key={id} text={text} values={{}} /> : null;
         })}
       </div>
+      <h3 className="library-subhead">{text.settings.title}</h3>
+      <p className="lead">{text.settings.intro}</p>
+      <SettingsPreview text={text} />
       <h3 className="library-subhead">{text.patterns.title}</h3>
       <p className="lead">{text.patterns.intro}</p>
       <InteractionPatterns text={text} />

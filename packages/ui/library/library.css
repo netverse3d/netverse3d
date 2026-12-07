@@ -695,3 +695,39 @@ code {
     gap: var(--ui-space-1);
   }
 }
+
+.nv-settings-preview {
+  display: grid;
+  justify-items: start;
+  gap: var(--ui-space-4);
+}
+
+.nv-settings-preview .nv-dialog-frame {
+  justify-self: stretch;
+}
+
+.nv-settings-frame {
+  width: min(848px, 100%);
+}
+
+.nv-settings-demo__footer {
+  display: grid;
+  justify-items: end;
+  gap: var(--ui-space-2);
+  padding-top: var(--ui-space-2);
+}
+
+.nv-settings-demo__undo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--ui-space-2);
+}
+
+.nv-settings-demo__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--ui-space-2);
+}

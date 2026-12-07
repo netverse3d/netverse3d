@@ -1,6 +1,6 @@
 import * as AccordionPrimitive from '@radix-ui/react-accordion';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
-import { type HTMLAttributes, type ReactElement, type ReactNode } from 'react';
+import { useId, type HTMLAttributes, type ReactElement, type ReactNode } from 'react';
 import { IconButton } from './actions.tsx';
 import { Icon } from './icon.tsx';
 import { useLayerContainer } from './layer.ts';
@@ -202,5 +202,44 @@ export function Breadcrumb({ label, items, className }: BreadcrumbProps) {
         })}
       </ol>
     </nav>
+  );
+}
+
+export type SettingRowIds = { labelId: string; descriptionId?: string };
+
+export type SettingRowProps = Omit<HTMLAttributes<HTMLDivElement>, 'style' | 'children'> & {
+  label: ReactNode;
+  description?: ReactNode;
+  control: ReactNode | ((ids: SettingRowIds) => ReactNode);
+};
+
+export function SettingRow({ label, description, control, className, ...native }: SettingRowProps) {
+  const id = useId();
+  const ids: SettingRowIds = {
+    labelId: `${id}-label`,
+    descriptionId: description === undefined ? undefined : `${id}-description`,
+  };
+  return (
+    <div
+      role="group"
+      aria-labelledby={ids.labelId}
+      aria-describedby={ids.descriptionId}
+      {...native}
+      className={classNames('nv-setting-row', className)}
+    >
+      <div className="nv-setting-row__text">
+        <span className="nv-setting-row__label" id={ids.labelId}>
+          {label}
+        </span>
+        {description !== undefined && (
+          <span className="nv-setting-row__description" id={ids.descriptionId}>
+            {description}
+          </span>
+        )}
+      </div>
+      <div className="nv-setting-row__control">
+        {typeof control === 'function' ? control(ids) : control}
+      </div>
+    </div>
   );
 }

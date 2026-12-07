@@ -3,15 +3,19 @@ import * as ToggleGroupPrimitive from '@radix-ui/react-toggle-group';
 import {
   useEffect,
   useRef,
+  useSyncExternalStore,
   type AnchorHTMLAttributes,
   type ButtonHTMLAttributes,
   type ReactNode,
 } from 'react';
 import { pageSteps } from '../src/pagination.mjs';
 import { Button } from './actions.tsx';
+import { Heading, Text } from './content.tsx';
+import { Divider } from './display.tsx';
+import { Badge } from './feedback.tsx';
 import { Icon } from './icon.tsx';
 import { classNames, splitVariants, useRememberedValue } from './shared.ts';
-import { VARIANTS, type TextLinkVariants } from './variants.generated.ts';
+import { VARIANTS, type HeadingVariants, type TextLinkVariants } from './variants.generated.ts';
 
 export type TabItem = { value: string; label: ReactNode; content: ReactNode; disabled?: boolean };
 
@@ -45,6 +49,94 @@ export function Tabs({ label, items, className, ...selection }: TabsProps) {
       </TabsPrimitive.List>
       {items.map((item) => (
         <TabsPrimitive.Content key={item.value} value={item.value} className="nv-tabs__panel">
+          {item.content}
+        </TabsPrimitive.Content>
+      ))}
+    </TabsPrimitive.Root>
+  );
+}
+
+export type GroupNavItem = {
+  value: string;
+  label: ReactNode;
+  description?: ReactNode;
+  content?: ReactNode;
+  locked?: boolean;
+};
+
+export type GroupNavProps = {
+  label: string;
+  lockedLabel: string;
+  items: readonly GroupNavItem[];
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
+  headingLevel?: HeadingVariants['level'];
+  className?: string;
+};
+
+const NARROW_SCREEN = '(max-width: 720px)';
+
+function watchNarrowScreen(change: () => void) {
+  const query = window.matchMedia(NARROW_SCREEN);
+  query.addEventListener('change', change);
+  return () => query.removeEventListener('change', change);
+}
+
+function useNarrowScreen() {
+  return useSyncExternalStore(
+    watchNarrowScreen,
+    () => window.matchMedia(NARROW_SCREEN).matches,
+    () => false,
+  );
+}
+
+export function GroupNav({
+  label,
+  lockedLabel,
+  items,
+  headingLevel = '3',
+  className,
+  ...selection
+}: GroupNavProps) {
+  const narrow = useNarrowScreen();
+  const open = items.filter((item) => !item.locked);
+  return (
+    <TabsPrimitive.Root
+      {...selection}
+      defaultValue={selection.defaultValue ?? open[0]?.value}
+      orientation={narrow ? 'horizontal' : 'vertical'}
+      className={classNames('nv-group-nav', className)}
+    >
+      <TabsPrimitive.List className="nv-group-nav__list" aria-label={label} loop>
+        {items.map((item) => (
+          <TabsPrimitive.Trigger
+            key={item.value}
+            value={item.value}
+            disabled={item.locked}
+            className="nv-shape nv-group-nav__item"
+            data-shape="notch"
+            data-cut="sm"
+            data-tone="cyan"
+            data-duo="magenta"
+            data-glow="none"
+          >
+            <span className="nv-group-nav__label">{item.label}</span>
+            {item.locked && <Badge tone="magenta">{lockedLabel}</Badge>}
+          </TabsPrimitive.Trigger>
+        ))}
+      </TabsPrimitive.List>
+      <Divider orientation="vertical" className="nv-group-nav__split" />
+      {open.map((item) => (
+        <TabsPrimitive.Content key={item.value} value={item.value} className="nv-group-nav__panel">
+          <header className="nv-group-nav__head">
+            <Heading level={headingLevel}>{item.label}</Heading>
+            {item.description !== undefined && (
+              <Text variant="meta" tone="muted">
+                {item.description}
+              </Text>
+            )}
+          </header>
           {item.content}
         </TabsPrimitive.Content>
       ))}

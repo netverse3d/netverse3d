@@ -914,6 +914,28 @@
     width: min(592px, calc(100vw - var(--ui-space-4)));
   }
 
+  .nv-modal[data-size='xl'] {
+    width: min(880px, calc(100vw - var(--ui-space-8)));
+  }
+
+  .nv-modal[data-size='xl'] .nv-dialog {
+    align-content: start;
+  }
+
+  @media (max-width: 720px) {
+    .nv-modal[data-size='xl'] {
+      width: 100vw;
+      height: 100dvh;
+      max-height: 100dvh;
+      margin: 0;
+      padding: 0;
+    }
+
+    .nv-modal[data-size='xl'] .nv-dialog {
+      min-height: 100%;
+    }
+  }
+
   .nv-input textarea {
     flex: 1;
     min-width: 0;
@@ -1330,6 +1352,167 @@
   .nv-tabs__panel:focus-visible {
     outline: 2px solid var(--ui-focus);
     outline-offset: 2px;
+  }
+
+  .nv-group-nav {
+    display: grid;
+    grid-template-columns: 220px auto minmax(0, 1fr);
+    gap: var(--ui-space-4);
+    align-items: start;
+  }
+
+  .nv-group-nav__list {
+    display: grid;
+    gap: var(--ui-space-1);
+    align-content: start;
+    min-width: 0;
+  }
+
+  .nv-group-nav__item {
+    --nv-edge: transparent;
+    --nv-fill: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ui-space-2);
+    min-height: 40px;
+    padding: 0 var(--ui-space-3);
+    border: 0;
+    background: transparent;
+    color: var(--ui-text-muted);
+    font: inherit;
+    font-size: var(--ui-text-sm);
+    font-weight: var(--ui-weight-medium);
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .nv-group-nav__item:hover:not([data-disabled]) {
+    --nv-fill: var(--ui-tint);
+    color: var(--ui-text);
+  }
+
+  .nv-group-nav__item[data-state='active'] {
+    --nv-edge: linear-gradient(135deg, var(--nv-tone), var(--nv-tone-2));
+    --nv-fill: linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--nv-tone) 18%, var(--ui-canvas)) 0%,
+      color-mix(in srgb, var(--ui-canvas) 88%, transparent) 70%
+    );
+    color: var(--ui-text);
+  }
+
+  .nv-group-nav__item:focus-visible {
+    outline: 2px solid var(--ui-focus);
+    outline-offset: 2px;
+  }
+
+  .nv-group-nav__item[data-disabled] {
+    cursor: default;
+  }
+
+  .nv-group-nav__item[data-disabled] .nv-group-nav__label {
+    opacity: 0.6;
+  }
+
+  .nv-group-nav__label {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .nv-group-nav__split {
+    min-height: 100%;
+  }
+
+  .nv-group-nav__panel {
+    display: grid;
+    gap: var(--ui-space-1);
+    align-content: start;
+    min-width: 0;
+  }
+
+  .nv-group-nav__panel[hidden] {
+    display: none;
+  }
+
+  .nv-group-nav__panel:focus-visible {
+    outline: 2px solid var(--ui-focus);
+    outline-offset: 2px;
+  }
+
+  .nv-group-nav__head {
+    display: grid;
+    gap: var(--ui-space-1);
+    padding-bottom: var(--ui-space-2);
+  }
+
+  @media (max-width: 720px) {
+    .nv-group-nav {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--ui-space-3);
+    }
+
+    .nv-group-nav__list {
+      grid-auto-flow: column;
+      grid-auto-columns: max-content;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      padding-bottom: var(--ui-space-1);
+    }
+
+    .nv-group-nav__item {
+      white-space: nowrap;
+    }
+
+    .nv-group-nav__split {
+      display: none;
+    }
+  }
+
+  .nv-setting-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--ui-space-2) var(--ui-space-4);
+    padding-block: var(--ui-space-2);
+  }
+
+  .nv-setting-row__text {
+    display: grid;
+    gap: var(--ui-space-1);
+    min-width: 0;
+  }
+
+  .nv-setting-row__label {
+    color: var(--ui-text);
+    font-size: var(--ui-text-base);
+    font-weight: var(--ui-weight-medium);
+    line-height: var(--ui-line-tight);
+    overflow-wrap: anywhere;
+  }
+
+  .nv-setting-row__description {
+    color: var(--ui-text-muted);
+    font-size: var(--ui-text-sm);
+    line-height: var(--ui-line-normal);
+    overflow-wrap: anywhere;
+  }
+
+  .nv-setting-row__control {
+    display: flex;
+    justify-content: flex-end;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  @media (max-width: 720px) {
+    .nv-setting-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .nv-setting-row__control {
+      justify-content: flex-start;
+    }
   }
 
   .nv-segmented {
@@ -2493,6 +2676,7 @@
     .nv-select__item,
     .nv-menu__item,
     .nv-tabs__tab,
+    .nv-group-nav__item,
     .nv-segmented__item,
     .nv-switch,
     .nv-radio-group__item {

@@ -14,6 +14,7 @@ import {
   Divider,
   Drawer,
   DropdownMenu,
+  GroupNav,
   EmptyState,
   Heading,
   HudFrame,
@@ -36,6 +37,7 @@ import {
   SearchField,
   SegmentedControl,
   Select,
+  SettingRow,
   ShopCard,
   Skeleton,
   Slider,
@@ -721,6 +723,33 @@ export const DEMOS: Record<string, (props: DemoProps) => ReactNode> = {
         </Text>
       </ListItem>
     </ul>
+  ),
+  'group-nav': ({ text }) => (
+    <GroupNav
+      label={text.settings.groupsLabel}
+      lockedLabel={text.settings.lockedLabel}
+      items={(['graphics', 'interface', 'audio'] as const).map((key) => ({
+        value: key,
+        label: text.settings.groups[key].label,
+        description: key === 'audio' ? undefined : text.settings.groups[key].description,
+        locked: key === 'audio',
+      }))}
+    />
+  ),
+  'setting-row': ({ text }) => (
+    <SettingRow
+      label={text.settings.rows.shadows.label}
+      description={text.settings.rows.shadows.description}
+      control={({ labelId, descriptionId }) => (
+        <Switch
+          label=""
+          tone="cyan"
+          defaultChecked
+          aria-labelledby={labelId}
+          aria-describedby={descriptionId}
+        />
+      )}
+    />
   ),
   tile: ({ text }) => (
     <Tile>

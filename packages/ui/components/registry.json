@@ -172,7 +172,7 @@
       "className": "nv-modal",
       "uses": [],
       "props": {
-        "size": ["md", "lg"]
+        "size": ["md", "lg", "xl"]
       },
       "criteria": ["T5", "L1", "L2"],
       "demo": "dialog"
@@ -339,6 +339,26 @@
       "props": {},
       "criteria": ["K3", "K4"],
       "demo": "tabs"
+    },
+    {
+      "id": "group-nav",
+      "kind": "component",
+      "react": "GroupNav",
+      "className": "nv-group-nav",
+      "uses": [],
+      "props": {},
+      "criteria": ["K3", "K4", "T2"],
+      "demo": "group-nav"
+    },
+    {
+      "id": "setting-row",
+      "kind": "component",
+      "react": "SettingRow",
+      "className": "nv-setting-row",
+      "uses": [],
+      "props": {},
+      "criteria": ["K1", "K4"],
+      "demo": "setting-row"
     },
     {
       "id": "segmented-control",
