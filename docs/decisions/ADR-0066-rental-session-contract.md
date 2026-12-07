@@ -2,6 +2,7 @@
 
 - Trạng thái: accepted
 - Ngày: 2026-12-07
+- Cập nhật 2026-12-07: ràng buộc giữ chỗ ở database game nay theo [ADR-0067](./ADR-0067-go-game-core-and-wasm.md) mục 9 (ADR-0064 đã bị thay); phần game của hợp đồng làm ở #718.
 - Xem thêm: [ADR-0028](./ADR-0028-service-to-service-communication.md), [ADR-0049](./ADR-0049-real-time-rental-and-shop-balances.md), [ADR-0050](./ADR-0050-single-account-session-game-control.md), [ADR-0051](./ADR-0051-auth-verification-outage-recovery.md), [ADR-0064](./ADR-0064-team-built-game-core.md), [ADR-0065](./ADR-0065-rental-hold-evidence-and-warnings.md)
 
 ## Bối cảnh

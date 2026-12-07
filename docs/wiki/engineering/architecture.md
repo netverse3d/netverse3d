@@ -71,13 +71,13 @@ Mentor có một bản backend mẫu ở repo riêng, gồm bốn ứng dụng. 
 
 ## Chuẩn chung giữa các service
 
-| Tầng                | Nội dung                                                                | Để ở đâu                     |
-| ------------------- | ----------------------------------------------------------------------- | ---------------------------- |
-| Chuẩn trên dây      | Hình response, lỗi, phân trang, health, nội dung token, vỏ sự kiện, log | `packages/contracts` và wiki |
-| Kiểm chuẩn          | Bộ kiểm gọi HTTP thật vào service đang chạy                             | `tests/conformance`          |
-| Bộ khung theo stack | Mã dùng chung của các service cùng stack; hiện chỉ có chỗ cho NestJS    | `packages/nest-kit`          |
+| Tầng                | Nội dung                                                                | Để ở đâu                               |
+| ------------------- | ----------------------------------------------------------------------- | -------------------------------------- |
+| Chuẩn trên dây      | Hình response, lỗi, phân trang, health, nội dung token, vỏ sự kiện, log | `packages/contracts` và wiki           |
+| Kiểm chuẩn          | Bộ kiểm gọi HTTP thật vào service đang chạy                             | `tests/conformance`                    |
+| Bộ khung theo stack | Mã dùng chung của các service cùng stack; NestJS có sẵn, Go làm ở #717  | `packages/nest-kit`, `packages/go-kit` |
 
-Service viết bằng Go hoặc Python tự viết phần khung của mình và qua cùng bộ kiểm chuẩn. Service realtime chỉ chịu phần health, token, log và sự kiện.
+Service viết bằng Go dùng bộ khung Go theo [ADR-0067](../../decisions/ADR-0067-go-game-core-and-wasm.md) mục 13; service viết bằng Python tự viết phần khung của mình. Mọi service qua cùng bộ kiểm chuẩn. Service realtime chỉ chịu phần health, token, log và sự kiện.
 
 ## Giao tiếp
 

@@ -183,13 +183,13 @@ Mọi thay đổi ở mục 16 chỉ thêm lệnh gRPC, kiểu sự kiện, ki�
 | Cùng `requestId` khác nội dung                             | `CONFLICT`, không đổi sổ                                                      | #84        |
 | Hai tiệm cùng lúc cho một tài khoản thuê                   | Chỉ một phiên được ghi; bên kia nhận `ACCOUNT_BUSY`                           | #63        |
 | Các ví dụ ở mục 3                                          | Đúng từng cent; tổng chỉ làm tròn một lần                                     | #63        |
-| Worker phòng khởi động lại giữa đoạn; đồng hồ UTC bị chỉnh | Đoạn đóng ở bằng chứng cuối của `bootId` cũ; thời lượng theo `monotonicMs`    | #63, #67   |
+| Worker phòng khởi động lại giữa đoạn; đồng hồ UTC bị chỉnh | Đoạn đóng ở bằng chứng cuối của `bootId` cũ; thời lượng theo `monotonicMs`    | #63, #718  |
 | Bằng chứng đến muộn sau khi đoạn đóng                      | Không kéo dài đoạn, không thu thêm                                            | #63        |
-| Shop không trả lời lease                                   | Game khóa ở `continueUntil`, lý do `AUTH_UNVERIFIED`, không tính phí lúc khóa | #63, #67   |
+| Shop không trả lời lease                                   | Game khóa ở `continueUntil`, lý do `AUTH_UNVERIFIED`, không tính phí lúc khóa | #63, #718  |
 | Đăng nhập nơi khác khi sự kiện thu hồi đến muộn            | Máy khóa chậm nhất sau một độ dài lease; chốt tới mốc khóa                    | #557, #63  |
 | Tiếp quản tab rồi tab cũ gửi lệnh                          | Lệnh epoch cũ bị từ chối; phiên thuê giữ nguyên                               | #558       |
 | Khoản nạp đến cùng lúc hết giữ                             | Cộng một lần vào ví tiệm; chỉ mở lại nếu phiên còn giữ và máy còn gắn phiên   | #85, #63   |
-| `OpenMachine` hết hạn chờ sau khi game đã mở               | Tra `GetMachineState`; không mở lần hai, không cấp máy khác                   | #63, #67   |
+| `OpenMachine` hết hạn chờ sau khi game đã mở               | Tra `GetMachineState`; không mở lần hai, không cấp máy khác                   | #63, #718  |
 | Quyền license giảm khi có phiên đang chơi và đang giữ      | Phiên bắt đầu sớm giữ ô quyền; một ô không gán hai phiên                      | #568, #569 |
 | Webhook PayOS lặp, đến muộn, đảo thứ tự                    | Kiểm trên sandbox, không kết luận từ fake                                     | #546, #62  |
 
@@ -198,7 +198,7 @@ Mọi thay đổi ở mục 16 chỉ thêm lệnh gRPC, kiểu sự kiện, ki�
 1. #84: sổ cái, `ReserveBalance`, `ExtendReservation`, `CaptureAndRelease`, `GetLedgerOperation`.
 2. #557: `session.revoked` và `GetSessionState` ở identity.
 3. #57 rồi #63: module phiên thuê ở shop, bảng trạng thái ở mục 8, lease ở mục 5.
-4. #67: game phát bằng chứng, thi hành lệnh mở và khóa, khóa khi hết lease.
+4. #718: game phát bằng chứng, thi hành lệnh mở và khóa, khóa khi hết lease, trên room server của #67.
 5. #62 rồi #85: nạp tiền và `credit.topped-up`.
 6. #567, #568, #569: license và phân bổ.
 7. #558: hộp thoại phiên bị thay và tiếp quản tab.
@@ -219,19 +219,19 @@ Mọi điều trên là thiết kế. Chưa có kết quả chạy cho shop, gam
 
 ## 16. Tệp hợp đồng và issue viết chúng
 
-| Tệp trong `packages/contracts`     | Nội dung                                                                         | Issue                             |
-| ---------------------------------- | -------------------------------------------------------------------------------- | --------------------------------- |
-| `grpc/v1/payment.proto`            | `ReserveBalance`, `ExtendReservation`, `CaptureAndRelease`, `GetLedgerOperation` | #84                               |
-| `grpc/v1/payment.proto`            | `GetShopEntitlements`                                                            | #567                              |
-| `events/v1/payment.schema.json`    | `credit.topped-up`                                                               | #85                               |
-| `events/v1/payment.schema.json`    | `license.granted`, `license.expired`                                             | #567                              |
-| `grpc/v1/identity.proto`           | `GetSessionState`                                                                | #557                              |
-| `events/v1/identity.schema.json`   | `session.revoked`                                                                | #557                              |
-| `grpc/v1/shop.proto`               | `ReportMachineEvidence`                                                          | #63                               |
-| `grpc/v1/game.proto`               | `OpenMachine`, `LockMachine`, `ReleaseMachine`, `GetMachineState`                | #63 viết, #67 hiện thực phía game |
-| `events/v1/shop.schema.json`       | `rental.*`                                                                       | #63                               |
-| `openapi/v1/shop.yaml`             | Bắt đầu thuê, xác nhận giá, xác nhận tự mở lại, kết thúc phiên                   | #63                               |
-| `realtime/v1/protocol.schema.json` | `seat.locked`, `seat.resumed`, `balance.warning`, trường `rentalId`              | #63                               |
-| `realtime/v1/protocol.schema.json` | Thông điệp tiếp quản tab và `controlEpoch`                                       | #558                              |
+| Tệp trong `packages/contracts`     | Nội dung                                                                         | Issue                              |
+| ---------------------------------- | -------------------------------------------------------------------------------- | ---------------------------------- |
+| `grpc/v1/payment.proto`            | `ReserveBalance`, `ExtendReservation`, `CaptureAndRelease`, `GetLedgerOperation` | #84                                |
+| `grpc/v1/payment.proto`            | `GetShopEntitlements`                                                            | #567                               |
+| `events/v1/payment.schema.json`    | `credit.topped-up`                                                               | #85                                |
+| `events/v1/payment.schema.json`    | `license.granted`, `license.expired`                                             | #567                               |
+| `grpc/v1/identity.proto`           | `GetSessionState`                                                                | #557                               |
+| `events/v1/identity.schema.json`   | `session.revoked`                                                                | #557                               |
+| `grpc/v1/shop.proto`               | `ReportMachineEvidence`                                                          | #63                                |
+| `grpc/v1/game.proto`               | `OpenMachine`, `LockMachine`, `ReleaseMachine`, `GetMachineState`                | #63 viết, #718 hiện thực phía game |
+| `events/v1/shop.schema.json`       | `rental.*`                                                                       | #63                                |
+| `openapi/v1/shop.yaml`             | Bắt đầu thuê, xác nhận giá, xác nhận tự mở lại, kết thúc phiên                   | #63                                |
+| `realtime/v1/protocol.schema.json` | `seat.locked`, `seat.resumed`, `balance.warning`, trường `rentalId`              | #63                                |
+| `realtime/v1/protocol.schema.json` | Thông điệp tiếp quản tab và `controlEpoch`                                       | #558                               |
 
 Issue đầu tiên cần một tệp thì tạo tệp đó; issue sau chỉ thêm phần của mình. Khi chưa có `services/game` (#67), #63 kiểm phía shop bằng game giả theo `grpc/v1/game.proto`.

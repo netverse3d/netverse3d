@@ -228,7 +228,7 @@ Nguồn: `mentor-brief`, `mentor-architecture-full`, `mentor-demo`
 
 ### REQ-019: Từ 100 người trở lên trong một phòng
 
-Một phòng giữ ổn định ít nhất 100 người chơi thật; tiệm đông hơn thì mở thêm bản sao song song của tiệm. Game server mở rộng được theo chiều ngang. Ngưỡng đạt đo trên pod giới hạn tài nguyên theo ADR-0064.
+Một phòng giữ ổn định ít nhất 100 người chơi thật; tiệm đông hơn thì mở thêm bản sao song song của tiệm. Game server mở rộng được theo chiều ngang. Ngưỡng đạt đo trên pod giới hạn tài nguyên theo ADR-0067 mục 12.
 
 Nguồn: `mentor-architecture-full`, `mentor-architecture-lite`
 

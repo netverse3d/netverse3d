@@ -2,6 +2,7 @@
 
 - Trạng thái: accepted
 - Ngày: 2026-11-10
+- Một phần được thay bởi [ADR-0067](./ADR-0067-go-game-core-and-wasm.md) ngày 2026-12-07: di chuyển, va chạm, nhịp mô phỏng và luật game viết bằng Go trong `packages/game-sim`; `packages/game-shared` giữ giao thức phòng, room client và lớp nạp bản WASM, các lớp của `apps/web-3d` vẫn chỉ import `game-shared`.
 
 ## Bối cảnh
 

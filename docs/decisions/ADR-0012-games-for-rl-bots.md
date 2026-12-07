@@ -23,6 +23,6 @@ Sổ yêu cầu cũng chưa trả lời người chơi ngồi vào máy để l�
 
 - Kéo học tăng cường lên M6, trước chatbot.
 - Mentor có thể huấn luyện song song từ M2.
-- Cập nhật 2026-12-06: thể loại game đầu tiên theo REQ-033, ngôn ngữ viết luật theo [ADR-0054](./ADR-0054-game-rules-in-typescript.md), bộ công cụ huấn luyện theo [ADR-0057](./ADR-0057-training-toolkit.md).
+- Cập nhật 2026-12-06: thể loại game đầu tiên theo REQ-033, bộ công cụ huấn luyện theo [ADR-0057](./ADR-0057-training-toolkit.md). Cập nhật 2026-12-07: ngôn ngữ viết luật theo [ADR-0067](./ADR-0067-go-game-core-and-wasm.md).
 
 Liên quan: REQ-033, REQ-035, REQ-038.

@@ -2,6 +2,7 @@
 
 - Trạng thái: accepted
 - Ngày: 2026-11-12
+- Bổ sung 2026-12-07 theo [ADR-0067](./ADR-0067-go-game-core-and-wasm.md) mục 13: bộ khung theo stack có thêm bản cho Go cạnh `packages/nest-kit`, làm ở #717.
 - Xem thêm: [ADR-0001](./ADR-0001-monorepo.md), [ADR-0003](./ADR-0003-seven-services.md), [ADR-0004](./ADR-0004-game-core-boundary.md), [ADR-0008](./ADR-0008-media-replaces-asset.md)
 
 ## Bối cảnh
