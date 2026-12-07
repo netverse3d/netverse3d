@@ -567,3 +567,11 @@ requirements:
     milestone: M1
     area: ui
     sources: [team-decision]
+  - id: REQ-072
+    title: Bảng cài đặt người chơi theo nhóm
+    description: Người chơi mở bảng Cài đặt trong lúc chơi, game vẫn chạy phía sau. Bảng chia theo nhóm; đợt đầu có Đồ hoạ và Giao diện, các nhóm Âm thanh, Điều khiển và các nhóm của REQ-065 gắn vào cùng khung khi có tính năng. Mỗi cài đặt có nhãn, mô tả ngắn và ô điều khiển hợp với kiểu giá trị của nó. Thay đổi áp ngay, không có nút Lưu; thay đổi có thể làm khó thao tác tiếp thì cho hoàn tác. Mỗi nhóm có khôi phục mặc định. Cài đặt lưu trên thiết bị, trừ những cài đặt REQ-065 lưu theo tài khoản; giá trị lưu hỏng hoặc không còn hợp lệ thì dùng mặc định. Bảng dùng được trên màn 390px. Theo ADR-0071.
+    status: accepted
+    priority: must
+    milestone: M1
+    area: ui
+    sources: [team-decision]

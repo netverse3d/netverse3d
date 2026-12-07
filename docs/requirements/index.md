@@ -25,6 +25,7 @@ Trang này được sinh từ `docs/requirements/registry.yaml`. Sửa trong t�
 | REQ-061 | Một phiên tài khoản và một tab điều khiển game | Đã chốt | Bắt buộc | `identity` |
 | REQ-070 | Username duy nhất làm ID người chơi | Đã chốt | Bắt buộc | `identity` |
 | REQ-071 | HUD người chơi theo vùng và theo trạng thái | Đã chốt | Bắt buộc | `ui` |
+| REQ-072 | Bảng cài đặt người chơi theo nhóm | Đã chốt | Bắt buộc | `ui` |
 
 ## M2 · Lát cắt đầu
 
@@ -543,5 +544,11 @@ Nguồn: `team-decision`
 ### REQ-071: HUD người chơi theo vùng và theo trạng thái
 
 Khi chơi, giao diện 2D chia thành các vùng cố định, mỗi vùng trả lời một câu hỏi và chỉ một nguồn trạng thái ghi vào. Đợt đầu có bốn vùng. Thẻ trạng thái hiện giờ, tiệm đang đứng, số Xèng và lối tắt tới hộp thư, tài khoản. Gợi ý hành động hiện phím và nhãn của hành động mà vật gần nhất khai, dùng chung cho máy, sofa, TV, quầy và các vật về sau. Thanh mở ứng dụng là cửa vào chung cho nhân vật, bạn bè, chat, hộp thư, cài đặt. Thanh theo trạng thái đổi theo việc người chơi đang làm, ví dụ đang ngồi máy thì có giờ thuê còn lại và nút kết thúc phiên. Vùng nào hiện tuỳ trạng thái người chơi; thông báo nhanh có vùng riêng, không che vùng khác ở màn 390px. Người chơi thu gọn hoặc mở rộng từng vùng ngay trên vùng đó, ẩn được các vùng không thiết yếu, và bật chế độ ẩn toàn bộ HUD để chụp ảnh hoặc trình diễn; gợi ý hành động không ẩn được khi còn vật để tương tác, thanh theo trạng thái không ẩn được khi đang thuê máy. Trạng thái mở, gọn, ẩn của từng vùng được nhớ trên thiết bị. Bản đồ nhỏ và theo dõi nhiệm vụ không thuộc đợt đầu. Theo ADR-0070.
+
+Nguồn: `team-decision`
+
+### REQ-072: Bảng cài đặt người chơi theo nhóm
+
+Người chơi mở bảng Cài đặt trong lúc chơi, game vẫn chạy phía sau. Bảng chia theo nhóm; đợt đầu có Đồ hoạ và Giao diện, các nhóm Âm thanh, Điều khiển và các nhóm của REQ-065 gắn vào cùng khung khi có tính năng. Mỗi cài đặt có nhãn, mô tả ngắn và ô điều khiển hợp với kiểu giá trị của nó. Thay đổi áp ngay, không có nút Lưu; thay đổi có thể làm khó thao tác tiếp thì cho hoàn tác. Mỗi nhóm có khôi phục mặc định. Cài đặt lưu trên thiết bị, trừ những cài đặt REQ-065 lưu theo tài khoản; giá trị lưu hỏng hoặc không còn hợp lệ thì dùng mặc định. Bảng dùng được trên màn 390px. Theo ADR-0071.
 
 Nguồn: `team-decision`
