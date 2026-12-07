@@ -17,6 +17,7 @@ import { fileURLToPath } from 'node:url';
 import { consoleErrorsOf, findChrome, launchChrome, sleep } from '../../../scripts/browser/cdp.mjs';
 import { identityCalls, serveIdentityFixture } from './identity-fixture.ts';
 import { deliverFixtureNotice, serveInboxFixture } from './inbox-fixture.ts';
+import { HUD_ZONE_NAMES, zoneStates, type PlayerMode } from '../src/ui/hud-zones.ts';
 
 type StageState = Record<string, string>;
 
@@ -1162,16 +1163,27 @@ test('thuê miễn phí cần xác nhận, đồng hồ chạy và kết thúc t
       await pressKey(browser, 'Escape', 'Escape');
       await browser.waitFor(`document.querySelector('[data-desktop-restore]')`);
       const minimizedBounds = await browser.evaluate<{
+        insideStateBar: boolean;
         left: number;
         right: number;
         height: number;
       }>(
         `(() => {
-          const bounds = document.querySelector('[data-desktop-restore]')?.getBoundingClientRect();
-          return { left: bounds?.left ?? -1, right: bounds?.right ?? -1, height: bounds?.height ?? 0 };
+          const restore = document.querySelector('[data-desktop-restore]');
+          const bounds = restore?.getBoundingClientRect();
+          return {
+            insideStateBar: Boolean(restore?.closest('[data-zone="state-bar"]')),
+            left: bounds?.left ?? -1,
+            right: bounds?.right ?? -1,
+            height: bounds?.height ?? 0,
+          };
         })()`,
       );
-      assert.ok(minimizedBounds.left >= mobileLayout.width / 2);
+      assert.ok(
+        minimizedBounds.insideStateBar,
+        'nút mở lại màn hình máy nằm trong thanh theo trạng thái',
+      );
+      assert.ok(minimizedBounds.left >= 0 && minimizedBounds.right <= mobileLayout.width);
       assert.ok(minimizedBounds.height >= 44);
       assert.equal(
         await overlapArea(browser, DESKTOP_RESTORE, HUD_PANEL),
@@ -1415,4 +1427,217 @@ test('bản PWA cài được, cập nhật theo yêu cầu và báo mất kết
       await browser.waitFor(`document.querySelector('#stage')`);
     },
   );
+});
+
+type ZoneBox = { zone: string; left: number; top: number; right: number; bottom: number };
+
+const HUD_SHOTS = join(ROOT, '..', '..', '.flow', 'handoff', 'hud-zones');
+const HUD_SIZES = [
+  { name: '1440x900', width: 1440, height: 900, mobile: false },
+  { name: '390x844', width: 390, height: 844, mobile: true },
+] as const;
+const RENTAL_SUBMIT = `document.querySelector('[data-rental-confirmation] button[type="submit"]')`;
+
+async function shownZones(browser: BrowserSession) {
+  return browser.evaluate<{ mode: PlayerMode; zones: ZoneBox[] }>(`(() => ({
+    mode: document.querySelector('[data-player-mode]')?.dataset.playerMode ?? '',
+    zones: [...document.querySelectorAll('[data-zone]')]
+      .filter((zone) => !zone.hidden)
+      .map((zone) => {
+        const box = zone.getBoundingClientRect();
+        return { zone: zone.dataset.zone, left: box.left, top: box.top, right: box.right, bottom: box.bottom };
+      }),
+  }))()`);
+}
+
+function assertZonesApart(
+  layout: { mode: PlayerMode; zones: ZoneBox[] },
+  width: number,
+  height: number,
+  label: string,
+) {
+  const expected = HUD_ZONE_NAMES.filter((zone) => zoneStates(layout.mode)[zone] !== 'hidden');
+  assert.deepEqual(
+    layout.zones.map((box) => box.zone).sort(),
+    [...expected].sort(),
+    `${label}: vùng hiện phải khớp bảng trạng thái ${layout.mode}`,
+  );
+  for (const box of layout.zones) {
+    assert.ok(
+      box.left >= 0 && box.top >= 0 && box.right <= width && box.bottom <= height,
+      `${label}: vùng ${box.zone} ra ngoài màn hình ${JSON.stringify(box)}`,
+    );
+  }
+  for (const [index, first] of layout.zones.entries()) {
+    for (const second of layout.zones.slice(index + 1)) {
+      const overlap =
+        Math.max(0, Math.min(first.right, second.right) - Math.max(first.left, second.left)) *
+        Math.max(0, Math.min(first.bottom, second.bottom) - Math.max(first.top, second.top));
+      assert.equal(overlap, 0, `${label}: vùng ${first.zone} đè lên ${second.zone}`);
+    }
+  }
+}
+
+function zoneOf(layout: { zones: ZoneBox[] }, zone: string) {
+  const box = layout.zones.find((candidate) => candidate.zone === zone);
+  assert.ok(box, `thiếu vùng ${zone}`);
+  return box;
+}
+
+async function captureHud(browser: BrowserSession, name: string) {
+  const { data } = (await browser.send('Page.captureScreenshot', {
+    format: 'png',
+    captureBeyondViewport: false,
+  })) as { data: string };
+  mkdirSync(HUD_SHOTS, { recursive: true });
+  writeFileSync(join(HUD_SHOTS, `${name}.png`), Buffer.from(data, 'base64'));
+}
+
+async function rentNearbySeat(browser: BrowserSession) {
+  await browser.waitFor(
+    `document.querySelector('#stage')?.dataset.roomAvailable === 'true'`,
+    PAGE_TIMEOUT,
+  );
+  await walkToNearbySeat(browser);
+  await pressKey(browser, 'KeyE', 'e');
+  await browser.waitFor(RENTAL_SUBMIT);
+  await browser.evaluate(`${RENTAL_SUBMIT}.click()`);
+  await browser.waitFor(`document.querySelector('[data-seat-desktop]')`, PAGE_TIMEOUT);
+}
+
+for (const size of HUD_SIZES) {
+  test(`HUD nằm đúng vùng theo bảng trạng thái, không vùng nào đè nhau ở ${size.name}`, async (context) => {
+    if (!browserReady(context)) return;
+    const build = process.env.NEXT_PUBLIC_ROOM === 'fake' ? 'fake' : 'normal';
+    const page = await renderPage(
+      '/',
+      (state) => state.ready === 'true' && Number(state.frames) >= 1,
+      async (browser) => {
+        await browser.send('Emulation.setDeviceMetricsOverride', {
+          width: size.width,
+          height: size.height,
+          deviceScaleFactor: 1,
+          mobile: size.mobile,
+        });
+        await sleep(400);
+        const walking = await shownZones(browser);
+        assert.equal(walking.mode, 'walking');
+        assertZonesApart(walking, size.width, size.height, `${size.name} đi bộ`);
+        await captureHud(browser, `${build}-${size.name}-walking`);
+        if (build !== 'fake') return;
+
+        await browser.send('Emulation.clearDeviceMetricsOverride');
+        await rentNearbySeat(browser);
+        await browser.send('Emulation.setDeviceMetricsOverride', {
+          width: size.width,
+          height: size.height,
+          deviceScaleFactor: 1,
+          mobile: size.mobile,
+        });
+        await sleep(400);
+        const seated = await shownZones(browser);
+        assert.equal(seated.mode, 'seated');
+        assertZonesApart(seated, size.width, size.height, `${size.name} ngồi máy`);
+        await captureHud(browser, `${build}-${size.name}-seated-screen`);
+
+        await browser.evaluate(`document.querySelector('[data-desktop-minimize]').click()`);
+        await browser.waitFor(`document.querySelector('[data-session-bar]')`);
+        await sleep(200);
+        const renting = await shownZones(browser);
+        assertZonesApart(renting, size.width, size.height, `${size.name} thanh giờ thuê`);
+        assert.ok(
+          await browser.evaluate<boolean>(
+            `Boolean(document.querySelector('[data-zone="state-bar"] [data-session-bar] [data-session-timer]'))`,
+          ),
+          'thanh theo trạng thái hiện giờ thuê còn lại',
+        );
+        await captureHud(browser, `${build}-${size.name}-seated-bar`);
+
+        await browser.evaluate(`document.querySelector('[data-end-session]').click()`);
+        await browser.waitFor(`document.querySelector('[data-notice="session-left"]')`);
+        await sleep(400);
+        const noticed = await shownZones(browser);
+        assert.equal(noticed.mode, 'walking');
+        assertZonesApart(noticed, size.width, size.height, `${size.name} có thông báo`);
+        const notices = zoneOf(noticed, 'notices');
+        assert.ok(
+          await browser.evaluate<boolean>(
+            `Boolean(document.querySelector('[data-zone="notices"] [data-notice="session-left"]'))`,
+          ),
+          'thông báo nằm trong vùng notices',
+        );
+        if (size.mobile) {
+          assert.ok(
+            notices.top >= zoneOf(noticed, 'status').bottom,
+            'thông báo nằm dưới thẻ trạng thái',
+          );
+        } else {
+          assert.ok(
+            notices.top >= zoneOf(noticed, 'launcher').bottom,
+            'thông báo nằm dưới thanh ứng dụng',
+          );
+        }
+        await captureHud(browser, `${build}-${size.name}-notice`);
+      },
+    );
+    assert.deepEqual(page.consoleErrors, []);
+  });
+}
+
+test('Esc đóng lớp nổi trên cùng trước, rồi tới thanh theo trạng thái; ô chọn đang giữ phím thì không bắt', async (context) => {
+  if (process.env.NEXT_PUBLIC_ROOM !== 'fake') {
+    context.skip('cần bản build room giả để có thanh theo trạng thái');
+    return;
+  }
+  if (!browserReady(context)) return;
+  const page = await renderPage(
+    '/',
+    (state) => state.ready === 'true' && Number(state.frames) >= 1,
+    async (browser) => {
+      const screenOpen = `Boolean(document.querySelector('[data-seat-desktop]'))`;
+      const dialog = `document.querySelector('dialog[open]')`;
+      await rentNearbySeat(browser);
+
+      await browser.evaluate(`document.querySelector('[data-hud-shop] [role="combobox"]').focus()`);
+      await pressKey(browser, 'Escape', 'Escape');
+      await sleep(300);
+      assert.equal(
+        await browser.evaluate<boolean>(screenOpen),
+        true,
+        'Esc trên ô chọn không thu màn hình máy',
+      );
+      await browser.evaluate(`document.activeElement?.blur()`);
+
+      await browser.evaluate(`document.querySelector('[aria-label="Tài khoản"] button').click()`);
+      await browser.waitFor(dialog);
+      await browser.evaluate(`${dialog}.querySelector('[name="email"]').focus()`);
+      await pressKey(browser, 'Escape', 'Escape');
+      await browser.waitFor(`!${dialog}`);
+      assert.equal(
+        await browser.evaluate<boolean>(screenOpen),
+        true,
+        'Esc đầu tiên chỉ đóng hộp thoại đang mở, màn hình máy vẫn mở',
+      );
+
+      await pressKey(browser, 'Escape', 'Escape');
+      await browser.waitFor(`document.querySelector('[data-session-bar] [data-desktop-restore]')`);
+      assert.equal(await browser.evaluate<boolean>(screenOpen), false);
+      await pressKey(browser, 'Escape', 'Escape');
+      await sleep(300);
+      assert.equal(
+        await browser.evaluate<boolean>(`Boolean(document.querySelector('[data-session-bar]'))`),
+        true,
+        'Esc khi màn hình máy đã thu không kết thúc phiên',
+      );
+      assert.notEqual(
+        await browser.evaluate<string>(
+          `document.querySelector('#stage')?.dataset.sessionSeat ?? ''`,
+        ),
+        '',
+      );
+      await browser.evaluate(`document.querySelector('[data-desktop-restore]').click()`);
+      await browser.waitFor(screenOpen);
+    },
+  );
+  assert.deepEqual(page.consoleErrors, []);
 });
