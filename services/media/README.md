@@ -18,6 +18,10 @@ Service quản lý vòng đời tệp trên object storage: cấp URL ký sẵn 
 
 Tệp nháp dùng `temporary: true`, tự hết hạn theo `ttlHours`; muốn giữ lại thì gọi `POST /v1/media/:id/promote`.
 
+Bước hoàn tất yêu cầu kích thước thật bằng `declaredSizeBytes`. Tệp nhỏ hơn hoặc lớn hơn số đã khai nhưng chưa vượt giới hạn bị từ chối HTTP 422 với `MEDIA.SIZE_MISMATCH`, chuyển `DELETED` và dọn object theo cùng cách với tệp vượt giới hạn. Tệp vượt giới hạn vẫn trả lỗi dung lượng như trước.
+
+Gỡ nội dung đã duyệt bằng quyết định `REJECTED` sẽ ngừng cấp URL tải mới. URL đã cấp trước khi gỡ vẫn dùng được tới khi hết hạn theo `downloadUrlTtlSeconds`; việc gỡ không thu hồi ngay chữ ký đã cấp.
+
 ## Khái niệm
 
 | Khái niệm    | Giá trị        | Ý nghĩa                                                            |

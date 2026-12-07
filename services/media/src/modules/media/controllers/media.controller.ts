@@ -88,7 +88,11 @@ export class MediaController {
   @Post(':id/complete')
   @HttpCode(HttpStatus.OK)
   @Audit({ action: 'media.complete', resourceType: 'media', resourceId: mediaIdParam })
-  @ApiOperation({ summary: 'Verify the uploaded object and activate the media' })
+  @ApiOperation({
+    summary: 'Verify the uploaded object and activate the media',
+    description:
+      'Returns 422 with MEDIA.SIZE_MISMATCH when the uploaded size differs from declaredSizeBytes. The media is deleted and object cleanup is attempted, as for oversized uploads.',
+  })
   @ApiEnvelope(MediaResponseDto)
   complete(
     @Param('id', ParseUUIDPipe) id: string,

@@ -249,7 +249,7 @@ describe('media', () => {
   describe('xác nhận tải lên', () => {
     it('lỗi ghi outbox hoàn tác kích hoạt media', async () => {
       const bearer = await token('alice');
-      const id = await issue(bearer);
+      const id = await issue(bearer, permanentUpload({ declaredSizeBytes: 80 }));
       await uploadObject(id, 80);
       const outbox = subject.app.get(OutboxRepository, { strict: false });
       const enqueue = outbox.enqueue.bind(outbox);
@@ -283,13 +283,28 @@ describe('media', () => {
 
     it('kích hoạt media, ghi dung lượng thật và phát sự kiện cùng giao dịch', async () => {
       const bearer = await token('alice');
-      const id = await issue(bearer);
+      const id = await issue(bearer, permanentUpload({ declaredSizeBytes: 80 }));
       await uploadObject(id, 80);
       const response = await call('post', `/v1/media/${id}/complete`, bearer);
       expect(response.status).toBe(200);
       expect(response.body.result).toMatchObject({ status: 'ACTIVE', actualSizeBytes: 80 });
       const events = await prisma.outboxEvent.findMany({ where: { aggregateId: id } });
       expect(events.map((event) => event.type)).toEqual(['media.completed']);
+    });
+
+    it.each([80, 120])('từ chối hoàn tất khi kích thước khác số đã khai: %s byte', async (size) => {
+      const bearer = await token('alice');
+      const id = await issue(bearer);
+      await uploadObject(id, size);
+      const media = await row(id);
+      const response = await call('post', `/v1/media/${id}/complete`, bearer);
+      expect(response.status).toBe(422);
+      expect(response.body.code).toBe('MEDIA.SIZE_MISMATCH');
+      expect((await row(id)).status).toBe('DELETED');
+      expect(subject.storage.has(media.bucket, media.objectKey)).toBe(false);
+      expect(
+        await prisma.outboxEvent.count({ where: { aggregateId: id, type: 'media.completed' } }),
+      ).toBe(0);
     });
 
     it('báo lỗi khi object chưa có trong kho', async () => {
@@ -534,7 +549,7 @@ describe('media', () => {
       const media = await moderated.app
         .get(PrismaService)
         .mediaObject.findUniqueOrThrow({ where: { id } });
-      moderated.storage.put(media.bucket, media.objectKey, 10, PNG);
+      moderated.storage.put(media.bucket, media.objectKey, 100, PNG);
       await moderatedHttp()
         .post(`/v1/media/${id}/complete`)
         .set('authorization', `Bearer ${owner}`)
@@ -564,6 +579,18 @@ describe('media', () => {
       const { id, viewer, manager } = await pendingReview();
       await decide(id, manager, 'APPROVED').expect(200);
       expect((await download(id, viewer)).status).toBe(200);
+    });
+
+    it('gỡ nội dung đã duyệt thì không xin được URL tải', async () => {
+      const { id, owner, viewer, manager } = await pendingReview();
+      await decide(id, manager, 'APPROVED').expect(200);
+      await download(id, viewer).expect(200);
+      await decide(id, manager, 'REJECTED').expect(200);
+      for (const bearer of [owner, viewer]) {
+        const response = await download(id, bearer);
+        expect(response.status).toBe(403);
+        expect(response.body.code).toBe('MEDIA.MODERATION_BLOCKED');
+      }
     });
 
     it('bị từ chối thì chính người tạo cũng không tải được', async () => {

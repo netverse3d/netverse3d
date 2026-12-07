@@ -521,6 +521,7 @@
     },
     "/v1/media/{id}/complete": {
       "post": {
+        "description": "Returns 422 with MEDIA.SIZE_MISMATCH when the uploaded size differs from declaredSizeBytes. The media is deleted and object cleanup is attempted, as for oversized uploads.",
         "operationId": "MediaController_complete_v1",
         "parameters": [
           { "name": "id", "required": true, "in": "path", "schema": { "type": "string" } }

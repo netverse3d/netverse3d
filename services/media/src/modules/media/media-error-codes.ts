@@ -22,6 +22,11 @@ export const MediaErrorCode = {
     httpStatus: HttpStatus.PAYLOAD_TOO_LARGE,
     message: 'File exceeds the allowed size',
   },
+  SIZE_MISMATCH: {
+    code: 'MEDIA.SIZE_MISMATCH',
+    httpStatus: HttpStatus.UNPROCESSABLE_ENTITY,
+    message: 'Uploaded file size does not match the declared size',
+  },
   CONTENT_TYPE_MISMATCH: {
     code: 'MEDIA.CONTENT_TYPE_MISMATCH',
     httpStatus: HttpStatus.UNPROCESSABLE_ENTITY,

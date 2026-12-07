@@ -120,8 +120,12 @@ export class MediaService {
 
     const stored = await this.statUploadedObject(media);
     if (stored.size > this.policyFor(media.mediaClass).maxBytes) {
-      await this.discardOversized(media);
+      await this.discardInvalidUpload(media);
       assertSizeAllowed(stored.size, this.policyFor(media.mediaClass));
+    }
+    if (BigInt(stored.size) !== media.declaredSizeBytes) {
+      await this.discardInvalidUpload(media);
+      throw new AppException(MediaErrorCode.SIZE_MISMATCH);
     }
     if (normalizeContentType(stored.contentType) !== normalizeContentType(media.contentType)) {
       throw new AppException(MediaErrorCode.CONTENT_TYPE_MISMATCH, {
@@ -463,7 +467,7 @@ export class MediaService {
     }
   }
 
-  private async discardOversized(media: MediaRow): Promise<void> {
+  private async discardInvalidUpload(media: MediaRow): Promise<void> {
     await this.removeQuietly(media.bucket, media.objectKey);
     await this.repository.transaction((transaction) =>
       this.repository.update(media.id, { status: 'DELETED', deletedAt: new Date() }, transaction),
