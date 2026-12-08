@@ -10,6 +10,7 @@
     "wall": ["#3a2416"],
     "ceiling": ["#140d08"],
     "trim": ["#ffb347", "#ff6f3c", "#ffb347"],
+    "plastic": ["#ef476f"],
     "strip": ["#ff9f1c"],
     "keycap": ["#ffd166", "#ef476f"],
     "screen": ["#ffd9a0", "#ff9f1c"],

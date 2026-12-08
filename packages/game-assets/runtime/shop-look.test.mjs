@@ -115,12 +115,12 @@ test('ảnh dải màu có một hàng cho mỗi hàng màu của hợp đồng'
   assert.deepEqual([...image.data.slice(strip, strip + 4)], [0, 0, 0, 255]);
 });
 
-test('mở rộng bảng màu vẫn giữ nguyên tâm UV của mọi hàng cũ', () => {
-  const { surface, glow } = CONFIG.palette;
-  const original = [...surface, ...glow];
-  for (const [index, row] of original.entries()) {
-    assert.equal((ROWS.indexOf(row) + 0.5) / ROWS.length, (index + 0.5) / original.length);
-  }
+test('bảng màu đặt plastic vào ô dự phòng mà không dời hàng cũ', () => {
+  const { surface } = CONFIG.palette;
+  assert.equal(surface.at(-1), 'plastic');
+  assert.ok(CONFIG.palette.reserved.includes('plastic'));
+  assert.equal(ROWS.length, 36);
+  assert.equal(ROWS.indexOf('plastic'), 35);
   for (const row of ['grass', 'foliage', 'warm_lamp', 'cool_water']) assert.ok(ROWS.includes(row));
 });
 

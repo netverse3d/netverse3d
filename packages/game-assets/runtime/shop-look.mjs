@@ -34,16 +34,26 @@ const ANCHOR_SEPARATOR = '__';
 const PRECISION = 1e4;
 
 export function paletteRows(palette) {
-  const base = [...palette.surface, ...palette.glow];
+  const reserved = palette.reserved ?? [];
+  const base = [...palette.surface, ...palette.glow].filter((row) => !reserved.includes(row));
   const extra = [...(palette.extra?.surface ?? []), ...(palette.extra?.glow ?? [])];
-  if (extra.length === 0) return base;
+  if (reserved.some((row) => !palette.surface.includes(row) && !palette.glow.includes(row))) {
+    throw new RangeError('Palette reserved rows must be surface or glow rows');
+  }
+  if (extra.length === 0 && reserved.length === 0) return base;
   if (
     extra.length > base.length ||
     new Set([...base, ...extra]).size !== base.length + extra.length
   ) {
     throw new RangeError('Palette extra rows must be unique and fit the existing layout');
   }
-  return base.flatMap((row, index) => [extra[index] ?? '', row, '']);
+  const rows = base.flatMap((row, index) => [extra[index] ?? '', row, '']);
+  for (const row of reserved) {
+    const slot = rows.lastIndexOf('');
+    if (slot < 0) throw new RangeError('Palette reserved rows need spare slots');
+    rows[slot] = row;
+  }
+  return rows;
 }
 
 export function hexToBytes(hex) {

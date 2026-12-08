@@ -6,6 +6,12 @@ from mathutils import Vector
 from hero_kit import ALL_ROWS, HeroPart, rounded_rect
 
 
+def tag_plastic(part):
+    for face in part.bm.faces:
+        if ALL_ROWS[face[part.row_layer]] == 'trim':
+            part._tag((face,), 'plastic', key_u=0.5, smooth=face.smooth)
+
+
 def remove_hidden_face(part, new_faces, axis, position, normal):
     hidden = []
     for face in new_faces:
@@ -493,6 +499,7 @@ def build_stool_a():
             continue
         key_u = 0.25 if face.calc_center_median().z > 0.29 and face.normal.z > 0 else 0.5
         stool._tag((face,), 'trim', key_u=key_u, smooth=face.smooth)
+    tag_plastic(stool)
     return stool
 
 
@@ -913,6 +920,7 @@ def build_stool_b():
             continue
         key_u = 0.25 if row == 'top' else 0.5
         stool._tag((face,), 'trim', key_u=key_u, smooth=face.smooth)
+    tag_plastic(stool)
     return stool
 
 
@@ -1093,6 +1101,7 @@ def build_lowtable():
             continue
         key_u = 0.25 if face.normal.z > 0.35 else 0.5
         table._tag((face,), 'trim', key_u=key_u, smooth=face.smooth)
+    tag_plastic(table)
     return table
 
 
@@ -1380,4 +1389,5 @@ def build_cooler():
     cooler._tag((plug_front,), 'soft', smooth=False)
     bmesh.ops.remove_doubles(cooler.bm, verts=cooler.bm.verts[:], dist=1e-6)
     bmesh.ops.recalc_face_normals(cooler.bm, faces=cooler.bm.faces[:])
+    tag_plastic(cooler)
     return cooler

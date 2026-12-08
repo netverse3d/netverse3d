@@ -10,7 +10,12 @@ import { checkRecipes } from './recipes.mjs';
 const REAL_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 const CONFIG = {
-  palette: { surface: ['body', 'soft'], glow: ['strip', 'keycap'], images: ['display'] },
+  palette: {
+    surface: ['body', 'soft', 'plastic'],
+    glow: ['strip', 'keycap'],
+    images: ['display'],
+    reserved: ['plastic'],
+  },
   kits: [
     {
       file: 'parts.glb',
@@ -26,6 +31,7 @@ const RECIPE = {
   palette: {
     body: ['#1a1428'],
     soft: ['#14101d'],
+    plastic: ['#1f8fff', '#2a55ff'],
     strip: ['#a835ff'],
     keycap: ['#0aa0c8', '#c0189a'],
   },
@@ -167,10 +173,13 @@ test('công thức thiếu hoặc thừa hàng màu bị từ chối', () => {
   const palette = Object.fromEntries(
     Object.entries(RECIPE.palette).filter(([row]) => row !== 'keycap'),
   );
-  assert.match(errorsOf({ palette }), /tim-neon: palette rows must be body, soft, strip, keycap/);
+  assert.match(
+    errorsOf({ palette }),
+    /tim-neon: palette rows must be body, soft, strip, keycap, plastic/,
+  );
   assert.match(
     errorsOf({ palette: { ...RECIPE.palette, neon: ['#ffffff'] } }),
-    /tim-neon: palette rows must be body, soft, strip, keycap/,
+    /tim-neon: palette rows must be body, soft, strip, keycap, plastic/,
   );
 });
 

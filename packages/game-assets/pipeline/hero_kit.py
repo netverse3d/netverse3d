@@ -10,14 +10,18 @@ from mathutils import Vector
 PALETTE = json.loads((Path(__file__).resolve().parent.parent / 'assets.config.json').read_text(encoding='utf-8'))['palette']
 EXTRA_SURFACE_ROWS = PALETTE.get('extra', {}).get('surface', [])
 EXTRA_GLOW_ROWS = PALETTE.get('extra', {}).get('glow', [])
+RESERVED_ROWS = PALETTE.get('reserved', [])
 SURFACE_ROWS = PALETTE['surface'] + EXTRA_SURFACE_ROWS
 GLOW_ROWS = PALETTE['glow'] + EXTRA_GLOW_ROWS
 IMAGE_ROWS = PALETTE['images']
-ROWS = PALETTE['surface'] + PALETTE['glow']
+ROWS = [row for row in PALETTE['surface'] + PALETTE['glow'] if row not in RESERVED_ROWS]
 EXTRA_ROWS = EXTRA_SURFACE_ROWS + EXTRA_GLOW_ROWS
 PALETTE_ROWS = [item for index, row in enumerate(ROWS)
                 for item in (EXTRA_ROWS[index] if index < len(EXTRA_ROWS) else None, row, None)] if EXTRA_ROWS else ROWS
-ALL_ROWS = ROWS + EXTRA_ROWS + IMAGE_ROWS
+for reserved_row in RESERVED_ROWS:
+    spare_index = len(PALETTE_ROWS) - 1 - PALETTE_ROWS[::-1].index(None)
+    PALETTE_ROWS[spare_index] = reserved_row
+ALL_ROWS = ROWS + EXTRA_ROWS + RESERVED_ROWS + IMAGE_ROWS
 CUT_SLOT = len(ALL_ROWS)
 MATERIAL_ORDER = ['surface', 'glow', 'display', 'decal', 'legend']
 

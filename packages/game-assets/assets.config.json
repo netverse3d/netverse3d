@@ -120,10 +120,11 @@
     }
   ],
   "palette": {
-    "surface": ["body", "metal", "soft", "top", "floor", "wall", "ceiling", "trim"],
+    "surface": ["body", "metal", "soft", "top", "floor", "wall", "ceiling", "trim", "plastic"],
     "glow": ["strip", "keycap", "screen", "accent"],
     "images": ["display", "decal", "legend"],
-    "extra": { "surface": ["grass", "foliage"], "glow": ["warm_lamp", "cool_water"] }
+    "extra": { "surface": ["grass", "foliage"], "glow": ["warm_lamp", "cool_water"] },
+    "reserved": ["plastic"]
   },
   "kits": [
     {
