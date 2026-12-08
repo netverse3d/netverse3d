@@ -3,6 +3,13 @@ import {
   createListenerMiddleware,
   type ListenerMiddlewareInstance,
 } from '@reduxjs/toolkit';
+import { appSettings } from '../settings/app-settings.ts';
+import { connectSettingsStorage } from '../settings/settings-slice.ts';
+import {
+  browserSettingsStorage,
+  readDeviceSettings,
+  type SettingsStorageArea,
+} from '../settings/storage.ts';
 import { noticeAdded, noticeSlice, noticesWithdrawn, type NoticeKind } from './notice-slice.ts';
 import { seatRequestTimedOut, sessionChanged, sessionEnded, shopSlice } from './shop-slice.ts';
 
@@ -32,13 +39,23 @@ function connectNotices(listener: ListenerMiddlewareInstance) {
   });
 }
 
-export function createAppStore() {
+export function createAppStore({
+  settingsArea = browserSettingsStorage(),
+}: { settingsArea?: SettingsStorageArea | null } = {}) {
   const listener = createListenerMiddleware();
   const store = configureStore({
-    reducer: { shop: shopSlice.reducer, notices: noticeSlice.reducer },
+    reducer: {
+      shop: shopSlice.reducer,
+      notices: noticeSlice.reducer,
+      settings: appSettings.slice.reducer,
+    },
+    preloadedState: {
+      settings: { values: readDeviceSettings(appSettings.catalog, settingsArea) },
+    },
     middleware: (defaults) => defaults().prepend(listener.middleware),
   });
   connectNotices(listener);
+  connectSettingsStorage(listener, appSettings, settingsArea);
   return { store, listener };
 }
 

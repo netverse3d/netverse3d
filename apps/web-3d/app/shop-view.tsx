@@ -4,6 +4,11 @@ import { useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 import type { FrameMeasurement } from '@netverse/game-assets/runtime/frame-measurement.mjs';
 import { detectQuality } from '../src/scene/quality.ts';
+import {
+  connectQualitySetting,
+  resolveQuality,
+  selectQualityChoice,
+} from '../src/settings/quality.ts';
 import { createShopScene, loadShopAssets, type ShopScene } from '../src/scene/shop-scene.ts';
 import {
   DEFAULT_RECIPE,
@@ -157,6 +162,14 @@ export default function ShopView({
       effect: () => shop?.use(),
     });
     const stopSeatRequests = connectSeatRequests(listener, () => session);
+    const detect = () =>
+      detectQuality({
+        hardwareConcurrency: navigator.hardwareConcurrency,
+        devicePixelRatio: window.devicePixelRatio,
+        mobile: MOBILE_AGENT.test(navigator.userAgent),
+        renderer: shop?.rendererName() ?? '',
+      });
+    const stopQualitySetting = connectQualitySetting(listener, detect);
     const stopQuality = listener.startListening({
       actionCreator: qualityRequested,
       effect: (action) => shop?.setQuality(action.payload),
@@ -200,12 +213,7 @@ export default function ShopView({
         shop.setQuality(
           isQualityLevel(requested)
             ? requested
-            : detectQuality({
-                hardwareConcurrency: navigator.hardwareConcurrency,
-                devicePixelRatio: window.devicePixelRatio,
-                mobile: MOBILE_AGENT.test(navigator.userAgent),
-                renderer: shop.rendererName(),
-              }),
+            : resolveQuality(selectQualityChoice(store.getState()), detect),
         );
         if (params.get('probe') === 'context-loss') shop.simulateContextLoss();
         await openRoom();
@@ -219,6 +227,7 @@ export default function ShopView({
       cancelled = true;
       stopRecipe();
       stopQuality();
+      stopQualitySetting();
       stopUse();
       stopSeatRequests();
       roomTurn += 1;

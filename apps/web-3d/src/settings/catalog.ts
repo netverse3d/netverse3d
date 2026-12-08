@@ -121,4 +121,18 @@ export function defaultSettingValues(catalog: SettingsCatalog): Record<string, S
   );
 }
 
-export const SETTINGS_CATALOG = defineCatalog<readonly SettingDefinition[]>(1, []);
+export const SETTINGS_CATALOG = defineCatalog(1, [
+  {
+    key: 'graphics.quality',
+    group: 'graphics',
+    kind: 'choice',
+    options: ['auto', 'low', 'medium', 'high'],
+    default: 'auto',
+    storage: 'device',
+    apply: 'immediate',
+    label: 'settings.graphics.quality.label',
+    description: 'settings.graphics.quality.description',
+  },
+]);
+
+export type AppSettingsCatalog = typeof SETTINGS_CATALOG;

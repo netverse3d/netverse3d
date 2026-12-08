@@ -74,6 +74,7 @@ Bảng gỡ lỗi ở góc trên trái hiện FPS, lời gọi vẽ, tam giác, 
 ```
 app/                  layout, trang và component giữ canvas, nơi duy nhất nối giao diện với cảnh
 src/state/            kho Redux Toolkit: slice và store, chỉ import @reduxjs/toolkit
+src/settings/         sổ cài đặt người chơi (ADR-0071): khai mục, lưu trên thiết bị, slice và khôi phục theo nhóm
 src/scene/            dựng cảnh three.js từ công thức, nhân vật, camera, mức chất lượng; lớp duy nhất dùng three
 src/game/             đọc phím, chuột, chạm thành ý định di chuyển; vòng đi bộ theo nhịp cố định; biên của tiệm; máy trong tầm với và chỗ ngồi
 src/net/              phiên làm việc với phòng: vào phòng, xin máy, rời máy, và tóm tắt chuyện ngồi máy cho giao diện
@@ -87,7 +88,7 @@ test/                 thử trang bằng Chrome headless trên bản xuất tĩn
 
 Mỗi component có một tệp `.module.css` cạnh nó; màu, cỡ chữ và khoảng cách lấy từ biến trong `app/globals.css`. Kho trạng thái chỉ giữ thứ đổi thưa mà giao diện cần (số đo mỗi nửa giây, mức chất lượng, lỗi, tiệm đang chọn); vị trí và khung xương không đi qua kho. Luật ranh giới giữa các lớp ở `docs/wiki/engineering/web-client.md`.
 
-Bảng gỡ lỗi hiện FPS, lời gọi vẽ và tam giác của mỗi khung, kể cả hậu xử lý. Mức chất lượng chọn theo máy: điện thoại hoặc máy yếu ở mức thấp, đồ hoạ tích hợp ở mức vừa, card rời ở mức cao; đổi được bằng tay. Mất ngữ cảnh WebGL thì cảnh tự dựng lại khi trình duyệt trả lại ngữ cảnh.
+Bảng gỡ lỗi hiện FPS, lời gọi vẽ và tam giác của mỗi khung, kể cả hậu xử lý. Mức chất lượng mặc định là Tự động, tức là chọn theo máy: điện thoại hoặc máy yếu ở mức thấp, đồ hoạ tích hợp ở mức vừa, card rời ở mức cao. Người chơi đổi mức trong nhóm Đồ hoạ của bảng Cài đặt (nút bánh răng ở lối mở nhanh); mức đã chọn lưu trên thiết bị, khôi phục mặc định đưa về Tự động. `?quality=` trên URL ép mức cho lần tải đó mà không đổi giá trị đã lưu. Mất ngữ cảnh WebGL thì cảnh tự dựng lại khi trình duyệt trả lại ngữ cảnh.
 
 Docker: build từ gốc repo, `docker build -f apps/web-3d/Dockerfile .`, ra một ảnh nginx phục vụ bản xuất tĩnh.
 
