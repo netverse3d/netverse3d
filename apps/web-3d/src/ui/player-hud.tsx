@@ -11,6 +11,7 @@ import { escapeTarget, hasOpenOverlay, playerModeOf, zoneStates } from './hud-zo
 import InboxPanel from './inbox-panel.tsx';
 import Notices from './notices.tsx';
 import PwaActions from './pwa-actions.tsx';
+import SettingsDialog from './settings-dialog.tsx';
 import SeatDesktop from './seat-desktop.tsx';
 import StatusCard from './status-card.tsx';
 import { useUiLocale } from './text/locale-provider.tsx';
@@ -35,8 +36,10 @@ export default function PlayerHud({
   const seated = mode === 'seated';
   const [screenOpen, setScreenOpen] = useState(true);
   const [inboxOpen, setInboxOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [unread, setUnread] = useState<number | null>(null);
   const closeInbox = useCallback(() => setInboxOpen(false), []);
+  const closeSettings = useCallback(() => setSettingsOpen(false), []);
 
   useEffect(() => {
     if (!seated) setScreenOpen(true);
@@ -100,6 +103,15 @@ export default function PlayerHud({
               data-launcher="inbox"
             />
           )}
+          <IconButton
+            icon="gear"
+            label={messages.launcher.settings}
+            shape="bevel-all"
+            cut="md"
+            aria-haspopup="dialog"
+            onClick={() => setSettingsOpen(true)}
+            data-launcher="settings"
+          />
           <PwaActions />
         </HudZone>
         <HudZone zone="notices" state={zones.notices}>
@@ -110,6 +122,7 @@ export default function PlayerHud({
           {seated && <SeatDesktop open={screenOpen} onOpenChange={setScreenOpen} />}
         </HudZone>
       </HudFrame>
+      <SettingsDialog open={settingsOpen} onClose={closeSettings} />
       {inbox && (
         <InboxPanel
           key={inbox.subject}

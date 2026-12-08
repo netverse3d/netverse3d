@@ -201,7 +201,16 @@ function browserReady(context: TestContext, needsModels = true): boolean {
   return true;
 }
 
-const KEY_CODES: Record<string, number> = { Enter: 13, Escape: 27, ArrowUp: 38, ArrowDown: 40 };
+const KEY_CODES: Record<string, number> = {
+  Tab: 9,
+  Enter: 13,
+  Escape: 27,
+  ' ': 32,
+  ArrowLeft: 37,
+  ArrowUp: 38,
+  ArrowRight: 39,
+  ArrowDown: 40,
+};
 
 async function pressKey(browser: BrowserSession, code: string, key: string, hold = 40) {
   const keyCode = KEY_CODES[key] ?? key.toUpperCase().charCodeAt(0);
@@ -1709,4 +1718,456 @@ test('Esc đóng lớp nổi trên cùng trước, rồi tới thanh theo trạn
     },
   );
   assert.deepEqual(page.consoleErrors, []);
+});
+
+const SETTINGS_SHOTS =
+  process.env.SETTINGS_SHOTS ?? join(ROOT, '..', '..', '.flow', 'handoff', 'settings-dialog');
+const SETTINGS_DIALOG = `document.querySelector('dialog[data-settings-dialog]')`;
+const CONFIRM_DIALOG = `document.querySelector('dialog[data-settings-confirm]')`;
+const QUALITY_ROW = `document.querySelector('[data-setting="graphics.quality"]')`;
+const RESET_BUTTON = `document.querySelector('[data-settings-reset="graphics"]')`;
+const UNDO_BUTTON = `document.querySelector('[data-settings-undo]')`;
+
+async function clickLikePlayer(browser: BrowserSession, element: string) {
+  const point = await browser.evaluate<{ x: number; y: number }>(`(() => {
+    const bounds = (${element}).getBoundingClientRect();
+    return { x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2 };
+  })()`);
+  for (const type of ['mousePressed', 'mouseReleased']) {
+    await browser.send('Input.dispatchMouseEvent', {
+      type,
+      x: point.x,
+      y: point.y,
+      button: 'left',
+      clickCount: 1,
+    });
+  }
+}
+
+async function activateKey(browser: BrowserSession, key: 'Enter' | ' ') {
+  const code = key === 'Enter' ? 'Enter' : 'Space';
+  const keyCode = key === 'Enter' ? 13 : 32;
+  const text = key === 'Enter' ? '\r' : ' ';
+  await browser.send('Input.dispatchKeyEvent', {
+    type: 'keyDown',
+    key,
+    code,
+    text,
+    windowsVirtualKeyCode: keyCode,
+    nativeVirtualKeyCode: keyCode,
+  });
+  await browser.send('Input.dispatchKeyEvent', {
+    type: 'keyUp',
+    key,
+    code,
+    windowsVirtualKeyCode: keyCode,
+    nativeVirtualKeyCode: keyCode,
+  });
+}
+
+async function captureSettings(browser: BrowserSession, name: string) {
+  const { data } = (await browser.send('Page.captureScreenshot', {
+    format: 'png',
+    captureBeyondViewport: false,
+  })) as { data: string };
+  mkdirSync(SETTINGS_SHOTS, { recursive: true });
+  writeFileSync(join(SETTINGS_SHOTS, `${name}.png`), Buffer.from(data, 'base64'));
+}
+
+async function openSettings(browser: BrowserSession) {
+  await clickLikePlayer(browser, `document.querySelector('[data-launcher="settings"]')`);
+  await browser.waitFor(`${SETTINGS_DIALOG}?.open && ${QUALITY_ROW}`);
+  await sleep(200);
+}
+
+async function pickQuality(browser: BrowserSession, label: string) {
+  await browser.evaluate(
+    `[...${QUALITY_ROW}.querySelectorAll('button')].find((item) => item.textContent.trim() === ${JSON.stringify(label)}).click()`,
+  );
+}
+
+async function checkedQuality(browser: BrowserSession) {
+  return browser.evaluate<string>(
+    `[...${QUALITY_ROW}.querySelectorAll('button')].find((item) => item.getAttribute('aria-checked') === 'true' || item.dataset.state === 'on')?.textContent.trim() ?? ''`,
+  );
+}
+
+async function resetState(browser: BrowserSession) {
+  return browser.evaluate<{ disabled: boolean; text: string }>(`(() => {
+    const button = ${RESET_BUTTON};
+    return { disabled: Boolean(button?.disabled), text: button?.textContent.trim() ?? '' };
+  })()`);
+}
+
+async function settingsLayout(browser: BrowserSession) {
+  return browser.evaluate<{
+    width: number;
+    height: number;
+    panel: { left: number; right: number; top: number; bottom: number };
+    orientation: string;
+    scrollsSideways: boolean;
+    locked: string[];
+    pageOverflow: boolean;
+  }>(`(() => {
+    const panel = ${SETTINGS_DIALOG}.querySelector('.nv-dialog').getBoundingClientRect();
+    const list = ${SETTINGS_DIALOG}.querySelector('[role="tablist"]');
+    return {
+      width: window.innerWidth,
+      height: window.innerHeight,
+      panel: { left: panel.left, right: panel.right, top: panel.top, bottom: panel.bottom },
+      orientation: list.getAttribute('aria-orientation') ?? '',
+      scrollsSideways: list.scrollWidth > list.clientWidth,
+      locked: [...list.querySelectorAll('[role="tab"][disabled], [role="tab"][data-disabled]')].map((tab) => tab.textContent.trim()),
+      pageOverflow: document.documentElement.scrollWidth > window.innerWidth,
+    };
+  })()`);
+}
+
+function assertSettingsFits(
+  layout: Awaited<ReturnType<typeof settingsLayout>>,
+  mobile: boolean,
+  where: string,
+  { resized = false } = {},
+) {
+  const { panel, width, height } = layout;
+  assert.equal(layout.pageOverflow, false, `trang tràn ngang ở ${where}`);
+  if (mobile) {
+    assert.ok(panel.left <= 1 && panel.top <= 1, `bảng Cài đặt chưa phủ góc trên ở ${where}`);
+    assert.ok(
+      panel.right >= width - 1 && panel.bottom >= height - 1,
+      `bảng Cài đặt chưa phủ toàn màn ở ${where}: ${JSON.stringify(panel)}`,
+    );
+    if (!resized) {
+      assert.equal(layout.orientation, 'horizontal', `nhóm chưa thành hàng ngang ở ${where}`);
+    }
+    assert.equal(layout.scrollsSideways, true, `hàng nhóm không cuộn ngang ở ${where}`);
+    return;
+  }
+  assert.ok(panel.right - panel.left < width, `bảng Cài đặt phủ hết bề ngang ở ${where}`);
+  assert.ok(
+    Math.abs(panel.left - (width - panel.right)) <= 2,
+    `bảng Cài đặt lệch ngang ở ${where}: ${JSON.stringify(panel)}`,
+  );
+  assert.ok(
+    Math.abs(panel.top - (height - panel.bottom)) <= 2,
+    `bảng Cài đặt lệch dọc ở ${where}: ${JSON.stringify(panel)}`,
+  );
+  if (!resized) assert.equal(layout.orientation, 'vertical', `cột nhóm chưa dọc ở ${where}`);
+}
+
+test('đổi mức chất lượng trong Cài đặt dựng lại cảnh theo mức mới và giữ sau khi tải lại', async (context) => {
+  if (!browserReady(context)) return;
+  const browser = (await launchChrome({ width: 1280, height: 720 })) as BrowserSession;
+  const stageQuality = `document.querySelector('#stage')?.dataset.quality`;
+  const ready = `document.querySelector('#stage')?.dataset.ready === 'true'`;
+  try {
+    await browser.openPage(origin);
+    await browser.waitFor(ready, PAGE_TIMEOUT);
+    const automatic = await browser.evaluate<string>(stageQuality);
+    assert.ok(['low', 'medium', 'high'].includes(automatic), automatic);
+    const chosen = automatic === 'high' ? 'low' : 'high';
+    const chosenLabel = chosen === 'high' ? 'Cao' : 'Thấp';
+
+    await openSettings(browser);
+    assert.equal(await checkedQuality(browser), 'Tự động');
+    await pickQuality(browser, chosenLabel);
+    await browser.waitFor(`${stageQuality} === '${chosen}'`, PAGE_TIMEOUT);
+    assert.equal(
+      await browser.evaluate<string>('document.documentElement.dataset.uiQuality'),
+      chosen,
+    );
+    assert.equal(await checkedQuality(browser), chosenLabel);
+
+    await browser.openPage(origin);
+    await browser.waitFor(ready, PAGE_TIMEOUT);
+    await browser.waitFor(`${stageQuality} === '${chosen}'`, PAGE_TIMEOUT);
+    await openSettings(browser);
+    assert.equal(await checkedQuality(browser), chosenLabel, 'tải lại mất mức đã chọn');
+
+    await pickQuality(browser, 'Tự động');
+    await browser.waitFor(`${stageQuality} === '${automatic}'`, PAGE_TIMEOUT);
+    await browser.openPage(origin);
+    await browser.waitFor(ready, PAGE_TIMEOUT);
+    await sleep(300);
+    assert.equal(await browser.evaluate<string>(stageQuality), automatic);
+    assert.deepEqual(consoleErrorsOf(browser.stderr), []);
+  } finally {
+    await browser.close();
+  }
+});
+
+for (const size of HUD_SIZES) {
+  test(`bảng Cài đặt khớp bản mẫu, khôi phục mặc định hỏi xác nhận và hoàn tác được ở ${size.name}`, async (context) => {
+    if (!browserReady(context)) return;
+    const build = process.env.NEXT_PUBLIC_ROOM === 'fake' ? 'fake' : 'normal';
+    const page = await renderPage(
+      '/',
+      (state) => state.ready === 'true' && Number(state.frames) >= 1,
+      async (browser) => {
+        await browser.send('Emulation.setDeviceMetricsOverride', {
+          width: size.width,
+          height: size.height,
+          deviceScaleFactor: 1,
+          mobile: size.mobile,
+        });
+        await sleep(400);
+        const stageQuality = `document.querySelector('#stage')?.dataset.quality`;
+        const automatic = await browser.evaluate<string>(stageQuality);
+        assert.equal(
+          await browser.evaluate<boolean>(`Boolean(${DEBUG_PANEL})`),
+          false,
+          'bản build hiện bảng gỡ lỗi khi đang đi bộ',
+        );
+        await captureSettings(browser, `${build}-${size.name}-walking`);
+        const launcher = await browser.evaluate<{ inLauncher: boolean; shape: string }>(`(() => {
+          const button = document.querySelector('[data-launcher="settings"]');
+          return {
+            inLauncher: Boolean(button?.closest('[data-zone="launcher"]')),
+            shape: button?.dataset.shape ?? '',
+          };
+        })()`);
+        assert.deepEqual(launcher, { inLauncher: true, shape: 'bevel-all' });
+
+        await openSettings(browser);
+        const layout = await settingsLayout(browser);
+        assertSettingsFits(layout, size.mobile, size.name);
+        assert.deepEqual(
+          layout.locked.map((label) => label.replace(/Sau$/, '').trim()),
+          [
+            'Giao diện',
+            'Âm thanh',
+            'Điều khiển',
+            'Micro và giọng',
+            'Màn hình và chia sẻ',
+            'Riêng tư',
+            'Thông báo',
+          ],
+        );
+        assert.ok(layout.locked.every((label) => label.endsWith('Sau')));
+        assert.deepEqual(await resetState(browser), { disabled: true, text: 'Đang ở mặc định' });
+        await captureSettings(browser, `${build}-${size.name}-settings`);
+
+        await pickQuality(browser, automatic === 'high' ? 'Thấp' : 'Cao');
+        const chosenLabel = automatic === 'high' ? 'Thấp' : 'Cao';
+        await browser.waitFor(`${stageQuality} !== '${automatic}'`, PAGE_TIMEOUT);
+        assert.deepEqual(await resetState(browser), {
+          disabled: false,
+          text: 'Khôi phục mặc định (1)',
+        });
+
+        await clickLikePlayer(browser, RESET_BUTTON);
+        await browser.waitFor(`${CONFIRM_DIALOG}?.open`);
+        await sleep(200);
+        const confirm = await browser.evaluate<{ title: string; body: string; rows: string[][] }>(
+          `(() => {
+            const dialog = ${CONFIRM_DIALOG};
+            return {
+              title: dialog.querySelector('h2')?.textContent.trim() ?? '',
+              body: dialog.textContent,
+              rows: [...dialog.querySelectorAll('tbody tr')].map((row) =>
+                [...row.querySelectorAll('td, th')].map((cell) => cell.textContent.trim()),
+              ),
+            };
+          })()`,
+        );
+        assert.equal(confirm.title, 'Khôi phục Đồ hoạ về mặc định?');
+        assert.match(confirm.body, /Các nhóm khác giữ nguyên/);
+        assert.deepEqual(confirm.rows, [['Mức chất lượng', chosenLabel, 'Tự động']]);
+        await captureSettings(browser, `${build}-${size.name}-confirm`);
+
+        await pressKey(browser, 'Escape', 'Escape');
+        await browser.waitFor(`!${CONFIRM_DIALOG}?.open`);
+        await sleep(200);
+        assert.equal(
+          await browser.evaluate<boolean>(`Boolean(${SETTINGS_DIALOG}?.open)`),
+          true,
+          'Esc trong hộp xác nhận đóng cả bảng Cài đặt',
+        );
+        assert.equal(await checkedQuality(browser), chosenLabel, 'huỷ xác nhận vẫn khôi phục');
+
+        await clickLikePlayer(browser, RESET_BUTTON);
+        await browser.waitFor(`${CONFIRM_DIALOG}?.open`);
+        await clickLikePlayer(
+          browser,
+          `${CONFIRM_DIALOG}.querySelector('[data-settings-confirm-reset]')`,
+        );
+        await browser.waitFor(`!${CONFIRM_DIALOG}?.open && ${UNDO_BUTTON}`);
+        await browser.waitFor(`${stageQuality} === '${automatic}'`, PAGE_TIMEOUT);
+        await sleep(200);
+        assert.equal(await checkedQuality(browser), 'Tự động');
+        assert.deepEqual(await resetState(browser), { disabled: true, text: 'Đang ở mặc định' });
+        assert.equal(
+          await browser.evaluate<boolean>(`document.activeElement === ${UNDO_BUTTON}`),
+          true,
+          'Hoàn tác chưa nhận tiêu điểm sau khi khôi phục',
+        );
+        assert.match(
+          await browser.evaluate<string>(`${UNDO_BUTTON}.parentElement.textContent`),
+          /Đã khôi phục 1 cài đặt về mặc định/,
+        );
+        await captureSettings(browser, `${build}-${size.name}-after-reset`);
+
+        await clickLikePlayer(browser, UNDO_BUTTON);
+        await browser.waitFor(`!${UNDO_BUTTON}`);
+        await browser.waitFor(`${stageQuality} !== '${automatic}'`, PAGE_TIMEOUT);
+        assert.equal(await checkedQuality(browser), chosenLabel);
+        assert.deepEqual(await resetState(browser), {
+          disabled: false,
+          text: 'Khôi phục mặc định (1)',
+        });
+        await captureSettings(browser, `${build}-${size.name}-after-undo`);
+
+        const other = size.mobile ? HUD_SIZES[0] : HUD_SIZES[1];
+        await browser.send('Emulation.setDeviceMetricsOverride', {
+          width: other.width,
+          height: other.height,
+          deviceScaleFactor: 1,
+          mobile: other.mobile,
+        });
+        await sleep(400);
+        assertSettingsFits(
+          await settingsLayout(browser),
+          other.mobile,
+          `${size.name} → ${other.name}`,
+          { resized: true },
+        );
+        await browser.send('Emulation.setDeviceMetricsOverride', {
+          width: size.width,
+          height: size.height,
+          deviceScaleFactor: 1,
+          mobile: size.mobile,
+        });
+        await sleep(400);
+
+        await clickLikePlayer(
+          browser,
+          `${SETTINGS_DIALOG}.querySelector('.nv-panel__head button')`,
+        );
+        await browser.waitFor(`!${SETTINGS_DIALOG}?.open`);
+        assert.equal(
+          await browser.evaluate<boolean>(
+            `document.activeElement?.dataset.launcher === 'settings'`,
+          ),
+          true,
+          'đóng bảng không trả tiêu điểm về nút Cài đặt',
+        );
+
+        await openSettings(browser);
+        await pickQuality(browser, 'Tự động');
+        await browser.waitFor(`${stageQuality} === '${automatic}'`, PAGE_TIMEOUT);
+        await pressKey(browser, 'Escape', 'Escape');
+        await browser.waitFor(`!${SETTINGS_DIALOG}?.open`);
+        assert.equal(await browser.evaluate<string>(stageQuality), automatic);
+      },
+    );
+    assert.deepEqual(page.consoleErrors, []);
+  });
+}
+
+test('bảng Cài đặt đi được bằng bàn phím: nhóm, ô chọn chất lượng, khôi phục', async (context) => {
+  if (!browserReady(context)) return;
+  const page = await renderPage(
+    '/',
+    (state) => state.ready === 'true' && Number(state.frames) >= 1,
+    async (browser) => {
+      const stageQuality = `document.querySelector('#stage')?.dataset.quality`;
+      const automatic = await browser.evaluate<string>(stageQuality);
+      await browser.evaluate(`document.querySelector('[data-launcher="settings"]').focus()`);
+      await activateKey(browser, 'Enter');
+      await browser.waitFor(`${SETTINGS_DIALOG}?.open && ${QUALITY_ROW}`);
+      await sleep(200);
+      const focusPath: string[] = [];
+      const where = `(() => {
+        const active = document.activeElement;
+        if (active?.getAttribute('role') === 'tab') return 'tab:' + active.textContent.trim();
+        if (active?.closest('[data-setting]')) return 'setting:' + active.textContent.trim();
+        if (active?.dataset.settingsReset) return 'reset';
+        if (active?.closest('.nv-panel__head')) return 'close';
+        return active?.tagName ?? '';
+      })()`;
+      for (let step = 0; step < 6; step += 1) {
+        focusPath.push(await browser.evaluate<string>(where));
+        await pressKey(browser, 'Tab', 'Tab');
+        await sleep(80);
+      }
+      assert.ok(focusPath.includes('tab:Đồ hoạ'), focusPath.join(' > '));
+      assert.ok(
+        focusPath.some((stop) => stop.startsWith('setting:')),
+        focusPath.join(' > '),
+      );
+      assert.ok(
+        !focusPath.some((stop) => stop.startsWith('tab:Âm thanh')),
+        'nhóm khoá nhận tiêu điểm',
+      );
+
+      await browser.evaluate(
+        `[...${QUALITY_ROW}.querySelectorAll('button')].find((item) => item.textContent.trim() === 'Tự động').focus()`,
+      );
+      const target = automatic === 'high' ? 'Thấp' : 'Cao';
+      for (let step = 0; step < 4; step += 1) {
+        if (
+          (await browser.evaluate<string>(`document.activeElement.textContent.trim()`)) === target
+        )
+          break;
+        await pressKey(browser, 'ArrowRight', 'ArrowRight');
+        await sleep(80);
+      }
+      assert.equal(
+        await browser.evaluate<string>(`document.activeElement.textContent.trim()`),
+        target,
+      );
+      await browser.send('Input.dispatchKeyEvent', {
+        type: 'keyDown',
+        key: ' ',
+        code: 'Space',
+        text: ' ',
+        windowsVirtualKeyCode: 32,
+      });
+      await browser.send('Input.dispatchKeyEvent', {
+        type: 'keyUp',
+        key: ' ',
+        code: 'Space',
+        windowsVirtualKeyCode: 32,
+      });
+      await browser.waitFor(`${stageQuality} !== '${automatic}'`, PAGE_TIMEOUT);
+      assert.equal(await checkedQuality(browser), target);
+
+      await browser.evaluate(`${RESET_BUTTON}.focus()`);
+      await activateKey(browser, 'Enter');
+      await browser.waitFor(`${CONFIRM_DIALOG}?.open`);
+      await sleep(200);
+      await browser.evaluate(
+        `${CONFIRM_DIALOG}.querySelector('[data-settings-confirm-reset]').focus()`,
+      );
+      await activateKey(browser, 'Enter');
+      await browser.waitFor(`${UNDO_BUTTON} && document.activeElement === ${UNDO_BUTTON}`);
+      await browser.waitFor(`${stageQuality} === '${automatic}'`, PAGE_TIMEOUT);
+      await pressKey(browser, 'Escape', 'Escape');
+      await browser.waitFor(`!${SETTINGS_DIALOG}?.open`);
+    },
+  );
+  assert.deepEqual(page.consoleErrors, []);
+});
+
+test('URL có ?debug hiện bảng gỡ lỗi cạnh HUD người chơi', async (context) => {
+  if (!browserReady(context)) return;
+  const build = process.env.NEXT_PUBLIC_ROOM === 'fake' ? 'fake' : 'normal';
+  for (const size of HUD_SIZES) {
+    const page = await renderPage(
+      '/?debug',
+      (state) => state.ready === 'true' && Number(state.frames) >= 1,
+      async (browser) => {
+        await browser.send('Emulation.setDeviceMetricsOverride', {
+          width: size.width,
+          height: size.height,
+          deviceScaleFactor: 1,
+          mobile: size.mobile,
+        });
+        await browser.waitFor(`Boolean(${DEBUG_PANEL})`);
+        await sleep(400);
+        await captureSettings(browser, `${build}-${size.name}-debug`);
+      },
+    );
+    assert.deepEqual(page.consoleErrors, []);
+  }
 });

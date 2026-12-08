@@ -122,6 +122,55 @@ export const en: Messages = {
   },
   launcher: {
     inbox: 'Mailbox',
+    settings: 'Settings',
+  },
+  settings: {
+    title: 'Settings',
+    close: 'Close settings',
+    groupsLabel: 'Settings groups',
+    lockedLabel: 'Later',
+    groups: {
+      graphics: {
+        label: 'Graphics',
+        description: 'Applies right away and is saved on this device.',
+      },
+      interface: { label: 'Interface' },
+      audio: { label: 'Audio' },
+      controls: { label: 'Controls' },
+      voice: { label: 'Microphone and voice' },
+      sharing: { label: 'Screen and sharing' },
+      privacy: { label: 'Privacy' },
+      notices: { label: 'Notifications' },
+    },
+    strings: {
+      'settings.graphics.quality.label': 'Quality',
+      'settings.graphics.quality.description':
+        'Auto picks for your device, Low runs smoothly on weak devices',
+    },
+    options: {
+      'graphics.quality': { auto: 'Auto', low: 'Low', medium: 'Medium', high: 'High' },
+    },
+    on: 'On',
+    off: 'Off',
+    decrease: 'Decrease {label}',
+    increase: 'Increase {label}',
+    reset: pluralMessage('count', {
+      one: 'Reset to default ({count})',
+      other: 'Reset to defaults ({count})',
+    }),
+    atDefault: 'Already at default',
+    resetDone: pluralMessage('count', {
+      one: 'Reset {count} setting to default.',
+      other: 'Reset {count} settings to default.',
+    }),
+    undo: 'Undo',
+    confirmTitle: 'Reset {group} to default?',
+    confirmBody: 'The settings below go back to default. Other groups stay as they are.',
+    confirmCaption: 'Changes to apply',
+    confirmEmpty: 'Nothing to reset',
+    confirmColumns: { name: 'Setting', current: 'Current', default: 'Default' },
+    cancel: 'Cancel',
+    confirm: 'Reset',
   },
   quality: {
     low: 'Low',
