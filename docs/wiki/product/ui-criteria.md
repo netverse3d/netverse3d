@@ -68,13 +68,14 @@ Tiêu chí nào chuyển được từ duyệt sang test thì chuyển, và sử
 
 ### K. Khả dụng
 
-| Mã     | Tiêu chí                                                                   | Cách kiểm                                                                         |
-| :----- | :------------------------------------------------------------------------- | :-------------------------------------------------------------------------------- |
-| **K1** | Chữ trên mọi mặt nền đạt tương phản 4.5:1.                                 | Test "chữ chính trên mọi mặt nền đạt tương phản 4.5:1" (#417).                    |
-| **K2** | Viền focus, viền điều khiển và màu trạng thái đạt 3:1 trên mặt nền.        | Test "viền focus, viền điều khiển và màu trạng thái đạt 3:1 trên mặt nền" (#417). |
-| **K3** | Mọi thao tác làm được bằng bàn phím; phần tử đang focus luôn thấy rõ.      | Thư viện, chạy thử; test "viền lúc thường không dùng màu focus" (#417).           |
-| **K4** | Trên điện thoại, vùng chạm của mọi nút và ô chọn không nhỏ hơn 44 × 44 px. | Thư viện ở khổ điện thoại.                                                        |
-| **K5** | Chữ hiển thị nằm trong tệp ngôn ngữ, không nằm trong component.            | Duyệt mã theo luật ở [wiki client game](../engineering/web-client.md).            |
+| Mã     | Tiêu chí                                                                                                   | Cách kiểm                                                                                  |
+| :----- | :--------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------- |
+| **K1** | Chữ trên mọi mặt nền đạt tương phản 4.5:1.                                                                 | Test "chữ chính trên mọi mặt nền đạt tương phản 4.5:1" (#417).                             |
+| **K2** | Viền focus, viền điều khiển và màu trạng thái đạt 3:1 trên mặt nền.                                        | Test "viền focus, viền điều khiển và màu trạng thái đạt 3:1 trên mặt nền" (#417).          |
+| **K3** | Mọi thao tác làm được bằng bàn phím; phần tử đang focus luôn thấy rõ.                                      | Thư viện, chạy thử; test "viền lúc thường không dùng màu focus" (#417).                    |
+| **K4** | Trên điện thoại, vùng chạm của mọi nút và ô chọn không nhỏ hơn 44 × 44 px.                                 | Thư viện ở khổ điện thoại.                                                                 |
+| **K5** | Chữ hiển thị nằm trong tệp ngôn ngữ, không nằm trong component.                                            | Duyệt mã theo luật ở [wiki client game](../engineering/web-client.md).                     |
+| **K6** | Chữ trong mọi ô nhập 16px để iPhone không tự phóng to khi chạm; nhãn và dòng gợi ý 13px, nhãn viết thường. | Test "mọi ô nhập có chữ 16px để Safari trên iPhone không tự phóng to khi chạm vào" (#743). |
 
 ### L. Lớp hiển thị
 
@@ -112,6 +113,6 @@ Dùng khi thêm hoặc sửa một component trong `packages/ui` hay `apps/web-3
 - [ ] **N3**, **T2**: trạng thái có chữ hoặc biểu tượng; nút có nhãn.
 - [ ] **T1**: vùng thao tác có đúng một hành động chính.
 - [ ] **T3**, **T5**, **T6**: có trạng thái chờ nếu component gửi lệnh; hộp thoại và lớp nổi đóng đúng luật.
-- [ ] **K3**, **K4**: dùng được bằng bàn phím; vùng chạm đủ lớn ở khổ điện thoại.
+- [ ] **K3**, **K4**, **K6**: dùng được bằng bàn phím; vùng chạm đủ lớn và chạm vào ô nhập không phóng to màn ở khổ điện thoại.
 - [ ] **H1**, **H2**, **H4**: xem ở mức chất lượng thấp và khi bật giảm chuyển động.
 - [ ] Ảnh chụp từng trạng thái trong PR.

@@ -434,10 +434,8 @@
 
   .nv-field__label {
     color: var(--ui-text-muted);
-    font-size: var(--ui-text-xs);
+    font-size: var(--ui-text-sm);
     font-weight: var(--ui-weight-medium);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
   }
 
   .nv-input {
@@ -447,19 +445,19 @@
     display: flex;
     align-items: center;
     gap: var(--ui-space-2);
-    min-height: 42px;
+    min-height: 44px;
     padding: 0 var(--ui-space-3);
   }
 
   .nv-input input {
     flex: 1;
     min-width: 0;
-    height: 40px;
+    height: 42px;
     border: 0;
     background: transparent;
     color: var(--ui-text);
     font: inherit;
-    font-size: var(--ui-text-base);
+    font-size: var(--ui-text-input);
     outline: none;
   }
 
@@ -484,7 +482,7 @@
   .nv-field__message {
     margin: 0;
     color: var(--ui-text-muted);
-    font-size: var(--ui-text-xs);
+    font-size: var(--ui-text-sm);
   }
 
   .nv-field[data-state='error'] .nv-field__message {
@@ -984,7 +982,7 @@
     background: transparent;
     color: var(--ui-text);
     font: inherit;
-    font-size: var(--ui-text-base);
+    font-size: var(--ui-text-input);
     line-height: var(--ui-line-normal);
     resize: vertical;
     outline: none;
@@ -1031,7 +1029,7 @@
     background: transparent;
     color: var(--ui-text);
     font: inherit;
-    font-size: var(--ui-text-sm);
+    font-size: var(--ui-text-input);
     text-align: start;
     cursor: pointer;
   }
@@ -2242,7 +2240,7 @@
     background: transparent;
     color: var(--ui-text);
     font: inherit;
-    font-size: var(--ui-text-base);
+    font-size: var(--ui-text-input);
     font-weight: var(--ui-weight-bold);
     font-variant-numeric: tabular-nums;
     text-align: center;

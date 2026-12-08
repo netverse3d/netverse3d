@@ -51,6 +51,16 @@ Thang `--ui-space-*` chỉ là số. Component và màn hình chọn khoảng th
 - Hộp xác nhận có tiêu đề dài dùng cỡ `lg` để tiêu đề nằm trên một dòng ở màn rộng.
 - CSS của `Dialog`, `Panel`, `Table` và hàng nút không đọc thẳng `--ui-space-*` cho gap hoặc padding; test `spacing.test.mjs` chặn.
 
+### Cỡ chữ của form
+
+| Phần                                         | Token             | Cỡ   |
+| -------------------------------------------- | ----------------- | ---- |
+| Chữ trong ô nhập, vùng văn bản, ô chọn, ô số | `--ui-text-input` | 16px |
+| Nhãn ô, viết thường                          | `--ui-text-sm`    | 13px |
+| Dòng gợi ý và dòng báo lỗi dưới ô            | `--ui-text-sm`    | 13px |
+
+Safari trên iPhone tự phóng to màn khi chạm vào ô có chữ dưới 16px, nên không ô nhập nào dùng cỡ nhỏ hơn. Khung ô cao ít nhất 44px theo K4. Test `field-typography.test.mjs` chặn.
+
 Bảng màu đi theo ảnh định hướng ở trang tiêu chí: nền tối ngả tím, tím làm màu nhấn, cùng hồng, xanh da trời nhạt và cam đào. Giá trị cụ thể chỉ nằm trong `primitive.css`; test tương phản quyết định cặp nào dùng được.
 
 ## Kính, nền đặc và chuyển động
