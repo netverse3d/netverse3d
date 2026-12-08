@@ -1,5 +1,7 @@
 import { pluralMessage } from './locale-messages.ts';
 
+const hudModes = { expanded: 'Mở rộng', compact: 'Thu gọn', hidden: 'Ẩn' } as const;
+
 export const vi = {
   app: {
     title: 'Netverse 3D',
@@ -100,6 +102,9 @@ export const vi = {
     },
   },
   hud: {
+    hideAll: 'Ẩn toàn bộ HUD',
+    changeZone: '{action} {zone}',
+    modes: hudModes,
     label: 'HUD người chơi',
     fps: 'FPS',
     calls: 'lời gọi vẽ',
@@ -127,7 +132,7 @@ export const vi = {
         label: 'Đồ hoạ',
         description: 'Áp ngay khi đổi, lưu trên thiết bị này.',
       },
-      interface: { label: 'Giao diện' },
+      interface: { label: 'Giao diện', description: 'Áp ngay khi đổi, lưu trên thiết bị này.' },
       audio: { label: 'Âm thanh' },
       controls: { label: 'Điều khiển' },
       voice: { label: 'Micro và giọng' },
@@ -138,9 +143,24 @@ export const vi = {
     strings: {
       'settings.graphics.quality.label': 'Mức chất lượng',
       'settings.graphics.quality.description': 'Tự động chọn theo máy, Thấp chạy mượt trên máy yếu',
+      'settings.hud.status.label': 'Thẻ trạng thái',
+      'settings.hud.status.description': 'Hiện giờ, tiệm và lối vào tài khoản.',
+      'settings.hud.context-action.label': 'Gợi ý hành động',
+      'settings.hud.context-action.description': 'Hiện khi có vật trong tầm tương tác.',
+      'settings.hud.launcher.label': 'Thanh mở ứng dụng',
+      'settings.hud.launcher.description': 'Mở cài đặt và các tiện ích trong game.',
+      'settings.hud.state-bar.label': 'Thanh phiên thuê',
+      'settings.hud.state-bar.description': 'Giờ thuê còn lại vẫn hiện khi có phiên.',
+      'settings.hud.notices.label': 'Thông báo nhanh',
+      'settings.hud.notices.description': 'Thông báo lỗi vẫn hiện khi ẩn HUD.',
     } as Record<string, string>,
     options: {
       'graphics.quality': { auto: 'Tự động', low: 'Thấp', medium: 'Vừa', high: 'Cao' },
+      'hud.status': hudModes,
+      'hud.context-action': hudModes,
+      'hud.launcher': hudModes,
+      'hud.state-bar': hudModes,
+      'hud.notices': hudModes,
     } as Record<string, Record<string, string>>,
     on: 'Bật',
     off: 'Tắt',

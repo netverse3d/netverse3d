@@ -14,12 +14,22 @@ import {
 import type { AppDispatch, RootState } from '../state/store.ts';
 import { useUiLocale } from './text/locale-provider.tsx';
 
-export default function Notices() {
+export default function Notices({
+  compact,
+  errorsOnly,
+}: {
+  compact: boolean;
+  errorsOnly: boolean;
+}) {
   const { messages } = useUiLocale();
   const dispatch = useDispatch<AppDispatch>();
   const notices = useSelector((state: RootState) => state.notices);
   const expiry = nextExpiry(notices);
-  const shown = visibleNotices(notices);
+  const visible = visibleNotices(notices);
+  const eligible = errorsOnly
+    ? visible.filter((notice) => NOTICE_SPECS[notice.kind].tone === 'error')
+    : visible;
+  const shown = compact ? eligible.slice(0, 1) : eligible;
 
   useEffect(() => {
     if (expiry === null) return;

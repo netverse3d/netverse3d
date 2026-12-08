@@ -10,7 +10,7 @@ import { useUiLocale } from './text/locale-provider.tsx';
 type InstallPrompt = Event & { prompt: () => Promise<unknown> };
 type UpdateAction = ServiceWorker | 'reload';
 
-export default function PwaActions() {
+export function usePwaInstallAction() {
   const { messages } = useUiLocale();
   const [install, setInstall] = useState<InstallPrompt | null>(null);
   const [update, setUpdate] = useState<UpdateAction | null>(null);

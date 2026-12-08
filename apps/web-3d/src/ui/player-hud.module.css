@@ -1,3 +1,24 @@
 .status {
   flex-direction: column;
 }
+
+.statusRow,
+.launcherMenu {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ui-space-2);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.launcherMenu {
+  flex-wrap: wrap;
+}
+
+.noticeControl {
+  align-self: end;
+}
+
+.noticeControl:empty {
+  display: none;
+}

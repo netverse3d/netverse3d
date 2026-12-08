@@ -1707,6 +1707,25 @@ for (const size of HUD_SIZES) {
         assertZonesApart(nearSeat, size.width, size.height, `${size.name} đứng gần máy`);
         await captureHud(browser, `${build}-${size.name}-near-seat`);
 
+        const actionZone = `document.querySelector('[data-zone="context-action"]')`;
+        const actionControl = `document.querySelector('[data-hud-control="context-action"]')`;
+        await clickLikePlayer(browser, actionControl);
+        await browser.waitFor(`${actionZone}?.dataset.state === 'compact'`);
+        await clickLikePlayer(browser, actionControl);
+        await browser.waitFor(`${actionZone}?.dataset.state === 'expanded'`);
+        await clickLikePlayer(browser, HIDE_HUD);
+        await browser.waitFor(`${HUD_VISIBILITY}?.dataset.hudHidden === 'true'`);
+        const hiddenNearSeat = await shownZones(browser);
+        assert.deepEqual(
+          hiddenNearSeat.zones.map(({ zone }) => zone),
+          ['context-action'],
+        );
+        assert.equal(hiddenNearSeat.action, true);
+        assert.equal(await browser.evaluate<string>(`${actionZone}?.dataset.state`), 'compact');
+        await captureHud(browser, `${build}-${size.name}-visibility-near-seat`);
+        await clickLikePlayer(browser, `document.querySelector('#stage canvas')`);
+        await browser.waitFor(`${HUD_VISIBILITY}?.dataset.hudHidden === 'false'`);
+
         await browser.send('Emulation.clearDeviceMetricsOverride');
         await rentNearbySeat(browser);
         await browser.send('Emulation.setDeviceMetricsOverride', {
@@ -1734,6 +1753,22 @@ for (const size of HUD_SIZES) {
         );
         await captureHud(browser, `${build}-${size.name}-seated-bar`);
 
+        await browser.evaluate(`${HIDE_HUD}.click()`);
+        await browser.waitFor(`${HUD_VISIBILITY}?.dataset.hudHidden === 'true'`);
+        const hidden = await shownZones(browser);
+        assert.deepEqual(
+          hidden.zones.map(({ zone }) => zone),
+          ['state-bar'],
+        );
+        assert.ok(
+          await browser.evaluate<boolean>(
+            `Boolean(document.querySelector('[data-zone="state-bar"] [data-session-timer]'))`,
+          ),
+          'ẩn toàn bộ vẫn giữ giờ thuê còn lại',
+        );
+        await captureHud(browser, `${build}-${size.name}-visibility-renting`);
+        await clickLikePlayer(browser, `document.querySelector('#stage canvas')`);
+        await browser.waitFor(`${HUD_VISIBILITY}?.dataset.hudHidden === 'false'`);
         await browser.evaluate(`document.querySelector('[data-end-session]').click()`);
         await browser.waitFor(`document.querySelector('[data-notice="session-left"]')`);
         await sleep(400);
@@ -1877,8 +1912,19 @@ async function captureSettings(browser: BrowserSession, name: string) {
   writeFileSync(join(SETTINGS_SHOTS, `${name}.png`), Buffer.from(data, 'base64'));
 }
 
+const LAUNCHER_SETTINGS = `document.querySelector('[data-launcher="settings"]')`;
+const LAUNCHER_MENU = `document.querySelector('[data-launcher="menu"]')`;
+const HUD_VISIBILITY = `document.querySelector('[data-hud-hidden]')`;
+const STATUS_VISIBILITY = `document.querySelector('[data-zone="status"]')`;
+const COMPACT_STATUS = `document.querySelector('[data-compact-status]')`;
+const HIDE_HUD = `document.querySelector('[data-hide-hud]')`;
+
 async function openSettings(browser: BrowserSession) {
-  await clickLikePlayer(browser, `document.querySelector('[data-launcher="settings"]')`);
+  if (await browser.evaluate<boolean>(`Boolean(${LAUNCHER_MENU}) && !${LAUNCHER_SETTINGS}`)) {
+    await clickLikePlayer(browser, LAUNCHER_MENU);
+    await browser.waitFor(LAUNCHER_SETTINGS);
+  }
+  await clickLikePlayer(browser, LAUNCHER_SETTINGS);
   await browser.waitFor(`${SETTINGS_DIALOG}?.open && ${QUALITY_ROW}`);
   await sleep(200);
 }
@@ -1958,6 +2004,219 @@ function assertSettingsFits(
   if (!resized) assert.equal(layout.orientation, 'vertical', `cột nhóm chưa dọc ở ${where}`);
 }
 
+test('HUD lưu trạng thái từng vùng, kéo camera không hiện lại HUD và chạm thì hiện', async (context) => {
+  if (!browserReady(context)) return;
+  const browser = (await launchChrome({ width: 1280, height: 720 })) as BrowserSession;
+  const ready = `document.querySelector('#stage')?.dataset.ready === 'true'`;
+  const statusControl = `document.querySelector('[data-hud-control="status"]')`;
+  const isCompactClock = `/^\\d{1,2}:\\d{2}/.test(${COMPACT_STATUS}?.textContent.trim())`;
+  try {
+    await browser.openPage(origin);
+    await browser.waitFor(ready, PAGE_TIMEOUT);
+    await clickLikePlayer(browser, statusControl);
+    await browser.waitFor(isCompactClock);
+    await clickLikePlayer(browser, COMPACT_STATUS);
+    await browser.waitFor(`document.querySelector('[data-status-card]')`);
+    await clickLikePlayer(browser, statusControl);
+    await browser.waitFor(COMPACT_STATUS);
+    await clickLikePlayer(browser, statusControl);
+    await browser.waitFor(`${STATUS_VISIBILITY}?.dataset.visibility === 'hidden'`);
+    assert.equal(await browser.evaluate<boolean>(`Boolean(${COMPACT_STATUS})`), false);
+    await browser.openPage(origin);
+    await browser.waitFor(ready, PAGE_TIMEOUT);
+    await browser.waitFor(`${STATUS_VISIBILITY}?.dataset.visibility === 'hidden'`);
+    await clickLikePlayer(browser, statusControl);
+    await browser.waitFor(`document.querySelector('[data-status-card]')`);
+    await clickLikePlayer(browser, statusControl);
+    await browser.waitFor(COMPACT_STATUS);
+
+    await clickLikePlayer(browser, HIDE_HUD);
+    await browser.waitFor(`${HUD_VISIBILITY}?.dataset.hudHidden === 'true'`);
+    assert.deepEqual((await shownZones(browser)).zones, []);
+    const x = 640;
+    const y = 240;
+    await browser.send('Input.dispatchMouseEvent', {
+      type: 'mousePressed',
+      x,
+      y,
+      button: 'left',
+      buttons: 1,
+      clickCount: 1,
+    });
+    await browser.send('Input.dispatchMouseEvent', {
+      type: 'mouseMoved',
+      x: x + 64,
+      y,
+      buttons: 1,
+    });
+    await browser.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, buttons: 1 });
+    await browser.send('Input.dispatchMouseEvent', {
+      type: 'mouseReleased',
+      x,
+      y,
+      button: 'left',
+      clickCount: 1,
+    });
+    assert.equal(await browser.evaluate<string>(`${HUD_VISIBILITY}?.dataset.hudHidden`), 'true');
+    await browser.send('Input.dispatchMouseEvent', {
+      type: 'mousePressed',
+      x,
+      y,
+      button: 'left',
+      buttons: 1,
+      clickCount: 1,
+    });
+    await browser.send('Input.dispatchMouseEvent', {
+      type: 'mouseReleased',
+      x,
+      y,
+      button: 'left',
+      clickCount: 1,
+    });
+    await browser.waitFor(`${HUD_VISIBILITY}?.dataset.hudHidden === 'false' && ${COMPACT_STATUS}`);
+    assert.deepEqual(consoleErrorsOf(browser.stderr), []);
+  } finally {
+    await browser.close();
+  }
+});
+
+test('HUD ở 390 × 844 mở Cài đặt từ thanh gọn và hoàn tác khôi phục Giao diện', async (context) => {
+  if (!browserReady(context)) return;
+  const browser = (await launchChrome({ width: 390, height: 844 })) as BrowserSession;
+  try {
+    await browser.send('Emulation.setDeviceMetricsOverride', {
+      width: 390,
+      height: 844,
+      deviceScaleFactor: 1,
+      mobile: true,
+    });
+    await browser.openPage(origin);
+    await browser.waitFor(
+      `document.querySelector('#stage')?.dataset.ready === 'true'`,
+      PAGE_TIMEOUT,
+    );
+    await browser.waitFor(LAUNCHER_MENU);
+    assert.equal(await browser.evaluate<boolean>(`Boolean(${LAUNCHER_SETTINGS})`), false);
+    await captureHud(browser, 'visibility-390x844-first-visit');
+
+    await openSettings(browser);
+    await clickLikePlayer(
+      browser,
+      `[...${SETTINGS_DIALOG}.querySelectorAll('[role="tab"]')].find((tab) => tab.textContent.trim() === 'Giao diện')`,
+    );
+    const statusSetting = `document.querySelector('[data-setting="hud.status"]')`;
+    await browser.waitFor(statusSetting);
+    assert.equal(
+      await browser.evaluate<number>(
+        `${SETTINGS_DIALOG}.querySelectorAll('[data-setting^="hud."]').length`,
+      ),
+      5,
+    );
+    await clickLikePlayer(
+      browser,
+      `[...${statusSetting}.querySelectorAll('button')].find((button) => button.textContent.trim() === 'Thu gọn')`,
+    );
+    await browser.waitFor(COMPACT_STATUS);
+
+    const reset = `document.querySelector('[data-settings-reset="interface"]')`;
+    await browser.evaluate(`${reset}.scrollIntoView({ block: 'center' })`);
+    await clickLikePlayer(browser, reset);
+    await browser.waitFor(`${CONFIRM_DIALOG}?.open`);
+    const changes = await browser.evaluate<string[]>(
+      `[...${CONFIRM_DIALOG}.querySelectorAll('tbody td')].map((cell) => cell.textContent.trim())`,
+    );
+    assert.deepEqual(changes, ['Thẻ trạng thái', 'Thu gọn', 'Mở rộng']);
+    await captureHud(browser, 'visibility-390x844-reset');
+    await clickLikePlayer(
+      browser,
+      `${CONFIRM_DIALOG}.querySelector('[data-settings-confirm-reset]')`,
+    );
+    await browser.waitFor(`${UNDO_BUTTON} && !${COMPACT_STATUS}`);
+    await clickLikePlayer(browser, UNDO_BUTTON);
+    await browser.waitFor(COMPACT_STATUS);
+
+    const launcherSetting = `document.querySelector('[data-setting="hud.launcher"]')`;
+    const expanded = `[...${launcherSetting}.querySelectorAll('button')].find((button) => button.textContent.trim() === 'Mở rộng')`;
+    await browser.evaluate(`${expanded}.focus()`);
+    await activateKey(browser, 'Enter');
+    await browser.waitFor(`${LAUNCHER_SETTINGS} && !${LAUNCHER_MENU}`);
+    await browser.evaluate(`${SETTINGS_DIALOG}.querySelector('.nv-panel__head button').focus()`);
+    await activateKey(browser, 'Enter');
+    await browser.waitFor(
+      `!${SETTINGS_DIALOG}?.open && document.activeElement === ${LAUNCHER_SETTINGS}`,
+      5_000,
+    );
+
+    await clickLikePlayer(browser, HIDE_HUD);
+    await browser.waitFor(`${HUD_VISIBILITY}?.dataset.hudHidden === 'true'`);
+    const first = { x: 125, y: 410, id: 1 };
+    const second = { x: 255, y: 410, id: 2 };
+    await browser.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [first] });
+    await browser.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [first, second],
+    });
+    await browser.send('Input.dispatchTouchEvent', {
+      type: 'touchMove',
+      touchPoints: [first, { ...second, x: 315 }],
+    });
+    await browser.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    assert.equal(await browser.evaluate<string>(`${HUD_VISIBILITY}?.dataset.hudHidden`), 'true');
+
+    await browser.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [{ x: 195, y: 400 }],
+    });
+    await browser.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await browser.waitFor(`${HUD_VISIBILITY}?.dataset.hudHidden === 'false' && ${COMPACT_STATUS}`);
+    assert.deepEqual(consoleErrorsOf(browser.stderr), []);
+  } finally {
+    await browser.close();
+  }
+});
+
+test('HUD đang ẩn vẫn báo lỗi khi phòng không trả lời yêu cầu thuê máy', async (context) => {
+  if (process.env.NEXT_PUBLIC_ROOM !== 'fake') {
+    context.skip('cần bản build room giả để bỏ phản hồi yêu cầu thuê máy');
+    return;
+  }
+  if (!browserReady(context)) return;
+  const page = await renderPage(
+    '/',
+    (state) => state.ready === 'true' && state.roomAvailable === 'true',
+    async (browser) => {
+      await walkToNearbySeat(browser);
+      await pressKey(browser, 'KeyE', 'e');
+      await browser.waitFor(RENTAL_SUBMIT);
+      await browser.evaluate(`(() => {
+        const stringify = JSON.stringify;
+        JSON.stringify = function (value, ...args) {
+          if (value?.kind === 'seat.request') {
+            JSON.stringify = stringify;
+            return stringify({ kind: 'move', sequence: 0, position: { x: 0, y: 0, z: 0 }, yaw: 0 });
+          }
+          return stringify(value, ...args);
+        };
+      })()`);
+      await browser.evaluate(`${RENTAL_SUBMIT}.click()`);
+      await browser.waitFor(`!${RENTAL_SUBMIT}`);
+      await clickLikePlayer(browser, HIDE_HUD);
+      await browser.waitFor(`${HUD_VISIBILITY}?.dataset.hudHidden === 'true'`);
+      await browser.waitFor(
+        `document.querySelector('[data-zone="notices"]:not([hidden]) [data-notice="seat-timeout"]')`,
+        20_000,
+      );
+      assert.equal(await browser.evaluate<string>(`${HUD_VISIBILITY}?.dataset.hudHidden`), 'true');
+      const visibleWithoutAction = (await shownZones(browser)).zones
+        .map(({ zone }) => zone)
+        .filter((zone) => zone !== 'context-action');
+      assert.deepEqual(visibleWithoutAction, ['notices']);
+      await captureHud(browser, 'visibility-seat-timeout');
+    },
+  );
+  assert.deepEqual(page.consoleErrors, []);
+});
+
 test('đổi mức chất lượng trong Cài đặt dựng lại cảnh theo mức mới và giữ sau khi tải lại', async (context) => {
   if (!browserReady(context)) return;
   const browser = (await launchChrome({ width: 1280, height: 720 })) as BrowserSession;
@@ -2023,7 +2282,7 @@ for (const size of HUD_SIZES) {
         );
         await captureSettings(browser, `${build}-${size.name}-walking`);
         const launcher = await browser.evaluate<{ inLauncher: boolean; shape: string }>(`(() => {
-          const button = document.querySelector('[data-launcher="settings"]');
+          const button = ${LAUNCHER_SETTINGS} ?? ${LAUNCHER_MENU};
           return {
             inLauncher: Boolean(button?.closest('[data-zone="launcher"]')),
             shape: button?.dataset.shape ?? '',
@@ -2037,7 +2296,6 @@ for (const size of HUD_SIZES) {
         assert.deepEqual(
           layout.locked.map((label) => label.replace(/Sau$/, '').trim()),
           [
-            'Giao diện',
             'Âm thanh',
             'Điều khiển',
             'Micro và giọng',
@@ -2149,7 +2407,7 @@ for (const size of HUD_SIZES) {
         await browser.waitFor(`!${SETTINGS_DIALOG}?.open`);
         assert.equal(
           await browser.evaluate<boolean>(
-            `document.activeElement?.dataset.launcher === 'settings'`,
+            `document.activeElement?.dataset.launcher === (${LAUNCHER_MENU} ? 'menu' : 'settings')`,
           ),
           true,
           'đóng bảng không trả tiêu điểm về nút Cài đặt',

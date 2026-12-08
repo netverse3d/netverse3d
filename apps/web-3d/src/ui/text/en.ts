@@ -1,6 +1,8 @@
 import { pluralMessage } from './locale-messages.ts';
 import type { Messages } from './message-types.ts';
 
+const hudModes = { expanded: 'Expand', compact: 'Compact', hidden: 'Hide' } as const;
+
 export const en: Messages = {
   app: {
     title: 'Netverse 3D',
@@ -107,6 +109,9 @@ export const en: Messages = {
     },
   },
   hud: {
+    hideAll: 'Hide all HUD',
+    changeZone: '{action} {zone}',
+    modes: hudModes,
     label: 'Player HUD',
     fps: 'FPS',
     calls: 'draw calls',
@@ -134,7 +139,10 @@ export const en: Messages = {
         label: 'Graphics',
         description: 'Applies right away and is saved on this device.',
       },
-      interface: { label: 'Interface' },
+      interface: {
+        label: 'Interface',
+        description: 'Applies right away and is saved on this device.',
+      },
       audio: { label: 'Audio' },
       controls: { label: 'Controls' },
       voice: { label: 'Microphone and voice' },
@@ -146,9 +154,24 @@ export const en: Messages = {
       'settings.graphics.quality.label': 'Quality',
       'settings.graphics.quality.description':
         'Auto picks for your device, Low runs smoothly on weak devices',
+      'settings.hud.status.label': 'Status card',
+      'settings.hud.status.description': 'Show the time, shop and account access.',
+      'settings.hud.context-action.label': 'Context action',
+      'settings.hud.context-action.description': 'Show when an object is in interaction range.',
+      'settings.hud.launcher.label': 'App launcher',
+      'settings.hud.launcher.description': 'Open settings and other in-game tools.',
+      'settings.hud.state-bar.label': 'Rental bar',
+      'settings.hud.state-bar.description': 'Remaining rental time stays visible during a session.',
+      'settings.hud.notices.label': 'Quick notices',
+      'settings.hud.notices.description': 'Errors stay visible when the HUD is hidden.',
     },
     options: {
       'graphics.quality': { auto: 'Auto', low: 'Low', medium: 'Medium', high: 'High' },
+      'hud.status': hudModes,
+      'hud.context-action': hudModes,
+      'hud.launcher': hudModes,
+      'hud.state-bar': hudModes,
+      'hud.notices': hudModes,
     },
     on: 'On',
     off: 'Off',

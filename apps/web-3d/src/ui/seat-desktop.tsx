@@ -12,9 +12,11 @@ import styles from './seat-desktop.module.css';
 export default function SeatDesktop({
   open,
   onOpenChange,
+  allowExpand,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  allowExpand: boolean;
 }) {
   const { messages, format } = useUiLocale();
   const dispatch = useDispatch<AppDispatch>();
@@ -73,15 +75,17 @@ export default function SeatDesktop({
       >
         <div className={styles.barRow}>
           {timer}
-          <Button
-            size="sm"
-            surface="glass"
-            tone="cyan"
-            onClick={() => onOpenChange(true)}
-            data-desktop-restore
-          >
-            {messages.seat.machineScreen}
-          </Button>
+          {allowExpand && (
+            <Button
+              size="sm"
+              surface="glass"
+              tone="cyan"
+              onClick={() => onOpenChange(true)}
+              data-desktop-restore
+            >
+              {messages.seat.machineScreen}
+            </Button>
+          )}
           {endSession}
         </div>
       </Panel>

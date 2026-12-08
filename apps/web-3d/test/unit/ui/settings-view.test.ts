@@ -57,7 +57,7 @@ test('chỉ nhóm có mục trong sổ mở được, nhóm chưa làm bị kho�
   );
   assert.deepEqual(
     groups.filter((group) => !group.locked).map((group) => group.key),
-    ['graphics'],
+    ['graphics', 'interface'],
   );
   assert.equal(groups[0]?.key, 'graphics');
 });

@@ -1,6 +1,6 @@
 'use client';
 
-import { Divider, Panel, Text } from '@netverse/ui/react';
+import { Button, Divider, Panel, Text } from '@netverse/ui/react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useSelector } from 'react-redux';
 import type { RootState } from '../state/store.ts';
@@ -18,13 +18,36 @@ function useClock(clock: Intl.DateTimeFormat): string {
   return time;
 }
 
-export default function StatusCard({ bell, children }: { bell: ReactNode; children: ReactNode }) {
+export default function StatusCard({
+  bell,
+  children,
+  expand,
+}: {
+  bell: ReactNode;
+  children: ReactNode;
+  expand?: { label: string; onClick: () => void };
+}) {
   const { messages, clock } = useUiLocale();
   const time = useClock(clock);
   const shopName = useSelector(
     (state: RootState) =>
       state.shop.recipes.find((recipe) => recipe.id === state.shop.scene.recipeId)?.name ?? '',
   );
+  if (expand) {
+    return (
+      <Button
+        shape="pill"
+        surface="glass"
+        tone="cyan"
+        onClick={expand.onClick}
+        aria-label={time ? `${expand.label} · ${time}` : expand.label}
+        data-compact-status
+      >
+        <time data-status-time>{time || '\u00a0'}</time>
+      </Button>
+    );
+  }
+
   return (
     <Panel
       className={styles.card}
