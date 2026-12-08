@@ -130,6 +130,11 @@ export const en: Messages = {
     settings: 'Settings',
   },
   settings: {
+    language: {
+      loading: 'Loading language…',
+      error: 'Could not load the language.',
+      retry: 'Try again',
+    },
     title: 'Settings',
     close: 'Close settings',
     groupsLabel: 'Settings groups',
@@ -151,6 +156,8 @@ export const en: Messages = {
       notices: { label: 'Notifications' },
     },
     strings: {
+      'settings.interface.language.label': 'Interface language',
+      'settings.interface.language.description': 'Change the language while playing.',
       'settings.graphics.quality.label': 'Quality',
       'settings.graphics.quality.description':
         'Auto picks for your device, Low runs smoothly on weak devices',

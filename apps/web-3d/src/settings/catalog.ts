@@ -1,3 +1,5 @@
+import { DEFAULT_LOCALE, INTERFACE_LOCALES } from '../ui/text/locale-catalog.ts';
+
 export type SettingStorage = 'device' | 'account';
 
 export type SettingApply = 'immediate' | 'undoable';
@@ -121,6 +123,8 @@ export function defaultSettingValues(catalog: SettingsCatalog): Record<string, S
   );
 }
 
+export const INTERFACE_LANGUAGE = 'interface.language';
+
 const HUD_MODES = ['expanded', 'compact', 'hidden'] as const;
 
 export const HUD_SETTING_KEYS = {
@@ -162,6 +166,17 @@ export function createAppSettingsCatalog(
       apply: 'immediate',
       label: 'settings.graphics.quality.label',
       description: 'settings.graphics.quality.description',
+    },
+    {
+      key: INTERFACE_LANGUAGE,
+      group: 'interface',
+      kind: 'choice',
+      options: INTERFACE_LOCALES,
+      default: DEFAULT_LOCALE,
+      storage: 'device',
+      apply: 'immediate',
+      label: 'settings.interface.language.label',
+      description: 'settings.interface.language.description',
     },
     hudSetting(HUD_SETTING_KEYS.status),
     hudSetting(HUD_SETTING_KEYS['context-action']),

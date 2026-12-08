@@ -1,3 +1,4 @@
+import { INTERFACE_LANGUAGE } from '../settings/catalog.ts';
 import type {
   SettingDefinition,
   SettingValue,
@@ -5,6 +6,7 @@ import type {
   SettingsCatalog,
 } from '../settings/catalog.ts';
 import { planGroupReset } from '../settings/group-reset.ts';
+import { isInterfaceLocale, localeCatalog } from './text/locale-catalog.ts';
 import type { Messages } from './text/message-types.ts';
 
 export type SettingControl = 'switch' | 'segmented' | 'select' | 'slider' | 'stepper';
@@ -63,6 +65,9 @@ export function optionText(
   definition: SettingDefinition,
   option: string,
 ): string {
+  if (definition.key === INTERFACE_LANGUAGE && isInterfaceLocale(option)) {
+    return localeCatalog[option].label;
+  }
   return text.options[definition.key]?.[option] ?? option;
 }
 

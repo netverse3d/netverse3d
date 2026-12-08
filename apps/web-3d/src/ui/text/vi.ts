@@ -123,6 +123,7 @@ export const vi = {
     settings: 'Cài đặt',
   },
   settings: {
+    language: { loading: 'Đang tải ngôn ngữ…', error: 'Chưa tải được ngôn ngữ.', retry: 'Thử lại' },
     title: 'Cài đặt',
     close: 'Đóng cài đặt',
     groupsLabel: 'Nhóm cài đặt',
@@ -141,6 +142,8 @@ export const vi = {
       notices: { label: 'Thông báo' },
     },
     strings: {
+      'settings.interface.language.label': 'Ngôn ngữ giao diện',
+      'settings.interface.language.description': 'Đổi ngôn ngữ khi đang chơi.',
       'settings.graphics.quality.label': 'Mức chất lượng',
       'settings.graphics.quality.description': 'Tự động chọn theo máy, Thấp chạy mượt trên máy yếu',
       'settings.hud.status.label': 'Thẻ trạng thái',

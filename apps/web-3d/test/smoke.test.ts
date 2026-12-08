@@ -46,6 +46,9 @@ let apiRequests = 0;
 let disconnectHome = false;
 let languageUnavailable = false;
 let failedLanguageRequests = 0;
+let englishUnavailable = false;
+let englishDelay: Promise<void> | null = null;
+const ENGLISH_PACK_TEXT = 'The room did not respond. Try again in a moment.';
 const VIETNAMESE_PACK_TEXT = 'Phòng chưa phản hồi yêu cầu của bạn.';
 
 function fileFor(pathname: string): string | null {
@@ -94,8 +97,27 @@ before(async () => {
         return;
       }
     }
-    response.writeHead(200, { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream' });
-    createReadStream(file).pipe(response);
+    const sendFile = () => {
+      if (response.destroyed) return;
+      response.writeHead(200, {
+        'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream',
+      });
+      createReadStream(file).pipe(response);
+    };
+    if (
+      (englishUnavailable || englishDelay) &&
+      pathname?.startsWith('/_next/static/') &&
+      file.endsWith('.js') &&
+      readFileSync(file, 'utf8').includes(ENGLISH_PACK_TEXT)
+    ) {
+      if (englishUnavailable) {
+        response.writeHead(503, { 'Cache-Control': 'no-store' }).end();
+      } else {
+        void englishDelay?.then(sendFile);
+      }
+      return;
+    }
+    sendFile();
   });
   await new Promise<void>((ready) => server?.listen(0, '127.0.0.1', ready));
   const address = server.address();
@@ -2215,6 +2237,138 @@ test('HUD đang ẩn vẫn báo lỗi khi phòng không trả lời yêu cầu t
     },
   );
   assert.deepEqual(page.consoleErrors, []);
+});
+
+const LANGUAGE_ROW = `document.querySelector('[data-setting="interface.language"]')`;
+const SAVED_LANGUAGE = `(JSON.parse(localStorage.getItem('netverse.settings.interface.language') ?? 'null')?.value ?? null)`;
+
+async function openInterfaceSettings(browser: BrowserSession, label: string) {
+  await openSettings(browser);
+  const tab = `[...${SETTINGS_DIALOG}.querySelectorAll('[role="tab"]')].find((item) => item.textContent.trim() === ${JSON.stringify(label)})`;
+  await clickLikePlayer(browser, tab);
+  await browser.waitFor(LANGUAGE_ROW);
+}
+
+async function chooseInterfaceLocale(browser: BrowserSession, label: string) {
+  const button = `[...${LANGUAGE_ROW}.querySelectorAll('button')].find((item) => item.textContent.trim() === ${JSON.stringify(label)})`;
+  await browser.evaluate(`${button}.focus()`);
+  await activateKey(browser, 'Enter');
+}
+
+test('đổi ngôn ngữ HUD chờ tải, giữ máy đang thuê, lưu qua tải lại và khôi phục', async (context) => {
+  if (process.env.NEXT_PUBLIC_ROOM !== 'fake') {
+    context.skip('cần bản build room giả để giữ phiên thuê qua đổi ngôn ngữ');
+    return;
+  }
+  if (!browserReady(context)) return;
+  const browser = (await launchChrome({ width: 1280, height: 720 })) as BrowserSession;
+  const lang = 'document.documentElement.lang';
+  let releaseEnglish!: () => void;
+  try {
+    await browser.openPage(origin);
+    await browser.waitFor(
+      `document.querySelector('#stage')?.dataset.ready === 'true'`,
+      PAGE_TIMEOUT,
+    );
+    await rentNearbySeat(browser);
+    await openInterfaceSettings(browser, 'Giao diện');
+    await browser.evaluate(`void (window.languageProbe = {
+      canvas: document.querySelector('#gl'),
+      dialog: ${SETTINGS_DIALOG},
+      seat: document.querySelector('#stage').dataset.sessionSeat,
+      timer: document.querySelector('[data-session-timer]').textContent,
+      navigation: performance.timeOrigin,
+    })`);
+
+    await browser.evaluate(`(() => {
+      const setItem = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (key, value) {
+        if (key === 'netverse.settings.interface.language') {
+          window.languageProbe.langAtSave = document.documentElement.lang;
+        }
+        return setItem.call(this, key, value);
+      };
+    })()`);
+
+    englishDelay = new Promise<void>((resolve) => {
+      releaseEnglish = resolve;
+    });
+    await chooseInterfaceLocale(browser, 'English');
+    await browser.waitFor(`document.querySelector('[data-language-status="loading"]')`);
+    await browser.evaluate('void (window.languageProbe.focus = document.activeElement)');
+    assert.equal(await browser.evaluate(lang), 'vi');
+    assert.equal(await browser.evaluate(SAVED_LANGUAGE), null);
+    releaseEnglish();
+    englishDelay = null;
+    await browser.waitFor(`${lang} === 'en' && ${SAVED_LANGUAGE} === 'en'`);
+    assert.equal(
+      await browser.evaluate(`window.languageProbe.canvas === document.querySelector('#gl') &&
+        window.languageProbe.dialog === ${SETTINGS_DIALOG} && ${SETTINGS_DIALOG}.open &&
+        window.languageProbe.seat === document.querySelector('#stage').dataset.sessionSeat &&
+        document.querySelector('#stage').dataset.roomAvailable === 'true' &&
+        window.languageProbe.focus === document.activeElement &&
+        window.languageProbe.navigation === performance.timeOrigin &&
+        document.querySelector('[data-session-timer]').textContent <= window.languageProbe.timer`),
+      true,
+    );
+    assert.match(
+      await browser.evaluate<string>(`${LANGUAGE_ROW}.textContent`),
+      /Interface language/,
+    );
+
+    await browser.openPage(origin);
+    await browser.waitFor(
+      `${lang} === 'en' && document.querySelector('#stage')?.dataset.ready === 'true'`,
+      PAGE_TIMEOUT,
+    );
+    await openInterfaceSettings(browser, 'Interface');
+    const reset = `document.querySelector('[data-settings-reset="interface"]')`;
+    await browser.evaluate(`${reset}.click()`);
+    await browser.waitFor(`${CONFIRM_DIALOG}?.open`);
+    assert.match(
+      await browser.evaluate<string>(`${CONFIRM_DIALOG}.textContent`),
+      /Interface language.*English.*Tiếng Việt/s,
+    );
+    await browser.evaluate(
+      `${CONFIRM_DIALOG}.querySelector('[data-settings-confirm-reset]').click()`,
+    );
+    await browser.waitFor(`${lang} === 'vi' && ${SAVED_LANGUAGE} === 'vi' && ${UNDO_BUTTON}`);
+    await browser.evaluate(`${UNDO_BUTTON}.click()`);
+    await browser.waitFor(`${lang} === 'en' && ${SAVED_LANGUAGE} === 'en'`);
+    assert.deepEqual(consoleErrorsOf(browser.stderr), []);
+  } finally {
+    releaseEnglish?.();
+    englishDelay = null;
+    await browser.close();
+  }
+});
+
+test('đổi ngôn ngữ HUD gặp gói lỗi giữ lựa chọn và thử lại được', async (context) => {
+  if (!browserReady(context, false)) return;
+  const browser = (await launchChrome({ width: 1280, height: 720 })) as BrowserSession;
+  try {
+    await browser.openPage(origin);
+    await browser.waitFor(LAUNCHER_SETTINGS);
+    await openInterfaceSettings(browser, 'Giao diện');
+    englishUnavailable = true;
+    await chooseInterfaceLocale(browser, 'English');
+    const failure = `document.querySelector('[data-language-status="error"]')`;
+    await browser.waitFor(failure, PAGE_TIMEOUT);
+    assert.equal(await browser.evaluate('document.documentElement.lang'), 'vi');
+    assert.equal(await browser.evaluate(SAVED_LANGUAGE), null);
+    assert.match(
+      await browser.evaluate<string>(`${LANGUAGE_ROW}.textContent`),
+      /Ngôn ngữ giao diện/,
+    );
+    englishUnavailable = false;
+    await browser.evaluate(`${failure}.querySelector('button').click()`);
+    await browser.waitFor(`document.documentElement.lang === 'en' && ${SAVED_LANGUAGE} === 'en'`);
+    await chooseInterfaceLocale(browser, 'Tiếng Việt');
+    await browser.waitFor(`document.documentElement.lang === 'vi' && ${SAVED_LANGUAGE} === 'vi'`);
+  } finally {
+    englishUnavailable = false;
+    await browser.close();
+  }
 });
 
 test('đổi mức chất lượng trong Cài đặt dựng lại cảnh theo mức mới và giữ sau khi tải lại', async (context) => {

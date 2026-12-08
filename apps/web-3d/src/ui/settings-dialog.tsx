@@ -16,11 +16,16 @@ import {
   Text,
 } from '@netverse/ui/react';
 import { Fragment, useEffect, useId, useRef, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch, useSelector, useStore } from 'react-redux';
 import { appSettings } from '../settings/app-settings.ts';
-import type { SettingDefinition, SettingValue, SettingValues } from '../settings/catalog.ts';
+import {
+  INTERFACE_LANGUAGE,
+  type SettingDefinition,
+  type SettingValue,
+  type SettingValues,
+} from '../settings/catalog.ts';
 import { planGroupReset } from '../settings/group-reset.ts';
-import type { AppDispatch, RootState } from '../state/store.ts';
+import type { AppDispatch, AppStore, RootState } from '../state/store.ts';
 import {
   controlFor,
   optionText,
@@ -32,10 +37,12 @@ import {
   type SettingsGroupKey,
   type SettingsMessages,
 } from './settings-view.ts';
+import { isInterfaceLocale } from './text/locale-catalog.ts';
 import { useUiLocale } from './text/locale-provider.tsx';
 import styles from './settings-dialog.module.css';
 
 const { catalog } = appSettings;
+const useAppStore = useStore.withTypes<AppStore>();
 const { settingChanged, settingsRestored } = appSettings.slice.actions;
 
 interface UndoReset {
@@ -121,9 +128,10 @@ function SettingControl({
 }
 
 function SettingsGroups() {
-  const { messages, format, number } = useUiLocale();
+  const { messages, format, number, transfer, changeLocale, retryLocale } = useUiLocale();
   const text = messages.settings;
   const dispatch = useDispatch<AppDispatch>();
+  const store = useAppStore();
   const values = useSelector((state: RootState) => appSettings.selectSettingValues(state));
   const [group, setGroup] = useState<SettingsGroupKey>('graphics');
   const [confirming, setConfirming] = useState<SettingsGroupKey | null>(null);
@@ -137,22 +145,44 @@ function SettingsGroups() {
   }, [undo]);
 
   const change = (key: string, value: SettingValue) => {
-    setUndo(undefined);
-    dispatch(settingChanged({ key, value }));
+    const apply = () => {
+      setUndo(undefined);
+      dispatch(settingChanged({ key, value }));
+    };
+    if (key === INTERFACE_LANGUAGE && isInterfaceLocale(value)) changeLocale(value, apply);
+    else apply();
+  };
+
+  const applyValues = (next: SettingValues, after: (applied: SettingValues) => void) => {
+    const apply = () => {
+      const current = appSettings.selectSettingValues(store.getState());
+      const applied = Object.fromEntries(
+        Object.entries(next).filter(([key]) => Object.is(current[key], values[key])),
+      );
+      dispatch(settingsRestored(applied));
+      after(applied);
+    };
+    const locale = next[INTERFACE_LANGUAGE];
+    if (isInterfaceLocale(locale)) changeLocale(locale, apply);
+    else apply();
   };
 
   const reset = (target: SettingsGroupKey) => {
     const plan = planGroupReset(catalog, values, target);
     setConfirming(null);
     if (plan.changes.length === 0) return;
-    setUndo({ group: target, count: plan.changes.length, snapshot: plan.snapshot });
-    dispatch(settingsRestored(plan.defaults));
+    applyValues(plan.defaults, (applied) => {
+      const changes = plan.changes.filter(({ key }) => Object.hasOwn(applied, key));
+      const snapshot = Object.fromEntries(changes.map(({ key, current }) => [key, current]));
+      if (changes.length) setUndo({ group: target, count: changes.length, snapshot });
+    });
   };
 
   const restore = (previous: UndoReset) => {
-    setUndo(undefined);
-    dispatch(settingsRestored(previous.snapshot));
-    resetArea.current?.querySelector<HTMLButtonElement>('[data-settings-reset]')?.focus();
+    applyValues(previous.snapshot, () => {
+      setUndo(undefined);
+      resetArea.current?.querySelector<HTMLButtonElement>('[data-settings-reset]')?.focus();
+    });
   };
 
   const groupContent = (key: SettingsGroupKey) => {
@@ -161,25 +191,63 @@ function SettingsGroups() {
       <>
         {catalog.settings
           .filter((definition) => definition.group === key)
-          .map((definition) => (
-            <Fragment key={definition.key}>
-              <SettingRow
-                label={settingText(text, definition.label)}
-                description={settingText(text, definition.description)}
-                data-setting={definition.key}
-                control={({ labelId, descriptionId }) => (
-                  <SettingControl
-                    definition={definition}
-                    value={values[definition.key] ?? definition.default}
-                    labelId={labelId}
-                    descriptionId={descriptionId}
-                    onChange={(value) => change(definition.key, value)}
-                  />
-                )}
-              />
-              <Divider />
-            </Fragment>
-          ))}
+          .map((definition) => {
+            const isLanguage = definition.key === INTERFACE_LANGUAGE;
+            const languageTransfer = isLanguage ? transfer : null;
+            const controlValue =
+              languageTransfer?.phase === 'loading'
+                ? languageTransfer.locale
+                : (values[definition.key] ?? definition.default);
+            return (
+              <Fragment key={definition.key}>
+                <SettingRow
+                  label={settingText(text, definition.label)}
+                  description={settingText(text, definition.description)}
+                  data-setting={definition.key}
+                  control={({ labelId, descriptionId }) => {
+                    const control = (
+                      <SettingControl
+                        definition={definition}
+                        value={controlValue}
+                        labelId={labelId}
+                        descriptionId={descriptionId}
+                        onChange={(value) => change(definition.key, value)}
+                      />
+                    );
+                    if (!isLanguage) return control;
+                    return (
+                      <div className={styles.languageControl}>
+                        {control}
+                        {languageTransfer?.phase === 'loading' && (
+                          <Text role="status" data-language-status="loading">
+                            {text.language.loading}
+                          </Text>
+                        )}
+                        {languageTransfer?.phase === 'error' && (
+                          <Alert tone="error" data-language-status="error">
+                            {text.language.error}
+                            <Button
+                              size="sm"
+                              onClick={(event) => {
+                                event.currentTarget
+                                  .closest('[data-setting]')
+                                  ?.querySelector<HTMLButtonElement>('button[aria-checked="true"]')
+                                  ?.focus();
+                                retryLocale();
+                              }}
+                            >
+                              {text.language.retry}
+                            </Button>
+                          </Alert>
+                        )}
+                      </div>
+                    );
+                  }}
+                />
+                <Divider />
+              </Fragment>
+            );
+          })}
         <div className={styles.footer} ref={key === group ? resetArea : undefined}>
           {undo?.group === key && (
             <div className={styles.undo} ref={undoArea}>
