@@ -206,15 +206,17 @@ export default function AccountPanel({
           </Text>
         ))}
       {account ? (
-        <Button
-          surface="glass"
-          tone="cyan"
-          duo="magenta"
-          data-account-primary
-          onClick={() => setConfirmSignOut(true)}
-        >
-          {text.signOut}
-        </Button>
+        !(management && onManage) && (
+          <Button
+            surface="glass"
+            tone="cyan"
+            duo="magenta"
+            data-account-primary
+            onClick={() => setConfirmSignOut(true)}
+          >
+            {text.signOut}
+          </Button>
+        )
       ) : (
         <Button
           surface="neon"
