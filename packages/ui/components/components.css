@@ -2398,13 +2398,19 @@
   }
 
   .nv-table {
-    --nv-tone: var(--ui-border);
-    --nv-glow: 0px;
     --nv-cell-y: var(--ui-gap-inline);
     --nv-table-inset: calc(var(--ui-gap-inline) / 2);
+    display: grid;
+    gap: var(--ui-gap-stack);
+    min-width: 0;
+    font-family: var(--ui-font-family);
+  }
+
+  .nv-table__frame {
+    --nv-tone: var(--ui-border);
+    --nv-glow: 0px;
     overflow-x: auto;
     padding: var(--nv-table-inset);
-    font-family: var(--ui-font-family);
   }
 
   .nv-table[data-density='compact'] {
@@ -2419,8 +2425,7 @@
   }
 
   .nv-table__caption {
-    padding: calc(var(--ui-gap-stack) - var(--nv-table-inset)) var(--ui-gap-stack)
-      calc(var(--ui-gap-stack) - var(--nv-cell-y));
+    margin: 0;
     color: var(--ui-text-muted);
     font-size: var(--ui-text-xs);
     font-weight: var(--ui-weight-medium);

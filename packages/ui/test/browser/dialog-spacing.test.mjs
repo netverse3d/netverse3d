@@ -60,12 +60,20 @@ function measure(browser) {
       ],
       buttonGap: round(buttons[1].left - buttons[0].right),
       titleLines: new Set([...words.getClientRects()].map((line) => Math.round(line.top))).size,
+      caption: (() => {
+        const caption = surface.querySelector('.nv-table__caption');
+        const frame = surface.querySelector('.nv-table__frame');
+        return {
+          insideFrame: frame.contains(caption),
+          gap: round(frame.getBoundingClientRect().top - caption.getBoundingClientRect().bottom),
+        };
+      })(),
     };
   })()`);
 }
 
 test(
-  'hộp xác nhận khôi phục ở 1440 × 900: các khối cách 24px, đệm 24px, hai nút cách 12px, tiêu đề một dòng',
+  'hộp xác nhận khôi phục ở 1440 × 900: các khối cách 24px, đệm 24px, hai nút cách 12px, tiêu đề một dòng, chú thích bảng nằm trên khung bảng',
   { timeout: 120000 },
   async (context) => {
     if (!chrome) {
@@ -83,6 +91,7 @@ test(
       assert.equal(box.close[0], box.close[1]);
       assert.ok(box.closeOffset <= 2, `${box.closeOffset}`);
       assert.equal(box.titleLines, 1);
+      assert.deepEqual(box.caption, { insideFrame: false, gap: 12 });
     } finally {
       await browser.close();
     }

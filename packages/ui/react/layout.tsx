@@ -124,45 +124,44 @@ export type TableProps<Row> = TableVariants &
 export function Table<Row>(props: TableProps<Row>) {
   const { data, rest } = splitVariants(props, VARIANTS.Table, { density: 'comfortable' });
   const { caption, columns, rows, rowKey, empty, className, ...native } = rest as TableProps<Row>;
+  const captionId = useId();
   return (
-    <div
-      {...native}
-      className={classNames('nv-shape nv-table', className)}
-      data-shape="bevel-all"
-      data-cut="sm"
-      {...data}
-    >
-      <table className="nv-table__grid">
-        <caption className="nv-table__caption">{caption}</caption>
-        <thead>
-          <tr>
-            {columns.map((column) => (
-              <th key={column.key} scope="col" data-align={column.align}>
-                {column.header}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.length === 0 ? (
+    <div {...native} className={classNames('nv-table', className)} {...data}>
+      <p id={captionId} className="nv-table__caption">
+        {caption}
+      </p>
+      <div className="nv-shape nv-table__frame" data-shape="bevel-all" data-cut="sm">
+        <table className="nv-table__grid" aria-labelledby={captionId}>
+          <thead>
             <tr>
-              <td className="nv-table__empty" colSpan={columns.length}>
-                {empty}
-              </td>
+              {columns.map((column) => (
+                <th key={column.key} scope="col" data-align={column.align}>
+                  {column.header}
+                </th>
+              ))}
             </tr>
-          ) : (
-            rows.map((row) => (
-              <tr key={rowKey(row)}>
-                {columns.map((column) => (
-                  <td key={column.key} data-align={column.align}>
-                    {column.cell(row)}
-                  </td>
-                ))}
+          </thead>
+          <tbody>
+            {rows.length === 0 ? (
+              <tr>
+                <td className="nv-table__empty" colSpan={columns.length}>
+                  {empty}
+                </td>
               </tr>
-            ))
-          )}
-        </tbody>
-      </table>
+            ) : (
+              rows.map((row) => (
+                <tr key={rowKey(row)}>
+                  {columns.map((column) => (
+                    <td key={column.key} data-align={column.align}>
+                      {column.cell(row)}
+                    </td>
+                  ))}
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
