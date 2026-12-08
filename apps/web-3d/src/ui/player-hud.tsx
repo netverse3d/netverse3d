@@ -2,7 +2,7 @@
 
 import { isClaimedKey } from '@netverse/ui/keys';
 import { HudFrame, HudZone, IconButton, NotificationBell } from '@netverse/ui/react';
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
 import { useSelector } from 'react-redux';
 import type { RootState } from '../state/store.ts';
 import type { InboxClient } from '../types/inbox.ts';
@@ -24,6 +24,8 @@ import SeatDesktop from './seat-desktop.tsx';
 import StatusCard from './status-card.tsx';
 import { useUiLocale } from './text/locale-provider.tsx';
 import styles from './player-hud.module.css';
+
+const SHORT_SCREEN = '(max-height: 499px)';
 
 export type HudInbox = { subject: string; client: InboxClient };
 
@@ -50,8 +52,8 @@ export default function PlayerHud({
   const closeInbox = useCallback(() => setInboxOpen(false), []);
   const closeSettings = useCallback(() => setSettingsOpen(false), []);
 
-  useEffect(() => {
-    if (!seated) setScreenOpen(true);
+  useLayoutEffect(() => {
+    if (seated) setScreenOpen(!window.matchMedia(SHORT_SCREEN).matches);
   }, [seated]);
 
   useEffect(() => {

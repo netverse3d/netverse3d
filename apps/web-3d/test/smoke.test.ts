@@ -2276,3 +2276,75 @@ test('URL có ?debug hiện bảng gỡ lỗi cạnh HUD người chơi', async 
     assert.deepEqual(page.consoleErrors, []);
   }
 });
+
+const LANDSCAPE_PHONE = { width: 852, height: 345, deviceScaleFactor: 1, mobile: false };
+
+async function landscapeLayout(browser: BrowserSession) {
+  await sleep(400);
+  const layout = await shownZones(browser);
+  const spill = await browser.evaluate<string[]>(`[...document.querySelectorAll('[data-zone]')]
+    .filter((zone) => !zone.hidden)
+    .flatMap((zone) => {
+      const box = zone.getBoundingClientRect();
+      return [...zone.querySelectorAll('*')]
+        .filter((element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && (rect.left < box.left - 0.5 || rect.right > box.right + 0.5);
+        })
+        .map((element) => zone.dataset.zone + ' ' + (element.className || element.tagName));
+    })`);
+  return { layout, spill };
+}
+
+test('màn ngang điện thoại 852 × 345: thẻ trạng thái giữ bề ngang, không vùng nào tràn hay đè nhau, ngồi máy mở dạng thanh', async (context) => {
+  if (process.env.NEXT_PUBLIC_ROOM !== 'fake') {
+    context.skip('cần bản build development với room giả');
+    return;
+  }
+  if (!browserReady(context)) return;
+  const page = await renderPage(
+    '/',
+    (state) => state.ready === 'true' && Number(state.frames) >= 1,
+    async (browser) => {
+      await browser.send('Emulation.setDeviceMetricsOverride', LANDSCAPE_PHONE);
+      await browser.waitFor(`document.querySelector('#stage')?.dataset.roomAvailable === 'true'`);
+      const statusWidths: number[] = [];
+      const check = async (label: string) => {
+        const { layout, spill } = await landscapeLayout(browser);
+        assertZonesApart(layout, LANDSCAPE_PHONE.width, LANDSCAPE_PHONE.height, label);
+        assert.deepEqual(spill, [], `${label}: phần tử tràn khỏi vùng`);
+        const status = layout.zones.find((zone) => zone.zone === 'status');
+        assert.ok(status, label);
+        statusWidths.push(Math.round(status.right - status.left));
+        await captureHud(browser, `landscape-852x345-${label}`);
+      };
+      await check('walking');
+      await walkToNearbySeat(browser);
+      await browser.waitFor(`Boolean(document.querySelector('[data-context-action]'))`);
+      await check('near-seat');
+      await pressKey(browser, 'KeyE', 'e');
+      await browser.waitFor(RENTAL_SUBMIT);
+      await browser.evaluate(`${RENTAL_SUBMIT}.click()`);
+      await browser.waitFor(
+        `document.querySelector('#stage')?.dataset.seatReady === 'true'`,
+        PAGE_TIMEOUT,
+      );
+      await browser.waitFor(`document.querySelector('[data-session-bar]')`);
+      assert.equal(
+        await browser.evaluate<boolean>(`Boolean(document.querySelector('[data-seat-desktop]'))`),
+        false,
+        'màn thấp ngồi xong phải mở dạng thanh, không mở màn hình máy to',
+      );
+      await check('seated-bar');
+      await browser.evaluate(`document.querySelector('[data-desktop-restore]')?.click()`);
+      await browser.waitFor(`document.querySelector('[data-seat-desktop]')`);
+      await check('seated-desktop');
+      assert.equal(
+        new Set(statusWidths).size,
+        1,
+        `thẻ trạng thái đổi bề ngang: ${statusWidths.join(', ')}`,
+      );
+    },
+  );
+  assert.deepEqual(page.consoleErrors, []);
+});

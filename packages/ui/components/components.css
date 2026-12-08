@@ -2530,8 +2530,8 @@
       'status . launcher'
       'status . notices'
       'status . notices'
-      '. context-action .'
-      '. state-bar .';
+      'context-action context-action context-action'
+      'state-bar state-bar state-bar';
     column-gap: var(--nv-hud-gap);
     min-block-size: 0;
     padding: var(--nv-hud-inset);
