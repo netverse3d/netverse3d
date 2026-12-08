@@ -1,6 +1,6 @@
 import { readAccessor } from './coplanar.mjs';
 
-export const LIGHTMAP_CLASSES = ['small', 'street', 'building'];
+export const LIGHTMAP_CLASSES = ['small', 'street', 'building', 'backdrop'];
 const LIGHTMAP_ATTRIBUTE = 'TEXCOORD_1';
 const PNG_SIGNATURE = '89504e470d0a1a0a';
 const JPEG_FRAME_MARKERS = new Set([

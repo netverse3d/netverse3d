@@ -410,6 +410,7 @@ Mỗi bộ có `lightmap: true` khai `lightmapClass` trong `assets.config.json`,
 - `small`: đồ soi gần như bàn máy, phòng, góc console, biển hiệu, quầy, xe. Giữ cách xếp cũ, mỗi món một ô vuông nghiêng về món nhỏ, không ràng px/m.
 - `street`: đồ phố và mặt đường (`street-parts`, `road-parts`, `alley-parts`, `park-parts`, `traffic-parts`, `furniture-parts`), 64 px/m.
 - `building`: công trình và khối lớn, khai thêm `lightmapTarget` trong khoảng 16–32 px/m. `tower-parts` và `river-parts` dùng 24 px/m.
+- `backdrop`: công trình nền xa hoặc điểm nhấn có diện tích quá lớn để đạt mật độ `building` trong ảnh 2048 × 2048 px. Giữ cách nướng hiện tại, không ràng px/m nhưng vẫn giới hạn kích thước ảnh.
 
 Với `street` và `building`, `bake_isolated` trong `pipeline/hero_kit.py` trải UV từng món, cân đều tỉ lệ các mảnh rồi xếp chung mọi mảnh của bộ vào một ảnh. Cỡ ảnh là cỡ nhỏ nhất trong 256, 512, 1024, 2048 px mà mật độ xếp được không thấp hơn mục tiêu quá dung sai. Xếp dư thì UV được thu về đúng mục tiêu và xếp lại để khe giữa các mảnh vẫn đủ 4 điểm ảnh; xếp thiếu nhưng còn trong dung sai thì giữ nguyên. Nhờ vậy mọi món của bộ có cùng mật độ và đặt cạnh bộ khác cùng cỡ không lệch tông. Bộ không vừa 2048 px ở mật độ của cỡ thì sinh lỗi, không tự hạ mật độ. Module lặp (ô đường, làn, vỉa hè, tầng, mái, module tháp) nướng một lần cùng bản sao của chính nó ở ô kề theo `grid` và `size` khai trong cấu hình, nên mép module nhận cùng bóng như phần giữa và ghép liền không lộ vệt nối.
 

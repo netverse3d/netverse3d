@@ -518,6 +518,7 @@
       "source": "parts-skyline.blend",
       "generator": "pipeline/make_skyline_kit.py",
       "lightmap": true,
+      "lightmapClass": "backdrop",
       "slots": {
         "landmark": {
           "variants": ["a"],
@@ -788,6 +789,7 @@
       "generator": "pipeline/make_landmark_kit.py",
       "dataTextures": ["facade-index-atlas-landmark"],
       "lightmap": true,
+      "lightmapClass": "backdrop",
       "slots": {
         "crescent_shaft": {
           "variants": ["a"],

@@ -103,7 +103,7 @@ test('bộ có lightmap phải khai cỡ và bộ công trình phải khai mục
     [],
   );
   assert.deepEqual(validateKitLightmap(kit({}), STANDARD), [
-    'kit.glb needs lightmapClass small, street, building',
+    'kit.glb needs lightmapClass small, street, building, backdrop',
   ]);
   assert.deepEqual(
     validateKitLightmap(kit({ lightmapClass: 'building', lightmapTarget: 40 }), STANDARD),
@@ -125,4 +125,5 @@ test('mục tiêu mật độ lấy theo cỡ của bộ', () => {
     24,
   );
   assert.equal(lightmapDensityTarget({ lightmapClass: 'small' }, STANDARD), null);
+  assert.equal(lightmapDensityTarget({ lightmapClass: 'backdrop' }, STANDARD), null);
 });
