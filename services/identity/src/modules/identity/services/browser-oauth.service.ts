@@ -50,8 +50,7 @@ export class BrowserOAuthService {
   async begin(
     provider: BrowserOAuthProvider,
     context: BrowserContext,
-    link: boolean,
-    csrf?: string,
+    link?: { csrf?: string; sessionId?: string },
   ): Promise<string> {
     if (!this.providers().includes(provider)) {
       throw new AppException(IdentityErrorCode.PROVIDER_DISABLED);
@@ -60,7 +59,8 @@ export class BrowserOAuthService {
     const sessionId = await this.sessionId(context.cookie);
     if (link) {
       if (!sessionId) throw new ForbiddenException();
-      await this.browser.authorize(context.cookie, csrf);
+      await this.browser.authorize(context.cookie, link.csrf);
+      if (sessionId !== link.sessionId) throw new AppException(IdentityErrorCode.SESSION_REVOKED);
     }
     const state = randomKey();
     const verifier = randomKey();
@@ -71,7 +71,7 @@ export class BrowserOAuthService {
       provider,
       sessionId,
       previousSessionId: await this.sessions.currentBrowserBinding(browserHash),
-      link,
+      link: Boolean(link),
       verifier,
       nonce,
       expiresAt: new Date(Date.now() + this.config.otp.ttlMinutes * 60_000),

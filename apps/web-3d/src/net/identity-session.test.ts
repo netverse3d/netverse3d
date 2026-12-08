@@ -233,3 +233,41 @@ test('không dùng quyền của tài khoản cũ khi đang đăng nhập tài k
     profile.mock.restore();
   }
 });
+
+test('tab cũ bị từ chối liên kết thì đồng bộ sang tài khoản đang giữ cookie', async () => {
+  let cookie = '';
+  const login = mock.method(identityApi, 'browserLogin', async () => {
+    cookie = 'old';
+    return pair('old');
+  });
+  const csrf = mock.method(identityApi, 'browserCsrf', async () => ({
+    sessionId: cookie,
+    csrfToken: `${cookie}-csrf`,
+  }));
+  const refresh = mock.method(identityApi, 'browserRefresh', async () => pair(cookie));
+  const profile = mock.method(identityApi, 'profile', async (token: string) => ({
+    id: token.split('-')[0] ?? '',
+    email: null,
+    displayName: null,
+  }));
+  try {
+    const session = createIdentitySession();
+    await session.login('old@example.test', 'password');
+    cookie = 'new';
+    let sent: string[] = [];
+    await assert.rejects(
+      session.authorizedBrowser('old', async (token, csrfToken) => {
+        sent = [token, csrfToken];
+        throw new ApiError('IDENTITY.SESSION_REVOKED');
+      }),
+      (error: unknown) => error instanceof ApiError && error.code === 'IDENTITY.SESSION_REVOKED',
+    );
+    assert.deepEqual(sent, ['old-access', 'old-csrf']);
+    assert.equal(session.snapshot().profile?.id, 'new');
+  } finally {
+    login.mock.restore();
+    csrf.mock.restore();
+    refresh.mock.restore();
+    profile.mock.restore();
+  }
+});

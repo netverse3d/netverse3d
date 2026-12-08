@@ -1513,6 +1513,63 @@ describe('identity', () => {
       expect(success.headers['set-cookie']?.[0]).toMatch(/HttpOnly/i);
     });
 
+    it('liên kết GitHub từ tab cũ bị từ chối khi cookie đã sang tài khoản khác', async () => {
+      const first = await registerVerified();
+      const second = await registerVerified();
+      const headers = {
+        origin: 'https://game.example.test',
+        'x-netverse-request': '1',
+        'x-netverse-browser': randomBytes(32).toString('base64url'),
+      };
+      const signIn = async (address: string) => {
+        const response = await http()
+          .post('/v1/auth/browser/login')
+          .set(headers)
+          .send({ email: address, password: PASSWORD })
+          .expect(200);
+        const cookie =
+          (response.headers['set-cookie'] as string[] | undefined)?.[0]?.split(';')[0] ?? '';
+        const boot = await http()
+          .post('/v1/auth/browser/csrf')
+          .set(headers)
+          .set('Cookie', cookie)
+          .expect(200);
+        return {
+          accessToken: response.body.result.accessToken as string,
+          cookie,
+          csrf: boot.body.result.csrfToken as string,
+        };
+      };
+      const staleTab = await signIn(first);
+      const current = await signIn(second);
+      const startLink = (accessToken: string) =>
+        http()
+          .post('/v1/auth/browser/oauth/link/GITHUB')
+          .set(headers)
+          .set(bearer(accessToken))
+          .set('Cookie', current.cookie)
+          .set('x-csrf-token', current.csrf);
+
+      const rejected = await startLink(staleTab.accessToken).expect(401);
+      expect(rejected.body.code).toBe('IDENTITY.SESSION_REVOKED');
+
+      const started = await startLink(current.accessToken).expect(200);
+      const state = new URL(started.body.result.url).searchParams.get('state');
+      subject.social.githubCodes.set('stale-tab-link', profile({ email: email() }));
+      const linked = await http()
+        .post('/v1/auth/browser/oauth/complete')
+        .set(headers)
+        .set('Cookie', current.cookie)
+        .send({ state, credential: 'stale-tab-link' })
+        .expect(200);
+      expect(linked.body.result).toEqual({ status: 'linked' });
+      const owners = await prisma.externalIdentity.findMany({ where: { provider: 'GITHUB' } });
+      const secondId = (await principalOf(second)).id;
+      const firstId = (await principalOf(first)).id;
+      expect(owners.some((row) => row.principalId === secondId)).toBe(true);
+      expect(owners.some((row) => row.principalId === firstId)).toBe(false);
+    });
+
     it.each([true, false])(
       'Google trên web đối chiếu nonce và OTP liên kết (nonce hợp lệ: %s)',
       async (validNonce) => {

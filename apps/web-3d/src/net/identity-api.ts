@@ -45,8 +45,15 @@ async function browserOAuth<T>(path: string, body: object, csrfToken?: string): 
 
 export const identityApi = {
   oauthProviders: () => request<{ providers: OAuthProvider[] }>('auth/browser/oauth/providers'),
-  oauthStart: (provider: OAuthProvider, csrfToken?: string) =>
-    browserOAuth<{ url: string }>(`start/${provider}`, { link: Boolean(csrfToken) }, csrfToken),
+  oauthStart: (provider: OAuthProvider) => browserOAuth<{ url: string }>(`start/${provider}`, {}),
+  oauthLink: async (provider: OAuthProvider, accessToken: string, csrfToken: string) =>
+    apiRequest<{ url: string }>(`${BASE}/auth/browser/oauth/link/${provider}`, {
+      body: {},
+      browserSession: true,
+      browserId: await browserIdentity.get(),
+      csrfToken,
+      accessToken,
+    }),
   oauthComplete: (state: string, credential: string) =>
     browserOAuth<OAuthResult>('complete', { state, credential }),
   oauthCode: (state: string) => browserOAuth('confirmation-code', { state }),

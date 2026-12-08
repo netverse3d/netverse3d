@@ -374,11 +374,19 @@ export function createIdentitySession() {
       if (revision !== turn) throw new ApiError('COMMON.UNAUTHENTICATED');
       return result;
     },
-    authorizedBrowser<T>(subject: string, operation: (csrf: string) => Promise<T>): Promise<T> {
-      return this.authorized(subject, () => {
-        if (!csrfToken) throw new ApiError('COMMON.UNAUTHENTICATED');
-        return operation(csrfToken);
-      });
+    async authorizedBrowser<T>(
+      subject: string,
+      operation: (token: string, csrf: string) => Promise<T>,
+    ): Promise<T> {
+      try {
+        return await this.authorized(subject, (token) => {
+          if (!csrfToken) throw new ApiError('COMMON.UNAUTHENTICATED');
+          return operation(token, csrfToken);
+        });
+      } catch (error) {
+        if (error instanceof ApiError && error.code === 'IDENTITY.SESSION_REVOKED') await refresh();
+        throw error;
+      }
     },
     async login(email: string, password: string) {
       await completeSignIn(

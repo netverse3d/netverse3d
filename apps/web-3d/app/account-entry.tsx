@@ -102,8 +102,8 @@ export function useAccountEntry(): AccountEntry {
         providers: oauthProviders,
         list: () => session.authorized(profile.id, identityApi.linkedProviders),
         link: async (provider) => {
-          const { url } = await session.authorizedBrowser(profile.id, (csrf) =>
-            identityApi.oauthStart(provider, csrf),
+          const { url } = await session.authorizedBrowser(profile.id, (token, csrf) =>
+            identityApi.oauthLink(provider, token, csrf),
           );
           redirectToOAuth(provider, url);
         },

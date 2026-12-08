@@ -1,6 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
-  IsBoolean,
   IsEmail,
   IsIn,
   IsOptional,
@@ -32,13 +31,6 @@ export class BrowserRevocationDto {
 export class BrowserOAuthProviderDto {
   @IsIn(BROWSER_OAUTH_PROVIDERS)
   provider: BrowserOAuthProvider;
-}
-
-export class BrowserOAuthStartDto {
-  @ApiPropertyOptional({ type: Boolean })
-  @IsOptional()
-  @IsBoolean()
-  link?: boolean;
 }
 
 export class BrowserOAuthStateDto {

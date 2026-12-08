@@ -11,7 +11,8 @@ import {
   Res,
 } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { ApiEnvelope, AuthThrottle, Public } from '@netverse/nest-kit';
+import type { Actor } from '@netverse/nest-kit';
+import { ApiEnvelope, AuthThrottle, CurrentActor, Public } from '@netverse/nest-kit';
 import type { Response } from 'express';
 import { AppConfig } from '../../../config/app-config';
 import { BrowserOAuthService } from '../services/browser-oauth.service';
@@ -19,7 +20,6 @@ import {
   BrowserOAuthCompleteDto,
   BrowserOAuthConfirmDto,
   BrowserOAuthProviderDto,
-  BrowserOAuthStartDto,
   BrowserOAuthStateDto,
   BrowserRevocationDto,
   LoginDto,
@@ -99,7 +99,25 @@ export class BrowserAuthController {
   @ApiEnvelope(BrowserOAuthDestinationDto)
   async oauthStart(
     @Param() { provider }: BrowserOAuthProviderDto,
-    @Body() dto: BrowserOAuthStartDto,
+    @Headers('origin') origin: string | undefined,
+    @Headers('x-netverse-request') marker: string | undefined,
+    @Headers('x-netverse-browser') browserId: string | undefined,
+    @Headers('cookie') cookie: string | undefined,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<BrowserOAuthDestinationDto> {
+    response.setHeader('Cache-Control', 'no-store');
+    this.security.checkOrigin(origin, marker);
+    return { url: await this.oauth.begin(provider, { browserId, cookie }) };
+  }
+
+  @Post('oauth/link/:provider')
+  @HttpCode(200)
+  @AuthThrottle()
+  @ApiOperation({ summary: 'Start linking a browser OAuth provider to the signed-in account' })
+  @ApiEnvelope(BrowserOAuthDestinationDto)
+  async oauthLink(
+    @Param() { provider }: BrowserOAuthProviderDto,
+    @CurrentActor() actor: Actor,
     @Headers('origin') origin: string | undefined,
     @Headers('x-netverse-request') marker: string | undefined,
     @Headers('x-netverse-browser') browserId: string | undefined,
@@ -110,7 +128,11 @@ export class BrowserAuthController {
     response.setHeader('Cache-Control', 'no-store');
     this.security.checkOrigin(origin, marker);
     return {
-      url: await this.oauth.begin(provider, { browserId, cookie }, dto.link ?? false, csrf),
+      url: await this.oauth.begin(
+        provider,
+        { browserId, cookie },
+        { csrf, sessionId: actor.sessionId },
+      ),
     };
   }
 

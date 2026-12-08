@@ -715,12 +715,6 @@ paths:
           required: true
           schema:
             type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/BrowserOAuthStartDto'
       responses:
         '200':
           description: ''
@@ -754,6 +748,64 @@ paths:
       tags:
         - browser-auth
       security: []
+  /v1/auth/browser/oauth/link/{provider}:
+    post:
+      operationId: BrowserAuthController_oauthLink_v1
+      parameters:
+        - name: X-Netverse-Request
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: Origin
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponseDto'
+                  - properties:
+                      result:
+                        $ref: '#/components/schemas/BrowserOAuthDestinationDto'
+        '400':
+          description: Standard error envelope
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponseDto'
+        '401':
+          description: Standard error envelope
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponseDto'
+        '403':
+          description: Standard error envelope
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponseDto'
+        '429':
+          description: Standard error envelope
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponseDto'
+        '500':
+          description: Standard error envelope
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponseDto'
+      summary: Start linking a browser OAuth provider to the signed-in account
+      tags:
+        - browser-auth
   /v1/auth/browser/oauth/complete:
     post:
       operationId: BrowserAuthController_oauthComplete_v1
@@ -3341,11 +3393,6 @@ components:
           type: string
       required:
         - url
-    BrowserOAuthStartDto:
-      type: object
-      properties:
-        link:
-          type: boolean
     BrowserOAuthResultDto:
       type: object
       properties:
