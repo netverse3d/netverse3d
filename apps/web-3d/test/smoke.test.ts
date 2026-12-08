@@ -323,17 +323,16 @@ async function walkToNearbySeat(browser: BrowserSession) {
   );
 }
 
-async function walkAwayFromSeat(browser: BrowserSession, seatId: string) {
+async function walkAwayFromSeat(browser: BrowserSession, seatId?: string) {
   const nearbySeat = `document.querySelector('#stage')?.dataset.nearbySeat`;
-  const leftSeat = `${nearbySeat} !== ${JSON.stringify(seatId)}`;
+  const leftSeat = seatId ? `${nearbySeat} !== ${JSON.stringify(seatId)}` : `!${nearbySeat}`;
   for (const route of SEAT_ROUTES) {
     if (await browser.evaluate<boolean>(`Boolean(${leftSeat})`)) break;
     await pressKeysUntil(browser, route, leftSeat);
     await sleep(120);
     if (await browser.evaluate<boolean>(`Boolean(${leftSeat})`)) break;
   }
-  const currentSeat = await browser.evaluate<string>(nearbySeat);
-  assert.notEqual(currentSeat, seatId, `vẫn còn trong tầm của ${seatId}`);
+  assert.equal(await browser.evaluate<boolean>(leftSeat), true, 'nhân vật vẫn trong tầm máy');
 }
 
 test('bản xuất tĩnh có sẵn trước khi thử', () => {
@@ -1367,13 +1366,8 @@ test('đứng gần máy thấy gợi ý trong vùng gợi ý hành động, ch�
     (state) => state.ready === 'true' && Number(state.frames) >= 1,
     async (browser) => {
       await browser.waitFor(`document.querySelector('#stage')?.dataset.roomAvailable === 'true'`);
-      if (
-        !(await browser.evaluate<string>(
-          `document.querySelector('#stage')?.dataset.nearbySeat ?? ''`,
-        ))
-      ) {
-        assert.equal(await browser.evaluate<boolean>(`${CONTEXT_ZONE}.hidden`), true);
-      }
+      await walkAwayFromSeat(browser);
+      await browser.waitFor(`${CONTEXT_ZONE}.hidden`);
       await walkToNearbySeat(browser);
       await browser.waitFor(
         `!${CONTEXT_ZONE}.hidden && ${CONTEXT_ZONE}.querySelector('[data-context-action]')`,
@@ -1415,24 +1409,28 @@ test('đứng gần máy thấy gợi ý trong vùng gợi ý hành động, ch�
       await browser.send('Page.bringToFront');
       await browser.waitFor(`document.visibilityState === 'visible'`);
 
-      await browser.evaluate(
-        `${CONTEXT_ZONE}.querySelector('[data-context-action] button').click()`,
-      );
+      await browser.send('Emulation.setTouchEmulationEnabled', {
+        enabled: true,
+        maxTouchPoints: 1,
+      });
+      const actionButton = `${CONTEXT_ZONE}.querySelector('[data-context-action] button')`;
+      await browser.waitFor(`${actionButton}?.checkVisibility()`);
+      const point = await browser.evaluate<{ x: number; y: number }>(`(() => {
+        const box = ${actionButton}.getBoundingClientRect();
+        return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+      })()`);
+      await browser.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+      await browser.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
       await browser.waitFor(`Boolean(${RENTAL_DIALOG})`);
+      await browser.send('Emulation.setTouchEmulationEnabled', { enabled: false });
       await pressKey(browser, 'Escape', 'Escape');
       await browser.waitFor(`!${RENTAL_DIALOG}`);
 
-      await walkAwayFromSeat(browser, shown.seat);
-      if (
-        !(await browser.evaluate<string>(
-          `document.querySelector('#stage')?.dataset.nearbySeat ?? ''`,
-        ))
-      ) {
-        await browser.waitFor(`${CONTEXT_ZONE}.hidden`);
-        await pressKey(browser, 'KeyE', 'e');
-        await sleep(400);
-        assert.equal(await browser.evaluate<boolean>(`Boolean(${RENTAL_DIALOG})`), false);
-      }
+      await walkAwayFromSeat(browser);
+      await browser.waitFor(`${CONTEXT_ZONE}.hidden`);
+      await pressKey(browser, 'KeyE', 'e');
+      await sleep(400);
+      assert.equal(await browser.evaluate<boolean>(`Boolean(${RENTAL_DIALOG})`), false);
     },
   );
   assert.deepEqual(page.consoleErrors, []);
