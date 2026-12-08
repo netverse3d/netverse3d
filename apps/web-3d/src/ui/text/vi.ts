@@ -88,6 +88,7 @@ export const vi = {
       GOOGLE: 'Tiếp tục với Google',
       GITHUB: 'Tiếp tục với GitHub',
       title: 'Đăng nhập Google và GitHub',
+      passwordAlternative: 'Hoặc dùng mật khẩu',
       confirmTitle: 'Liên kết tài khoản Netverse',
       confirmContext:
         'Xác nhận quyền truy cập tài khoản Netverse đã có để liên kết cách đăng nhập này.',

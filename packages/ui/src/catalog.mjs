@@ -16,7 +16,7 @@ export const TOKEN_GROUPS = {
   ),
   spacing: names('space-1 space-2 space-3 space-4 space-6 space-8'),
   rhythm: names(
-    'gap-inline gap-actions gap-stack gap-section pad-surface pad-compact inset-screen',
+    'gap-inline gap-actions gap-stack gap-section pad-surface pad-dialog pad-compact inset-screen',
   ),
   radius: names('radius-1 radius-2 radius-3 radius-pill'),
   shape: names('cut-sm cut-md cut-lg line-width glow-soft glow-strong'),

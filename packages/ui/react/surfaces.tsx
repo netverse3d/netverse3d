@@ -86,6 +86,7 @@ export function Dialog({
   busy = false,
   actions,
   size,
+  appearance,
   className,
   children,
   ...native
@@ -102,6 +103,7 @@ export function Dialog({
       ref={ref}
       className={classNames('nv-modal', className)}
       data-size={size === 'md' ? undefined : size}
+      data-appearance={appearance}
       aria-labelledby={titleId}
       onKeyDown={(event: KeyboardEvent) => event.stopPropagation()}
       onCancel={(event) => {
@@ -117,10 +119,11 @@ export function Dialog({
         <Panel
           as="div"
           className="nv-dialog"
-          shape="bevel-all"
+          shape={appearance === 'quiet' ? 'round' : 'bevel-all'}
           cut="lg"
-          tone="primary"
+          tone={appearance === 'quiet' ? 'neutral' : 'primary'}
           duo="magenta"
+          chevrons={appearance !== 'quiet'}
           surface="solid"
           title={title}
           titleId={titleId}
@@ -130,7 +133,8 @@ export function Dialog({
               icon="close"
               label={closeLabel}
               tone="neutral"
-              surface="glass"
+              surface={appearance === 'quiet' ? 'ghost' : 'glass'}
+              shape={appearance === 'quiet' ? 'round' : undefined}
               disabled={busy}
               onClick={onClose}
             />
