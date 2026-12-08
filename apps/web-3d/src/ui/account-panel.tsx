@@ -318,10 +318,13 @@ export default function AccountPanel({
           )}
         </div>
         {mode === 'login' && oauth && oauth.providers.length > 0 && (
-          <div className={styles.links}>
+          <div className={styles.oauthOptions}>
             {oauth.providers.map((provider) => (
               <Button
                 key={provider}
+                surface="glass"
+                tone="neutral"
+                block
                 disabled={pending}
                 onClick={() => void oauthAction(() => oauth.start(provider))}
               >
