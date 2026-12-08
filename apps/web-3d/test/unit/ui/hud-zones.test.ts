@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   HUD_ZONE_NAMES,
+  contextActionOf,
   escapeTarget,
   hasOpenOverlay,
   playerModeOf,
@@ -67,7 +68,6 @@ test('thẻ trạng thái, thanh ứng dụng và thông báo hiện ở mọi t
 
 test('chỉ ngồi máy khi phòng đã cấp ghế, có phiên của đúng ghế và nhân vật đã ngồi xong', () => {
   assert.equal(playerModeOf(shopWith({})), 'walking');
-  assert.equal(playerModeOf(shopWith({ seated: 'seat-07', session: SESSION })), 'walking');
   assert.equal(
     playerModeOf(shopWith({ seatReady: true, seated: 'seat-03', session: SESSION })),
     'walking',
@@ -107,4 +107,58 @@ test('hộp thoại đang mở hoặc lớp có aria-modal được tính là l�
   });
   assert.equal(hasOpenOverlay(rootWith('dialog') as unknown as ParentNode), true);
   assert.equal(hasOpenOverlay(rootWith(null) as unknown as ParentNode), false);
+});
+
+test('nhân vật đang ngồi xuống ghế đã thuê là tương tác với đồ vật, thanh phiên nằm ở thanh theo trạng thái', () => {
+  assert.equal(playerModeOf(shopWith({ seated: 'seat-07', session: SESSION })), 'interacting');
+  assert.equal(zoneStates('interacting')['state-bar'], 'expanded');
+});
+
+test('không có hành động khả dụng thì vùng gợi ý hành động ẩn, các vùng khác giữ nguyên', () => {
+  for (const mode of ['walking', 'seated', 'interacting'] as const) {
+    const without = zoneStates(mode, { action: false });
+    assert.equal(without['context-action'], 'hidden', mode);
+    for (const zone of HUD_ZONE_NAMES.filter((name) => name !== 'context-action')) {
+      assert.equal(without[zone], zoneStates(mode)[zone], `${mode} ${zone}`);
+    }
+  }
+});
+
+const SIT = { id: 'seat:seat-07', target: 'seat-07', label: 'sit', key: 'KeyE' } as const;
+
+function actionShop({
+  ready = true,
+  available = true,
+  seated = null as string | null,
+  nearbyAction = SIT as typeof SIT | null,
+}) {
+  const shop = initialShopState();
+  return {
+    scene: { ...shop.scene, ready },
+    seating: { ...NO_ROOM, available, seated },
+    nearbyAction,
+    rentalConfirmation: null as {
+      seatId: string;
+      from: { x: number; z: number; yaw: number };
+    } | null,
+  };
+}
+
+test('gợi ý hành động hiện hành động của vật gần nhất khi cảnh và phòng đã sẵn sàng', () => {
+  assert.deepEqual(contextActionOf(actionShop({})), SIT);
+});
+
+test('không vật nào trong tầm, cảnh chưa sẵn sàng, phòng chưa mở hoặc đã ngồi máy thì không có gợi ý', () => {
+  assert.equal(contextActionOf(actionShop({ nearbyAction: null })), null);
+  assert.equal(contextActionOf(actionShop({ ready: false })), null);
+  assert.equal(contextActionOf(actionShop({ available: false })), null);
+  assert.equal(contextActionOf(actionShop({ seated: 'seat-03' })), null);
+});
+
+test('đang hỏi xác nhận thuê thì gợi ý hành động nhường chỗ cho hộp xác nhận', () => {
+  const asking = {
+    ...actionShop({}),
+    rentalConfirmation: { seatId: 'seat-07', from: { x: 0, z: 0, yaw: 0 } },
+  };
+  assert.equal(contextActionOf(asking), null);
 });

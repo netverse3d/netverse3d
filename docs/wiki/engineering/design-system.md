@@ -71,7 +71,7 @@ Bảng màu đi theo ảnh định hướng ở trang tiêu chí: nền tối ng
 ## Component
 
 - Component dùng chung nằm ở `packages/ui`: nút, hộp thoại, spinner, skeleton, thông báo nhanh, banner, lỗi tại chỗ.
-- Component riêng của game nằm ở `apps/web-3d/src/ui/` và dùng lại component của `packages/ui`: gợi ý ngồi máy, desktop khi thuê máy, hộp thư, màn tạo nhân vật. Component riêng của trang quản trị nằm ở `apps/admin` theo cùng luật.
+- Component riêng của game nằm ở `apps/web-3d/src/ui/` và dùng lại component của `packages/ui`: gợi ý hành động, hộp xác nhận thuê, desktop khi thuê máy, hộp thư, màn tạo nhân vật. Component riêng của trang quản trị nằm ở `apps/admin` theo cùng luật.
 - Component cần phím mũi tên, giữ focus hay định vị lớp nổi (menu, tooltip, ô chọn, tab, công tắc) dựng trên primitive Radix headless; hình dáng vẫn do CSS của `packages/ui`. Mã ứng dụng không import `@radix-ui/*` ([ADR-0042](../../decisions/ADR-0042-radix-headless-behaviour.md)).
 - `ToastStack` không dùng Radix Toast: Radix chỉ trao Escape cho lớp mở sau cùng, nên một thông báo hiện ra sẽ giữ mất Escape của ô chọn, menu, ngăn kéo đang mở. Vùng thông báo là danh sách `aria-live`, lỗi dùng `role="alert"`, Escape chỉ đóng thông báo khi focus nằm trong nó.
 - Icon lấy từ bộ Phosphor, độ đậm `bold`, qua `Icon` của `packages/ui`; thêm icon là thêm một dòng ánh xạ trong `react/icon.tsx`, không vẽ tay ([ADR-0043](../../decisions/ADR-0043-phosphor-icons.md)).

@@ -1,0 +1,14 @@
+.overlay {
+  pointer-events: auto;
+}
+
+.dialog {
+  width: min(100%, 420px);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--ui-gap-actions);
+  margin-top: var(--ui-gap-inline);
+}

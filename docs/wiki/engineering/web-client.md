@@ -112,7 +112,7 @@ Luật chơi chỉ chạy ở bước 2. Bước 4 không được đổi trạn
 
 ## Quy ước trong ứng dụng
 
-- Mã viết bằng TypeScript. Tên tệp chữ thường nối gạch: `shop-scene.ts`, `seat-prompt.tsx`.
+- Mã viết bằng TypeScript. Tên tệp chữ thường nối gạch: `shop-scene.ts`, `seat-desktop.tsx`.
 - Test đặt cạnh tệp nguồn: `quality.ts` đi với `quality.test.ts`. Test cần trình duyệt nằm ở `test/`.
 - Mọi thứ cấp phát trên GPU (geometry, material, texture) phải có đường giải phóng lúc rời cảnh.
 - Mô hình và công thức tải lúc chạy từ `public/game-assets/`, không import vào bundle.

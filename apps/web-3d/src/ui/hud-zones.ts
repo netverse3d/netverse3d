@@ -1,5 +1,5 @@
 import type { HudZoneName, HudZoneState } from '@netverse/ui/react';
-import type { ShopState } from '../state/shop-slice.ts';
+import type { NearbyAction, ShopState } from '../state/shop-slice.ts';
 
 export type PlayerMode = 'walking' | 'seated' | 'interacting';
 export type ZoneStates = Readonly<Record<HudZoneName, HudZoneState>>;
@@ -19,23 +19,43 @@ export const ZONES_BY_MODE: Readonly<Record<PlayerMode, readonly HudZoneName[]>>
   interacting: ['status', 'context-action', 'launcher', 'state-bar', 'notices'],
 };
 
-const STATES_BY_MODE = Object.fromEntries(
-  Object.entries(ZONES_BY_MODE).map(([mode, shown]) => [
-    mode,
-    Object.fromEntries(
-      HUD_ZONE_NAMES.map((zone) => [zone, shown.includes(zone) ? 'expanded' : 'hidden']),
-    ),
-  ]),
-) as Record<PlayerMode, ZoneStates>;
+function statesFor(action: boolean): Record<PlayerMode, ZoneStates> {
+  return Object.fromEntries(
+    Object.entries(ZONES_BY_MODE).map(([mode, shown]) => [
+      mode,
+      Object.fromEntries(
+        HUD_ZONE_NAMES.map((zone) => [
+          zone,
+          shown.includes(zone) && (action || zone !== 'context-action') ? 'expanded' : 'hidden',
+        ]),
+      ),
+    ]),
+  ) as Record<PlayerMode, ZoneStates>;
+}
 
-export function zoneStates(mode: PlayerMode): ZoneStates {
-  return STATES_BY_MODE[mode];
+const STATES_WITH_ACTION = statesFor(true);
+const STATES_WITHOUT_ACTION = statesFor(false);
+
+export function zoneStates(
+  mode: PlayerMode,
+  { action = true }: { action?: boolean } = {},
+): ZoneStates {
+  return (action ? STATES_WITH_ACTION : STATES_WITHOUT_ACTION)[mode];
 }
 
 export function playerModeOf(shop: Pick<ShopState, 'scene' | 'seating' | 'session'>): PlayerMode {
   const { scene, seating, session } = shop;
-  const atMachine = Boolean(scene.seatReady && session && seating.seated === session.seatId);
-  return atMachine ? 'seated' : 'walking';
+  if (!session || seating.seated !== session.seatId) return 'walking';
+  return scene.seatReady ? 'seated' : 'interacting';
+}
+
+export function contextActionOf(
+  shop: Pick<ShopState, 'scene' | 'seating' | 'nearbyAction' | 'rentalConfirmation'>,
+): NearbyAction | null {
+  const { scene, seating, nearbyAction, rentalConfirmation } = shop;
+  if (!nearbyAction || !scene.ready || rentalConfirmation) return null;
+  if (nearbyAction.label === 'sit' && (!seating.available || seating.seated !== null)) return null;
+  return nearbyAction;
 }
 
 export function escapeTarget({

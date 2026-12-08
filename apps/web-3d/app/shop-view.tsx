@@ -15,7 +15,8 @@ import {
   NO_ROOM,
   errorRaised,
   isQualityLevel,
-  nearbySeatChanged,
+  nearbyActionChanged,
+  nearbySeatOf,
   qualityRequested,
   rentalConfirmationCancelled,
   rentalConfirmationRequested,
@@ -37,7 +38,6 @@ import { debugPanelEnabled } from '../src/ui/debug-panel.ts';
 import Hud from '../src/ui/hud.tsx';
 import PlayerHud from '../src/ui/player-hud.tsx';
 import RecoveryOverlay from '../src/ui/recovery-overlay.tsx';
-import SeatPrompt from '../src/ui/seat-prompt.tsx';
 import { applyInterfaceTheme, readThemePalette } from '../src/ui/interface-theme.ts';
 import { useUiLocale } from '../src/ui/text/locale-provider.tsx';
 import type { AccountEntry } from './account-entry.tsx';
@@ -85,7 +85,7 @@ export default function ShopView({
   const [showDebug, setShowDebug] = useState(false);
   const [frameMetrics, setFrameMetrics] = useState<FrameMeasurement | null>(null);
   const scene = useSelector((state: RootState) => state.shop.scene);
-  const nearbySeat = useSelector((state: RootState) => state.shop.nearbySeat);
+  const nearbySeat = useSelector((state: RootState) => nearbySeatOf(state.shop));
   const seating = useSelector((state: RootState) => state.shop.seating);
   const recipes = useSelector((state: RootState) => state.shop.recipes);
 
@@ -200,7 +200,7 @@ export default function ShopView({
           onFrameMetrics: measure ? setFrameMetrics : undefined,
           onState: (state) => store.dispatch(sceneChanged(state)),
           onError: (message) => store.dispatch(errorRaised(message)),
-          onNearbySeat: (seatId) => store.dispatch(nearbySeatChanged(seatId)),
+          onNearbyAction: (action) => store.dispatch(nearbyActionChanged(action)),
           onSeatRequest: (seatId, from) => {
             if (session) store.dispatch(rentalConfirmationRequested({ seatId, from }));
           },
@@ -282,7 +282,6 @@ export default function ShopView({
           )
         }
       />
-      <SeatPrompt />
       <RecoveryOverlay />
     </div>
   );

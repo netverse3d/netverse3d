@@ -4,7 +4,8 @@ import {
   errorRaised,
   initialShopState,
   isQualityLevel,
-  nearbySeatChanged,
+  nearbyActionChanged,
+  nearbySeatOf,
   qualityRequested,
   rentalConfirmationRequested,
   recipeRequested,
@@ -15,6 +16,9 @@ import {
   shopSlice,
 } from './shop-slice.ts';
 import { createAppStore } from './store.ts';
+
+const SIT_AT_1 = { id: 'seat:seat-1', target: 'seat-1', label: 'sit', key: 'KeyE' } as const;
+const SIT_AT_3 = { id: 'seat:seat-3', target: 'seat-3', label: 'sit', key: 'KeyE' } as const;
 
 test('số đo và trạng thái cảnh vào kho thành ảnh chụp mới, tuần tự hoá được', () => {
   const { store } = createAppStore();
@@ -56,13 +60,15 @@ test('lỗi được giữ lại để giao diện hiện', () => {
   assert.equal(isQualityLevel('ultra'), false);
 });
 
-test('máy trong tầm với được ghi vào kho và gỡ đi khi người chơi rời xa', () => {
+test('hành động của vật trong tầm với được ghi vào kho và gỡ đi khi người chơi rời xa', () => {
   const { store } = createAppStore();
-  assert.equal(store.getState().shop.nearbySeat, null);
-  store.dispatch(nearbySeatChanged('seat-3'));
-  assert.equal(store.getState().shop.nearbySeat, 'seat-3');
-  store.dispatch(nearbySeatChanged(null));
-  assert.equal(store.getState().shop.nearbySeat, null);
+  assert.equal(store.getState().shop.nearbyAction, null);
+  store.dispatch(nearbyActionChanged(SIT_AT_3));
+  assert.deepEqual(store.getState().shop.nearbyAction, SIT_AT_3);
+  assert.equal(nearbySeatOf(store.getState().shop), 'seat-3');
+  store.dispatch(nearbyActionChanged(null));
+  assert.equal(store.getState().shop.nearbyAction, null);
+  assert.equal(nearbySeatOf(store.getState().shop), null);
 });
 
 test('rời khỏi ghế đang thuê thì hộp xác nhận tự đóng', () => {
@@ -70,10 +76,10 @@ test('rời khỏi ghế đang thuê thì hộp xác nhận tự đóng', () => 
   store.dispatch(
     seatingChanged({ available: true, seated: null, taken: [], denied: null, error: null }),
   );
-  store.dispatch(nearbySeatChanged('seat-1'));
+  store.dispatch(nearbyActionChanged(SIT_AT_1));
   store.dispatch(rentalConfirmationRequested({ seatId: 'seat-1', from: { x: 0, z: 0, yaw: 0 } }));
   assert.equal(store.getState().shop.rentalConfirmation?.seatId, 'seat-1');
-  store.dispatch(nearbySeatChanged(null));
+  store.dispatch(nearbyActionChanged(null));
   assert.equal(store.getState().shop.rentalConfirmation, null);
 });
 

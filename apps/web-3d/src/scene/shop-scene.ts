@@ -45,10 +45,11 @@ import type { FloorBox, PlayerState } from '@netverse/game-shared/movement';
 import { createControls } from '../game/controls.ts';
 import { setActiveMonitorScreens } from './monitor-displays.ts';
 import { createSeatDrive, type SeatDrive } from '../game/seat-drive.ts';
-import { nearestSeat, shopSeats, type Seat } from '../game/seats.ts';
+import { nearbyActionOf, nearestAction } from '../game/interactions.ts';
+import { seatActions, shopSeats, type Seat } from '../game/seats.ts';
 import { CELL_SIZE, shopOpenFloor, shopPerimeter } from '../game/shop-bounds.ts';
 import { createWalk } from '../game/walk.ts';
-import type { QualityLevel, SceneState, SceneStats } from '../state/shop-slice.ts';
+import type { NearbyAction, QualityLevel, SceneState, SceneStats } from '../state/shop-slice.ts';
 import {
   FAR_FIELD_OF_VIEW,
   CORNER_VIEW_TURN,
@@ -106,7 +107,7 @@ export interface ShopSceneOptions {
   onFrameMetrics?: (metrics: FrameMeasurement | null) => void;
   onState?: (state: SceneState) => void;
   onError?: (message: string) => void;
-  onNearbySeat?: (seatId: string | null) => void;
+  onNearbyAction?: (action: NearbyAction | null) => void;
   onSeatRequest?: (seatId: string, from: PlayerState) => void;
   onLeaveRequest?: () => void;
 }
@@ -205,7 +206,7 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
   const onStats = options.onStats ?? (() => {});
   const onState = options.onState ?? (() => {});
   const onError = options.onError ?? (() => {});
-  const onNearbySeat = options.onNearbySeat ?? (() => {});
+  const onNearbyAction = options.onNearbyAction ?? (() => {});
   const onSeatRequest = options.onSeatRequest ?? (() => {});
   const onLeaveRequest = options.onLeaveRequest ?? (() => {});
   const renderer = new THREE.WebGLRenderer({
@@ -255,7 +256,7 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
   let seats: Seat[] = [];
   let signs: SignGroup | null = null;
   let doorWall: WallSide = 'south';
-  let nearbySeat: string | null = null;
+  let nearby: NearbyAction | null = null;
   let takenSeats: ReadonlySet<string> = new Set();
   let seatedAt: string | null = null;
   let stationGroup: THREE.Object3D | null = null;
@@ -338,10 +339,10 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
     if (!walk.held()) standing = frame.player;
     const inReach = walk.held()
       ? null
-      : (nearestSeat(frame.player, seats, takenSeats)?.seatId ?? null);
-    if (inReach !== nearbySeat) {
-      nearbySeat = inReach;
-      onNearbySeat(inReach);
+      : nearbyActionOf(nearestAction(frame.player, seatActions(seats, takenSeats)));
+    if (inReach?.id !== nearby?.id) {
+      nearby = inReach;
+      onNearbyAction(inReach);
     }
     if (controls.takeUse()) use();
     const pose = cameraPose(frame.player, orbit);
@@ -361,7 +362,7 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
 
   function use(): void {
     if (seatedAt !== null) onLeaveRequest();
-    else if (nearbySeat !== null) onSeatRequest(nearbySeat, standing);
+    else if (nearby?.label === 'sit') onSeatRequest(nearby.target, standing);
   }
 
   function driveSeat(delta: number): void {
@@ -408,9 +409,9 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
     materialSets.forEach(disposeMaterials);
     materialSets = [];
     seats = [];
-    if (nearbySeat !== null) {
-      nearbySeat = null;
-      onNearbySeat(null);
+    if (nearby !== null) {
+      nearby = null;
+      onNearbyAction(null);
     }
   }
 

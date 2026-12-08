@@ -1,0 +1,23 @@
+.action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ui-gap-inline);
+}
+
+.button {
+  display: none;
+}
+
+@media (any-pointer: coarse) {
+  .button {
+    display: inline-flex;
+  }
+}
+
+@media (pointer: coarse) {
+  .hint {
+    display: none;
+  }
+}

@@ -2,6 +2,8 @@ import { anchorOnFloor, collisionBoxes } from '@netverse/game-shared/collision';
 import type { KitAnchors } from '@netverse/game-shared/collision';
 import type { FloorBox, FloorPoint, PlayerState } from '@netverse/game-shared/movement';
 import { seatIdOf, withinSeatReach } from '@netverse/game-shared/seating';
+import { USE_KEY } from './input.ts';
+import { nearestAction, type ActionPoint } from './interactions.ts';
 
 export interface StationPart {
   readonly station?: number;
@@ -39,10 +41,6 @@ function around(boxes: readonly FloorBox[], owner: string): FloorBox {
     minZ: Math.min(...boxes.map((box) => box.minZ)),
     maxZ: Math.max(...boxes.map((box) => box.maxZ)),
   };
-}
-
-function span(from: FloorPoint, to: FloorPoint): number {
-  return Math.sqrt((from.x - to.x) ** 2 + (from.z - to.z) ** 2);
 }
 
 export function shopSeats(stations: readonly StationPart[], anchors: KitAnchors): Seat[] {
@@ -83,21 +81,23 @@ export function shopSeats(stations: readonly StationPart[], anchors: KitAnchors)
     });
 }
 
+export function seatActions(seats: readonly Seat[], taken: ReadonlySet<string>): ActionPoint[] {
+  return seats.map((seat) => ({
+    id: `seat:${seat.seatId}`,
+    target: seat.seatId,
+    label: 'sit',
+    key: USE_KEY,
+    enabled: !taken.has(seat.seatId),
+    anchor: seat.chair,
+    reaches: (player) => withinSeatReach(player, seat.footprint),
+  }));
+}
+
 export function nearestSeat(
   player: FloorPoint,
   seats: readonly Seat[],
   taken: ReadonlySet<string>,
 ): Seat | null {
-  let best: Seat | null = null;
-  for (const seat of seats) {
-    if (taken.has(seat.seatId) || !withinSeatReach(player, seat.footprint)) continue;
-    if (best === null) {
-      best = seat;
-      continue;
-    }
-    const lead = span(seat.chair, player) - span(best.chair, player);
-    const earlier = seat.seatId.localeCompare(best.seatId, 'en', { numeric: true }) < 0;
-    if (lead < 0 || (lead === 0 && earlier)) best = seat;
-  }
-  return best;
+  const action = nearestAction(player, seatActions(seats, taken));
+  return seats.find((seat) => seat.seatId === action?.target) ?? null;
 }

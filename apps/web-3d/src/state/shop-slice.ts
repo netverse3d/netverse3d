@@ -86,12 +86,25 @@ function pendingAfter(pending: SeatPending | null, room: RoomSeating): SeatPendi
   return room.seated === pending.seatId ? pending : null;
 }
 
+export type ActionLabel = 'sit';
+
+export interface NearbyAction {
+  readonly id: string;
+  readonly target: string;
+  readonly label: ActionLabel;
+  readonly key: string;
+}
+
+export function nearbySeatOf(shop: Pick<ShopState, 'nearbyAction'>): string | null {
+  return shop.nearbyAction?.label === 'sit' ? shop.nearbyAction.target : null;
+}
+
 export interface ShopState {
   stats: SceneStats;
   scene: SceneState;
   recipes: RecipeOption[];
   error: string | null;
-  nearbySeat: string | null;
+  nearbyAction: NearbyAction | null;
   seating: SeatingState;
   rentalConfirmation: RentalRequest | null;
   session: SeatSession | null;
@@ -119,7 +132,7 @@ export function initialShopState(recipeId = DEFAULT_RECIPE): ShopState {
     },
     recipes: [],
     error: null,
-    nearbySeat: null,
+    nearbyAction: null,
     seating: NO_ROOM,
     rentalConfirmation: null,
     session: null,
@@ -142,9 +155,9 @@ export const shopSlice = createSlice({
     errorRaised(state, action: PayloadAction<string>) {
       state.error = action.payload;
     },
-    nearbySeatChanged(state, action: PayloadAction<string | null>) {
-      state.nearbySeat = action.payload;
-      if (state.rentalConfirmation && state.rentalConfirmation.seatId !== action.payload) {
+    nearbyActionChanged(state, action: PayloadAction<NearbyAction | null>) {
+      state.nearbyAction = action.payload;
+      if (state.rentalConfirmation && state.rentalConfirmation.seatId !== nearbySeatOf(state)) {
         state.rentalConfirmation = null;
       }
     },
@@ -210,7 +223,7 @@ export const {
   sceneChanged,
   recipesLoaded,
   errorRaised,
-  nearbySeatChanged,
+  nearbyActionChanged,
   seatingChanged,
   rentalConfirmationRequested,
   rentalConfirmationCancelled,
