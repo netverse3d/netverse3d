@@ -336,7 +336,7 @@
       "endSession": "Kết thúc phiên",
       "noticesLabel": "Thông báo",
       "noticeClose": "Đóng thông báo",
-      "noticeSamples": ["Linh vừa vào tiệm", "Còn 10 phút giờ thuê"]
+      "noticeSamples": ["Không kết nối được phòng", "Còn 10 phút giờ thuê", "Linh vừa vào tiệm"]
     },
     "settings": {
       "title": "Bảng Cài đặt",

@@ -309,6 +309,7 @@ export function expandedHud(): HudStates {
 }
 
 const LAUNCHER_ICONS = ['bag', 'friends', 'chat', 'gear'] as const;
+const HUD_NOTICE_TONES = ['error', 'warning', 'info'] as const;
 
 function nextState(state: HudZoneState): HudZoneState {
   return state === 'expanded' ? 'compact' : 'expanded';
@@ -409,7 +410,7 @@ export function HudPreview({
             .slice(0, states.notices === 'compact' ? 1 : undefined)
             .map((message, index) => ({
               id: index,
-              tone: index === 0 ? ('info' as const) : ('warning' as const),
+              tone: HUD_NOTICE_TONES[index] ?? 'info',
               message,
             }))}
         />

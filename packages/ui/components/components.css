@@ -2614,7 +2614,7 @@
     align-items: stretch;
     justify-self: end;
     align-self: start;
-    inline-size: min(340px, 100%);
+    inline-size: min(380px, 100%);
   }
 
   .nv-hud-zone[data-zone='notices'][data-state='compact'] {

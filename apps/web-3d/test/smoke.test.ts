@@ -1800,6 +1800,132 @@ for (const size of HUD_SIZES) {
   });
 }
 
+const NOTICE_ITEMS = `[...document.querySelectorAll('[data-zone="notices"]:not([hidden]) [data-notice]')]`;
+const DROP_NEXT_SEAT_REQUEST = `(() => {
+  const stringify = JSON.stringify;
+  JSON.stringify = function (value, ...args) {
+    if (value?.kind === 'seat.request') {
+      JSON.stringify = stringify;
+      return stringify({ kind: 'move', sequence: 0, position: { x: 0, y: 0, z: 0 }, yaw: 0 });
+    }
+    return stringify(value, ...args);
+  };
+})()`;
+
+type NoticeLayout = {
+  notices: (ZoneBox & { name: string })[];
+  covered: { notice: string; element: string; text: string }[];
+};
+
+async function noticeLayout(browser: BrowserSession) {
+  return browser.evaluate<NoticeLayout>(`(() => {
+    const box = (element) => {
+      const { left, top, right, bottom } = element.getBoundingClientRect();
+      return { left, top, right, bottom };
+    };
+    const shown = (element) => {
+      const { width, height } = element.getBoundingClientRect();
+      return width > 0 && height > 0 && getComputedStyle(element).visibility !== 'hidden';
+    };
+    const hasText = (element) =>
+      [...element.childNodes].some((node) => node.nodeType === 3 && node.textContent.trim());
+    const notices = ${NOTICE_ITEMS}.map((item) => ({ zone: 'notices', name: item.dataset.notice, ...box(item) }));
+    const hud = [...document.querySelectorAll('[data-zone]:not([hidden]) *')]
+      .filter((element) => !element.closest('.nv-toast-stack'))
+      .filter((element) => element.matches('button, a, input, select, textarea') || hasText(element))
+      .filter(shown);
+    const covered = [];
+    for (const notice of notices) {
+      for (const element of hud) {
+        const other = box(element);
+        const overlap =
+          Math.max(0, Math.min(notice.right, other.right) - Math.max(notice.left, other.left)) *
+          Math.max(0, Math.min(notice.bottom, other.bottom) - Math.max(notice.top, other.top));
+        if (overlap > 0) {
+          covered.push({ notice: notice.name, element: element.outerHTML.slice(0, 80), text: element.textContent.trim().slice(0, 40) });
+        }
+      }
+    }
+    return { notices, covered };
+  })()`);
+}
+
+for (const size of HUD_SIZES) {
+  test(`ba thông báo cùng lúc không che nút hay chữ nào của HUD ở ${size.name}`, async (context) => {
+    if (process.env.NEXT_PUBLIC_ROOM !== 'fake') {
+      context.skip('cần bản build room giả để bỏ phản hồi yêu cầu thuê máy');
+      return;
+    }
+    if (!browserReady(context)) return;
+    const page = await renderPage(
+      '/',
+      (state) => state.ready === 'true' && state.roomAvailable === 'true',
+      async (browser) => {
+        await browser.waitFor('navigator.serviceWorker.controller?.state === "activated"');
+        workerRevision += 1;
+        await browser.evaluate(
+          'navigator.serviceWorker.ready.then(registration => registration.update())',
+        );
+        await browser.waitFor(`document.querySelector('[data-notice="app-update"]')`, 20_000);
+
+        await walkToNearbySeat(browser);
+        await pressKey(browser, 'KeyE', 'e');
+        await browser.waitFor(RENTAL_SUBMIT);
+        await browser.evaluate(DROP_NEXT_SEAT_REQUEST);
+        await browser.evaluate(`${RENTAL_SUBMIT}.click()`);
+        await browser.waitFor(`document.querySelector('[data-notice="seat-timeout"]')`, 20_000);
+
+        await rentNearbySeat(browser);
+        await browser.evaluate(`document.querySelector('[data-end-session]').click()`);
+        await browser.waitFor(`${NOTICE_ITEMS}.length === 3`);
+
+        await browser.send('Emulation.setDeviceMetricsOverride', {
+          width: size.width,
+          height: size.height,
+          deviceScaleFactor: 1,
+          mobile: size.mobile,
+        });
+        await sleep(400);
+        const layout = await noticeLayout(browser);
+        assert.deepEqual(layout.notices.map(({ name }) => name).sort(), [
+          'app-update',
+          'seat-timeout',
+          'session-left',
+        ]);
+        for (const notice of layout.notices) {
+          assert.ok(
+            notice.left >= 0 &&
+              notice.top >= 0 &&
+              notice.right <= size.width &&
+              notice.bottom <= size.height,
+            `${size.name}: thông báo ${notice.name} ra ngoài màn hình ${JSON.stringify(notice)}`,
+          );
+        }
+        assert.deepEqual(layout.covered, [], `${size.name}: thông báo che phần tử HUD`);
+        const zones = await shownZones(browser);
+        assertZonesApart(zones, size.width, size.height, `${size.name} ba thông báo`);
+        const notices = zoneOf(zones, 'notices');
+        if (size.mobile) {
+          assert.ok(
+            notices.top >= zoneOf(zones, 'status').bottom,
+            'thông báo nằm dưới thẻ trạng thái',
+          );
+        } else {
+          const launcher = zoneOf(zones, 'launcher');
+          assert.ok(notices.top >= launcher.bottom, 'thông báo nằm dưới thanh ứng dụng');
+          assert.ok(notices.left >= size.width / 2, 'thông báo nằm ở nửa phải màn hình');
+          assert.ok(
+            Math.abs(notices.right - launcher.right) <= 1,
+            'thông báo thẳng mép phải với thanh ứng dụng',
+          );
+        }
+        await captureHud(browser, `fake-${size.name}-three-notices`);
+      },
+    );
+    assert.deepEqual(page.consoleErrors, []);
+  });
+}
+
 test('Esc đóng lớp nổi trên cùng trước, rồi tới thanh theo trạng thái; ô chọn đang giữ phím thì không bắt', async (context) => {
   if (process.env.NEXT_PUBLIC_ROOM !== 'fake') {
     context.skip('cần bản build room giả để có thanh theo trạng thái');
