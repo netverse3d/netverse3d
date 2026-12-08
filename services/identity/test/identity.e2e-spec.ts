@@ -1342,14 +1342,36 @@ describe('identity', () => {
       }
     });
 
-    it('tự liên kết vào tài khoản đã xác minh cùng email', async () => {
-      const address = await registerVerified();
-      const { body } = await social(
-        'GOOGLE',
-        await googleToken(profile({ email: address })),
-      ).expect(200);
-      expect(decodeJwt(body.result.accessToken).sub).toBe((await principalOf(address)).id);
-    });
+    it.each(['GOOGLE', 'GITHUB'] as const)(
+      '%s chưa liên kết phải xác nhận dù email Netverse đã xác minh',
+      async (provider) => {
+        const address = await registerVerified();
+        const owner = await principalOf(address);
+        const value = profile({ email: address });
+        const credential = async (key: string, emailAddress: string) => {
+          const updated = { ...value, email: emailAddress };
+          if (provider === 'GOOGLE') return googleToken(updated);
+          subject.social.githubCodes.set(key, updated);
+          return key;
+        };
+
+        const conflict = await social(provider, await credential('first', address)).expect(409);
+        expect(conflict.body.code).toBe('IDENTITY.EMAIL_LINK_REQUIRED');
+        expect(
+          await prisma.externalIdentity.count({ where: { principalId: owner.id, provider } }),
+        ).toBe(0);
+
+        const current = await login(address);
+        await http()
+          .post(`/v1/me/identities/${provider}`)
+          .set(bearer(current.accessToken))
+          .send({ credential: await credential('link', address) })
+          .expect(200);
+
+        const returning = await social(provider, await credential('return', email())).expect(200);
+        expect(decodeJwt(returning.body.result.accessToken).sub).toBe(owner.id);
+      },
+    );
 
     it('không chiếm tài khoản chưa xác minh cùng email', async () => {
       const address = email();

@@ -14,6 +14,7 @@ import { CredentialService, normalizeEmail } from './credential.service';
 import { TokenService } from './token.service';
 
 const UNIQUE_VIOLATION = 'P2002';
+const explicitLinkProviders = new Set<SocialProviderName>(['GOOGLE', 'GITHUB']);
 
 @Injectable()
 export class SocialLoginService {
@@ -103,7 +104,7 @@ export class SocialLoginService {
 
     const email = this.trustedEmail(profile);
     const sameEmail = email ? await this.principals.findByEmail(email) : null;
-    if (sameEmail && !sameEmail.emailVerifiedAt) {
+    if (sameEmail && (!sameEmail.emailVerifiedAt || explicitLinkProviders.has(provider))) {
       throw new AppException(IdentityErrorCode.EMAIL_LINK_REQUIRED);
     }
 
@@ -134,6 +135,13 @@ export class SocialLoginService {
         const raced = await this.principals.findExternal(provider, profile.subject);
         if (raced) {
           return raced.principal;
+        }
+        if (
+          email &&
+          explicitLinkProviders.has(provider) &&
+          (await this.principals.findByEmail(email))
+        ) {
+          throw new AppException(IdentityErrorCode.EMAIL_LINK_REQUIRED);
         }
       }
       throw error;

@@ -28,7 +28,7 @@ Web dùng API cookie theo [ADR-0045](../../docs/decisions/ADR-0045-browser-sessi
 | Email và mật khẩu | `POST /v1/auth/login`            | Phải xác minh email trước; tự khoá tạm lúc sai nhiều lần                   |
 | Mạng xã hội       | `POST /v1/auth/social/:provider` | Mỗi nhà cung cấp chỉ bật lúc có cấu hình; `GET /v1/auth/providers` liệt kê |
 
-Email từ nhà cung cấp chỉ được dùng để nối tài khoản lúc đã xác minh.
+Google và GitHub tra tài khoản qua liên kết đã lưu. Nếu email đã xác minh trùng tài khoản Netverse mà danh tính chưa được liên kết, người chơi phải xác nhận liên kết theo ADR-0074.
 
 ## Token
 
