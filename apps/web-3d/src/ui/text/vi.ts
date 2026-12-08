@@ -87,6 +87,7 @@ export const vi = {
     oauth: {
       GOOGLE: 'Tiếp tục với Google',
       GITHUB: 'Tiếp tục với GitHub',
+      passwordAlternative: 'Hoặc dùng mật khẩu',
       title: 'Đăng nhập Google và GitHub',
       confirmTitle: 'Liên kết tài khoản Netverse',
       confirmContext:

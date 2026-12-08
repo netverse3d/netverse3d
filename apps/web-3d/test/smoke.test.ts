@@ -782,10 +782,10 @@ test('đăng ký, xác minh, vào tiệm, đọc thông báo và đặt lại m�
       await click(accountButton);
       await heading('Đăng nhập');
       await waitFor(
-        `[...(${dialog}?.querySelectorAll('button') ?? [])].some((button) => button.textContent === 'Tiếp tục với Google')`,
+        `[...(${dialog}?.querySelectorAll('button') ?? [])].some((button) => button.getAttribute('aria-label') === 'Tiếp tục với Google')`,
       );
       await waitFor(
-        `[...(${dialog}?.querySelectorAll('button') ?? [])].some((button) => button.textContent === 'Tiếp tục với GitHub')`,
+        `[...(${dialog}?.querySelectorAll('button') ?? [])].some((button) => button.getAttribute('aria-label') === 'Tiếp tục với GitHub')`,
       );
       await click(`${dialog}?.querySelector('form + div button:first-child')`);
       await heading('Tạo tài khoản');

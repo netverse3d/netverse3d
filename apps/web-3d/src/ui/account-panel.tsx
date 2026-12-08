@@ -1,5 +1,14 @@
-import { Alert, Button, Dialog, Text, TextField, TextLink } from '@netverse/ui/react';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import {
+  Alert,
+  BrandMark,
+  Button,
+  Dialog,
+  Divider,
+  Text,
+  TextField,
+  TextLink,
+} from '@netverse/ui/react';
+import { useEffect, useRef, useState, type ComponentProps, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
 import AccountManagement, {
   accountError,
@@ -9,6 +18,14 @@ import type { OAuthProvider } from '../types/account.ts';
 import { useUiLocale } from './text/locale-provider.tsx';
 import type { Messages } from './text/message-types.ts';
 import styles from './account-panel.module.css';
+
+const PROVIDER_MARKS: Record<
+  OAuthProvider,
+  { brand: ComponentProps<typeof BrandMark>['brand']; name: string }
+> = {
+  GOOGLE: { brand: 'google', name: 'Google' },
+  GITHUB: { brand: 'github', name: 'GitHub' },
+};
 
 type Mode = 'login' | 'register' | 'verify' | 'forgot' | 'reset';
 type Fields = { email: string; password: string; code: string; displayName: string };
@@ -239,6 +256,33 @@ export default function AccountPanel({
           onSubmit={submit}
           aria-busy={pending}
         >
+          {mode === 'login' && oauth && oauth.providers.length > 0 && (
+            <div className={styles.oauth}>
+              <div className={styles.oauthOptions}>
+                {oauth.providers.map((provider) => (
+                  <Button
+                    key={provider}
+                    surface="glass"
+                    tone="neutral"
+                    block
+                    disabled={pending}
+                    aria-label={text.oauth[provider]}
+                    onClick={() => void oauthAction(() => oauth.start(provider))}
+                  >
+                    <BrandMark brand={PROVIDER_MARKS[provider].brand} />
+                    {PROVIDER_MARKS[provider].name}
+                  </Button>
+                ))}
+              </div>
+              <div className={styles.oauthDivider}>
+                <Divider />
+                <Text as="span" variant="meta">
+                  {text.oauth.passwordAlternative}
+                </Text>
+                <Divider />
+              </div>
+            </div>
+          )}
           <TextField
             label={text.email}
             type="email"
@@ -317,22 +361,6 @@ export default function AccountPanel({
             </TextLink>
           )}
         </div>
-        {mode === 'login' && oauth && oauth.providers.length > 0 && (
-          <div className={styles.oauthOptions}>
-            {oauth.providers.map((provider) => (
-              <Button
-                key={provider}
-                surface="glass"
-                tone="neutral"
-                block
-                disabled={pending}
-                onClick={() => void oauthAction(() => oauth.start(provider))}
-              >
-                {text.oauth[provider]}
-              </Button>
-            ))}
-          </div>
-        )}
       </Dialog>
       {management && managing && (
         <AccountManagement

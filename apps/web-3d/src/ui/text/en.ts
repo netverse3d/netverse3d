@@ -94,6 +94,7 @@ export const en: Messages = {
     oauth: {
       GOOGLE: 'Continue with Google',
       GITHUB: 'Continue with GitHub',
+      passwordAlternative: 'Or use your password',
       title: 'Google and GitHub sign-in',
       confirmTitle: 'Link your Netverse account',
       confirmContext:

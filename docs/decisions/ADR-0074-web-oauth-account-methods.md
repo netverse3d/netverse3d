@@ -17,4 +17,8 @@ Web 3D dùng phiên trình duyệt của Identity. Identity xác minh được t
 4. Cài đặt → Tài khoản và lối tắt trên HUD mở cùng nội dung. Người chơi có thể quản lý email, liên kết hoặc gỡ phương thức, đặt hoặc đổi mật khẩu và đăng xuất. Identity kiểm tra còn phương thức đăng nhập sử dụng được khi gỡ. Đổi hoặc đặt lại mật khẩu thu hồi phiên theo hợp đồng hiện hành.
 5. Web 3D dùng phiên Identity theo ADR-0045 sau khi đăng nhập bằng mật khẩu, Google hoặc GitHub. Khi đăng nhập lại bằng nhà cung cấp đã gắn, dựa vào định danh của liên kết đã lưu. Khi làm mới phiên, Identity xác định thời hạn và quyền từ phiên đã cấp.
 
+### Dấu nhận diện nhà cung cấp
+
+Nút OAuth hiển thị dấu SVG cạnh tên nhà cung cấp, qua component `BrandMark` của `@netverse/ui`. Dấu chữ G bốn màu lấy theo [hướng dẫn nhận diện nút đăng nhập Google](https://developers.google.com/identity/branding-guidelines), đặt trên nền trắng và giữ nguyên màu. Dấu Invertocat lấy từ [bộ logo GitHub](https://brand.github.com/foundations/logo), hiển thị một màu cạnh tên GitHub. Hai dấu chỉ dùng để nhận diện nút đăng nhập.
+
 Liên quan: REQ-001, REQ-070.

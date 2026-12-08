@@ -449,6 +449,18 @@
       "demo": "empty-state"
     },
     {
+      "id": "brand-mark",
+      "kind": "component",
+      "react": "BrandMark",
+      "className": "nv-brand-mark",
+      "uses": [],
+      "props": {
+        "brand": ["google", "github"]
+      },
+      "criteria": ["N1"],
+      "demo": "brand-mark"
+    },
+    {
       "id": "divider",
       "kind": "component",
       "react": "Divider",
