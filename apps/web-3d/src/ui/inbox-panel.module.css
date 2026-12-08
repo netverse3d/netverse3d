@@ -1,0 +1,42 @@
+.toolbar,
+.meta,
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+}
+
+.feedback {
+  display: grid;
+  justify-items: start;
+  gap: var(--ui-space-2);
+}
+
+.list {
+  display: grid;
+  gap: var(--ui-space-2);
+  max-height: min(56vh, 480px);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+}
+
+.placeholder {
+  display: grid;
+  gap: var(--ui-space-2);
+}
+
+.placeholder > :first-child {
+  width: 60%;
+}
+
+.placeholder > :last-child {
+  width: 35%;
+  height: 32px;
+}
+
+.body {
+  white-space: pre-wrap;
+}

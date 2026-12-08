@@ -1,0 +1,6 @@
+{
+  "preventSelfReview": false,
+  "releaseReviewers": [{ "type": "User", "login": "baodhg" }],
+  "releaseAppIds": { "staging": null, "production": null },
+  "requiredChecks": ["verify", "trace", "secrets"]
+}

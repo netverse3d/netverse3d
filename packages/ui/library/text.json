@@ -1,0 +1,427 @@
+{
+  "title": "Thư viện giao diện",
+  "intro": "Token Saigon Soft-Future dùng chung cho mọi màn 2D của Netverse 3D. Mọi giá trị trên trang đọc trực tiếp từ token đang chạy, nên đổi token là trang đổi theo.",
+  "links": {
+    "criteria": "Tiêu chí giao diện",
+    "system": "Hệ thiết kế giao diện",
+    "assets": "Thư viện 3D"
+  },
+  "controls": {
+    "accent": "Màu nhấn của tiệm",
+    "accentDefault": "Mặc định",
+    "accentAdjusted": "Đã làm sáng từ {from} thành {to} để đạt 3:1",
+    "quality": "Mức chất lượng",
+    "quality-low": "Thấp",
+    "quality-medium": "Vừa",
+    "quality-high": "Cao",
+    "transparency": "Giảm trong suốt",
+    "motion": "Giảm chuyển động"
+  },
+  "sections": {
+    "palette": "Bảng màu gốc",
+    "surfaces": "Mặt nền",
+    "text": "Chữ",
+    "indicators": "Viền, focus và trạng thái",
+    "actions": "Hành động",
+    "overlays": "Lớp phủ và kính",
+    "contrast": "Tương phản",
+    "typography": "Chữ và cỡ chữ",
+    "spacing": "Khoảng cách",
+    "rhythm": "Nhịp khoảng cách",
+    "radius": "Bo góc",
+    "layers": "Thứ tự lớp",
+    "motion": "Chuyển động",
+    "shape": "Góc cắt, viền và phát sáng"
+  },
+  "contrast": {
+    "pair": "Cặp",
+    "ratio": "Tỉ lệ",
+    "minimum": "Tối thiểu",
+    "criterion": "Tiêu chí",
+    "pass": "Đạt",
+    "fail": "Chưa đạt"
+  },
+  "sample": "Tiệm net Netverse, hẻm 28, quận 1",
+  "motionPlay": "Chạy thử",
+  "components": {
+    "title": "Component",
+    "intro": "Phong cách lai Neon Arcade × Saigon Soft-Future: góc cắt chéo, viền neon sáng dần về góc có quầng phát sáng, nền kính mềm. Mọi tham số đổi được ở bàn thử bên dưới.",
+    "scene": "Ghép như trong game",
+    "iconSet": "Bộ icon",
+    "iconSetIntro": "Phosphor Icons (MIT). Ba độ đậm cạnh nhau để chọn; hàng có dấu \"đang dùng\" là độ đậm mọi component đang vẽ. Biểu tượng credit dùng cho Xèng.",
+    "iconWeights": {
+      "regular": "Thường",
+      "bold": "Đậm",
+      "duotone": "Hai lớp"
+    },
+    "iconWeightInUse": "đang dùng",
+    "player": "netplayer",
+    "level": "Lv. 12",
+    "quests": "Nhiệm vụ",
+    "questCount": "1/2",
+    "questDone": "Khám phá khu phố",
+    "questOpen": "Vào một tiệm net",
+    "shopName": "Netverse Cybercafé",
+    "shopKind": "Tiệm net cộng đồng",
+    "shopSeats": "18/24 máy",
+    "shopOpen": "Đang mở",
+    "shopAbout": "Tiệm net 3D trong khu phố, chơi game, làm đồ hoạ, giao lưu.",
+    "interact": "Tương tác",
+    "actions": {
+      "run": "Chạy",
+      "chat": "Chat",
+      "camera": "Chụp"
+    },
+    "icons": {
+      "bell": "Thông báo",
+      "friends": "Bạn bè",
+      "bag": "Túi đồ",
+      "gear": "Cài đặt",
+      "chevron": "Xem tiệm",
+      "close": "Đóng"
+    },
+    "buttons": "Nút theo kiểu bề mặt và trạng thái",
+    "buttonLabel": "Vào tiệm",
+    "states": {
+      "idle": "Thường",
+      "pending": "Đang chờ",
+      "disabled": "Tắt"
+    },
+    "form": "Hộp đăng nhập",
+    "login": "Đăng nhập",
+    "email": "Email",
+    "password": "Mật khẩu",
+    "emailPlaceholder": "Email đã đăng ký",
+    "passwordError": "Mật khẩu chưa đúng, thử lại.",
+    "signup": "Tạo tài khoản",
+    "forgot": "Quên mật khẩu?",
+    "inputs": "Ô nhập và chọn",
+    "inputsTitle": "Cài đặt",
+    "overlays": "Lớp nổi",
+    "overlaysIntro": "Di chuột hoặc Tab tới nút chuông để thấy tooltip; ba nút kế bên chung một nhóm nên rê qua lại thì tooltip hiện ngay. Enter mở menu và popover, mũi tên chọn mục, Esc đóng và focus quay về nút mở.",
+    "tooltipSample": "Thông báo mới",
+    "menuTrigger": "Thao tác",
+    "menuLabel": "Thao tác với máy",
+    "menuItems": {
+      "sit": "Ngồi vào máy",
+      "invite": "Mời bạn ngồi cạnh",
+      "report": "Báo máy hỏng"
+    },
+    "popoverTrigger": "Khu VIP",
+    "popoverTitle": "Khu VIP",
+    "popoverBody": "Ghế đua, màn 240 Hz, phòng cách âm. Còn ba máy trống.",
+    "navigation": "Điều hướng",
+    "tabsLabel": "Hồ sơ người chơi",
+    "tabs": {
+      "stats": "Chỉ số",
+      "items": "Túi đồ",
+      "friends": "Bạn bè"
+    },
+    "tabsBody": {
+      "stats": "Cấp 12 · 340 giờ chơi · 18 trận thắng.",
+      "items": "Tai nghe neon, áo khoác Sài Gòn, thẻ VIP.",
+      "friends": "Ba bạn đang trực tuyến trong tiệm."
+    },
+    "segmentedLabel": "Chế độ xem",
+    "segments": {
+      "day": "Ngày",
+      "week": "Tuần",
+      "month": "Tháng"
+    },
+    "pagesLabel": "Các trang",
+    "previous": "Trang trước",
+    "next": "Trang sau",
+    "pageOf": "Trang {page} / {total}",
+    "linkSample": "Quên mật khẩu?",
+    "display": "Hiển thị",
+    "displayTitle": "Tải bản đồ khu phố",
+    "chips": {
+      "open": "Đang mở",
+      "vip": "Khu VIP",
+      "friends": "Có bạn bè"
+    },
+    "removeChip": "Bỏ bộ lọc",
+    "progressLabel": "Tải bản đồ khu phố",
+    "waitingLabel": "Đang chờ phòng xác nhận",
+    "dividerStart": "Tiệm net",
+    "dividerEnd": "Quán cà phê",
+    "emptyTitle": "Chưa có thông báo",
+    "emptyMessage": "Thư từ tiệm và bạn bè sẽ hiện ở đây.",
+    "emptyAction": "Dạo khu phố",
+    "notices": "Thông báo nhanh",
+    "noticesIntro": "Một chỗ duy nhất trên màn: lỗi lên đầu, tối đa ba cái, tự ẩn đúng hạn. Escape trong thông báo đóng thông báo đó và không lấy phím của ô chọn, menu, ngăn kéo đang mở.",
+    "toastStackLabel": "Thông báo nhanh",
+    "toastSamples": {
+      "error": "Phòng chưa phản hồi yêu cầu ngồi máy. Thử lại sau giây lát.",
+      "warning": "Phiên thuê máy đã hết giờ.",
+      "info": "Đã có bản ứng dụng mới."
+    },
+    "toastAction": "Cập nhật ứng dụng",
+    "toastClose": "Đóng thông báo",
+    "toastReset": "Hiện lại thông báo",
+    "bellLabel": "Thông báo, 3 chưa đọc",
+    "pickers": "Chọn trong game",
+    "pickersTitle": "Tạo nhân vật",
+    "swatchLabel": "Màu áo",
+    "swatches": {
+      "magenta": "Hồng neon",
+      "cyan": "Xanh ngọc",
+      "accent": "Màu tiệm",
+      "peach": "Cam đào",
+      "mint": "Bạc hà"
+    },
+    "itemsLabel": "Trang phục",
+    "items": {
+      "hoodie": "Áo hoodie",
+      "bag": "Balo neon",
+      "headset": "Tai nghe",
+      "camera": "Máy ảnh"
+    },
+    "lockedLabel": "chưa mở khoá",
+    "sliderLabel": "Chiều cao",
+    "sliderUnit": "cm",
+    "stepperLabel": "Số giờ thuê",
+    "decrease": "Giảm một",
+    "layoutData": "Bố cục và dữ liệu",
+    "layoutIntro": "Bảng máy của chủ tiệm; Enter trên nút \"Chi tiết máy\" mở ngăn kéo cạnh màn, Esc đóng và focus quay về nút.",
+    "breadcrumbLabel": "Vị trí trang",
+    "breadcrumbItems": {
+      "district": "Quận 1",
+      "shop": "Netverse Cybercafé",
+      "machines": "Danh sách máy"
+    },
+    "tableCaption": "Máy trong tiệm",
+    "tableEmpty": "Tiệm chưa có máy nào.",
+    "tableColumns": {
+      "machine": "Máy",
+      "zone": "Khu",
+      "state": "Trạng thái",
+      "hours": "Giờ hôm nay"
+    },
+    "tableRows": [
+      {
+        "id": "pc-01",
+        "zone": "Thường",
+        "state": "Đang dùng",
+        "hours": "6,5"
+      },
+      {
+        "id": "pc-02",
+        "zone": "Thường",
+        "state": "Trống",
+        "hours": "2,0"
+      },
+      {
+        "id": "vip-01",
+        "zone": "VIP",
+        "state": "Đang dùng",
+        "hours": "9,0"
+      },
+      {
+        "id": "vip-02",
+        "zone": "VIP",
+        "state": "Bảo trì",
+        "hours": "0,0"
+      }
+    ],
+    "drawerTrigger": "Chi tiết máy",
+    "drawerTitle": "Máy VIP-01",
+    "drawerDescription": "Khu VIP · đang có người dùng.",
+    "drawerClose": "Đóng chi tiết máy",
+    "accordionItems": {
+      "specs": {
+        "title": "Cấu hình",
+        "body": "Card đồ hoạ tầm trung, màn 240 Hz, ghế đua."
+      },
+      "history": {
+        "title": "Lịch sử thuê",
+        "body": "Chín giờ thuê hôm nay, không có báo hỏng."
+      },
+      "rules": {
+        "title": "Giá và quy định",
+        "body": "Chủ tiệm đặt giá theo giờ cho từng khu."
+      }
+    },
+    "increase": "Tăng một",
+    "playground": "Bàn thử tham số",
+    "playgroundTarget": "Component",
+    "props": {
+      "shape": "Hình góc",
+      "cut": "Cỡ góc cắt",
+      "tone": "Tông",
+      "duo": "Tông thứ hai",
+      "surface": "Bề mặt",
+      "glow": "Phát sáng",
+      "size": "Cỡ",
+      "state": "Trạng thái",
+      "zone": "Vùng"
+    },
+    "code": "Tham số tương ứng",
+    "registry": "Sổ đăng ký component",
+    "registryIntro": "Chỉ component có trong sổ này mới được dùng trong mã giao diện. Cần component mới thì thêm vào packages/ui cùng mẫu ở đây trước, theo ADR-0041.",
+    "registryColumns": ["Tên React", "Class CSS", "Tham số", "Tiêu chí"],
+    "headingSample": "Hộp thư",
+    "textSample": "Tiệm mở cửa tới 23:00 tối nay.",
+    "subtitleSpeaker": "Chủ tiệm",
+    "subtitleSample": "Mời bạn chọn một máy đang trống.",
+    "selectLabel": "Chất lượng",
+    "selectOptions": ["Thấp", "Vừa", "Cao"],
+    "switchLabel": "Nhạc nền trong tiệm",
+    "radioLabel": "Góc máy",
+    "radioOptions": ["Góc thứ ba", "Góc thứ nhất", "Tự do"],
+    "textareaLabel": "Lời nhắn cho chủ tiệm",
+    "textareaPlaceholder": "Viết vài dòng…",
+    "searchLabel": "Tìm tiệm",
+    "searchPlaceholder": "Tên tiệm hoặc hẻm",
+    "searchSample": "Biển",
+    "clear": "Xoá ô tìm",
+    "badgeSample": "3",
+    "alertSample": "Chưa tải được thông báo.",
+    "toastSample": "Phiên thuê máy còn 5 phút.",
+    "listTitle": "Chào mừng tới Netverse",
+    "listBody": "Tài khoản của bạn đã sẵn sàng.",
+    "tileSample": "Đang phát triển",
+    "patterns": {
+      "title": "Mẫu tương tác",
+      "intro": "Vòng ngồi máy và khôi phục như trong game: mỗi bước dùng đúng component đã đăng ký, trạng thái chờ do phòng quyết định.",
+      "idle": "Nhấn E để thuê máy miễn phí",
+      "idleCaption": "Đứng gần máy trống",
+      "pending": "Đang chờ máy xác nhận…",
+      "pendingCaption": "Đã gửi yêu cầu, phòng chưa trả lời: không gửi thêm",
+      "denied": "Máy này đã có người dùng.",
+      "deniedCaption": "Phòng từ chối: báo ngay tại chỗ, được thử lại",
+      "roomError": "Không kết nối được với tiệm.",
+      "errorCaption": "Lỗi phòng",
+      "sessionLabel": "Phiên thuê",
+      "leaving": "Đang trả máy…",
+      "sessionCaption": "Đang trả máy, còn dưới một phút",
+      "recoveryTitle": "Đang dựng lại đồ hoạ",
+      "recoveryBody": "Trình duyệt vừa mất ngữ cảnh WebGL. Tài khoản và phiên thuê máy vẫn giữ nguyên.",
+      "recoveryCaption": "Mất WebGL: lớp khôi phục nằm trên mọi thứ"
+    },
+    "hud": {
+      "title": "Khung vùng HUD",
+      "intro": "Năm vùng cố định của HUD người chơi. Mỗi vùng mở, gọn hoặc ẩn; vùng ẩn không chiếm chỗ và không nhận focus. Khung bên trái là màn rộng, khung bên phải là màn 390px.",
+      "label": "HUD người chơi",
+      "wide": "Màn rộng",
+      "narrow": "Màn 390px",
+      "zones": {
+        "status": "status",
+        "context-action": "context-action",
+        "launcher": "launcher",
+        "state-bar": "state-bar",
+        "notices": "notices"
+      },
+      "states": {
+        "expanded": "Mở",
+        "compact": "Gọn",
+        "hidden": "Ẩn"
+      },
+      "time": "21:40",
+      "shop": "Tiệm Ánh Neon",
+      "coinsLabel": "Xèng",
+      "coins": "1.250",
+      "mailbox": "Hộp thư",
+      "toggleZone": "Đổi trạng thái vùng",
+      "openLauncher": "Mở thanh ứng dụng",
+      "launcher": {
+        "bag": "Nhân vật",
+        "friends": "Bạn bè",
+        "chat": "Chat",
+        "gear": "Cài đặt"
+      },
+      "action": "Thuê máy 07",
+      "rentLeft": "42:10",
+      "machineScreen": "Màn hình máy",
+      "endSession": "Kết thúc phiên",
+      "noticesLabel": "Thông báo",
+      "noticeClose": "Đóng thông báo",
+      "noticeSamples": ["Không kết nối được phòng", "Còn 10 phút giờ thuê", "Linh vừa vào tiệm"]
+    },
+    "settings": {
+      "title": "Bảng Cài đặt",
+      "intro": "Hộp thoại cỡ xl ghép từ điều hướng nhóm và dòng cài đặt. Đổi là áp ngay, không có nút Lưu; khôi phục mặc định chỉ chạm nhóm đang mở và hoàn tác được tại chỗ.",
+      "dialogTitle": "Cài đặt",
+      "close": "Đóng cài đặt",
+      "open": "Mở bảng Cài đặt",
+      "groupsLabel": "Nhóm cài đặt",
+      "lockedLabel": "Sau",
+      "groups": {
+        "graphics": {
+          "label": "Đồ hoạ",
+          "description": "Áp ngay khi đổi, lưu trên thiết bị này."
+        },
+        "interface": {
+          "label": "Giao diện",
+          "description": "Trạng thái từng vùng HUD khi vào game, lưu trên thiết bị này."
+        },
+        "audio": {
+          "label": "Âm thanh"
+        },
+        "controls": {
+          "label": "Điều khiển"
+        },
+        "voice": {
+          "label": "Micro và giọng"
+        },
+        "sharing": {
+          "label": "Màn hình và chia sẻ"
+        },
+        "privacy": {
+          "label": "Riêng tư"
+        },
+        "notices": {
+          "label": "Thông báo"
+        }
+      },
+      "rows": {
+        "quality": {
+          "label": "Mức chất lượng",
+          "description": "Thấp chạy mượt trên máy yếu"
+        },
+        "shadows": {
+          "label": "Bóng tiếp đất",
+          "description": "Tắt để nhẹ máy"
+        },
+        "status": {
+          "label": "Thanh trạng thái",
+          "description": "Tên, cấp và số Xèng ở góc trên"
+        },
+        "launcher": {
+          "label": "Lối mở nhanh",
+          "description": "Hộp thư, bạn bè, túi đồ và cài đặt"
+        },
+        "notices": {
+          "label": "Thông báo nhanh",
+          "description": "Không ẩn được để không lỡ tin quan trọng"
+        }
+      },
+      "values": {
+        "low": "Thấp",
+        "medium": "Vừa",
+        "high": "Cao",
+        "on": "Bật",
+        "off": "Tắt",
+        "expanded": "Mở",
+        "compact": "Gọn",
+        "hidden": "Ẩn"
+      },
+      "reset": "Khôi phục mặc định ({count})",
+      "atDefault": "Đang ở mặc định",
+      "resetDone": "Đã khôi phục {count} cài đặt về mặc định.",
+      "undo": "Hoàn tác",
+      "confirmTitle": "Khôi phục {group} về mặc định?",
+      "confirmBody": "Các cài đặt dưới đây trở về mặc định. Các nhóm khác giữ nguyên.",
+      "confirmCaption": "Thay đổi sẽ áp",
+      "confirmEmpty": "Không có gì để khôi phục",
+      "confirmColumns": {
+        "name": "Cài đặt",
+        "current": "Hiện tại",
+        "default": "Mặc định"
+      },
+      "cancel": "Huỷ",
+      "confirm": "Khôi phục",
+      "cancelLabel": "Huỷ khôi phục"
+    }
+  }
+}

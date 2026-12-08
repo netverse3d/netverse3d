@@ -1,0 +1,1440 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Phòng lab vật thể Netverse</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #141418;
+        --panel: #1b1b21;
+        --line: #2e2e38;
+        --ink: #f0eef7;
+        --muted: #9a98a8;
+        --cyan: #5ce1ff;
+        --violet: #a66bff;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+      }
+      #app {
+        display: grid;
+        grid-template-columns: 220px minmax(0, 1fr) 300px;
+        height: 100%;
+      }
+      #parts,
+      #panel {
+        box-sizing: border-box;
+        background: var(--panel);
+        overflow: auto;
+        padding: 14px;
+        font-size: 13px;
+      }
+      #parts {
+        border-right: 1px solid var(--line);
+      }
+      #panel {
+        border-left: 1px solid var(--line);
+      }
+      #stage {
+        position: relative;
+        min-width: 0;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      #noGL[hidden] {
+        display: none;
+      }
+      #noGL {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        text-align: center;
+        color: var(--muted);
+      }
+      h1 {
+        font-size: 16px;
+        margin: 0 0 4px;
+      }
+      h2 {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+        margin: 16px 0 6px;
+      }
+      p.note {
+        margin: 0 0 8px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      a {
+        color: var(--cyan);
+      }
+      button,
+      select {
+        box-sizing: border-box;
+        font: inherit;
+        color: var(--ink);
+        background: #24242c;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 6px 10px;
+        cursor: pointer;
+      }
+      button[aria-pressed='true'] {
+        border-color: var(--violet);
+        background: #2e2548;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .list {
+        display: grid;
+        gap: 4px;
+      }
+      .list button {
+        text-align: left;
+        width: 100%;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 96px 1fr 44px;
+        align-items: center;
+        gap: 8px;
+        padding: 3px 0;
+      }
+      .row input[type='range'] {
+        width: 100%;
+      }
+      .row output {
+        text-align: right;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+      .toggles {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      dl {
+        display: grid;
+        grid-template-columns: 96px 1fr;
+        gap: 4px 8px;
+        margin: 0;
+      }
+      dt {
+        color: var(--muted);
+      }
+      dd {
+        margin: 0;
+        font-variant-numeric: tabular-nums;
+      }
+      dd.bad {
+        color: #ff6f3c;
+      }
+      #meter {
+        position: absolute;
+        right: 12px;
+        bottom: 12px;
+        color: var(--muted);
+        font-size: 12px;
+        display: flex;
+        gap: 12px;
+      }
+      #meter b {
+        color: var(--ink);
+        margin-left: 4px;
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="app">
+      <nav id="parts" aria-label="Vật thể">
+        <h1>Phòng lab</h1>
+        <p class="note">
+          Xem riêng từng vật thể dưới đèn studio. <a href="./">Về thư viện</a> ·
+          <a href="shop.html">Phòng thử tiệm</a>
+        </p>
+        <h2>Bộ màu</h2>
+        <select id="recipe"></select>
+        <h2>Bàn máy</h2>
+        <div class="list" id="stationList"></div>
+        <h2>Phòng</h2>
+        <div class="list" id="roomList"></div>
+        <h2>Góc console</h2>
+        <div class="list" id="loungeList"></div>
+        <h2>Phố</h2>
+        <div class="list" id="streetList"></div>
+        <h2>Đường lớn</h2>
+        <div class="list" id="roadList"></div>
+        <h2>Giao thông</h2>
+        <div class="list" id="trafficList"></div>
+        <h2>Tiện ích phố</h2>
+        <div class="list" id="furnitureList"></div>
+        <h2>Sông và cầu</h2>
+        <div class="list" id="riverList"></div>
+        <h2>Công viên</h2>
+        <div class="list" id="parkList"></div>
+        <h2>Đồ hẻm</h2>
+        <div class="list" id="alleyList"></div>
+        <h2>Tháp điểm nhấn</h2>
+        <div class="list" id="landmarkList"></div>
+        <h2>Ghép thử mối nối</h2>
+        <div class="list" id="setList"></div>
+      </nav>
+      <div id="stage">
+        <canvas id="gl" aria-label="Vật thể đang xem"></canvas>
+        <p id="noGL" hidden>
+          Trình duyệt này chưa bật WebGL 2 nên chưa vẽ được. Nếu Chrome vừa mất GPU, gõ
+          chrome://restart vào thanh địa chỉ rồi thử lại.
+        </p>
+        <div id="meter">
+          <span>lời gọi vẽ<b id="mCalls">0</b></span>
+          <span>tam giác vẽ<b id="mTris">0</b></span>
+        </div>
+      </div>
+      <aside id="panel">
+        <h2>Đang xem</h2>
+        <dl>
+          <dt>Tên</dt>
+          <dd id="iName">—</dd>
+          <dt>Tam giác</dt>
+          <dd id="iTris">—</dd>
+          <dt>Kích thước</dt>
+          <dd id="iSize">—</dd>
+          <dt>Khung ô</dt>
+          <dd id="iLimit">—</dd>
+          <dt>Điểm neo</dt>
+          <dd id="iAnchors">—</dd>
+        </dl>
+        <h2>Hiển thị</h2>
+        <div class="toggles" id="toggles">
+          <button data-toggle="spin" aria-pressed="true">Xoay</button>
+          <button data-toggle="wire" aria-pressed="false">Khung dây</button>
+          <button data-toggle="anchors" aria-pressed="false">Điểm neo</button>
+          <button data-toggle="collision" aria-pressed="false">Hộp va chạm</button>
+          <button data-toggle="bounds" aria-pressed="false">Khung ô</button>
+          <button data-toggle="grid" aria-pressed="true">Lưới sàn</button>
+          <button data-toggle="bloom" aria-pressed="false">Bloom</button>
+          <button data-toggle="ao" aria-pressed="true">AO nướng</button>
+        </div>
+        <h2>Ánh sáng</h2>
+        <div class="row">
+          <span>Đèn chính</span
+          ><input id="key" type="range" min="0" max="4" step="0.1" value="1.2" /><output for="key"
+            >1.2</output
+          >
+        </div>
+        <div class="row">
+          <span>Môi trường</span
+          ><input id="env" type="range" min="0" max="1.5" step="0.05" value="0.8" /><output
+            for="env"
+            >0.80</output
+          >
+        </div>
+        <div class="row">
+          <span>Phơi sáng</span
+          ><input id="exposure" type="range" min="0.5" max="1.6" step="0.05" value="1" /><output
+            for="exposure"
+            >1.00</output
+          >
+        </div>
+        <div class="row">
+          <span>Phát sáng</span
+          ><input id="glow" type="range" min="0.6" max="3.5" step="0.05" value="1.1" /><output
+            for="glow"
+            >1.10</output
+          >
+        </div>
+        <div class="row">
+          <span>Bloom mạnh</span
+          ><input
+            id="bloomStrength"
+            type="range"
+            min="0"
+            max="1.5"
+            step="0.05"
+            value="0.3"
+          /><output for="bloomStrength">0.30</output>
+        </div>
+        <div class="row">
+          <span>Bloom ngưỡng</span
+          ><input
+            id="bloomThreshold"
+            type="range"
+            min="0.3"
+            max="1"
+            step="0.01"
+            value="0.85"
+          /><output for="bloomThreshold">0.85</output>
+        </div>
+        <p class="note">Số bạn chốt ở đây sẽ thành mặc định cho phòng thử tiệm và khung web-3d.</p>
+        <h2>Góc nhìn</h2>
+        <div class="toggles" id="views">
+          <button data-view="front">Trước</button>
+          <button data-view="back">Sau</button>
+          <button data-view="side">Bên</button>
+          <button data-view="top">Trên</button>
+          <button data-view="iso" aria-pressed="true">Chéo</button>
+        </div>
+      </aside>
+    </div>
+    <script type="module">
+      import * as THREE from 'three';
+      import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+      import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+      import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+      import { buildTower, disposeTower } from '../runtime/tower-assembly.mjs';
+      import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+      import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+      import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+      import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+      import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+      import { createActorLook } from '../runtime/actor-look.mjs';
+      import {
+        LANDMARK_VIEWS,
+        applyLandmarkGlow,
+        kitGlowBoost,
+      } from '../runtime/landmark-look.mjs';
+      import {
+        ALLEY_PROPS_EXHIBIT,
+        VACANT_PLOT_EXHIBIT,
+        vacancyNoticeMaterial,
+      } from '../runtime/alley-look.mjs';
+      import { applyLighting, lightingFor } from '../runtime/lighting.mjs';
+      import { TOWER_EXAMPLES, MIDRISE_EXAMPLES, towerPlan } from '../runtime/tower-plan.mjs';
+      import { PARK_EXHIBIT } from '../runtime/park-look.mjs';
+      import { kitAnchors, paletteRows } from '../runtime/shop-look.mjs';
+      import { kitFacadeTexture } from '../runtime/facade-look.mjs';
+      import { kitLightmap, previewKitFiles, shopMaterials } from '../runtime/three-shop.mjs';
+      import { createContactShadowMaterial } from '../runtime/contact-shadow.mjs';
+      import { legendTextures } from '../runtime/keyboard-legends.mjs';
+      import { createStreetLampLook } from '../runtime/signal-look.mjs';
+      import { createWaterLook } from '../runtime/water-look.mjs';
+
+      const $ = (id) => document.getElementById(id);
+      const UP = new THREE.Vector3(0, 1, 0);
+      const SETS = {
+        'Ba kiểu mặt tiền': [
+          ['tower_facade_a', [-6, 0, 0], 0],
+          ['tower_facade_b', [0, 0, 0], 0],
+          ['tower_facade_c', [6, 0, 0], 0],
+          ['player', [-2.4, 0, -1.2], 0],
+        ],
+        'Mặt tiền kính': [
+          ['tower_facade_a', [0, 0, 0], 0],
+          ['player', [3, 0, -1], 0],
+        ],
+        'Mặt tiền cửa sổ lõm': [
+          ['tower_facade_b', [0, 0, 0], 0],
+          ['player', [3, 0, -1], 0],
+        ],
+        'Mặt tiền lam dọc': [
+          ['tower_facade_c', [0, 0, 0], 0],
+          ['player', [3, 0, -1], 0],
+        ],
+        'Ba toà nhà tầm trung': [
+          ...MIDRISE_EXAMPLES.flatMap((recipe) =>
+            towerPlan(recipe).map((placement) => [...placement, recipe.palette]),
+          ),
+          ['player', [-12, 0, -4], 0],
+        ],
+        ...Object.fromEntries(
+          ['Tháp 20 tầng trên đế 3 tầng', 'Hai tháp chung khối đế', 'Tháp góc bo'].map(
+            (name, index) => [
+              name,
+              [
+                ...towerPlan(TOWER_EXAMPLES[index]),
+                ['shopfront_a', [-8, 0, 4], 0],
+                ['storey_a', [-8, 3.8, 4], 0],
+                ['storey_b', [-8, 7.6, 4], 0],
+                ['roof_a', [-8, 11.4, 4], 0],
+                ['player', [-5, 0, -4], 0],
+              ],
+            ],
+          ),
+        ),
+        'Góc tường': [
+          ['corner_a', [0, 0, 0], 0],
+          ['wall_a', [2, 0, 0], 0],
+          ['wall_a', [0, 0, -2], -Math.PI / 2],
+          ['floor_a', [0, 0, 0], 0],
+          ['floor_a', [2, 0, 0], 0],
+          ['floor_a', [0, 0, -2], 0],
+          ['floor_a', [2, 0, -2], 0],
+        ],
+        'Cửa giữa hai tường': [
+          ['wall_a', [-2, 0, 0], 0],
+          ['door_a', [0, 0, 0], 0],
+          ['wall_a', [2, 0, 0], 0],
+          ['floor_a', [-2, 0, 0], 0],
+          ['floor_a', [0, 0, 0], 0],
+          ['floor_a', [2, 0, 0], 0],
+        ],
+        'Cửa sổ giữa hai tường': [
+          ['wall_a', [-2, 0, 0], 0],
+          ['window_a', [0, 0, 0], 0],
+          ['wall_a', [2, 0, 0], 0],
+          ['floor_a', [-2, 0, 0], 0],
+          ['floor_a', [0, 0, 0], 0],
+          ['floor_a', [2, 0, 0], 0],
+        ],
+        'Trần và đèn': [
+          ['ceiling_a', [0, 0, 0], 0],
+          ['ceiling_a', [2, 0, 0], 0],
+          ['light_a', [1, 3.47, 0], 0],
+        ],
+        'Góc console': [
+          ['sofa_a', [0, 0, 0], 0],
+          ['table_a', [0, 0, 0.8], 0],
+          ['console_a', [0.22, 0.42, 0.8], 0],
+          ['gamepad_a', [-0.22, 0.42, 0.72], 0],
+          ['tv_a', [0, 0, 1.7], 0],
+        ],
+        'Hẻm mẫu': [
+          ['road_a', [-4, 0, 0], 0],
+          ['road_a', [0, 0, 0], 0],
+          ['road_a', [4, 0, 0], 0],
+          ['sidewalk_a', [-4, 0, -2.5], 0],
+          ['sidewalk_a', [0, 0, -2.5], 0],
+          ['sidewalk_a', [4, 0, -2.5], 0],
+          ['pole_a', [-4, 0.15, -2.8], 0],
+          ['pole_a', [0, 0.15, -2.8], 0],
+          ['wires_a', [-2, 0.15, -2.8], 0],
+          ['lamp_a', [4, 0.15, -2.8], 0],
+          ['bin_a', [1.6, 0.15, -2.75], 0],
+          ['planter_a', [-1.6, 0.15, -2.6], 0],
+          ['board_a', [3, 0.15, -2.4], 0],
+        ],
+        'Ngã tư hẻm': [
+          ['road_d', [0, 0, 0], 0],
+          ['road_a', [-4, 0, 0], 0],
+          ['road_a', [4, 0, 0], 0],
+          ['road_a', [0, 0, -4], Math.PI / 2],
+          ['road_a', [0, 0, 4], Math.PI / 2],
+          ['sidewalk_a', [-4, 0, -2.5], 0],
+          ['sidewalk_b', [4, 0, -2.5], 0],
+          ['sidewalk_a', [-4, 0, 2.5], Math.PI],
+          ['sidewalk_a', [4, 0, 2.5], Math.PI],
+          ['sidewalk_a', [-2.5, 0, -4], -Math.PI / 2],
+          ['sidewalk_a', [2.5, 0, -4], Math.PI / 2],
+          ['sidewalk_a', [-2.5, 0, 4], -Math.PI / 2],
+          ['sidewalk_a', [2.5, 0, 4], Math.PI / 2],
+          ['kerb_a', [-2.5, 0, -2.5], Math.PI / 2],
+          ['kerb_a', [2.5, 0, -2.5], 0],
+          ['kerb_a', [2.5, 0, 2.5], -Math.PI / 2],
+          ['kerb_a', [-2.5, 0, 2.5], Math.PI],
+          ['player', [3, 0.15, -3], 0],
+        ],
+        'Nhà ống mẫu': [
+          ['shopfront_a', [0, 0, 0], 0],
+          ['storey_a', [0, 3.8, 0], 0],
+          ['storey_b', [0, 7.6, 0], 0],
+          ['roof_a', [0, 11.4, 0], 0],
+          ['shopfront_a', [4, 0, 0], 0],
+          ['storey_b', [4, 3.8, 0], 0],
+          ['roof_a', [4, 7.6, 0], 0],
+          ['shopfront_b', [8, 0, 0], 0],
+          ['storey_c', [8, 3.8, 0], 0],
+          ['roof_b', [8, 7.6, 0], 0],
+          ['sidewalk_a', [0, 0, 0.65], 0],
+          ['sidewalk_a', [4, 0, 0.65], 0],
+          ['sidewalk_a', [8, 0, 0.65], 0],
+        ],
+        'Dây đèn nối đôi': [
+          ['festoon_a', [-2, 0, 0], 0],
+          ['festoon_a', [2, 0, 0], 0],
+        ],
+        'Ngã tư đèn tín hiệu': [
+          ['road_b', [-4, 0, 0], 0],
+          ['road_a', [0, 0, 0], 0],
+          ['road_a', [4, 0, 0], 0],
+          ['road_a', [-4, 0, 4], Math.PI / 2],
+          ['sidewalk_a', [0, 0, 2.5], Math.PI],
+          ['sidewalk_a', [4, 0, 2.5], Math.PI],
+          ['signal_a', [-2.0, 0.15, 2.65], Math.PI],
+          ['walk_a', [-0.8, 0.15, 2.35], Math.PI],
+          ['roadsign_a', [0.8, 0.15, 2.4], Math.PI],
+          ['roadsign_b', [2.0, 0.15, 2.4], Math.PI],
+          ['roadsign_c', [3.2, 0.15, 2.4], Math.PI],
+          ['streetlight_a', [4.5, 0.15, 2.6], Math.PI],
+          ['streetlight_b', [-5.6, 0, -2.0], 0],
+          ['camera_a', [-3.1, 0.15, 2.6], Math.PI],
+          ['player', [0.0, 0.15, 2.45], Math.PI],
+        ],
+        'Xe hàng rong': [
+          ['sidewalk_a', [0, 0, -0.65], 0],
+          ['cart_a', [-0.95, 0.15, -0.65], 0],
+          ['cart_b', [0.95, 0.15, -0.65], 0],
+          ['player', [0, 0, -1.75], 0],
+        ],
+        'Cà phê vỉa hè': [
+          ['sidewalk_a', [0, 0, -0.65], 0],
+          ['cart_b', [-1.05, 0.15, -0.65], 0],
+          ['cooler_a', [0.2, 0.15, -0.4], 0],
+          ['lowtable_a', [0.85, 0, -1.85], 0],
+          ['stool_a', [0.25, 0, -1.85], 0],
+          ['stool_b', [1.55, 0, -1.85], 0],
+          ['stool_a', [0.85, 0, -1.33], 0],
+          ['stool_b', [0.85, 0, -2.55], 0],
+          ['parasol_a', [1.6, 0, -1.39], 0],
+          ['player', [-0.75, 0, -2.15], 0],
+        ],
+        'Làn xe và nhân vật': [
+          ['road_a', [-4, 0, 0], 0],
+          ['road_a', [0, 0, 0], 0],
+          ['road_a', [4, 0, 0], 0],
+          ['sidewalk_a', [-4, 0, -2.5], 0],
+          ['sidewalk_a', [0, 0, -2.5], 0],
+          ['sidewalk_a', [4, 0, -2.5], 0],
+          ['car_a', [-2.8, 0, 0.95], Math.PI / 2],
+          ['car_b', [2.8, 0, 0.95], Math.PI / 2],
+          ['motorbike_a', [1.2, 0, -1.25], Math.PI * 0.72],
+          ['motorbike_b', [-0.8, 0, -1.1], -Math.PI / 2],
+          ['player', [0.3, 0.15, -2.25], 0],
+        ],
+        'Tiện ích phố lớn': [
+          ['road_a', [-6, 0, 0], 0],
+          ['road_a', [-2, 0, 0], 0],
+          ['road_a', [2, 0, 0], 0],
+          ['road_a', [6, 0, 0], 0],
+          ['sidewalk_a', [-6, 0, -2.5], 0],
+          ['sidewalk_a', [-2, 0, -2.5], 0],
+          ['sidewalk_a', [2, 0, -2.5], 0],
+          ['sidewalk_a', [6, 0, -2.5], 0],
+          ['adpillar_a', [-6.2, 0.15, -2.5], 0],
+          ['shelter_a', [-3.2, 0.15, -2.65], 0],
+          ['manhole_a', [-1.1, 0.15, -2.5], 0],
+          ['player', [-0.4, 0.15, -2.4], 0],
+          ['bollard_a', [0.3, 0.15, -2.1], 0],
+          ['bollard_b', [0.7, 0.15, -2.1], 0],
+          ['bench_a', [1.2, 0.15, -2.6], 0],
+          ['hydrant_a', [2.5, 0.15, -2.15], 0],
+          ['binpair_a', [3.8, 0.15, -2.6], 0],
+          ['cabinet_a', [5.2, 0.15, -2.65], 0],
+          ['railing_a', [6.0, 0.15, -2.05], 0],
+        ],
+        'Sông và cầu': [
+          ['water_a', [-16, 0, 0], 0],
+          ['water_a', [0, 0, 0], 0],
+          ['water_a', [16, 0, 0], 0],
+          ['quay_a', [-22, 0, -8], 0],
+          ['quay_a', [-18, 0, -8], 0],
+          ['quay_a', [-14, 0, -8], 0],
+          ['quay_a', [-10, 0, -8], 0],
+          ['quaystep_a', [-6, 0, -8], 0],
+          ['pier_a', [-6, 0, -6], Math.PI],
+          ['quay_a', [6, 0, -8], 0],
+          ['quay_a', [10, 0, -8], 0],
+          ['quay_a', [14, 0, -8], 0],
+          ['quay_a', [18, 0, -8], 0],
+          ['quay_a', [22, 0, -8], 0],
+          ['quay_a', [-22, 0, 8], Math.PI],
+          ['quay_a', [-18, 0, 8], Math.PI],
+          ['quay_a', [-14, 0, 8], Math.PI],
+          ['quay_a', [-10, 0, 8], Math.PI],
+          ['quay_a', [-6, 0, 8], Math.PI],
+          ['quay_a', [6, 0, 8], Math.PI],
+          ['quay_a', [10, 0, 8], Math.PI],
+          ['quay_a', [14, 0, 8], Math.PI],
+          ['quay_a', [18, 0, 8], Math.PI],
+          ['quay_a', [22, 0, 8], Math.PI],
+          ['ramp_a', [0, 0, -16], -Math.PI / 2],
+          ['deck_a', [0, 0, 0], Math.PI / 2],
+          ['pylon_a', [0, 0, 0], Math.PI / 2],
+          ['ramp_a', [0, 0, 16], Math.PI / 2],
+          ['lane_a', [-2, 0, -26], Math.PI / 2],
+          ['lane_c', [2, 0, -26], -Math.PI / 2],
+          ['verge_a', [-5, 0, -26], Math.PI / 2],
+          ['verge_a', [5, 0, -26], -Math.PI / 2],
+          ['lane_a', [-2, 0, 26], -Math.PI / 2],
+          ['lane_c', [2, 0, 26], Math.PI / 2],
+          ['verge_a', [-5, 0, 26], Math.PI / 2],
+          ['verge_a', [5, 0, 26], -Math.PI / 2],
+          ['player', [3.0, 1.35, 2.0], Math.PI / 2],
+          ['player', [-6, 0.4, -4.5], 0],
+        ],
+        'Công viên 16 m': PARK_EXHIBIT,
+        'Lô đất trống': VACANT_PLOT_EXHIBIT,
+        'Đồ lặt vặt trong hẻm': ALLEY_PROPS_EXHIBIT,
+        'Cây đường phố': [
+          ['road_a', [0, 0, 2], 0],
+          ['sidewalk_a', [0, 0, 0], 0],
+          ['sidewalk_a', [4, 0, 0], 0],
+          ['pit_a', [-1, 0.003, 0], 0],
+          ['tree_a', [-1, 0.15, 0], 0],
+          ['pit_a', [4.6, 0.003, 0], 0],
+          ['tree_b', [4.6, 0.15, 0], 0],
+          ['pole_a', [1.65, 0.15, 0.35], 0],
+          ['player', [0.5, 0.15, 0], 0],
+        ],
+        'Hai tháp điểm nhấn': [
+          ['crescent_podium_a', [-60, 0, 0], 0],
+          ['crescent_shaft_a', [-60, 4.45, 0], 0],
+          ['bundled_podium_a', [60, 0, 0], 0],
+          ['bundled_shaft_a', [60, 4.45, 0], 0],
+          ['player', [-60, 0.36, 37], Math.PI],
+        ],
+        'Tháp Vành Mây': [
+          ['crescent_podium_a', [0, 0, 0], 0],
+          ['crescent_shaft_a', [0, 4.45, 0], 0],
+          ['player', [2, 0.36, 37], Math.PI],
+        ],
+        'Tháp Nhịp Trời': [
+          ['bundled_podium_a', [0, 0, 0], 0],
+          ['bundled_shaft_a', [0, 4.45, 0], 0],
+          ['player', [2, 0.36, 45], Math.PI],
+        ],
+        'Chân tháp Vành Mây': [
+          ['crescent_podium_a', [0, 0, 0], 0],
+          ['crescent_shaft_a', [0, 4.45, 0], 0],
+          ['player', [2, 0.36, 17.5], Math.PI],
+        ],
+        'Vành Mây tầm trung': [
+          ['crescent_podium_a', [0, 0, 0], 0],
+          ['crescent_shaft_a', [0, 4.45, 0], 0],
+        ],
+        'Chân tháp Nhịp Trời': [
+          ['bundled_podium_a', [0, 0, 0], 0],
+          ['bundled_shaft_a', [0, 4.45, 0], 0],
+          ['player', [2, 0.36, 20.5], Math.PI],
+        ],
+        'Nhịp Trời tầm trung': [
+          ['bundled_podium_a', [0, 0, 0], 0],
+          ['bundled_shaft_a', [0, 4.45, 0], 0],
+        ],
+        'Đường hai làn 8 m': [
+          ['lane_a', [-4, 0, -2], 0],
+          ['lane_a', [0, 0, -2], 0],
+          ['lane_a', [4, 0, -2], 0],
+          ['lane_c', [-4, 0, 2], 0],
+          ['lane_c', [0, 0, 2], 0],
+          ['lane_c', [4, 0, 2], 0],
+          ['mark_a', [0, 0, 2], 0],
+          ['mark_a', [0, 0, -2], Math.PI],
+          ['mark_c', [3.6, 0, 2], 0],
+          ['mark_d', [-3.5, 0, 2], 0],
+          ['verge_a', [-4, 0, 5], Math.PI],
+          ['verge_a', [0, 0, 5], Math.PI],
+          ['verge_a', [4, 0, 5], Math.PI],
+          ['verge_a', [-4, 0, -5], 0],
+          ['verge_a', [4, 0, -5], 0],
+          ['road_a', [0, 0, -6], Math.PI / 2],
+          ['road_a', [0, 0, -10], Math.PI / 2],
+          ['sidewalk_a', [-2.5, 0, -8], -Math.PI / 2],
+          ['sidewalk_a', [2.5, 0, -8], Math.PI / 2],
+          ['player', [-2.6, 0.15, -4.6], 0],
+        ],
+        'Đại lộ 16 m có dải phân cách': [
+          ['lane_c', [-4, 0, -6], Math.PI],
+          ['lane_c', [0, 0, -6], Math.PI],
+          ['lane_c', [4, 0, -6], Math.PI],
+          ['lane_a', [-4, 0, -2], Math.PI],
+          ['lane_a', [0, 0, -2], Math.PI],
+          ['lane_b', [4, 0, -2], Math.PI],
+          ['median_a', [-4, 0, 0], 0],
+          ['median_b', [0, 0, 0], 0],
+          ['median_a', [4, 0, 0], 0],
+          ['lane_a', [-4, 0, 2], 0],
+          ['lane_a', [0, 0, 2], 0],
+          ['lane_b', [4, 0, 2], 0],
+          ['lane_c', [-4, 0, 6], 0],
+          ['lane_c', [0, 0, 6], 0],
+          ['lane_c', [4, 0, 6], 0],
+          ['mark_a', [0, 0, 2], 0],
+          ['mark_a', [0, 0, -2], Math.PI],
+          ['mark_b', [0, 0, 6], 0],
+          ['mark_c', [3.6, 0, 2], 0],
+          ['mark_c', [3.6, 0, 6], 0],
+          ['mark_d', [-3.5, 0, 6], 0],
+          ['mark_d', [-3.5, 0, -6], Math.PI],
+          ['verge_a', [-4, 0, 9], Math.PI],
+          ['verge_a', [0, 0, 9], Math.PI],
+          ['verge_a', [4, 0, 9], Math.PI],
+          ['verge_a', [-4, 0, -9], 0],
+          ['verge_a', [4, 0, -9], 0],
+          ['road_a', [0, 0, -10], Math.PI / 2],
+          ['road_a', [0, 0, -14], Math.PI / 2],
+          ['sidewalk_a', [-2.5, 0, -12], -Math.PI / 2],
+          ['sidewalk_a', [2.5, 0, -12], Math.PI / 2],
+          ['player', [2.6, 0.15, 8.6], Math.PI],
+        ],
+        'Ngã tư đại lộ': [
+          ['junction_a', [-6, 0, -2], 0],
+          ['junction_b', [-2, 0, -2], 0],
+          ['junction_a', [2, 0, -2], 0],
+          ['junction_b', [6, 0, -2], Math.PI],
+          ['junction_b', [-6, 0, 2], Math.PI / 2],
+          ['junction_a', [-2, 0, 2], Math.PI],
+          ['junction_b', [2, 0, 2], -Math.PI / 2],
+          ['junction_a', [6, 0, 2], Math.PI],
+          ['crossing_a', [-10, 0, -2], 0],
+          ['crossing_a', [-10, 0, 2], 0],
+          ['crossing_a', [10, 0, -2], 0],
+          ['crossing_a', [10, 0, 2], 0],
+          ['crossing_a', [-6, 0, -6], Math.PI / 2],
+          ['crossing_a', [-2, 0, -6], Math.PI / 2],
+          ['crossing_a', [2, 0, -6], Math.PI / 2],
+          ['crossing_a', [6, 0, -6], Math.PI / 2],
+          ['crossing_a', [-6, 0, 6], Math.PI / 2],
+          ['crossing_a', [-2, 0, 6], Math.PI / 2],
+          ['crossing_a', [2, 0, 6], Math.PI / 2],
+          ['crossing_a', [6, 0, 6], Math.PI / 2],
+          ['kerb_corner_a', [-10, 0, 6], -Math.PI / 2],
+          ['kerb_corner_a', [10, 0, 6], 0],
+          ['kerb_corner_a', [-10, 0, -6], Math.PI],
+          ['kerb_corner_a', [10, 0, -6], Math.PI / 2],
+          ['lane_a', [-18, 0, -2], 0],
+          ['lane_c', [-18, 0, 2], Math.PI],
+          ['lane_a', [-14, 0, -2], 0],
+          ['lane_c', [-14, 0, 2], Math.PI],
+          ['lane_c', [14, 0, -2], 0],
+          ['lane_a', [14, 0, 2], Math.PI],
+          ['lane_c', [18, 0, -2], 0],
+          ['lane_a', [18, 0, 2], Math.PI],
+          ['verge_a', [-18, 0, 5], Math.PI],
+          ['verge_a', [-14, 0, 5], Math.PI],
+          ['verge_a', [14, 0, 5], Math.PI],
+          ['verge_a', [18, 0, 5], Math.PI],
+          ['verge_a', [-18, 0, -5], 0],
+          ['verge_a', [-14, 0, -5], 0],
+          ['verge_a', [14, 0, -5], 0],
+          ['verge_a', [18, 0, -5], 0],
+          ['lane_c', [-6, 0, -14], Math.PI / 2],
+          ['lane_a', [-2, 0, -14], Math.PI / 2],
+          ['lane_a', [2, 0, -14], -Math.PI / 2],
+          ['lane_c', [6, 0, -14], -Math.PI / 2],
+          ['lane_c', [-6, 0, -10], Math.PI / 2],
+          ['lane_a', [-2, 0, -10], Math.PI / 2],
+          ['lane_a', [2, 0, -10], -Math.PI / 2],
+          ['lane_c', [6, 0, -10], -Math.PI / 2],
+          ['lane_a', [-6, 0, 10], -Math.PI / 2],
+          ['lane_c', [-2, 0, 10], -Math.PI / 2],
+          ['lane_c', [2, 0, 10], Math.PI / 2],
+          ['lane_a', [6, 0, 10], Math.PI / 2],
+          ['lane_a', [-6, 0, 14], -Math.PI / 2],
+          ['lane_c', [-2, 0, 14], -Math.PI / 2],
+          ['lane_c', [2, 0, 14], Math.PI / 2],
+          ['lane_a', [6, 0, 14], Math.PI / 2],
+          ['verge_a', [-9, 0, -14], Math.PI / 2],
+          ['verge_a', [-9, 0, -10], Math.PI / 2],
+          ['verge_a', [-9, 0, 10], Math.PI / 2],
+          ['verge_a', [-9, 0, 14], Math.PI / 2],
+          ['verge_a', [9, 0, -14], -Math.PI / 2],
+          ['verge_a', [9, 0, -10], -Math.PI / 2],
+          ['verge_a', [9, 0, 10], -Math.PI / 2],
+          ['verge_a', [9, 0, 14], -Math.PI / 2],
+          ['median_a', [0, 0, -14], Math.PI / 2],
+          ['median_b', [0, 0, -10], Math.PI / 2],
+          ['median_b', [0, 0, 10], Math.PI / 2],
+          ['median_a', [0, 0, 14], Math.PI / 2],
+          ['mark_c', [-12.2, 0, -2], 0],
+          ['mark_c', [12.2, 0, 2], 0],
+          ['mark_c', [-6, 0, -8.2], Math.PI / 2],
+          ['mark_c', [-2, 0, -8.2], Math.PI / 2],
+          ['mark_c', [2, 0, 8.2], Math.PI / 2],
+          ['mark_c', [6, 0, 8.2], Math.PI / 2],
+          ['signal_a', [-13.2, 0.15, 4.55], -Math.PI / 2],
+          ['walk_a', [-12.55, 0.15, 5.15], -Math.PI / 2],
+          ['signal_a', [13.2, 0.15, 4.55], Math.PI],
+          ['walk_a', [12.55, 0.15, 5.15], Math.PI],
+          ['signal_a', [-13.2, 0.15, -4.55], 0],
+          ['walk_a', [-12.55, 0.15, -5.15], 0],
+          ['signal_a', [13.2, 0.15, -4.55], Math.PI / 2],
+          ['walk_a', [12.55, 0.15, -5.15], Math.PI / 2],
+          ['streetlight_a', [-14.4, 0.15, 5.35], -Math.PI / 2],
+          ['streetlight_b', [14.4, 0.15, -5.35], Math.PI / 2],
+          ['player', [9.55, 0.15, 6.9], Math.PI],
+        ],
+      };
+
+      const canvas = $('gl');
+      let renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({
+          canvas,
+          antialias: true,
+          powerPreference: 'high-performance',
+        });
+      } catch {
+        $('noGL').hidden = false;
+        throw new Error('WebGL 2 is not available');
+      }
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+      renderer.info.autoReset = false;
+
+      const [config, ids, keyboards] = await Promise.all([
+        fetch('../assets.config.json').then((r) => r.json()),
+        fetch('../recipes/index.json').then((r) => r.json()),
+        fetch('../keyboards.json').then((r) => r.json()),
+      ]);
+      const rows = paletteRows(config.palette);
+      const slotOf = {};
+      for (const kit of config.kits) {
+        for (const [slot, spec] of Object.entries(kit.slots)) {
+          for (const variant of spec.variants)
+            slotOf[`${slot}_${variant}`] = { slot, spec, kit: kit.file };
+        }
+      }
+      const recipes = Object.fromEntries(
+        await Promise.all(
+          ids.map(async (id) => [id, await fetch(`../recipes/${id}.json`).then((r) => r.json())]),
+        ),
+      );
+      const loader = new GLTFLoader();
+      const [kits, actor] = await Promise.all([
+        Promise.all(
+          config.kits.map(async (kit) => [
+            kit.file,
+            await loader.loadAsync(`../exported/${kit.file}`),
+          ]),
+        ).then(Object.fromEntries),
+        loader.loadAsync('../exported/player.glb'),
+      ]);
+      const actorLook = createActorLook(THREE);
+      actorLook.dress(actor.scene);
+      for (const prop of ['crate', 'cup']) {
+        const mesh = actor.scene.getObjectByName(prop);
+        if (mesh) mesh.visible = false;
+      }
+      const idleClip = actor.animations.find((clip) => clip.name === 'idle') ?? actor.animations[0];
+      if (idleClip) {
+        const mixer = new THREE.AnimationMixer(actor.scene);
+        mixer.clipAction(idleClip).play();
+        mixer.update(0);
+      }
+      const anchors = Object.assign(
+        {},
+        ...Object.values(kits).map((gltf) => kitAnchors(gltf.parser.json)),
+      );
+      const previewKits = previewKitFiles(kits);
+      if (previewKits.length > 0) {
+        const aoButton = document.querySelector('[data-toggle="ao"]');
+        aoButton.disabled = true;
+        aoButton.setAttribute('aria-pressed', 'false');
+        aoButton.textContent = 'AO chưa nướng (xem thử)';
+        aoButton.title = `Bản xem thử, chưa nướng AO: ${previewKits.join(', ')}`;
+      }
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(38, 1, 0.05, 60);
+      const controls = new OrbitControls(camera, canvas);
+      controls.enableDamping = true;
+      const composer = new EffectComposer(
+        renderer,
+        new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }),
+      );
+      composer.addPass(new RenderPass(scene, camera));
+      const studioPreset = lightingFor(
+        new URLSearchParams(location.search).get('lighting') === 'street-night'
+          ? 'street-night'
+          : 'studio',
+      );
+      const bloom = new UnrealBloomPass(
+        new THREE.Vector2(1, 1),
+        studioPreset.bloom.strength,
+        studioPreset.bloom.radius,
+        studioPreset.bloom.threshold,
+      );
+      bloom.enabled = false;
+      composer.addPass(bloom);
+      composer.addPass(new OutputPass());
+
+      const lightingHandle = applyLighting(THREE, {
+        scene,
+        renderer,
+        bloomPass: bloom,
+        preset: studioPreset,
+        RoomEnvironment,
+      });
+      const key = lightingHandle.lights.find((light) => light.isDirectionalLight);
+      const shadowMaterial = createContactShadowMaterial(THREE);
+      const floor = new THREE.Mesh(
+        new THREE.CircleGeometry(12, 64),
+        new THREE.MeshStandardMaterial({ color: '#17171c', roughness: 0.95, metalness: 0 }),
+      );
+      floor.rotation.x = -Math.PI / 2;
+      floor.position.y = -0.002;
+      scene.add(floor);
+      const grid = new THREE.GridHelper(12, 12, '#3a3a46', '#26262e');
+      scene.add(grid);
+
+      const stageGroup = new THREE.Group();
+      const helperGroup = new THREE.Group();
+      scene.add(stageGroup, helperGroup);
+
+      const state = {
+        recipeId: ids.includes('tim-neon') ? 'tim-neon' : ids[0],
+        selection: { kind: 'part', name: 'chair_a' },
+        spin: true,
+        wire: false,
+        anchors: false,
+        collision: false,
+        bounds: false,
+        grid: true,
+        bloom: false,
+        ao: true,
+        glow: 1.1,
+      };
+      let materials = null;
+      let materialSets = {};
+      let lampLooks = [];
+      let waterLooks = [];
+      let display = null;
+      let decal = null;
+      const roadsignDecals = {};
+      const vacantNotice = vacancyNoticeMaterial(THREE);
+      const reviewMode = new URLSearchParams(location.search).get('look');
+      const reviewMaterial =
+        reviewMode === 'graybox'
+          ? new THREE.MeshStandardMaterial({ color: '#a8a8a8', roughness: 1, metalness: 0 })
+          : reviewMode === 'silhouette'
+            ? new THREE.MeshBasicMaterial({ color: '#000000', toneMapped: false, fog: false })
+            : null;
+
+      function roadsignDecalMaterial(name) {
+        if (roadsignDecals[name]) return roadsignDecals[name];
+        const canvas = document.createElement('canvas');
+        canvas.width = 256;
+        canvas.height = name === 'roadsign_c' ? 176 : 256;
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width;
+        const h = canvas.height;
+        if (name === 'roadsign_a') {
+          ctx.fillStyle = '#f5f5f5';
+          ctx.fillRect(0, 0, w, h);
+          ctx.strokeStyle = '#d62828';
+          ctx.lineWidth = 36;
+          ctx.beginPath();
+          ctx.arc(w / 2, h / 2, 102, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = '#1b1b22';
+          ctx.fillRect(58, h / 2 - 16, w - 116, 32);
+        } else if (name === 'roadsign_b') {
+          ctx.fillStyle = '#f5f5f5';
+          ctx.fillRect(0, 0, w, h);
+          ctx.strokeStyle = '#d62828';
+          ctx.lineWidth = 28;
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(w / 2, 26);
+          ctx.lineTo(w - 22, h - 21);
+          ctx.lineTo(22, h - 21);
+          ctx.closePath();
+          ctx.stroke();
+          ctx.fillStyle = '#1b1b22';
+          ctx.beginPath();
+          ctx.moveTo(w / 2 - 11, 92);
+          ctx.lineTo(w / 2 + 11, 92);
+          ctx.lineTo(w / 2 + 7, 174);
+          ctx.lineTo(w / 2 - 7, 174);
+          ctx.closePath();
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(w / 2, 201, 11, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = '#0d5bd9';
+          ctx.fillRect(0, 0, w, h);
+          ctx.strokeStyle = '#f5f5f5';
+          ctx.lineWidth = 8;
+          ctx.beginPath();
+          ctx.roundRect(14, 14, w - 28, h - 28, 14);
+          ctx.stroke();
+          ctx.fillStyle = '#f5f5f5';
+          ctx.beginPath();
+          ctx.moveTo(w / 2, 34);
+          ctx.lineTo(w / 2 + 42, 82);
+          ctx.lineTo(w / 2 + 15, 82);
+          ctx.lineTo(w / 2 + 15, 142);
+          ctx.lineTo(w / 2 - 15, 142);
+          ctx.lineTo(w / 2 - 15, 82);
+          ctx.lineTo(w / 2 - 42, 82);
+          ctx.closePath();
+          ctx.fill();
+        }
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.colorSpace = THREE.SRGBColorSpace;
+        const mat = new THREE.MeshStandardMaterial({ map: texture, roughness: 0.55 });
+        roadsignDecals[name] = mat;
+        return mat;
+      }
+
+      function disposeGroup(group) {
+        group.traverse((object) => {
+          if (object.isMesh && object.userData.lab) {
+            object.geometry.dispose();
+            object.material.dispose();
+          }
+        });
+        group.clear();
+      }
+
+      function eachMaterial(apply) {
+        for (const set of Object.values(materialSets)) {
+          for (const material of Object.values(set)) apply(material, set);
+        }
+      }
+
+      function rebuildMaterials() {
+        eachMaterial((material) => {
+          material.map?.dispose();
+          material.emissiveMap?.dispose();
+          material.dispose();
+        });
+        const legends = legendTextures(THREE, keyboards, recipes[state.recipeId]);
+        materialSets = Object.fromEntries(
+          Object.entries(kits).map(([file, gltf]) => [
+            file,
+            shopMaterials(THREE, recipes[state.recipeId], rows, {
+              glowBoost: kitGlowBoost(file, state.glow),
+              lightmap: kitLightmap(gltf.scene),
+              facade: kitFacadeTexture(gltf.scene),
+              lightmapIntensity: state.ao ? 1 : 0,
+              legends,
+            }),
+          ]),
+        );
+        applyLandmarkGlow(materialSets['landmark-parts.glb']?.glow, rows);
+        for (const recipe of MIDRISE_EXAMPLES) {
+          const set = shopMaterials(THREE, recipes[recipe.palette], rows, {
+            glowBoost: kitGlowBoost('tower-parts.glb', state.glow),
+            lightmap: kitLightmap(kits['tower-parts.glb'].scene),
+            facade: kitFacadeTexture(kits['tower-parts.glb'].scene),
+            lightmapIntensity: state.ao ? 1 : 0,
+            legends,
+          });
+          materialSets['tower-parts.glb:' + recipe.palette] = set;
+        }
+        for (const [key, set] of Object.entries(materialSets)) {
+          if (key.startsWith('tower-parts.glb')) applyLandmarkGlow(set.glow, rows);
+        }
+        materials = Object.values(materialSets)[0];
+        display = materials.display;
+        decal = materials.decal;
+        eachMaterial((material) => {
+          material.wireframe = state.wire;
+        });
+      }
+
+      function partClone(name, palette) {
+        if (name === 'player') {
+          actor.scene.position.set(0, 0, 0);
+          actor.scene.rotation.set(0, 0, 0);
+          return actor.scene;
+        }
+        for (const [file, gltf] of Object.entries(kits)) {
+          const source = gltf.scene.getObjectByName(name);
+          if (!source) continue;
+          const set = materialSets[palette ? file + ':' + palette : file] ?? materialSets[file];
+          const clone = source.clone(true);
+          clone.traverse((mesh) => {
+            if (!mesh.isMesh) return;
+            const matName = mesh.material.name;
+            if (name === 'contact_shadow_a') {
+              mesh.material = shadowMaterial;
+              mesh.position.y += 0.012;
+            } else if (file === 'landmark-parts.glb' && reviewMaterial) {
+              mesh.material = reviewMaterial;
+            } else if (matName === 'decal' && name.startsWith('roadsign_')) {
+              mesh.material = roadsignDecalMaterial(name);
+            } else if (matName === 'decal' && name === 'notice_a') {
+              mesh.material = vacantNotice;
+            } else if (file !== 'credit-coin.glb') {
+              mesh.material = set[matName] ?? set.surface;
+            }
+            mesh.frustumCulled = false;
+          });
+          lampLooks.push(createStreetLampLook(THREE, clone));
+          waterLooks.push(createWaterLook(THREE, clone));
+          return clone;
+        }
+        throw new Error(`kit has no part ${name}`);
+      }
+
+      function triangleCount(object) {
+        let total = 0;
+        object.traverse((mesh) => {
+          if (!mesh.isMesh) return;
+          const geometry = mesh.geometry;
+          total += geometry.index
+            ? geometry.index.count / 3
+            : geometry.attributes.position.count / 3;
+        });
+        return Math.round(total);
+      }
+
+      function placements() {
+        if (state.selection.kind === 'set') return SETS[state.selection.name];
+        return [[state.selection.name, [0, 0, 0], 0]];
+      }
+
+      function helperLayer() {
+        disposeGroup(helperGroup);
+        if (!state.anchors && !state.collision) return;
+        const sphere = new THREE.SphereGeometry(0.025, 10, 8);
+        const colors = { socket: '#5ce1ff', interact: '#ffd34d', seat: '#ff5cf3' };
+        for (const [name, position, yaw] of placements()) {
+          const origin = new THREE.Vector3(...position);
+          for (const [anchor, data] of Object.entries(anchors[name] ?? {})) {
+            const point = new THREE.Vector3(...data.position).applyAxisAngle(UP, yaw).add(origin);
+            let mesh;
+            if (anchor.startsWith('collision')) {
+              if (!state.collision) continue;
+              mesh = new THREE.Mesh(
+                new THREE.BoxGeometry(data.scale[0] * 2, data.scale[1] * 2, data.scale[2] * 2),
+                new THREE.MeshBasicMaterial({
+                  color: '#ff6f3c',
+                  wireframe: true,
+                  toneMapped: false,
+                }),
+              );
+              mesh.rotation.y = yaw;
+            } else {
+              if (!state.anchors) continue;
+              const kind = anchor.startsWith('socket')
+                ? 'socket'
+                : anchor.startsWith('interact')
+                  ? 'interact'
+                  : 'seat';
+              mesh = new THREE.Mesh(
+                sphere.clone(),
+                new THREE.MeshBasicMaterial({ color: colors[kind], toneMapped: false }),
+              );
+            }
+            mesh.position.copy(point);
+            mesh.userData.lab = true;
+            helperGroup.add(mesh);
+          }
+        }
+        if (state.bounds && state.selection.kind === 'part') {
+          const limit = slotOf[state.selection.name]?.spec.size;
+          if (limit) {
+            const box = new THREE.Mesh(
+              new THREE.BoxGeometry(...limit),
+              new THREE.MeshBasicMaterial({ color: '#5ce1ff', wireframe: true, toneMapped: false }),
+            );
+            box.position.y = limit[1] / 2;
+            box.userData.lab = true;
+            helperGroup.add(box);
+          }
+        }
+      }
+
+      function describe(object) {
+        const box = new THREE.Box3().setFromObject(object);
+        const size = box.getSize(new THREE.Vector3());
+        const fixed = (v) => v.toFixed(2);
+        $('iName').textContent = state.selection.name;
+        $('iTris').textContent = triangleCount(object).toLocaleString('vi-VN');
+        $('iSize').textContent = `${fixed(size.x)} × ${fixed(size.y)} × ${fixed(size.z)} m`;
+        const info = slotOf[state.selection.name];
+        const limit = info?.spec.size;
+        const limitEl = $('iLimit');
+        if (limit && state.selection.kind === 'part') {
+          const over =
+            size.x > limit[0] + 0.005 || size.y > limit[1] + 0.005 || size.z > limit[2] + 0.005;
+          limitEl.textContent = `${limit.join(' × ')} m · ngân sách ${info.spec.maxTriangles} tam giác`;
+          limitEl.className = over ? 'bad' : '';
+        } else {
+          limitEl.textContent = '—';
+          limitEl.className = '';
+        }
+        const names =
+          state.selection.kind === 'part' ? Object.keys(anchors[state.selection.name] ?? {}) : [];
+        $('iAnchors').textContent = names.length ? names.join(', ') : 'không có';
+      }
+
+      function show() {
+        floor.material.color.set(
+          state.selection.name === 'contact_shadow_a' ? '#a0a0a0' : '#17171c',
+        );
+        for (const look of lampLooks) look.dispose();
+        for (const look of waterLooks) look.dispose();
+        lampLooks = [];
+        waterLooks = [];
+        for (const child of stageGroup.children) {
+          if (child.userData.towerBuilding) disposeTower(child);
+        }
+        disposeGroup(stageGroup);
+        stageGroup.rotation.y = 0;
+        const midrise =
+          state.selection.kind === 'set' && state.selection.name === 'Ba toà nhà tầm trung';
+        if (midrise) {
+          const kit = config.kits.find(({ file }) => file === 'tower-parts.glb');
+          for (const recipe of MIDRISE_EXAMPLES) {
+            const building = buildTower(
+              THREE,
+              kits[kit.file].scene,
+              recipe,
+              materialSets[kit.file + ':' + recipe.palette],
+              {
+                slots: kit.slots,
+                mergeGeometries,
+                lod: ['near', 'far'].includes(query.get('lod')) ? query.get('lod') : 'auto',
+              },
+            );
+            building.userData.towerBuilding = true;
+            stageGroup.add(building);
+          }
+        }
+        for (const [name, position, yaw, palette] of placements()) {
+          if (midrise && name.startsWith('tower_')) continue;
+          const model = partClone(name, palette);
+          const lod = state.selection.kind === 'set' ? slotOf[name]?.spec.lod : null;
+          const clone = lod ? new THREE.LOD() : model;
+          if (lod) {
+            clone.addLevel(model, 0);
+            clone.addLevel(partClone(`${name}_${lod.suffix}`, palette), lod.distance, 0.05);
+          }
+          clone.position.set(...position);
+          clone.rotation.y = yaw;
+          stageGroup.add(clone);
+        }
+        describe(stageGroup);
+        helperLayer();
+        frame('iso', true);
+        document
+          .querySelectorAll('#parts [data-part], #parts [data-set]')
+          .forEach((b) =>
+            b.setAttribute(
+              'aria-pressed',
+              String(
+                (b.dataset.part &&
+                  state.selection.kind === 'part' &&
+                  b.dataset.part === state.selection.name) ||
+                  (b.dataset.set &&
+                    state.selection.kind === 'set' &&
+                    b.dataset.set === state.selection.name),
+              ),
+            ),
+          );
+      }
+
+      const query = new URLSearchParams(location.search);
+
+      function frame(view, keepZoom = false) {
+        const box = new THREE.Box3().setFromObject(stageGroup);
+        const size = box.getSize(new THREE.Vector3());
+        const centre = box.getCenter(new THREE.Vector3());
+        const zoom = Number(query.get('zoom')) || 1;
+        const radius = (Math.max(size.x, size.y, size.z) * 1.4 + 0.05) / zoom;
+        const focus = query.get('focus');
+        if (focus) centre.set(...focus.split(',').map(Number));
+        const dir = {
+          front: [0, 0.35, -1],
+          back: [0, 0.35, 1],
+          side: [1, 0.35, 0],
+          top: [0.001, 1, 0.001],
+          iso: [0.8, 0.6, -1],
+          low: [0.9, 0.25, -1],
+        }[view] ?? [0.8, 0.6, -1];
+        const offset = new THREE.Vector3(...dir).normalize().multiplyScalar(radius * 1.9);
+        const shot =
+          view === 'iso' && !focus && !query.has('zoom')
+            ? LANDMARK_VIEWS[state.selection.name]
+            : null;
+        if (shot) {
+          controls.target.fromArray(shot.target);
+          camera.position.fromArray(shot.position);
+        } else {
+          controls.target.copy(centre);
+          camera.position.copy(centre).add(offset);
+        }
+        camera.near = Math.max(0.05, radius * 0.005);
+        camera.far = Math.max(60, radius * 8);
+        camera.updateProjectionMatrix();
+        controls.maxDistance = camera.far * 0.95;
+        const groundScale = Math.max(1, radius / 6);
+        grid.scale.set(groundScale, 1, groundScale);
+        floor.scale.set(groundScale, 1, groundScale);
+        controls.update();
+        document
+          .querySelectorAll('#views [data-view]')
+          .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
+        if (!keepZoom) controls.update();
+      }
+
+      function renderLists() {
+        const station = $('stationList');
+        const room = $('roomList');
+        const lounge = $('loungeList');
+        const street = $('streetList');
+        const road = $('roadList');
+        const traffic = $('trafficList');
+        const furniture = $('furnitureList');
+        const river = $('riverList');
+        const park = $('parkList');
+        const alley = $('alleyList');
+        const landmark = $('landmarkList');
+        for (const [name, info] of Object.entries(slotOf)) {
+          const button = document.createElement('button');
+          button.textContent = name;
+          button.dataset.part = name;
+          button.addEventListener('click', () => {
+            state.selection = { kind: 'part', name };
+            show();
+          });
+          const list =
+            {
+              'station-parts.glb': station,
+              'room-kit.glb': room,
+              'street-parts.glb': street,
+              'road-parts.glb': road,
+              'traffic-parts.glb': traffic,
+              'vehicle-parts.glb': street,
+              'furniture-parts.glb': furniture,
+              'river-parts.glb': river,
+              'park-parts.glb': park,
+              'alley-parts.glb': alley,
+              'landmark-parts.glb': landmark,
+              'tower-parts.glb': landmark,
+            }[info.kit] ?? lounge;
+          list.append(button);
+        }
+        const sets = $('setList');
+        for (const name of Object.keys(SETS)) {
+          const button = document.createElement('button');
+          button.textContent = name;
+          button.dataset.set = name;
+          button.addEventListener('click', () => {
+            state.selection = { kind: 'set', name };
+            show();
+          });
+          sets.append(button);
+        }
+        const recipe = $('recipe');
+        for (const id of ids) {
+          const option = document.createElement('option');
+          option.value = id;
+          option.textContent = recipes[id].name;
+          recipe.append(option);
+        }
+        recipe.value = state.recipeId;
+        recipe.addEventListener('change', () => {
+          state.recipeId = recipe.value;
+          rebuildMaterials();
+          show();
+        });
+      }
+
+      const sliders = {
+        key: (v) => (key.intensity = v),
+        env: (v) => lightingHandle.update({ environment: { intensity: v } }),
+        exposure: (v) => lightingHandle.setExposure(v),
+        glow: (v) => {
+          state.glow = v;
+          for (const [file, set] of Object.entries(materialSets))
+            set.glow.color.setScalar(kitGlowBoost(file.split(':')[0], v));
+        },
+        bloomStrength: (v) => lightingHandle.update({ bloom: { strength: v } }),
+        bloomThreshold: (v) => lightingHandle.update({ bloom: { threshold: v } }),
+      };
+      for (const [id, apply] of Object.entries(sliders)) {
+        const input = $(id);
+        const out = document.querySelector(`output[for="${id}"]`);
+        const update = () => {
+          const value = Number(input.value);
+          apply(value);
+          out.textContent = value.toFixed(id === 'key' ? 1 : 2);
+        };
+        input.addEventListener('input', update);
+      }
+
+      $('toggles').addEventListener('click', (event) => {
+        const button = event.target.closest('[data-toggle]');
+        if (!button) return;
+        const name = button.dataset.toggle;
+        state[name] = !state[name];
+        button.setAttribute('aria-pressed', String(state[name]));
+        if (name === 'wire') {
+          eachMaterial((material) => {
+            material.wireframe = state.wire;
+          });
+          kits['credit-coin.glb']?.scene.traverse((mesh) => {
+            if (mesh.isMesh) mesh.material.wireframe = state.wire;
+          });
+        }
+        if (name === 'ao') {
+          for (const set of Object.values(materialSets))
+            set.surface.aoMapIntensity = state.ao ? 1 : 0;
+        }
+        if (name === 'grid') grid.visible = state.grid;
+        if (name === 'bloom') bloom.enabled = state.bloom;
+        if (name === 'anchors' || name === 'collision' || name === 'bounds') helperLayer();
+      });
+      $('views').addEventListener('click', (event) => {
+        const button = event.target.closest('[data-view]');
+        if (button) frame(button.dataset.view);
+      });
+
+      function resize() {
+        const { clientWidth, clientHeight } = canvas.parentElement;
+        renderer.setSize(clientWidth, clientHeight, false);
+        composer.setSize(clientWidth, clientHeight);
+        camera.aspect = clientWidth / clientHeight;
+        camera.updateProjectionMatrix();
+      }
+      addEventListener('resize', resize);
+
+      rebuildMaterials();
+      renderLists();
+      resize();
+      const linkedPart = query.get('part');
+      const linkedSet = query.get('set');
+      if (linkedSet && SETS[linkedSet]) state.selection = { kind: 'set', name: linkedSet };
+      else if (linkedPart && slotOf[linkedPart])
+        state.selection = { kind: 'part', name: linkedPart };
+      if (query.get('spin') === '0') {
+        state.spin = false;
+        document.querySelector('[data-toggle="spin"]').setAttribute('aria-pressed', 'false');
+      }
+      show();
+      if (query.get('view')) frame(query.get('view'));
+      if (reviewMode === 'silhouette') {
+        lightingHandle.update({ background: '#ffffff' });
+        floor.visible = false;
+        grid.visible = false;
+      }
+
+      const clock = new THREE.Clock();
+      renderer.setAnimationLoop(() => {
+        const delta = clock.getDelta();
+        if (state.spin) {
+          stageGroup.rotation.y += delta * 0.35;
+          helperGroup.rotation.y = stageGroup.rotation.y;
+        }
+        controls.update();
+        renderer.info.reset();
+        composer.render();
+        $('mCalls').textContent = renderer.info.render.calls;
+        $('mTris').textContent = renderer.info.render.triangles.toLocaleString('vi-VN');
+      });
+    </script>
+  </body>
+</html>

@@ -25,9 +25,14 @@ bin/
 *.exe
 *.test
 *.out
+*.blend1
+*.blend@
 
 docs/.vitepress/dist/
 docs/.vitepress/cache/
+
+apps/web-3d/public/game-assets/
+apps/web-3d/next-env.d.ts
 
 .idea/
 .vscode/*
@@ -35,3 +40,6 @@ docs/.vitepress/cache/
 !.vscode/settings.json
 .DS_Store
 Thumbs.db
+packages/game-assets/pipeline/showcase-plan.json
+services/*/generated/
+services/*/src/generated/

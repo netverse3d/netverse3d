@@ -1,0 +1,226 @@
+tasks:
+  - requirement: REQ-027
+    items:
+      - title: Tạo GitHub App phát hành và lưu khoá
+        size: S
+      - title: Mời thành viên vào tổ chức và tạo team core
+        size: S
+      - title: Chạy thử trọn vòng phát hành staging → production → rollback trên máy chủ thật
+        size: S
+      - title: 'Chuẩn bị máy chủ dùng chung cho các cụm Netverse: quyền hạn chế, kernel, thư mục, mạng, tên miền'
+        size: L
+      - title: Xử lý cảnh báo bảo mật của công cụ build wiki
+        size: S
+  - requirement: REQ-001
+    items:
+      - title: Chứng nhận nguồn gốc và SBOM cho image phát hành, quét lỗ hổng, chặn image không chứng nhận khi deploy
+        size: M
+      - title: Xác nhận nguồn gốc và đưa service identity vào repo
+        size: L
+      - title: Đăng ký và đăng nhập trên giao diện
+        size: M
+      - title: Duy trì và thu hồi phiên đăng nhập
+        size: M
+  - requirement: REQ-002
+    items:
+      - title: Mô hình vai trò người chơi, chủ tiệm, quản trị
+        size: M
+      - title: Bảo vệ API theo vai trò
+        size: M
+  - requirement: REQ-003
+    items:
+      - title: Màn hình tạo nhân vật
+        size: M
+      - title: Thân gốc, bộ xương chung và các ô đồ của nhân vật
+        size: L
+        milestone: M3
+      - title: Đổi màu từng phần và lưu công thức nhân vật
+        size: M
+        milestone: M3
+      - title: Hồ sơ người chơi
+        size: S
+  - requirement: REQ-004
+    items:
+      - title: Dựng khung apps/web-3d với Next.js và Three.js
+        size: M
+      - title: Xây phòng 3D mẫu với dữ liệu giả theo giao thức nháp
+        size: L
+      - title: Điều khiển bằng phím và cần ảo trên điện thoại
+        size: M
+      - title: Cấu hình PWA
+        size: S
+  - requirement: REQ-005
+    items:
+      - title: Dựng khung apps/admin
+        size: M
+      - title: Trang quản lý người dùng
+        size: M
+  - requirement: REQ-006
+    items:
+      - title: Chốt object storage thay cho MinIO
+        size: S
+        labels: [needs-decision]
+      - title: Xác nhận nguồn gốc và đưa service media vào repo
+        size: L
+      - title: Thêm object storage vào hạ tầng dev
+        size: S
+      - title: Quy trình đưa asset 3D lên và phân phối
+        size: M
+  - requirement: REQ-008
+    items:
+      - title: Xác nhận nguồn gốc và đưa service notification vào repo
+        size: L
+      - title: Thông báo trong ứng dụng
+        size: M
+      - title: Gửi email
+        size: S
+  - requirement: REQ-009
+    items:
+      - title: Chốt đơn vị thanh toán cho thuê đất và thuê máy
+        size: S
+        labels: [needs-decision]
+      - title: Mô hình khu đất và hợp đồng thuê
+        size: M
+      - title: Màn hình chọn và thuê đất
+        size: L
+      - title: Chọn lô đất ngay trong cảnh thành phố 3D
+        size: M
+  - requirement: REQ-010
+    items:
+      - title: Xác minh môi trường thử và tài khoản PayOS
+        size: S
+        labels: [needs-decision]
+      - title: Xác nhận nguồn gốc và đưa service payment vào repo
+        size: L
+      - title: Webhook có xác thực và xử lý lặp an toàn
+        size: M
+  - requirement: REQ-011
+    items:
+      - title: Dựng service shop
+        size: M
+      - title: Tính phí thuê máy và gia hạn
+        size: M
+  - requirement: REQ-013
+    items:
+      - title: Dựng service world
+        size: M
+      - title: Chế độ xây dựng tiệm
+        size: L
+  - requirement: REQ-014
+    items:
+      - title: Danh sách và tìm kiếm tiệm
+        size: M
+  - requirement: REQ-017
+    items:
+      - title: Dựng core realtime của nhóm thay room server giả
+        size: L
+  - requirement: REQ-020
+    items:
+      - title: Chốt phạm vi chat, voice, nhạc và tranh trong tiệm
+        size: S
+      - title: Chat kênh tiệm, lưu lịch sử và báo cáo
+        size: M
+      - title: Kết bạn và xem bạn đang ở tiệm nào
+        size: M
+      - title: Dựng service social
+        size: M
+      - title: Nhóm, kênh chat chung và nhắn riêng giữa bạn bè
+        size: L
+      - title: Xử lý báo cáo chat và voice trên trang quản trị
+        size: M
+  - requirement: REQ-028
+    items:
+      - title: Chốt tên chính thức, tỷ giá Xèng và độ dài block giờ máy
+        size: S
+        labels: [needs-decision]
+  - requirement: REQ-029
+    items:
+      - title: Sổ cái ghi kép cho Xèng và điểm doanh thu
+        size: L
+      - title: Cộng Xèng từ webhook nạp tiền qua outbox
+        size: M
+  - requirement: REQ-030
+    items:
+      - title: Cấp điểm doanh thu khi người chơi trả giờ máy
+        size: M
+  - requirement: REQ-036
+    items:
+      - title: Room server giả theo giao thức nháp cho lát cắt đầu
+        size: M
+      - title: Tiệm dựng sẵn để test lát cắt đầu
+        size: M
+      - title: Điểm tương tác, chỗ ngồi và va chạm trong tệp Blender
+        size: S
+      - title: Camera góc ba theo nhân vật
+        size: S
+      - title: Va chạm với tường và đồ vật
+        size: M
+      - title: Nhấn E để thuê máy và ngồi xuống
+        size: M
+      - title: Đồng hồ phiên thuê và kết thúc phiên
+        size: M
+  - requirement: REQ-040
+    items:
+      - title: Ghi quyết định bản sắc tiệm là dữ liệu
+        size: S
+      - title: Hợp đồng bộ màu và công cụ kiểm tài sản
+        size: S
+      - title: Danh mục ô đồ và biến thể của bộ máy
+        size: L
+      - title: Bộ module phòng ghép theo lưới
+        size: L
+      - title: Công thức tiệm và ba tiệm mẫu
+        size: M
+      - title: Lắp tiệm từ công thức lúc chạy
+        size: M
+      - title: Phòng thử tiệm trong thư viện 3D
+        size: M
+  - requirement: REQ-037
+    items:
+      - title: Đổi biểu cảm khi chơi và hiện cho người xung quanh
+        size: M
+  - requirement: REQ-038
+    items:
+      - title: Bot khách dùng luật cho tiệm vắng
+        size: M
+      - title: Giới hạn điểm doanh thu từ bot khách
+        size: S
+      - title: Dựng dòng bot theo thiết kế chung
+        size: M
+  - requirement: REQ-039
+    items:
+      - title: Con hẻm mẫu theo chuẩn mỹ thuật Sài Gòn cyber
+        size: L
+      - title: Đo hiệu năng tiệm nhiều máy trên GPU thật
+        size: S
+  - requirement: REQ-032
+    items:
+      - title: Lớp màn hình 2D khi ngồi vào máy
+        size: L
+      - title: Trình duyệt nhúng theo danh sách cho phép
+        size: M
+  - requirement: REQ-033
+    items:
+      - title: Chốt thể loại game đầu tiên với mentor
+        size: S
+        labels: [needs-decision]
+      - title: Luật game đầu tiên dạng bước tất định
+        size: M
+      - title: Giao diện game đầu tiên trên màn hình máy
+        size: M
+  - requirement: REQ-035
+    items:
+      - title: Chốt ngôn ngữ viết luật và bộ công cụ huấn luyện
+        size: S
+  - requirement: REQ-063
+    items:
+      - title: Voice nhóm và kênh tiệm
+        size: L
+      - title: Dựng LiveKit tự host và cấp token phòng qua social
+        size: M
+  - requirement: REQ-064
+    items:
+      - title: Phát nhạc chung trong tiệm
+        size: M
+      - title: Treo tranh trong tiệm
+        size: M

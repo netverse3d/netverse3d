@@ -1,0 +1,74 @@
+name: Lỗi
+description: Hành vi sai so với yêu cầu
+type: Bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Đặt metadata ở thanh bên ngay khi tạo issue, không ghi vào thân issue: một nhãn `area:*` trong Labels, Milestone, Priority và Effort trong Fields. Thiếu thì workflow gắn `needs-triage` cho tới khi đủ. Khi nhận việc, điền Assignees, Start date, Target date. Xem CONTRIBUTING.md.
+
+        Issue là hợp đồng thi hành theo ADR-0046. Chưa tái hiện được thì ghi vào Câu hỏi mở; issue chưa Ready.
+  - type: input
+    id: requirement
+    attributes:
+      label: Yêu cầu bị vi phạm
+      description: Mã REQ nếu xác định được.
+      placeholder: REQ-000
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Môi trường
+      options:
+        - Local
+        - Staging
+        - Production
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Phiên bản
+      description: Tag, SHA, thiết bị và trình duyệt nếu liên quan.
+      placeholder: identity/stg-v0.1.0
+  - type: textarea
+    id: context
+    attributes:
+      label: Bối cảnh và các bước tái hiện
+      description: Đang làm gì thì gặp lỗi. Các bước đánh số, làm lại được từ trạng thái sạch.
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Mong đợi và thực tế
+      description: Mong đợi theo REQ hoặc hợp đồng nào; thực tế quan sát được gì.
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Xong khi nào
+      description: Theo ngữ pháp của ADR-0046. AC-1 là ca test tái hiện lỗi, đỏ trước khi sửa và xanh sau khi sửa. Có ít nhất một ca âm.
+      placeholder: |
+        - [ ] AC-1 Các bước tái hiện ở trên không còn ra lỗi
+              Kiểm: ca test "..." đỏ trước khi sửa, xanh sau khi sửa
+        - [ ] AC-2 (ca âm) ...
+              Kiểm: ...
+    validations:
+      required: true
+  - type: textarea
+    id: open-questions
+    attributes:
+      label: Câu hỏi mở
+      description: Điều chưa rõ về nguyên nhân hoặc hành vi đúng. Ghi "Không" nếu đã đủ.
+      placeholder: Không
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Bằng chứng
+      description: Log, ảnh chụp. Che secret và dữ liệu cá nhân trước khi dán.

@@ -1,0 +1,30 @@
+.account {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-gap-inline);
+  min-width: 0;
+}
+
+.account > :last-child {
+  flex: none;
+  white-space: nowrap;
+}
+
+.accountName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.form {
+  display: grid;
+  gap: var(--ui-space-3);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--ui-space-3);
+}

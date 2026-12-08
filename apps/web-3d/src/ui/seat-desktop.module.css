@@ -1,0 +1,41 @@
+.desktop {
+  width: min(360px, 100%);
+}
+
+.body {
+  display: grid;
+  gap: var(--ui-gap-stack);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ui-gap-actions);
+}
+
+.bar {
+  min-width: 0;
+}
+
+.barRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ui-gap-actions);
+}
+
+.timer,
+.timerWarning {
+  white-space: nowrap;
+}
+
+@media (max-height: 480px) {
+  .desktop {
+    width: min(560px, 100%);
+  }
+
+  .body {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+}

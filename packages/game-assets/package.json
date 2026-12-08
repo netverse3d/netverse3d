@@ -1,0 +1,25 @@
+{
+  "name": "@netverse/game-assets",
+  "version": "0.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"tools/**/*.test.mjs\" \"runtime/**/*.test.mjs\"",
+    "generate": "node tools/generate.mjs",
+    "export": "node tools/export.mjs",
+    "check": "node tools/check.mjs",
+    "check:recipes": "node tools/check-recipes.mjs",
+    "library": "node tools/serve-library.mjs",
+    "sketch": "node tools/blender-socket.mjs",
+    "validators:generate": "node tools/district-validators.mjs",
+    "validators:check": "node tools/district-validators.mjs --check"
+  },
+  "dependencies": {
+    "@netverse/contracts": "workspace:*",
+    "ajv": "^8.20.0"
+  },
+  "devDependencies": {
+    "three": "0.170.0"
+  }
+}

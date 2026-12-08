@@ -1,0 +1,65 @@
+import { Injectable } from '@nestjs/common';
+import { PaginationQueryDto } from '@netverse/nest-kit';
+import { listTenantPage } from '@app/common/pagination/list-tenant-page';
+import { sha256 } from '@app/modules/shared/utils/hash.util';
+import { randomBytes } from 'crypto';
+import { TenantService } from '@app/modules/tenants/services/tenant.service';
+import { CreateTenantApiKeyDto } from '../dto/create-tenant-api-key.dto';
+import { TenantApiKeyRepository } from '../repositories/tenant-api-key.repository';
+
+const SORTABLE_FIELDS = ['createdAt', 'updatedAt'] as const;
+
+type TenantApiKeyRow = Awaited<ReturnType<TenantApiKeyRepository['create']>>;
+
+function toApiKeyView(row: TenantApiKeyRow) {
+  return {
+    id: row.id,
+    tenant_id: row.tenant_id,
+    key_prefix: row.key_prefix,
+    label: row.label,
+    status: row.status,
+    last_used_at: row.last_used_at,
+    expires_at: row.expires_at,
+    created_at: row.created_at,
+    updated_at: row.updated_at,
+  };
+}
+
+@Injectable()
+export class TenantApiKeyService {
+  constructor(
+    private readonly tenants: TenantService,
+    private readonly repository: TenantApiKeyRepository,
+  ) {}
+
+  async listByTenant(tenantId: string, query: PaginationQueryDto) {
+    return listTenantPage(
+      tenantId,
+      query,
+      SORTABLE_FIELDS,
+      { createdAt: 'desc' },
+      this.repository.findPageByTenant.bind(this.repository),
+      toApiKeyView,
+    );
+  }
+
+  async create(tenantId: string, dto: CreateTenantApiKeyDto) {
+    await this.tenants.assertExists(tenantId);
+
+    const prefix = `pk_${randomBytes(4).toString('hex')}`;
+    const secret = randomBytes(24).toString('hex');
+    const rawApiKey = `${prefix}.${secret}`;
+
+    const record = await this.repository.create({
+      key_prefix: prefix,
+      secret_hash: sha256(secret),
+      label: dto.label,
+      tenants: { connect: { id: tenantId } },
+    });
+
+    return {
+      ...toApiKeyView(record),
+      raw_api_key: rawApiKey,
+    };
+  }
+}

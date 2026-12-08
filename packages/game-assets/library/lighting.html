@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ánh sáng · Thư viện 3D</title>
+    <link rel="stylesheet" href="shared/gallery.css" />
+    <link rel="stylesheet" href="shared/lighting.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Be+Vietnam+Pro:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body class="gallery">
+    <aside class="gallery-nav" id="nav"></aside>
+    <main class="gallery-main gallery-wide gallery-bench">
+      <header class="page-head">
+        <div class="stage-name">
+          <h1 id="page-title">Ánh sáng</h1>
+          <span id="page-badge"></span>
+        </div>
+        <p class="stage-summary" id="page-summary"></p>
+        <div class="stage-bar">
+          <nav class="stage-tabs" id="page-tabs" aria-label="Các trang trong mục" hidden></nav>
+        </div>
+      </header>
+      <p class="status" id="status" role="status">Đang nạp phòng thử…</p>
+      <button class="chip" id="retry" type="button" hidden>Thử nạp lại</button>
+      <div class="bench" id="bench" hidden>
+        <div class="bench-view" id="view">
+          <canvas
+            id="gl"
+            aria-label="Thành phần và bộ cầu tham chiếu dưới ánh sáng đã chọn"
+          ></canvas>
+          <div class="bench-views chips" id="views" aria-label="Góc nhìn">
+            <button class="chip" type="button" data-view="iso">Chéo</button>
+            <button class="chip" type="button" data-view="front">Trước</button>
+            <button class="chip" type="button" data-view="side">Bên</button>
+          </div>
+        </div>
+        <form class="bench-panel" onsubmit="return false;">
+          <label class="field"
+            ><span>Thành phần</span
+            ><select id="asset"></select
+          ></label>
+          <label class="field"
+            ><span>Bộ ánh sáng</span
+            ><select id="preset"></select
+          ></label>
+          <section>
+            <h2>Hiển thị</h2>
+            <label class="field"
+              ><span>Bóng tiếp đất thử nghiệm</span
+              ><select id="contact-technique">
+                <option value="none">Tắt</option>
+                <option value="disc">Quầng tiếp đất</option>
+                <option value="depth">Ảnh chiều sâu</option>
+              </select></label
+            >
+            <p class="bench-note" id="contact-note" hidden>
+              Bóng tiếp đất thử nghiệm chỉ áp dụng cho nhân vật hoặc một món riêng; cảnh hẻm chưa
+              được hỗ trợ.
+            </p>
+            <label class="field lighting-option"
+              ><span>Bóng đổ thử nghiệm</span><input id="shadows" type="checkbox"
+            /></label>
+            <label class="field lighting-option"
+              ><span>Bloom</span><input id="bloom" type="checkbox"
+            /></label>
+            <label class="field lighting-option"
+              ><span>Sương theo preset</span><input id="fog" type="checkbox"
+            /></label>
+            <p class="bench-note" id="light-note"></p>
+            <p class="bench-note" id="frame-metrics" role="status" hidden></p>
+          </section>
+          <section>
+            <h2>Tham chiếu</h2>
+            <p class="bench-note">
+              Cầu xám có độ nhám 1. Cầu kim loại có độ nhám 0,05. Nhân vật và mặt đất dùng cùng ánh
+              sáng với thành phần đang xem.
+            </p>
+          </section>
+          <section>
+            <h2>Thông số preset</h2>
+            <dl id="parameters" class="lighting-parameters"></dl>
+          </section>
+          <section>
+            <label class="field lighting-option"
+              ><span>Bảng kiểm mỹ thuật</span><input id="criteria" type="checkbox"
+            /></label>
+            <div id="review" hidden>
+              <ul class="findings">
+                <li>Q3 · Chụp cùng nhân vật dưới bộ ánh sáng chuẩn.</li>
+                <li>H1–H5 · So lớp mặt tiền, dáng và cạnh vát ở góc gần.</li>
+                <li>V1–V4 · So chi tiết bề mặt, hao mòn và độ nhám.</li>
+                <li>A1–A7 · So tương phản ấm lạnh, nguồn sáng và cửa sổ.</li>
+                <li>A8 · Kiểm bóng tiếp đất. Kỹ thuật trong game được chốt ở #234.</li>
+              </ul>
+              <a href="https://netverse3d.github.io/netverse3d/wiki/product/art-criteria.html"
+                >Mở bảng tiêu chí đầy đủ</a
+              >
+            </div>
+          </section>
+        </form>
+      </div>
+    </main>
+    <script type="module" src="shared/lighting.mjs"></script>
+  </body>
+</html>

@@ -1,0 +1,34 @@
+{
+  "name": "@netverse/web-3d",
+  "version": "0.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/sync-assets.mjs && next dev",
+    "build": "node scripts/sync-assets.mjs && node --disable-warning=ExperimentalWarning --experimental-strip-types scripts/check-locales.mjs && next build && node scripts/build-pwa.mjs",
+    "preview": "node scripts/serve-out.mjs",
+    "lint": "tsc -p tsconfig.json",
+    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test \"src/**/*.test.ts\" \"dev/**/*.test.ts\" \"test/**/*.test.ts\""
+  },
+  "dependencies": {
+    "@netverse/game-assets": "workspace:*",
+    "@netverse/game-shared": "workspace:*",
+    "@netverse/ui": "workspace:*",
+    "@reduxjs/toolkit": "^2.14.0",
+    "next": "16.4.5",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-redux": "^9.3.1",
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "@netverse/contracts": "workspace:*",
+    "@types/node": "^22.20.5",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@types/three": "0.170.0",
+    "ajv": "^8.20.0",
+    "typescript": "~6.0.3"
+  }
+}

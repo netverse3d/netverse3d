@@ -1,0 +1,101 @@
+import { Injectable } from '@nestjs/common';
+import { InputJson } from '@app/infrastructure/prisma/prisma.types';
+import { AppException } from '@netverse/nest-kit';
+import { PaymentErrorCode } from '@app/modules/payments/payment-error-codes';
+import { AuditService } from '@netverse/nest-kit';
+import { ManualTransferPaymentService } from '@app/modules/payments/services/manual-transfer-payment.service';
+import { PaymentQueryService } from '@app/modules/payments/services/payment-query.service';
+import { PaymentProviderRegistry } from '@app/modules/providers/registry/payment-provider.registry';
+import { ConfirmTransferDto } from '../dto/confirm-transfer.dto';
+import { ProviderEventRecorder } from './provider-event-recorder.service';
+
+const NOT_CONFIRMABLE = 'TRANSFER_NOT_CONFIRMABLE';
+
+@Injectable()
+export class OperatorConfirmService {
+  constructor(
+    private readonly manualPayments: ManualTransferPaymentService,
+    private readonly providerRegistry: PaymentProviderRegistry,
+    private readonly recorder: ProviderEventRecorder,
+    private readonly auditService: AuditService,
+    private readonly paymentQuery: PaymentQueryService,
+  ) {}
+
+  async confirmTransfer(tenantId: string, attemptId: string, dto: ConfirmTransferDto) {
+    const attempt = await this.manualPayments.requireAttempt(tenantId, attemptId);
+    const provider = this.providerRegistry.find(attempt.provider_code);
+    if (!provider?.capabilities().operatorConfirm) {
+      throw new AppException(PaymentErrorCode.TRANSFER_NOT_CONFIRMABLE, {
+        details: { reason: NOT_CONFIRMABLE },
+      });
+    }
+    const intent = attempt.payment_intents;
+    const { amountMinor, currency, providerPaymentId } = await this.manualPayments.validate(
+      attempt,
+      dto,
+    );
+
+    const providerEventId = `operator:${attempt.id}:${dto.bankReference}`;
+    const payload = {
+      amountMinor: amountMinor.toString(),
+      currency,
+      bankReference: dto.bankReference,
+      operatorRef: dto.operatorRef,
+    };
+    const result = await this.recorder.record(
+      {
+        tenant_id: tenantId,
+        payment_intent_id: intent.id,
+        payment_attempt_id: attempt.id,
+        provider_code: attempt.provider_code,
+        provider_event_id: providerEventId,
+        event_type: 'operator.confirm_transfer',
+        signature: null,
+        payload_json: payload as InputJson,
+      },
+      {
+        status: 'succeeded',
+        intentId: intent.id,
+        build: (sourceRef) => ({
+          providerCode: attempt.provider_code,
+          intentId: intent.id,
+          attemptId: attempt.id,
+          normalized: {
+            providerEventId,
+            eventType: 'operator.confirm_transfer',
+            status: 'succeeded',
+            amountMinor,
+            currency,
+            providerPaymentId,
+            payload,
+          },
+          requireAmount: true,
+          acceptsLateSuccess: provider.capabilities().acceptsLateSuccess,
+          source: 'operator',
+          sourceRef,
+        }),
+        onApplied: async (tx) => {
+          await this.auditService.record(
+            {
+              action: 'payment.operator.transfer_confirmed',
+              resourceType: 'payment_attempt',
+              resourceId: attempt.id,
+              outcome: 'SUCCESS',
+              tenantId,
+              actorSubject: dto.operatorRef,
+              metadata: { actorType: 'operator', ...payload },
+            },
+            tx,
+          );
+        },
+      },
+    );
+    if (result.kind === 'done' && result.outcome.kind === 'ignored') {
+      throw new AppException(PaymentErrorCode.TRANSFER_NOT_CONFIRMABLE, {
+        message: 'The transfer confirmation could not be recorded',
+        details: { reason: NOT_CONFIRMABLE, cause: result.outcome.reason },
+      });
+    }
+    return this.paymentQuery.getIntent(tenantId, intent.public_id);
+  }
+}

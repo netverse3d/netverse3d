@@ -1,0 +1,49 @@
+name: Lệch nghiệp vụ hoặc câu hỏi cần chốt
+description: Việc đang làm trái với REQ hoặc ADR, hoặc chưa có REQ nào phủ
+type: Task
+labels: [needs-decision]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Đặt metadata ở thanh bên ngay khi tạo issue, không ghi vào thân issue: một nhãn `area:*` trong Labels, Milestone, Priority và Effort trong Fields. Thiếu thì workflow gắn `needs-triage` cho tới khi đủ. Điền Assignees là người cần quyết định. Xem CONTRIBUTING.md.
+
+        Mẫu này dành cho việc chốt quyết định theo ADR-0046. Issue triển khai đang chờ quyết định khai quan hệ bị chặn bởi issue này.
+  - type: input
+    id: related
+    attributes:
+      label: REQ hoặc ADR liên quan
+      placeholder: REQ-000, ADR-0000
+  - type: textarea
+    id: context
+    attributes:
+      label: Tình huống
+      description: Đang làm gì, lệch ở đâu, issue nào đang bị chặn.
+    validations:
+      required: true
+  - type: textarea
+    id: options
+    attributes:
+      label: Các lựa chọn và hệ quả
+      placeholder: |
+        1. ... (đề xuất), vì ...
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Xong khi nào
+      description: Theo ngữ pháp của ADR-0046. Quyết định được ghi vào sổ yêu cầu hoặc một ADR, issue bị chặn được gỡ chặn.
+      placeholder: |
+        - [ ] AC-1 Quyết định được ghi lại
+              Kiểm: ADR-xxxx có trạng thái accepted trong docs/decisions, hoặc REQ-xxx đổi trong docs/requirements/registry.yaml
+        - [ ] AC-2 Issue bị chặn có câu trả lời
+              Kiểm: bình luận dẫn quyết định trong issue bị chặn
+    validations:
+      required: true
+  - type: input
+    id: decider
+    attributes:
+      label: Ai cần quyết định
+      placeholder: Mentor, nhóm

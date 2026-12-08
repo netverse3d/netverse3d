@@ -1,0 +1,212 @@
+import {
+  Alert,
+  Button,
+  Dialog,
+  EmptyState,
+  Heading,
+  ListItem,
+  Pagination,
+  Skeleton,
+  Text,
+} from '@netverse/ui/react';
+import { useEffect, useRef, useState } from 'react';
+import type { InboxClient, InboxPage } from '../types/inbox.ts';
+import { useUiLocale } from './text/locale-provider.tsx';
+import styles from './inbox-panel.module.css';
+
+const REFRESH_MS = 30000;
+const PLACEHOLDER_ROWS = ['first', 'second', 'third'] as const;
+
+export default function InboxPanel({
+  client,
+  open,
+  onClose,
+  onUnreadChange,
+}: {
+  client: InboxClient;
+  open: boolean;
+  onClose: () => void;
+  onUnreadChange: (count: number | null) => void;
+}) {
+  const {
+    messages: { inbox: text },
+    format,
+    dateTime,
+  } = useUiLocale();
+  const activeLoad = useRef<AbortController | null>(null);
+  const writing = useRef(false);
+  const [pageNumber, setPageNumber] = useState(1);
+  const [page, setPage] = useState<InboxPage | null>(null);
+  const [unread, setUnread] = useState<number | null>(null);
+  const [failure, setFailure] = useState<'load' | 'write' | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [request, setRequest] = useState(0);
+
+  useEffect(() => {
+    if (!open) return;
+    setPageNumber(1);
+    setFailure(null);
+  }, [open]);
+
+  useEffect(() => {
+    onUnreadChange(unread);
+  }, [onUnreadChange, unread]);
+
+  useEffect(() => {
+    async function load() {
+      if (document.visibilityState !== 'visible' || writing.current) return;
+      activeLoad.current?.abort();
+      const controller = new AbortController();
+      activeLoad.current = controller;
+      const { signal } = controller;
+      try {
+        const [count, latest] = await Promise.all([
+          client.count(signal),
+          open ? client.list(pageNumber, signal) : null,
+        ]);
+        if (signal.aborted) return;
+        setUnread(count.count);
+        if (latest) setPage(latest);
+        setFailure((previous) => (previous === 'load' ? null : previous));
+      } catch {
+        if (!signal.aborted && open) setFailure('load');
+      }
+    }
+
+    void load();
+    const timer = setInterval(() => void load(), REFRESH_MS);
+    document.addEventListener('visibilitychange', load);
+    return () => {
+      activeLoad.current?.abort();
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', load);
+    };
+  }, [client, open, pageNumber, request]);
+
+  async function mark(id?: string) {
+    if (writing.current) return;
+    writing.current = true;
+    activeLoad.current?.abort();
+    setSaving(true);
+    setFailure(null);
+    try {
+      if (id) await client.markRead(id);
+      else await client.markAllRead();
+      setRequest((current) => current + 1);
+    } catch {
+      setFailure('write');
+    } finally {
+      writing.current = false;
+      setSaving(false);
+    }
+  }
+
+  const current = page?.page === pageNumber ? page : null;
+  const hasUnread = unread !== null && unread > 0;
+
+  return (
+    <Dialog
+      open={open}
+      size="lg"
+      title={text.title}
+      titleId="inbox-title"
+      closeLabel={text.close}
+      onClose={onClose}
+    >
+      <div className={styles.toolbar} aria-busy={saving}>
+        <Text variant="meta" role="status">
+          {unread !== null && format(text.unread, { count: unread })}
+        </Text>
+        <Button
+          size="sm"
+          surface="glass"
+          tone="neutral"
+          state={!hasUnread || saving ? 'disabled' : 'idle'}
+          onClick={() => void mark()}
+        >
+          {text.readAll}
+        </Button>
+      </div>
+      {failure && (
+        <div className={styles.feedback}>
+          <Alert tone="error">{failure === 'load' ? text.loadError : text.markError}</Alert>
+          <Button
+            size="sm"
+            surface="glass"
+            tone="neutral"
+            onClick={() => {
+              setFailure(null);
+              setRequest((value) => value + 1);
+            }}
+          >
+            {text.retry}
+          </Button>
+        </div>
+      )}
+      {!current && !failure && (
+        <>
+          <Text variant="meta" role="status">
+            {text.loading}
+          </Text>
+          <ul className={styles.list} aria-hidden="true">
+            {PLACEHOLDER_ROWS.map((row) => (
+              <ListItem key={row} state="read" className={styles.placeholder}>
+                <Skeleton />
+                <Skeleton />
+                <Skeleton />
+              </ListItem>
+            ))}
+          </ul>
+        </>
+      )}
+      {current &&
+        (current.content.length === 0 ? (
+          <EmptyState icon="mail" title={text.empty} message={text.emptyHint} />
+        ) : (
+          <ul className={styles.list}>
+            {current.content.map((item) => (
+              <ListItem
+                key={item.id}
+                state={item.readAt === null ? 'unread' : 'read'}
+                data-unread={item.readAt === null}
+              >
+                <Heading level="3">{item.title}</Heading>
+                <Text className={styles.body}>{item.body}</Text>
+                <div className={styles.meta}>
+                  <Text as="span" variant="meta">
+                    <time dateTime={item.createdAt}>
+                      {dateTime.format(new Date(item.createdAt))}
+                    </time>
+                  </Text>
+                  {item.readAt === null && (
+                    <Button
+                      size="sm"
+                      surface="ghost"
+                      tone="cyan"
+                      state={saving ? 'disabled' : 'idle'}
+                      onClick={() => void mark(item.id)}
+                    >
+                      {text.markRead}
+                    </Button>
+                  )}
+                </div>
+              </ListItem>
+            ))}
+          </ul>
+        ))}
+      {current && current.totalPages > 1 && (
+        <Pagination
+          className={styles.pagination}
+          page={pageNumber}
+          totalPages={current.totalPages}
+          onPageChange={setPageNumber}
+          disabled={saving}
+          label={text.pages}
+          previousLabel={text.previous}
+          nextLabel={text.next}
+          pageLabel={(page, total) => format(text.page, { page, total })}
+        />
+      )}
+    </Dialog>
+  );
+}

@@ -1,0 +1,22 @@
+.footer {
+  display: grid;
+  justify-items: end;
+  gap: var(--ui-gap-stack);
+  padding-top: var(--ui-gap-stack);
+}
+
+.undo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--ui-gap-inline);
+}
+
+.languageControl {
+  display: grid;
+  justify-items: start;
+  gap: var(--ui-gap-inline);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}

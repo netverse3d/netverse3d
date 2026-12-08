@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Thư viện 3D Netverse</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Be+Vietnam+Pro:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="shared/gallery.css" />
+  </head>
+  <body class="gallery">
+    <aside class="gallery-nav" id="nav"></aside>
+    <main class="gallery-main">
+      <header class="page-head">
+        <p class="eyebrow">Thư viện 3D Netverse</p>
+        <h1>Tổng quan</h1>
+        <p class="lede">
+          Mọi tài sản 3D đang có của Netverse, chia theo loại. Chọn một mục để xem, đổi màu, soi
+          từng món dưới ánh sáng thật và bắt lỗi trước khi đưa vào game.
+        </p>
+      </header>
+
+      <p class="notice" id="problem" hidden>
+        Không đọc được dữ liệu của thư viện. Hãy mở trang qua lệnh <code>pnpm assets:library</code>.
+      </p>
+
+      <section class="block" aria-labelledby="stats-title">
+        <h2 id="stats-title">Đang có gì</h2>
+        <ul class="stats" id="stats"></ul>
+      </section>
+
+      <section class="block" aria-labelledby="cards-title">
+        <h2 id="cards-title">Các mục</h2>
+        <div class="cards" id="cards"></div>
+      </section>
+
+      <section class="block" aria-labelledby="index-title">
+        <h2 id="index-title">Chỉ mục bộ mô hình</h2>
+        <table class="index-table">
+          <thead>
+            <tr id="index-head"></tr>
+          </thead>
+          <tbody id="index-rows"></tbody>
+        </table>
+      </section>
+
+      <section class="block" aria-labelledby="legend-title">
+        <h2 id="legend-title">Nhãn trên mỗi mục</h2>
+        <ul class="legend" id="legend"></ul>
+      </section>
+    </main>
+    <script type="module" src="shared/overview.mjs"></script>
+  </body>
+</html>

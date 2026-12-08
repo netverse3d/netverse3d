@@ -1,0 +1,21 @@
+.hud {
+  width: min(300px, 100%);
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-3);
+}
+
+.counter {
+  display: inline-block;
+  min-width: 3ch;
+  text-align: end;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--ui-space-2);
+}

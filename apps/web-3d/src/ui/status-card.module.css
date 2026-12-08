@@ -1,0 +1,32 @@
+.card {
+  width: 240px;
+  max-width: 100%;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--ui-gap-stack) var(--ui-gap-inline);
+}
+
+.place {
+  display: grid;
+  min-width: 0;
+}
+
+.shop {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rule,
+.account {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.account > * {
+  justify-content: space-between;
+}

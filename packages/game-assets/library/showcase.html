@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cảnh giới thiệu Netverse</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Be+Vietnam+Pro:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="shared/gallery.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body class="gallery">
+    <aside class="gallery-nav" id="nav"></aside>
+    <main class="gallery-main gallery-wide gallery-bench">
+      <header class="page-head">
+        <div class="stage-name">
+          <h1 id="page-title">Tiệm mẫu</h1>
+          <span id="page-badge"></span>
+        </div>
+        <p class="stage-summary" id="page-summary"></p>
+        <div class="stage-bar">
+          <nav class="stage-tabs" id="page-tabs" aria-label="Các trang trong mục" hidden></nav>
+        </div>
+      </header>
+      <div class="bench" id="app">
+        <div class="bench-view shop-view" id="stage">
+          <canvas id="gl" aria-label="Cảnh giới thiệu với ánh sáng nướng sẵn"></canvas>
+          <p id="noGL" hidden>
+            Trình duyệt này chưa bật WebGL 2 nên chưa vẽ được. Nếu Chrome vừa mất GPU, gõ
+            chrome://restart vào thanh địa chỉ rồi thử lại.
+          </p>
+          <div class="bar" id="recipeBar" role="group" aria-label="Bộ màu"></div>
+          <div id="meter">
+            <span>lời gọi vẽ<b id="mCalls">0</b></span>
+            <span>tam giác<b id="mTris">0</b></span>
+          </div>
+        </div>
+        <aside class="bench-panel shop-panel" id="panel">
+          <h2>Cảnh giới thiệu</h2>
+          <div class="row">
+            <span>Cảnh</span>
+            <select id="sceneSelect">
+              <option value="showcase-tim-neon">Tiệm mẫu (Phòng nướng)</option>
+              <option value="showcase-hem-mau">Hẻm đêm mưa (Phố nướng)</option>
+            </select>
+          </div>
+          <div class="row" id="flyRow" hidden>
+            <span>Camera</span>
+            <button id="flyToggle" type="button" aria-pressed="false">Bay qua hẻm</button>
+          </div>
+          <div class="row" id="rainRow" hidden>
+            <span>Độ ướt</span>
+            <input id="wetness" type="range" min="0" max="1" step="0.05" value="1" />
+            <output for="wetness">1.00</output>
+          </div>
+          <div class="row" id="fireworksRow">
+            <span>Pháo hoa</span>
+            <button id="fireworksToggle" type="button" aria-pressed="false">Pháo hoa: Tắt</button>
+          </div>
+          <div class="row" id="holidayRow">
+            <span>Dịp lễ</span>
+            <select id="holidaySelect">
+              <option value="auto">Theo lịch thật</option>
+              <option value="2026-02-16">Giao thừa Tết Nguyên Đán</option>
+              <option value="2026-01-01">Tết Dương Lịch</option>
+              <option value="2026-04-30">Giải phóng 30/4</option>
+              <option value="2026-09-02">Quốc khánh 2/9</option>
+              <option value="custom">Bật thử nghiệm</option>
+            </select>
+          </div>
+          <h2>Lớp ánh sáng</h2>
+          <div class="row">
+            <span>Nền nướng</span>
+            <input id="ambient" type="range" min="0" max="20" step="0.1" value="6" />
+            <output for="ambient">6.00</output>
+          </div>
+          <div class="row">
+            <span>Lan sáng dải</span>
+            <input id="strip" type="range" min="0" max="20" step="0.1" value="8" />
+            <output for="strip">8.0</output>
+          </div>
+          <div class="row">
+            <span>Lan sáng màn</span>
+            <input id="screen" type="range" min="0" max="20" step="0.1" value="6" />
+            <output for="screen">6.0</output>
+          </div>
+          <div class="row">
+            <span>Lan sáng điểm</span>
+            <input id="accent" type="range" min="0" max="20" step="0.1" value="6" />
+            <output for="accent">6.0</output>
+          </div>
+          <div class="row">
+            <span>Phát sáng</span>
+            <input id="glow" type="range" min="0.5" max="2.5" step="0.05" value="1.2" />
+            <output for="glow">1.20</output>
+          </div>
+          <div class="row">
+            <span>Phơi sáng</span>
+            <input id="exposure" type="range" min="0.4" max="2" step="0.05" value="1" />
+            <output for="exposure">1.00</output>
+          </div>
+          <div class="row">
+            <span>Bloom</span>
+            <input id="bloom" type="range" min="0" max="1" step="0.05" value="0.2" />
+            <output for="bloom">0.20</output>
+          </div>
+          <h2>Xem lớp</h2>
+          <select id="layer">
+            <option value="all">Kết hợp</option>
+            <option value="base">Chỉ nền nướng</option>
+            <option value="spill">Chỉ lan sáng</option>
+          </select>
+          <p class="note">
+            Cảnh nướng sẵn ánh sáng thuần và mặt nạ lan sáng trong Blender Cycles, kết hợp với mưa
+            rơi, đường bay camera tầm mắt và độ nhám mặt đường ướt phản chiếu neon.
+          </p>
+        </aside>
+      </div>
+    </main>
+    <script type="module" src="shared/page-head.mjs?section=shops&view=1"></script>
+    <script type="module">
+      import * as THREE from 'three';
+      import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+      import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+      import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+      import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+      import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+      import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+      import { createAlleyTrack } from '../runtime/alley-showcase.mjs';
+      import { applyLighting, lightingFor } from '../runtime/lighting.mjs';
+      import {
+        DEFAULT_SHOP_VIEWPOINTS,
+        createCameraTrack,
+        getShopViewpoints,
+        paletteRows,
+      } from '../runtime/shop-look.mjs';
+      import { recolorShowcase, showcaseMaterials } from '../runtime/three-shop.mjs';
+      import {
+        calculateRoadRoughness,
+        createFireworksSystem,
+        createRainSystem,
+        getHolidayEvent,
+        isHolidayFireworks,
+        isRoadSurfacePart,
+      } from '../runtime/street-look.mjs';
+      import {
+        createAlleyCameraEffects,
+        createAlleyRoadMaterial,
+      } from './shared/alley-effects.mjs';
+
+      const $ = (id) => document.getElementById(id);
+      const canvas = $('gl');
+      let renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({
+          canvas,
+          antialias: true,
+          powerPreference: 'high-performance',
+        });
+      } catch {
+        $('noGL').hidden = false;
+        throw new Error('WebGL 2 is not available');
+      }
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+
+      const [config, ids] = await Promise.all([
+        fetch('../assets.config.json').then((r) => r.json()),
+        fetch('../recipes/index.json').then((r) => r.json()),
+      ]);
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const requestedScene = urlParams.get('scene');
+      const defaultSceneId = config.scenes[0].id;
+      const sceneId = requestedScene ?? defaultSceneId;
+      const scene3d =
+        config.scenes.find((s) => s.id === sceneId || s.id.includes(sceneId)) ?? config.scenes[0];
+      const isStreet = Boolean(scene3d.block || scene3d.id.includes('hem'));
+
+      $('sceneSelect').value = scene3d.id;
+      $('sceneSelect').addEventListener('change', (event) => {
+        const url = new URL(window.location.href);
+        url.searchParams.set('scene', event.target.value);
+        window.location.href = url.toString();
+      });
+
+      $('flyRow').hidden = false;
+      if (isStreet) {
+        $('page-title').textContent = 'Hẻm đêm mưa';
+        $('page-summary').textContent =
+          'Khối phố hẻm Sài Gòn nướng sẵn ánh sáng với đèn đường, biển neon, mưa rơi và phản chiếu mặt đường ướt.';
+        canvas.setAttribute('aria-label', 'Hẻm đêm mưa giới thiệu với ánh sáng nướng sẵn');
+        $('rainRow').hidden = false;
+      }
+
+      let cameraTrack = isStreet
+        ? createAlleyTrack(
+            await fetch(`../blocks/${scene3d.block ?? 'hem-mau'}.json`).then((r) => r.json()),
+          )
+        : createCameraTrack(getShopViewpoints(scene3d.recipe ?? 'tim-neon'), {
+            duration: 18,
+            loop: false,
+          });
+
+      const rows = paletteRows(config.palette);
+      const recipes = Object.fromEntries(
+        await Promise.all(
+          ids.map(async (id) => [id, await fetch(`../recipes/${id}.json`).then((r) => r.json())]),
+        ),
+      );
+      const textures = new THREE.TextureLoader();
+      const bakeTexture = async (file) => {
+        const texture = await textures.loadAsync(`../exported/${file}`);
+        texture.flipY = false;
+        texture.colorSpace = THREE.SRGBColorSpace;
+        return texture;
+      };
+      const [gltf, base, spill] = await Promise.all([
+        new GLTFLoader().loadAsync(`../exported/${scene3d.file}`),
+        bakeTexture(scene3d.files.base),
+        bakeTexture(scene3d.files.spill),
+      ]);
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(isStreet ? 42 : 35, 1, 0.1, 100);
+      const controls = new OrbitControls(camera, canvas);
+      controls.enableDamping = true;
+      if (isStreet) {
+        controls.target.set(0, 1.6, 3.5);
+        camera.position.set(0, 2.4, 12.0);
+        controls.minDistance = 2;
+        controls.maxDistance = 40;
+        controls.maxPolarAngle = Math.PI * 0.49;
+      } else {
+        controls.minAzimuthAngle = 0.12;
+        controls.maxAzimuthAngle = Math.PI / 2 - 0.12;
+        controls.minPolarAngle = Math.PI * 0.12;
+        controls.maxPolarAngle = Math.PI * 0.46;
+        controls.minDistance = 3;
+        controls.maxDistance = 16;
+        controls.target.set(-0.6, 0.9, -0.4);
+        camera.position.set(6.8, 4.6, 6.8);
+      }
+      controls.update();
+
+      const composer = new EffectComposer(
+        renderer,
+        new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }),
+      );
+      composer.addPass(new RenderPass(scene, camera));
+      const bakedPreset = lightingFor('showcase-baked');
+      const cameraEffects = isStreet ? createAlleyCameraEffects(scene, camera, composer) : null;
+      const bloom = new UnrealBloomPass(
+        new THREE.Vector2(1, 1),
+        bakedPreset.bloom.strength,
+        bakedPreset.bloom.radius,
+        bakedPreset.bloom.threshold,
+      );
+      composer.addPass(bloom);
+      composer.addPass(new OutputPass());
+      const lightingHandle = applyLighting(THREE, {
+        scene,
+        renderer,
+        bloomPass: bloom,
+        preset: bakedPreset,
+      });
+
+      const rain = isStreet
+        ? createRainSystem(THREE, { maxDrops: 1800, areaSize: [36, 20, 24] })
+        : null;
+      if (rain) scene.add(rain.mesh);
+
+      const dateParam = urlParams.get('date');
+      const testDate = dateParam ? new Date(dateParam) : new Date();
+      const autoFireworks = isHolidayFireworks(testDate) || urlParams.get('fireworks') === '1';
+
+      const fireworks = createFireworksSystem(THREE, {
+        enabled: autoFireworks,
+        maxParticles: 2400,
+        size: 0.5,
+        bloomBoost: 2.2,
+      });
+      scene.add(fireworks.mesh);
+
+      const state = {
+        id: scene3d.recipe,
+        ambient: 6,
+        strip: 8,
+        screen: 6,
+        accent: 6,
+        glow: 1.2,
+        layer: 'all',
+        wetness: isStreet ? 1.0 : 0.0,
+      };
+
+      const materials = showcaseMaterials(THREE, recipes[state.id], rows, {
+        base,
+        spill,
+        ambient: state.ambient,
+        spillStrength: [state.strip, state.screen, state.accent],
+        glowBoost: state.glow,
+        roughness: calculateRoadRoughness(0.85, state.wetness),
+      });
+      const wetRoad = isStreet
+        ? createAlleyRoadMaterial(materials.surface, gltf.scene, state.wetness)
+        : null;
+
+      let triangles = 0;
+      gltf.scene.traverse((mesh) => {
+        if (!mesh.isMesh) return;
+        const isRoad = isRoadSurfacePart(mesh.name) || isRoadSurfacePart(mesh.parent?.name);
+        const material = materials[mesh.material.name];
+        if (!material)
+          throw new Error(`scene uses material ${mesh.material.name} without a showcase material`);
+        mesh.material = wetRoad && isRoad && material === materials.surface ? wetRoad : material;
+        const geometry = mesh.geometry;
+        triangles += geometry.index
+          ? geometry.index.count / 3
+          : geometry.attributes.position.count / 3;
+      });
+      scene.add(gltf.scene);
+
+      function applyLayers() {
+        const { uniforms } = materials.surface;
+        const combined = state.layer === 'all';
+        uniforms.ambient.value = state.layer === 'spill' ? 0 : state.ambient;
+        uniforms.spillStrength.value.set(
+          state.layer === 'base' ? 0 : state.strip,
+          state.layer === 'base' ? 0 : state.screen,
+          state.layer === 'base' ? 0 : state.accent,
+        );
+        materials.glow.visible = combined || state.layer === 'spill';
+        materials.glow.color.setScalar(state.glow);
+      }
+
+      let flying = urlParams.get('fly') === '1';
+      let flyElapsed = 0;
+      let previousFlightFrame = false;
+      function setFlying(active) {
+        flying = active;
+        previousFlightFrame = false;
+        cameraEffects?.setActive(active);
+        const button = $('flyToggle');
+        if (button) {
+          button.setAttribute('aria-pressed', String(flying));
+          const idleLabel = isStreet ? 'Bay qua hẻm' : 'Bay quanh tiệm';
+          button.textContent = flying ? 'Tạm dừng' : idleLabel;
+        }
+        controls.enabled = !flying;
+        if (!flying) {
+          controls.update();
+        }
+      }
+      if ($('flyToggle')) {
+        $('flyToggle').addEventListener('click', () => {
+          if (!flying && !isStreet) {
+            flyElapsed = 0;
+          }
+          setFlying(!flying);
+        });
+        if (flying) setFlying(true);
+      }
+
+      if ($('wetness')) {
+        $('wetness').addEventListener('input', () => {
+          state.wetness = Number($('wetness').value);
+          document.querySelector('output[for="wetness"]').textContent = state.wetness.toFixed(2);
+          if (wetRoad) {
+            wetRoad.uniforms.wetness.value = state.wetness;
+            wetRoad.uniforms.roughness.value = calculateRoadRoughness(0.85, state.wetness);
+          }
+        });
+      }
+
+      function updateFireworksUI() {
+        const toggle = $('fireworksToggle');
+        const active = fireworks.isEnabled;
+        toggle.setAttribute('aria-pressed', String(active));
+        toggle.textContent = active ? 'Pháo hoa: Bật' : 'Pháo hoa: Tắt';
+      }
+
+      if ($('fireworksToggle')) {
+        $('fireworksToggle').addEventListener('click', () => {
+          fireworks.setEnabled(!fireworks.isEnabled);
+          updateFireworksUI();
+        });
+      }
+
+      if ($('holidaySelect')) {
+        $('holidaySelect').addEventListener('change', (e) => {
+          const val = e.target.value;
+          if (val === 'custom') {
+            fireworks.setEnabled(true);
+          } else if (val === 'auto') {
+            fireworks.setEnabled(
+              isHolidayFireworks(new Date()) || urlParams.get('fireworks') === '1',
+            );
+          } else {
+            fireworks.setEnabled(isHolidayFireworks(val));
+          }
+          updateFireworksUI();
+        });
+        if (dateParam) {
+          $('holidaySelect').value = dateParam;
+        } else if (urlParams.get('fireworks') === '1') {
+          $('holidaySelect').value = 'custom';
+        }
+      }
+      updateFireworksUI();
+
+      const sliders = {
+        ambient: (v) => (state.ambient = v),
+        strip: (v) => (state.strip = v),
+        screen: (v) => (state.screen = v),
+        accent: (v) => (state.accent = v),
+        glow: (v) => (state.glow = v),
+        exposure: (v) => lightingHandle.setExposure(v),
+        bloom: (v) => (bloom.strength = v),
+      };
+      for (const [id, apply] of Object.entries(sliders)) {
+        const input = $(id);
+        const out = document.querySelector(`output[for="${id}"]`);
+        input.addEventListener('input', () => {
+          const value = Number(input.value);
+          apply(value);
+          out.textContent = value.toFixed(['strip', 'screen', 'accent'].includes(id) ? 1 : 2);
+          applyLayers();
+        });
+      }
+      $('layer').addEventListener('change', (event) => {
+        state.layer = event.target.value;
+        applyLayers();
+      });
+
+      const bar = $('recipeBar');
+      for (const id of ids) {
+        const button = document.createElement('button');
+        button.textContent = recipes[id].name;
+        button.setAttribute('aria-pressed', String(id === state.id));
+        button.addEventListener('click', () => {
+          state.id = id;
+          recolorShowcase(THREE, materials, recipes[id], rows);
+          if (!isStreet) {
+            cameraTrack = createCameraTrack(getShopViewpoints(state.id), {
+              duration: 18,
+              loop: false,
+            });
+          }
+          for (const other of bar.children)
+            other.setAttribute('aria-pressed', String(other === button));
+        });
+        bar.append(button);
+      }
+
+      function resize() {
+        const { clientWidth, clientHeight } = canvas.parentElement;
+        renderer.setSize(clientWidth, clientHeight, false);
+        composer.setSize(clientWidth, clientHeight);
+        camera.aspect = clientWidth / clientHeight;
+        camera.updateProjectionMatrix();
+      }
+      addEventListener('resize', resize);
+      resize();
+      applyLayers();
+      $('mTris').textContent = Math.round(triangles).toLocaleString('vi-VN');
+
+      const clock = new THREE.Clock();
+      renderer.info.autoReset = false;
+      renderer.setAnimationLoop(() => {
+        const delta = clock.getDelta();
+        if (flying) {
+          flyElapsed += Math.min(delta, 0.1);
+          const sample = cameraTrack.sample(flyElapsed);
+          cameraEffects?.sample(sample, previousFlightFrame);
+          previousFlightFrame = true;
+          camera.position.fromArray(sample.position);
+          camera.lookAt(...sample.target);
+          controls.target.fromArray(sample.target);
+          if (sample.done) {
+            setFlying(false);
+            flyElapsed = 0;
+          }
+        } else {
+          controls.update();
+        }
+        if (rain) {
+          rain.mesh.visible = state.wetness > 0;
+          if (rain.mesh.visible) {
+            rain.update(camera, delta, {
+              rainCount: Math.round(1800 * state.wetness),
+              rainSpeed: 20 * state.wetness,
+              windAngle: 0.18,
+              wetness: state.wetness,
+            });
+          }
+          wetRoad.uniforms.rainTime.value = clock.elapsedTime;
+        }
+        if (fireworks) fireworks.update(delta);
+        renderer.info.reset();
+        composer.render();
+        $('mCalls').textContent = renderer.info.render.calls;
+      });
+    </script>
+  </body>
+</html>

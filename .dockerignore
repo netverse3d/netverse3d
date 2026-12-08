@@ -1,0 +1,17 @@
+.git
+**/node_modules
+**/.next
+**/out
+**/dist
+**/.turbo
+**/coverage
+**/*.tsbuildinfo
+apps/web-3d/public/game-assets
+docs/.vitepress/dist
+docs/.vitepress/cache
+*.log
+**/.env
+**/.env.*
+!**/.env.example
+services/*/generated
+services/*/src/generated

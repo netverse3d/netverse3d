@@ -1,0 +1,1144 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hẻm mẫu Netverse</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #0d0a18;
+        --panel: #141026;
+        --line: #2a2244;
+        --ink: #efe9ff;
+        --muted: #9b93b8;
+        --cyan: #5ce1ff;
+        --violet: #a66bff;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+      }
+      #app {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 340px;
+        height: 100%;
+      }
+      #stage {
+        position: relative;
+        min-width: 0;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      #noGL[hidden],
+      #noData[hidden] {
+        display: none;
+      }
+      #noGL,
+      #noData {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        text-align: center;
+        color: var(--muted);
+      }
+      .brand {
+        position: absolute;
+        left: 20px;
+        top: 16px;
+      }
+      .brand h1 {
+        margin: 0;
+        font-size: 22px;
+      }
+      .brand p {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .brand a {
+        color: var(--cyan);
+      }
+      .bar {
+        position: absolute;
+        left: 20px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      #toggleBar {
+        right: 20px;
+        bottom: 44px;
+      }
+      button,
+      select {
+        font: inherit;
+        color: var(--ink);
+        background: #1b1533;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 8px 12px;
+        cursor: pointer;
+      }
+      button[aria-pressed='true'] {
+        border-color: var(--violet);
+        background: #2a1f55;
+      }
+      button:focus-visible,
+      select:focus-visible {
+        outline: 2px solid var(--cyan);
+        outline-offset: 2px;
+      }
+      #meter {
+        position: absolute;
+        right: 16px;
+        bottom: 16px;
+        display: flex;
+        gap: 14px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      #meter b {
+        color: var(--ink);
+        margin-left: 4px;
+      }
+      #panel {
+        border-left: 1px solid var(--line);
+        background: var(--panel);
+        overflow: auto;
+        padding: 16px;
+      }
+      section + section {
+        margin-top: 20px;
+      }
+      h2 {
+        font-size: 14px;
+        margin: 0 0 10px;
+      }
+      h2 small {
+        color: var(--muted);
+        font-weight: 400;
+        margin-left: 6px;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 90px 1fr;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 0;
+        font-size: 13px;
+      }
+      .row select {
+        width: 100%;
+        padding: 6px 8px;
+      }
+      dl {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 4px 12px;
+        margin: 0;
+        font-size: 13px;
+      }
+      dt {
+        color: var(--muted);
+      }
+      dd {
+        margin: 0;
+      }
+      pre {
+        font-size: 11px;
+        color: var(--muted);
+        white-space: pre-wrap;
+        max-height: 260px;
+        overflow: auto;
+        background: #0f0b1f;
+        padding: 8px;
+        border-radius: 8px;
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="app">
+      <div id="stage">
+        <canvas id="gl" aria-label="Hẻm dựng từ dữ liệu khối phố"></canvas>
+        <p id="noGL" hidden>
+          Trình duyệt này chưa bật WebGL 2 nên chưa vẽ được hẻm. Nếu Chrome vừa mất GPU, gõ
+          chrome://restart vào thanh địa chỉ rồi thử lại.
+        </p>
+        <p id="noData" hidden></p>
+        <div class="brand">
+          <h1>Hẻm mẫu</h1>
+          <p>
+            Lắp một khối phố từ dữ liệu: mặt hẻm, vỉa hè, lô tiệm, xe đậu trước cửa và xe chạy theo
+            làn. <a href="index.html">Về thư viện</a> ·
+            <a href="lab.html?part=road_a">Phòng lab</a>
+          </p>
+        </div>
+        <div class="bar" id="toggleBar" role="group" aria-label="Lớp hiển thị">
+          <button id="placePlayer" aria-pressed="false">Đặt nhân vật trên vỉa hè</button>
+          <button data-toggle="collision" aria-pressed="false">Hộp va chạm</button>
+          <button data-toggle="waypoints" aria-pressed="false">Điểm chờ và làn</button>
+          <button data-toggle="contactShadows" aria-pressed="true">Bóng tiếp đất</button>
+          <button data-toggle="bloom" aria-pressed="true">Bloom</button>
+          <button data-toggle="ao" aria-pressed="true">AO nướng</button>
+          <button data-toggle="fog" aria-pressed="true">Sương</button>
+          <button data-toggle="fireworks" id="fireworksToggle" aria-pressed="false">
+            Pháo hoa
+          </button>
+        </div>
+        <div id="meter">
+          <span>món<b id="mParts">0</b></span>
+          <span>lời gọi vẽ<b id="mCalls">0</b></span>
+          <span>tam giác<b id="mTris">0</b></span>
+        </div>
+      </div>
+      <aside id="panel">
+        <section>
+          <h2>Khối phố <small>từ blocks/</small></h2>
+          <div class="row">
+            <span>Khối</span>
+            <select id="block"></select>
+          </div>
+          <div class="row">
+            <span>Bộ màu</span>
+            <select id="recipe"></select>
+          </div>
+        </section>
+        <section>
+          <h2>Thời tiết <small>REQ-043</small></h2>
+          <div class="row">
+            <span>Trạng thái</span>
+            <select id="weatherSelect">
+              <option value="auto">Tự động ngẫu nhiên</option>
+              <option value="clear">Tạnh</option>
+              <option value="lightRain">Mưa nhẹ</option>
+              <option value="heavyRain">Mưa lớn</option>
+              <option value="denseFog">Sương dày</option>
+            </select>
+          </div>
+          <div class="row">
+            <span>Chất lượng</span>
+            <select id="qualitySelect">
+              <option value="high">Cao (đủ hạt mưa)</option>
+              <option value="medium">Vừa (50% hạt)</option>
+              <option value="low">Thấp (tắt mưa)</option>
+            </select>
+          </div>
+          <dl style="margin-top: 8px">
+            <dt>Thời tiết</dt>
+            <dd id="wName">Tạnh</dd>
+            <dt>Hạt mưa</dt>
+            <dd id="wRain">0</dd>
+            <dt>Độ ướt đường</dt>
+            <dd id="wWet">0%</dd>
+          </dl>
+        </section>
+        <section>
+          <h2>Sự kiện lễ Tết <small>REQ-039</small></h2>
+          <div class="row">
+            <span>Dịp lễ</span>
+            <select id="holidaySelect">
+              <option value="auto">Tự động (theo ngày)</option>
+              <option value="2026-02-16">Giao thừa 2026 (16/02)</option>
+              <option value="2026-02-17">Mùng 1 Tết 2026 (17/02)</option>
+              <option value="2026-04-30">Giải phóng 30/04</option>
+              <option value="2026-09-02">Quốc khánh 02/09</option>
+              <option value="2026-12-31">Giao thừa DL 31/12</option>
+              <option value="custom">Bật thử nghiệm</option>
+            </select>
+          </div>
+          <dl style="margin-top: 8px">
+            <dt>Sự kiện</dt>
+            <dd id="hEvent">Không có</dd>
+            <dt>Pháo hoa</dt>
+            <dd id="hFireworks">Tắt</dd>
+          </dl>
+        </section>
+        <section>
+          <h2>Số liệu</h2>
+          <dl>
+            <dt>Ô</dt>
+            <dd id="sCells"></dd>
+            <dt>Lô</dt>
+            <dd id="sLots"></dd>
+            <dt>Ô đường</dt>
+            <dd id="sRoads"></dd>
+            <dt>Điểm chờ</dt>
+            <dd id="sWaypoints"></dd>
+            <dt>Bot đi bộ</dt>
+            <dd id="sBots"></dd>
+          </dl>
+        </section>
+        <section>
+          <h2>Đang chờ</h2>
+          <dl id="pendingOut"></dl>
+        </section>
+        <section>
+          <h2>Dữ liệu khối <small>hợp đồng street-block.v1</small></h2>
+          <pre id="blockOut"></pre>
+        </section>
+      </aside>
+    </div>
+    <script type="module">
+      import * as THREE from 'three';
+      import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+      import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+      import { clone as cloneSkeleton } from 'three/addons/utils/SkeletonUtils.js';
+      import { createActorLook } from '../runtime/actor-look.mjs';
+      import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+      import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+      import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+      import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+      import { kitAnchors, paletteRows } from '../runtime/shop-look.mjs';
+      import {
+        EMISSIVE_SCALE,
+        SIDEWALK_TOP,
+        STREET_CELL,
+        WEATHER_CONFIG,
+        WEATHER_STATES,
+        applyQualityLevel,
+        applyWeatherToOutdoor,
+        createFireworksSystem,
+        createRainSystem,
+        getHolidayEvent,
+        getWeatherAtTime,
+        isHolidayFireworks,
+        isRoadSurfacePart,
+        blockIssues,
+        roadLane,
+        referenceActorPosition,
+        sidewalkWaypoints,
+        streetPlan,
+      } from '../runtime/street-look.mjs';
+      import { applyLighting, lightingFor } from '../runtime/lighting.mjs';
+      import { useWetRoads } from '../runtime/road-surface.mjs';
+      import { kitLightmap, shopMaterials } from '../runtime/three-shop.mjs';
+      import {
+        createTrafficLane,
+        parkedVehiclePlacements,
+        wheelSpinAngle,
+      } from '../runtime/traffic.mjs';
+      import { createVehicle } from '../runtime/vehicle-look.mjs';
+      import { createContactShadow } from '../runtime/contact-shadow.mjs';
+      import { buildStreet } from '../runtime/street-instancing.mjs';
+      import { signalStateAt } from '../runtime/signal-phases.mjs';
+      import { cityPlan, stopLinesFor } from '../runtime/city-map.mjs';
+      import { createSignalLook } from '../runtime/signal-look.mjs';
+      import { kitByName, modelUrl, PILOT_MODEL } from '../runtime/model-source.mjs';
+      import { botClips } from '../runtime/bot-clips.mjs';
+      import { createSidewalkBots } from '../runtime/sidewalk-bots.mjs';
+      import { sidewalkCrossings, sidewalkHeight } from '../runtime/sidewalk-crossings.mjs';
+      import { createStreetActor } from './shared/sidewalk-actors.mjs';
+
+      const $ = (id) => document.getElementById(id);
+      const BLOCKS = ['hem-mau'];
+      const canvas = $('gl');
+      let renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+      } catch {
+        $('noGL').hidden = false;
+        throw new Error('WebGL unavailable');
+      }
+      async function fetchJson(url) {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(`${url} returned ${response.status}`);
+        return response.json();
+      }
+      function showDataError(error) {
+        console.error(error);
+        const notice = $('noData');
+        notice.textContent = `Không đọc được dữ liệu của trang (${error.message}). Mở trang qua pnpm assets:library; nếu vừa đổi mã máy chủ thư viện thì khởi động lại máy chủ, kéo staging là chưa đủ.`;
+        notice.hidden = false;
+      }
+      const config = await fetchJson('../assets.config.json').catch((error) => {
+        showDataError(error);
+        throw error;
+      });
+      const rows = paletteRows(config.palette);
+      const recipeIds = ['tim-neon', 'bien-sau', 'cam-retro'];
+      const recipes = Object.fromEntries(
+        await Promise.all(
+          recipeIds.map(async (id) => [
+            id,
+            await fetchJson(`../recipes/${id}.json`).catch((error) => {
+              showDataError(error);
+              throw error;
+            }),
+          ]),
+        ),
+      );
+      const blocks = Object.fromEntries(
+        await Promise.all(
+          BLOCKS.map(async (id) => [
+            id,
+            await fetchJson(`../blocks/${id}.json`).catch((error) => {
+              showDataError(error);
+              throw error;
+            }),
+          ]),
+        ),
+      );
+      for (const block of Object.values(blocks)) {
+        const issues = blockIssues(block, config.kits);
+        if (issues.length) {
+          const error = new Error(`${block.id}: ${issues.join('; ')}`);
+          showDataError(error);
+          throw error;
+        }
+      }
+      const mapId = new URLSearchParams(location.search).get('map') ?? 'khu-mau';
+      if (mapId !== 'khu-mau') {
+        const error = new RangeError(`Unknown city map: ${mapId}`);
+        showDataError(error);
+        throw error;
+      }
+      const cityMap = await fetchJson(`../city-maps/${mapId}.json`).catch((error) => {
+        showDataError(error);
+        throw error;
+      });
+      for (const item of cityPlan(cityMap, { blocks }).pendingPlacements) {
+        const name = document.createElement('dt');
+        const status = document.createElement('dd');
+        name.textContent = `${item.kit} / ${item.slot}`;
+        status.textContent = `chờ #${item.issue}`;
+        $('pendingOut').append(name, status);
+      }
+      const district = cityMap.districts[0];
+      const junction = district.junctions[0];
+      const primaryBlock = district.blocks.find((entry) => entry.ref === 'hem-mau');
+      const blockOrigin = [
+        (district.origin[0] + primaryBlock.at[0] + (blocks['hem-mau'].cells[0] - 1) / 2) *
+          cityMap.grid,
+        (district.origin[1] + primaryBlock.at[1] + (blocks['hem-mau'].cells[1] - 1) / 2) *
+          cityMap.grid,
+      ];
+      const junctionPosition = [
+        (district.origin[0] + junction.at[0]) * cityMap.grid - blockOrigin[0],
+        (district.origin[1] + junction.at[1]) * cityMap.grid - blockOrigin[1],
+      ];
+      const westArm = junction.arms.find((arm) => arm.id === 'west');
+      const loader = new GLTFLoader();
+      const kit = await loader.loadAsync(
+        modelUrl(kitByName(config, 'street-parts').file, { config, base: '..' }),
+      );
+      const blockKits = new Map([['street-parts', kit]]);
+      const kitNames = [
+        ...new Set(
+          Object.values(blocks).flatMap((block) => streetPlan(block).map((item) => item.kit)),
+        ),
+      ];
+      await Promise.all(
+        kitNames
+          .filter((name) => name !== 'street-parts')
+          .map(async (name) => {
+            const spec = kitByName(config, name);
+            if (!spec) throw new Error(`Bộ ${name} chưa đăng ký trong assets.config.json`);
+            blockKits.set(
+              name,
+              await loader.loadAsync(modelUrl(spec.file, { config, base: '..' })),
+            );
+          }),
+      ).catch((error) => {
+        showDataError(error);
+        throw error;
+      });
+      const vehicleKit = await loader.loadAsync(
+        modelUrl(kitByName(config, 'vehicle-parts').file, { config, base: '..' }),
+      );
+      const trafficKit = await loader.loadAsync(
+        modelUrl(kitByName(config, 'traffic-parts').file, { config, base: '..' }),
+      );
+      const anchorsByKit = new Map(
+        [...blockKits].map(([name, model]) => [name, kitAnchors(model.parser.json)]),
+      );
+      const shadowKit = await loader.loadAsync(
+        modelUrl(kitByName(config, 'contact-shadow').file, { config, base: '..' }),
+      );
+      const actorAsset = await loader.loadAsync(
+        modelUrl(config.character.lodFile ?? config.character.file, { config, base: '..' }),
+      );
+      const botAsset = await loader.loadAsync(
+        modelUrl(PILOT_MODEL.sidewalkBot, { config, base: '..' }),
+      );
+      const animationAsset = await loader.loadAsync(
+        modelUrl(config.character.file, { config, base: '..' }),
+      );
+      const roadKit = await loader.loadAsync(
+        modelUrl(kitByName(config, 'road-parts').file, { config, base: '..' }),
+      );
+      const clips = botClips(THREE, botAsset, animationAsset);
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 160);
+      const controls = new OrbitControls(camera, canvas);
+      controls.enableDamping = true;
+      controls.maxPolarAngle = Math.PI * 0.49;
+      const composer = new EffectComposer(
+        renderer,
+        new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }),
+      );
+      const scenePass = new RenderPass(scene, camera);
+      const renderScene = scenePass.render.bind(scenePass);
+      let sceneCalls = 0;
+      let sceneTriangles = 0;
+      window.__streetMetrics = () => ({ calls: sceneCalls, triangles: sceneTriangles });
+      scenePass.render = (...args) => {
+        renderScene(...args);
+        sceneCalls = renderer.info.render.calls;
+        sceneTriangles = renderer.info.render.triangles;
+      };
+      composer.addPass(scenePass);
+      const streetPreset = lightingFor('street-night');
+      const bloom = new UnrealBloomPass(
+        new THREE.Vector2(1, 1),
+        streetPreset.bloom.strength,
+        streetPreset.bloom.radius,
+        streetPreset.bloom.threshold,
+      );
+      composer.addPass(bloom);
+      composer.addPass(new OutputPass());
+      const lightingHandle = applyLighting(THREE, {
+        scene,
+        renderer,
+        preset: streetPreset,
+        bloomPass: bloom,
+      });
+
+      const streetGroup = new THREE.Group();
+      const vehicleGroup = new THREE.Group();
+      const helperGroup = new THREE.Group();
+      scene.add(streetGroup, vehicleGroup, helperGroup);
+      const actor = cloneSkeleton(actorAsset.scene);
+      createActorLook(THREE).dress(actor);
+      for (const name of ['crate', 'cup']) {
+        const prop = actor.getObjectByName(name);
+        if (prop) prop.visible = false;
+      }
+      const actorShadow = createContactShadow(THREE, shadowKit.scene, { width: 1.1, depth: 0.8 });
+      actor.add(actorShadow);
+      const actorMixer = new THREE.AnimationMixer(actor);
+      const idle = animationAsset.animations.find((clip) => clip.name === 'idle');
+      if (idle) actorMixer.clipAction(idle).play();
+      scene.add(actor);
+      let playerPose = null;
+      let placingPlayer = false;
+      let pedestrians = null;
+      let botActors = [];
+      const raycaster = new THREE.Raycaster();
+      const pointer = new THREE.Vector2();
+      const ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), -SIDEWALK_TOP);
+      const hit = new THREE.Vector3();
+
+      const rain = createRainSystem(THREE);
+      scene.add(rain.mesh);
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const instanceStreet = urlParams.get('assembly') !== 'clones';
+      const dateParam = urlParams.get('date');
+      const testDate = dateParam ? new Date(dateParam) : new Date();
+      const autoFireworks = isHolidayFireworks(testDate) || urlParams.get('fireworks') === '1';
+
+      const fireworks = createFireworksSystem(THREE, {
+        enabled: autoFireworks,
+        maxParticles: 2400,
+        size: 0.55,
+        bloomBoost: 2.2,
+      });
+      scene.add(fireworks.mesh);
+
+      const state = {
+        blockId: BLOCKS[0],
+        recipeId: recipeIds[0],
+        collision: false,
+        waypoints: false,
+        bloom: true,
+        contactShadows: true,
+        ao: true,
+        fog: true,
+        weatherMode: 'auto',
+        quality: 'high',
+        fireworks: autoFireworks,
+      };
+      let materials = null;
+      let materialsByKit = new Map();
+      let vehicleMaterials = null;
+      let trafficLane = null;
+      let movingVehicles = [];
+      let plan = [];
+      let signalLooks = [];
+      let wetRoads = [];
+      const crossingLayout = sidewalkCrossings(junction, {
+        position: junctionPosition,
+        grid: cityMap.grid,
+      });
+      const junctionPlan = crossingLayout.plan;
+      const clock = new THREE.Clock();
+      let currentWeather = WEATHER_STATES.clear;
+
+      function disposeGroup(group) {
+        group.traverse((object) => {
+          if (object.isInstancedMesh) object.dispose();
+          else if (object.userData.ownedMaterial) object.material.dispose();
+          else if (group === helperGroup && (object.isMesh || object.isLine)) {
+            object.geometry.dispose();
+            object.material.dispose();
+          }
+        });
+        group.clear();
+      }
+
+      function repaint() {
+        for (const kitMaterials of materialsByKit.values()) {
+          for (const material of Object.values(kitMaterials)) material.dispose();
+          kitMaterials.surface.map.dispose();
+          kitMaterials.surface.emissiveMap.dispose();
+        }
+        if (vehicleMaterials) {
+          for (const material of Object.values(vehicleMaterials)) material.dispose();
+          vehicleMaterials.surface.map.dispose();
+          vehicleMaterials.surface.emissiveMap.dispose();
+        }
+        materialsByKit = new Map(
+          [...blockKits].map(([name, model]) => [
+            name,
+            shopMaterials(THREE, recipes[state.recipeId], rows, {
+              glowBoost: EMISSIVE_SCALE.neon.default,
+              lightmap: kitLightmap(model.scene),
+              lightmapIntensity: state.ao ? 1 : 0,
+            }),
+          ]),
+        );
+        materials = materialsByKit.get('street-parts');
+        vehicleMaterials = shopMaterials(THREE, recipes[state.recipeId], rows, {
+          glowBoost: EMISSIVE_SCALE.neon.default,
+          lightmap: kitLightmap(vehicleKit.scene),
+          lightmapIntensity: state.ao ? 1 : 0,
+          roughness: 0.35,
+        });
+      }
+
+      function rebuildVehicles(block) {
+        for (const vehicle of vehicleGroup.children) {
+          vehicle.userData.disposeVehicle();
+          const shadow = vehicle.userData.contactShadow;
+          shadow.geometry.dispose();
+          shadow.material.dispose();
+        }
+        vehicleGroup.clear();
+        movingVehicles = [];
+        const parked = parkedVehiclePlacements(block);
+        for (const item of parked) {
+          const vehicle = createVehicle(
+            THREE,
+            vehicleKit.scene,
+            item.part,
+            vehicleMaterials,
+            recipes[state.recipeId],
+            rows,
+            item.id,
+          );
+          const shadow = createContactShadow(THREE, shadowKit.scene, {
+            width: item.part.startsWith('car') ? 2 : 0.9,
+            depth: item.part.startsWith('car') ? 4 : 2.2,
+          });
+          shadow.visible = state.contactShadows;
+          vehicle.userData.contactShadow = shadow;
+          vehicle.add(shadow);
+          vehicle.position.set(...item.position);
+          vehicle.rotation.y = item.yaw;
+          vehicleGroup.add(vehicle);
+        }
+        trafficLane = createTrafficLane(block, {
+          duration: 16,
+          count: 2,
+          lateralOffset: 0.55,
+          stopLines: stopLinesFor(
+            cityMap,
+            { points: roadLane(block).map(([x, z]) => [x + blockOrigin[0], z + blockOrigin[1]]) },
+            junctionPlan,
+          ),
+        });
+        for (const [index, part] of ['car_a', 'motorbike_b'].entries()) {
+          const vehicle = createVehicle(
+            THREE,
+            vehicleKit.scene,
+            part,
+            vehicleMaterials,
+            recipes[state.recipeId],
+            rows,
+            `${block.id}:moving-${index}`,
+          );
+          const shadow = createContactShadow(THREE, shadowKit.scene, {
+            width: part.startsWith('car') ? 2 : 0.9,
+            depth: part.startsWith('car') ? 4 : 2.2,
+          });
+          shadow.visible = state.contactShadows;
+          vehicle.userData.contactShadow = shadow;
+          vehicle.add(shadow);
+          vehicleGroup.add(vehicle);
+          const wheels = [];
+          vehicle.traverse((mesh) => {
+            if (mesh.isMesh && mesh.name.includes('_wheel_')) wheels.push(mesh);
+          });
+          movingVehicles.push({
+            vehicle,
+            wheels,
+            radius: part === 'car_a' ? 0.31 : 0.24,
+            sample: { position: [0, 0, 0] },
+          });
+        }
+      }
+
+      function rebuildPedestrians(block) {
+        for (const bot of botActors) {
+          const shadow = bot.root.userData.contactShadow;
+          shadow.geometry.dispose();
+          shadow.material.dispose();
+          bot.dispose();
+        }
+        pedestrians = createSidewalkBots(block, crossingLayout);
+        botActors = pedestrians.poses.map((pose) => {
+          const bot = createStreetActor(botAsset, clips);
+          const shadow = createContactShadow(THREE, shadowKit.scene, { width: 0.8, depth: 0.7 });
+          shadow.visible = state.contactShadows;
+          bot.root.userData.contactShadow = shadow;
+          bot.root.add(shadow);
+          bot.update(pose, 0);
+          scene.add(bot.root);
+          return bot;
+        });
+        $('sBots').textContent = String(botActors.length);
+      }
+
+      function updatePedestrians(delta, elapsed) {
+        pedestrians.update(delta, playerPose, elapsed);
+        for (const [index, bot] of botActors.entries()) bot.update(pedestrians.poses[index], delta);
+      }
+
+      function updateTraffic(elapsed) {
+        const phase = signalStateAt(junctionPlan, elapsed).arms.west;
+        for (const look of signalLooks) look.update(phase);
+        for (let index = 0; index < movingVehicles.length; index += 1) {
+          const moving = movingVehicles[index];
+          const sample = trafficLane.positionAt(elapsed, index, moving.sample);
+          moving.vehicle.position.set(sample.position[0], sample.position[1], sample.position[2]);
+          moving.vehicle.rotation.y = sample.yaw;
+          const angle = wheelSpinAngle(sample.travelled, moving.radius);
+          for (const wheel of moving.wheels) wheel.rotation.x = angle;
+        }
+      }
+
+      function helperLayer() {
+        disposeGroup(helperGroup);
+        const block = blocks[state.blockId];
+        if (state.collision) {
+          const wire = new THREE.MeshBasicMaterial({
+            color: '#ff6f3c',
+            wireframe: true,
+            toneMapped: false,
+          });
+          for (const item of plan) {
+            for (const [name, anchor] of Object.entries(
+              anchorsByKit.get(item.kit)?.[item.part] ?? {},
+            )) {
+              if (!name.startsWith('collision') || !anchor.scale) continue;
+              const box = new THREE.Mesh(
+                new THREE.BoxGeometry(
+                  anchor.scale[0] * 2,
+                  anchor.scale[1] * 2,
+                  anchor.scale[2] * 2,
+                ),
+                wire,
+              );
+              const local = new THREE.Vector3(...anchor.position).applyAxisAngle(
+                new THREE.Vector3(0, 1, 0),
+                item.yaw,
+              );
+              box.position.set(...item.position).add(local);
+              box.rotation.y = item.yaw;
+              helperGroup.add(box);
+            }
+          }
+        }
+        if (state.waypoints) {
+          const dot = new THREE.SphereGeometry(0.18, 10, 8);
+          const waypoint = new THREE.MeshBasicMaterial({ color: '#5ce1ff', toneMapped: false });
+          for (const [x, z] of sidewalkWaypoints(block)) {
+            const mesh = new THREE.Mesh(dot, waypoint);
+            mesh.position.set(x, 0.3, z);
+            helperGroup.add(mesh);
+          }
+          const lane = roadLane(block).map(([x, z]) => new THREE.Vector3(x, 0.08, z));
+          if (lane.length > 1) {
+            helperGroup.add(
+              new THREE.Line(
+                new THREE.BufferGeometry().setFromPoints(lane),
+                new THREE.LineBasicMaterial({ color: '#ffb347', toneMapped: false }),
+              ),
+            );
+          }
+        }
+      }
+
+      function rebuild() {
+        for (const look of signalLooks) look.dispose();
+        signalLooks = [];
+        for (const road of wetRoads) road.dispose();
+        wetRoads = [];
+        disposeGroup(streetGroup);
+        const block = blocks[state.blockId];
+        const actorPosition = playerPose
+          ? [playerPose.x, playerPose.y, playerPose.z]
+          : referenceActorPosition(
+              block,
+              parkedVehiclePlacements(block),
+              kitByName(config, 'vehicle-parts'),
+              config.kits,
+            );
+        actor.visible = Boolean(actorPosition);
+        if (actorPosition) {
+          playerPose = {
+            x: actorPosition[0],
+            y: sidewalkHeight(actorPosition[0], actorPosition[2], crossingLayout.crossings),
+            z: actorPosition[2],
+          };
+          actor.position.set(playerPose.x, playerPose.y, playerPose.z);
+        }
+        plan = streetPlan(block);
+        for (const crossing of crossingLayout.crossings) {
+          for (const curb of crossing.curbs) {
+            const sidewalk = plan.find(
+              (item) =>
+                item.slot === 'sidewalk' &&
+                Math.hypot(item.position[0] - curb[0], item.position[2] - curb[1]) < 0.01,
+            );
+            const ramp = {
+              kit: 'street-parts',
+              slot: 'sidewalk',
+              part: 'sidewalk_b',
+              position: [curb[0], 0, curb[1]],
+              yaw: Math.atan2(curb[0] - crossing.centre[0], curb[1] - crossing.centre[1]),
+            };
+            if (sidewalk) Object.assign(sidewalk, ramp);
+            else plan.push(ramp);
+          }
+          streetGroup.add(
+            buildStreet(
+              THREE,
+              roadKit.scene,
+              [
+                {
+                  part: 'crossing_a',
+                  position: [crossing.centre[0], 0.025, crossing.centre[1]],
+                  yaw: crossing.yaw,
+                },
+              ],
+              materials,
+              { instance: instanceStreet },
+            ),
+          );
+        }
+        for (const [name, model] of blockKits) {
+          const items = plan.filter((item) => item.kit === name);
+          if (items.length) {
+            streetGroup.add(
+              buildStreet(THREE, model.scene, items, materialsByKit.get(name), {
+                instance: instanceStreet,
+              }),
+            );
+          }
+        }
+        streetGroup.add(
+          buildStreet(
+            THREE,
+            kit.scene,
+            [
+              { part: 'road_a', position: [junctionPosition[0], 0, junctionPosition[1]], yaw: 0 },
+              ...junction.arms
+                .filter((arm) => arm.id === 'north' || arm.id === 'south')
+                .map((arm) => ({
+                  part: 'road_a',
+                  position: [
+                    junctionPosition[0],
+                    0,
+                    junctionPosition[1] + (arm.id === 'north' ? -cityMap.grid : cityMap.grid),
+                  ],
+                  yaw: Math.PI / 2,
+                })),
+            ],
+            materials,
+            { instance: instanceStreet },
+          ),
+        );
+        const signal = buildStreet(
+          THREE,
+          trafficKit.scene,
+          [
+            {
+              part: 'signal_a',
+              position: [
+                junctionPosition[0] - westArm.stopLine + 0.6,
+                0.15,
+                junctionPosition[1] - 2.1,
+              ],
+              yaw: -Math.PI / 2,
+            },
+            {
+              part: 'walk_a',
+              position: [
+                junctionPosition[0] - westArm.stopLine - 0.9,
+                0.15,
+                junctionPosition[1] - 2.1,
+              ],
+              yaw: 0,
+            },
+          ],
+          materials,
+          { instance: instanceStreet },
+        );
+        streetGroup.add(signal);
+        signalLooks = [createSignalLook(THREE, signal)];
+        wetRoads = [...materialsByKit.values()]
+          .map((kitMaterials) =>
+            useWetRoads(streetGroup, kitMaterials.surface, isRoadSurfacePart, {
+              wetness: currentWeather.wetness,
+            }),
+          )
+          .filter(Boolean);
+        rebuildVehicles(block);
+        rebuildPedestrians(block);
+        helperLayer();
+        $('sCells').textContent = `${block.cells[0]} × ${block.cells[1]} ô 4 m`;
+        $('sLots').textContent = String((block.lots ?? []).length);
+        $('sRoads').textContent = String((block.roads ?? []).length);
+        $('sWaypoints').textContent = String(sidewalkWaypoints(block).length);
+        $('mParts').textContent = String(plan.length + vehicleGroup.children.length);
+        $('blockOut').textContent = JSON.stringify(block, null, 2);
+      }
+
+      function frameBlock() {
+        const block = blocks[state.blockId];
+        const radius = Math.max(block.cells[0], block.cells[1]) * 2;
+        if (urlParams.get('view') === 'junction') {
+          controls.target.set(4.4, 3.2, 3.2);
+          camera.position.set(-3.5, 2.4, 4.6);
+        } else {
+          controls.target.set(0, 2, 0);
+          camera.position.set(radius * 0.8, radius * 0.9 + 4, radius * 1.6);
+        }
+        controls.update();
+      }
+
+      function fillSelect(select, ids, current) {
+        select.replaceChildren(
+          ...ids.map((id) => {
+            const option = document.createElement('option');
+            option.value = id;
+            option.textContent = id;
+            option.selected = id === current;
+            return option;
+          }),
+        );
+      }
+
+      fillSelect($('block'), BLOCKS, state.blockId);
+      fillSelect($('recipe'), recipeIds, state.recipeId);
+      $('block').addEventListener('change', (event) => {
+        state.blockId = event.target.value;
+        playerPose = null;
+        rebuild();
+        frameBlock();
+      });
+      $('recipe').addEventListener('change', (event) => {
+        state.recipeId = event.target.value;
+        repaint();
+        rebuild();
+      });
+      $('weatherSelect').addEventListener('change', (event) => {
+        state.weatherMode = event.target.value;
+      });
+      $('qualitySelect').addEventListener('change', (event) => {
+        state.quality = event.target.value;
+      });
+      $('placePlayer').addEventListener('click', () => {
+        placingPlayer = !placingPlayer;
+        $('placePlayer').setAttribute('aria-pressed', String(placingPlayer));
+      });
+      canvas.addEventListener('click', (event) => {
+        if (!placingPlayer) return;
+        const bounds = canvas.getBoundingClientRect();
+        pointer.set(
+          ((event.clientX - bounds.left) / bounds.width) * 2 - 1,
+          (-(event.clientY - bounds.top) / bounds.height) * 2 + 1,
+        );
+        raycaster.setFromCamera(pointer, camera);
+        if (!raycaster.ray.intersectPlane(ground, hit)) return;
+        const onSidewalk = plan
+          .filter((item) => item.slot === 'sidewalk')
+          .some(({ position, yaw }) => {
+            const dx = hit.x - position[0];
+            const dz = hit.z - position[2];
+            return (
+              Math.abs(Math.cos(yaw) * dx - Math.sin(yaw) * dz) < STREET_CELL / 2 &&
+              Math.abs(Math.sin(yaw) * dx + Math.cos(yaw) * dz) < 0.5
+            );
+          });
+        if (!onSidewalk) return;
+        playerPose = {
+          x: hit.x,
+          y: sidewalkHeight(hit.x, hit.z, crossingLayout.crossings),
+          z: hit.z,
+        };
+        actor.visible = true;
+        actor.position.set(playerPose.x, playerPose.y, playerPose.z);
+        placingPlayer = false;
+        $('placePlayer').setAttribute('aria-pressed', 'false');
+      });
+      $('toggleBar').addEventListener('click', (event) => {
+        const button = event.target.closest('[data-toggle]');
+        if (!button) return;
+        const name = button.dataset.toggle;
+        state[name] = !state[name];
+        button.setAttribute('aria-pressed', String(state[name]));
+        if (name === 'bloom') bloom.enabled = state.bloom;
+        if (name === 'contactShadows') {
+          actorShadow.visible = state.contactShadows;
+          for (const bot of botActors)
+            bot.root.userData.contactShadow.visible = state.contactShadows;
+          for (const vehicle of vehicleGroup.children) {
+            vehicle.userData.contactShadow.visible = state.contactShadows;
+          }
+        }
+        if (name === 'ao') {
+          for (const kitMaterials of materialsByKit.values()) {
+            kitMaterials.surface.aoMapIntensity = state.ao ? 1 : 0;
+          }
+          vehicleMaterials.surface.aoMapIntensity = state.ao ? 1 : 0;
+        }
+        if (name === 'fog') {
+          lightingHandle.update({ fog: state.fog ? (currentWeather.fog ?? null) : null });
+        }
+        if (name === 'fireworks') {
+          fireworks.setEnabled(state.fireworks);
+          updateFireworksUI();
+        }
+        helperLayer();
+      });
+
+      function updateFireworksUI() {
+        const active = fireworks.isEnabled;
+        state.fireworks = active;
+        const toggle = $('fireworksToggle');
+        if (toggle) toggle.setAttribute('aria-pressed', String(active));
+        const select = $('holidaySelect');
+        const val = select ? select.value : 'auto';
+        let eventInfo = null;
+        if (val === 'custom') {
+          eventInfo = { name: 'Thử nghiệm pháo hoa' };
+        } else if (val === 'auto') {
+          eventInfo = getHolidayEvent(testDate);
+        } else {
+          eventInfo = getHolidayEvent(val);
+        }
+        if ($('hEvent')) $('hEvent').textContent = eventInfo ? eventInfo.name : 'Không có';
+        if ($('hFireworks')) $('hFireworks').textContent = active ? 'Đang bắn' : 'Tắt';
+      }
+
+      if ($('holidaySelect')) {
+        $('holidaySelect').addEventListener('change', (e) => {
+          const val = e.target.value;
+          if (val === 'custom') {
+            fireworks.setEnabled(true);
+          } else if (val === 'auto') {
+            fireworks.setEnabled(
+              isHolidayFireworks(new Date()) || urlParams.get('fireworks') === '1',
+            );
+          } else {
+            fireworks.setEnabled(isHolidayFireworks(val));
+          }
+          updateFireworksUI();
+        });
+        if (dateParam) {
+          $('holidaySelect').value = dateParam;
+        } else if (urlParams.get('fireworks') === '1') {
+          $('holidaySelect').value = 'custom';
+        }
+      }
+      updateFireworksUI();
+
+      function resize() {
+        const { clientWidth, clientHeight } = canvas;
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setSize(clientWidth, clientHeight, false);
+        composer.setSize(clientWidth, clientHeight);
+        camera.aspect = clientWidth / clientHeight;
+        camera.updateProjectionMatrix();
+      }
+      window.addEventListener('resize', resize);
+
+      repaint();
+      rebuild();
+      resize();
+      frameBlock();
+      window.__streetReady = true;
+      const spin = new URLSearchParams(window.location.search).get('spin') !== '0';
+      controls.autoRotate = spin;
+      controls.autoRotateSpeed = 0.6;
+      renderer.setAnimationLoop(() => {
+        const delta = clock.getDelta();
+        const elapsed = clock.getElapsedTime();
+        actorMixer.update(delta);
+        updatePedestrians(delta, elapsed);
+
+        if (state.weatherMode === 'auto') {
+          const target = getWeatherAtTime({ time: elapsed, seed: 'saigon-hem-mau' });
+          currentWeather = applyQualityLevel(target, state.quality);
+        } else {
+          const target = WEATHER_STATES[state.weatherMode] ?? WEATHER_STATES.clear;
+          currentWeather = applyQualityLevel(target, state.quality);
+        }
+
+        const weatherLighting = state.fog ? currentWeather : { ...currentWeather, fog: null };
+        lightingHandle.update({ fog: weatherLighting.fog ?? null });
+        applyWeatherToOutdoor(lightingHandle, weatherLighting, { materials, roads: wetRoads });
+        rain.update(camera, delta, currentWeather);
+        if (fireworks) fireworks.update(delta);
+        updateTraffic(elapsed);
+
+        $('wName').textContent = currentWeather.name ?? state.weatherMode;
+        $('wRain').textContent = String(currentWeather.rainCount);
+        $('wWet').textContent = `${Math.round(currentWeather.wetness * 100)}%`;
+
+        controls.update();
+        composer.render();
+        $('mCalls').textContent = String(sceneCalls);
+        $('mTris').textContent = sceneTriangles.toLocaleString('vi-VN');
+      });
+    </script>
+  </body>
+</html>

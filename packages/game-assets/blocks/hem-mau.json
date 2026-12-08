@@ -1,0 +1,104 @@
+{
+  "id": "hem-mau",
+  "name": "Hẻm mẫu",
+  "cells": [4, 3],
+  "roads": [
+    {
+      "cell": [0, 2],
+      "kind": "tee",
+      "facing": "south"
+    },
+    {
+      "cell": [1, 2],
+      "kind": "straight"
+    },
+    {
+      "cell": [2, 2],
+      "kind": "straight"
+    },
+    {
+      "cell": [3, 2],
+      "kind": "corner",
+      "facing": "south"
+    }
+  ],
+  "sidewalks": [
+    {
+      "cell": [0, 2],
+      "side": "north"
+    },
+    {
+      "cell": [1, 2],
+      "side": "north"
+    },
+    {
+      "cell": [2, 2],
+      "side": "north"
+    },
+    {
+      "cell": [3, 2],
+      "side": "north"
+    }
+  ],
+  "lots": [
+    {
+      "id": "lo-1",
+      "cell": [0, 0],
+      "facing": "south",
+      "shop": "tim-neon",
+      "storeys": ["a", "b"],
+      "roof": "a",
+      "props": [
+        {
+          "slot": "board",
+          "at": [-1.2, 0.5]
+        },
+        {
+          "slot": "planter",
+          "at": [2.4, 0.55]
+        }
+      ]
+    },
+    {
+      "id": "lo-2",
+      "cell": [2, 0],
+      "facing": "south",
+      "kind": "empty",
+      "props": [
+        {
+          "kit": "alley-parts",
+          "slot": "crate",
+          "at": [1.6, 0.5]
+        },
+        {
+          "kit": "alley-parts",
+          "slot": "notice",
+          "at": [-1.6, 0.5]
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "slot": "pole",
+      "at": [2, 8.85]
+    },
+    {
+      "slot": "pole",
+      "at": [6, 8.85]
+    },
+    {
+      "slot": "pole",
+      "at": [10, 8.85]
+    },
+    {
+      "slot": "lamp",
+      "at": [14, 8.85],
+      "facing": "south"
+    }
+  ],
+  "variants": {
+    "sidewalk": "a",
+    "shopfront": "a"
+  }
+}

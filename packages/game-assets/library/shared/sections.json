@@ -1,0 +1,148 @@
+[
+  {
+    "id": "overview",
+    "title": "Tổng quan",
+    "summary": "Thư viện có gì và mỗi mục nằm ở đâu.",
+    "href": "index.html",
+    "state": "rebuilt"
+  },
+  {
+    "id": "characters",
+    "title": "Nhân vật",
+    "summary": "Nhân vật của người chơi: thân, tóc và phụ kiện trên một bộ xương chung, đủ hành động và biểu cảm, có bản nhẹ cho cảnh đông người và số tam giác của từng phần.",
+    "href": "characters.html",
+    "state": "rebuilt",
+    "views": [
+      {
+        "title": "Xem nhân vật",
+        "href": "characters.html"
+      }
+    ],
+    "pages": [
+      {
+        "title": "Trang cũ nhiều cảnh",
+        "src": "studio.html"
+      }
+    ]
+  },
+  {
+    "id": "parts",
+    "title": "Món đồ",
+    "summary": "Mọi món của bàn máy và góc console, đủ các biến thể: đổi bộ màu tiệm, bộ màu phím và LED, lọc theo bộ, xem số tam giác so với mức trần.",
+    "href": "catalog.html?section=parts",
+    "state": "rebuilt",
+    "kits": [
+      "station-parts.glb",
+      "lounge-parts.glb",
+      "lighting-probes.glb",
+      "contact-shadow.glb",
+      "credit-coin.glb"
+    ],
+    "pages": [
+      {
+        "title": "Soi từng món",
+        "src": "lab.html"
+      },
+      {
+        "title": "Danh mục cũ",
+        "src": "gallery.html"
+      }
+    ]
+  },
+  {
+    "id": "rooms",
+    "title": "Phòng",
+    "summary": "Các module sàn, tường, góc, cửa, cửa sổ, trần và đèn ghép trên lưới 2 m, cùng bộ biển hiệu của tiệm; có phần thử mối nối.",
+    "href": "catalog.html?section=rooms",
+    "state": "rebuilt",
+    "kits": ["room-kit.glb", "sign-parts.glb"],
+    "pages": [
+      {
+        "title": "Module và mối nối",
+        "src": "lab.html?part=wall_a"
+      }
+    ]
+  },
+  {
+    "id": "street",
+    "title": "Phố",
+    "summary": "Mặt đường, vỉa hè, cột điện, đèn, đồ vỉa hè và mặt tiền nhà ống để lắp khối phố quanh tiệm, kèm một con hẻm mẫu lắp từ dữ liệu.",
+    "href": "catalog.html?section=street",
+    "state": "rebuilt",
+    "kits": [
+      "street-parts.glb",
+      "stall-parts.glb",
+      "skyline-parts.glb",
+      "vehicle-parts.glb",
+      "traffic-parts.glb",
+      "furniture-parts.glb",
+      "river-parts.glb",
+      "park-parts.glb",
+      "landmark-parts.glb",
+      "alley-parts.glb",
+      "road-parts.glb",
+      "tower-parts.glb"
+    ],
+    "pages": [
+      {
+        "title": "Hẻm mẫu",
+        "src": "street.html"
+      },
+      {
+        "title": "Soi từng món",
+        "src": "lab.html?part=road_a"
+      }
+    ]
+  },
+  {
+    "id": "shops",
+    "title": "Tiệm mẫu",
+    "summary": "Ba tiệm dựng từ công thức: thử đổi bộ màu, biển hiệu, ánh sáng và mẫu của từng ô ngay trên tiệm, và xem tiệm giới thiệu với ánh sáng nướng sẵn.",
+    "href": "shop.html",
+    "state": "rebuilt",
+    "views": [
+      {
+        "title": "Phòng thử tiệm",
+        "href": "shop.html"
+      },
+      {
+        "title": "Tiệm giới thiệu",
+        "href": "showcase.html"
+      }
+    ]
+  },
+  {
+    "id": "lighting",
+    "title": "Ánh sáng",
+    "summary": "Xem mọi thành phần dưới các bộ đèn chung của game, cạnh nhân vật và cầu tham chiếu; thử bóng, bloom và sương, chia sẻ đúng lựa chọn bằng đường dẫn.",
+    "href": "lighting.html",
+    "state": "rebuilt"
+  },
+  {
+    "id": "checks",
+    "title": "Soi lỗi",
+    "summary": "Một bàn máy lắp đủ món theo đúng cách game lắp, có nhân vật ngồi: đổi mẫu từng ô và tư thế, soi gần tay, chân, hộp va chạm và điểm neo để bắt lỗi lún, xuyên và lệch.",
+    "href": "checks.html",
+    "state": "rebuilt"
+  },
+  {
+    "id": "archive",
+    "title": "Lưu trữ",
+    "summary": "Bản phác giai đoạn đầu dựng bằng mã: phố Sài Gòn, bộ sưu tập hướng nhân vật, xưởng và tiệm. Không phải tài sản chính thức.",
+    "state": "legacy",
+    "pages": [
+      {
+        "title": "Phố Sài Gòn",
+        "src": "studio.html#pho"
+      },
+      {
+        "title": "Bộ sưu tập",
+        "src": "studio.html#muc-1"
+      },
+      {
+        "title": "Xưởng và tiệm",
+        "src": "studio.html#stand"
+      }
+    ]
+  }
+]

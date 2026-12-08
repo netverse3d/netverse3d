@@ -1,0 +1,89 @@
+name: Thành phần mới
+description: Một món hoặc biến thể 3D cần dựng, đăng ký và soi trong thư viện
+type: Task
+labels:
+  - 'area:game-assets'
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Đặt metadata ở thanh bên ngay khi tạo issue, không ghi vào thân issue: nhãn `area:game-assets` trong Labels, Milestone, Priority trong Fields; Effort theo ước lượng. Thiếu thì workflow gắn `needs-triage` cho tới khi đủ. Khi nhận việc, điền Assignees, Start date, Target date. Xem CONTRIBUTING.md và [hướng dẫn thêm thành phần](https://github.com/netverse3d/netverse3d/blob/staging/docs/wiki/engineering/add-component.md).
+  - type: input
+    id: requirement
+    attributes:
+      label: Yêu cầu hoặc quyết định
+      placeholder: REQ-039, ADR-0018, ADR-0019
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Bối cảnh
+      description: Món hiện còn thiếu gì và sẽ dùng ở đâu.
+    validations:
+      required: true
+  - type: input
+    id: library-section
+    attributes:
+      label: Mục thư viện
+      description: Tên mục trong library/shared/sections.json.
+      placeholder: Phố
+    validations:
+      required: true
+  - type: input
+    id: kit
+    attributes:
+      label: Bộ mô hình
+      description: Tên tệp GLB trong assets.config.json; ghi “bộ mới” nếu chưa có.
+      placeholder: furniture-parts.glb
+    validations:
+      required: true
+  - type: input
+    id: slot
+    attributes:
+      label: Ô và biến thể
+      description: Tên ô và hậu tố biến thể, ví dụ bollard_b.
+      placeholder: bollard_b
+    validations:
+      required: true
+  - type: input
+    id: size
+    attributes:
+      label: Kích thước tối đa
+      description: Rộng × cao × sâu, tính bằng mét; ghi grid nếu là module ghép.
+      placeholder: 0,35 × 1,0 × 0,35 m
+    validations:
+      required: true
+  - type: input
+    id: triangle-budget
+    attributes:
+      label: Mức trần tam giác
+      placeholder: 650
+    validations:
+      required: true
+  - type: textarea
+    id: assembly
+    attributes:
+      label: Bộ ghép để soi tỷ lệ
+      description: Nêu bộ ghép trong lab và nhân vật hoặc món cũ đặt cạnh; ghi các điểm neo cần có.
+      placeholder: Tiện ích phố lớn, cạnh bollard_a và nhân vật; collision_main.
+    validations:
+      required: true
+  - type: textarea
+    id: reference
+    attributes:
+      label: Hướng hình và ảnh tham chiếu
+      description: Mô tả dáng, vật liệu và nguồn tham chiếu; ảnh đích chỉ định hướng, không chép.
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Xong khi nào
+      value: |
+        - [ ] Xem được trong đúng mục thư viện với tên tiếng Việt.
+        - [ ] Ảnh cạnh nhân vật hoặc món cũ và dưới ánh sáng phố đêm; đối chiếu Q1–Q3, H1–H5, V1–V4.
+        - [ ] Trong kích thước và mức trần; có điểm neo; bộ ghép không xuyên nhau.
+        - [ ] pnpm assets:check và pnpm verify đạt.
+    validations:
+      required: true
