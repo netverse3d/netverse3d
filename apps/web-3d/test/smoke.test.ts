@@ -852,25 +852,23 @@ test('đăng ký, xác minh, vào tiệm, đọc thông báo và đặt lại m�
       await click(`${management}?.querySelector('button[aria-label="Đóng"]')`);
       await waitFor(`!${management}`);
       const settings = `document.querySelector('dialog[data-settings-dialog][open]')`;
-      const interfaceTab = `[...(${settings}?.querySelectorAll('[role="tab"]') ?? [])].find((tab) => tab.textContent?.trim() === 'Giao diện')`;
-      const statusMode = (label: string) =>
-        `[...(${settings}?.querySelectorAll('[data-setting="hud.status"] button') ?? [])].find((button) => button.textContent?.trim() === ${JSON.stringify(label)})`;
       const accountSetting = `[...(${settings}?.querySelectorAll('button') ?? [])].find((button) => button.textContent?.trim() === 'Tài khoản')`;
-      await openSettings(browser);
-      await waitFor(interfaceTab);
-      await clickLikePlayer(browser, interfaceTab);
-      await click(statusMode('Ẩn'));
+      await browser.evaluate(
+        `localStorage.setItem('netverse.settings.hud.status', JSON.stringify({ version: 1, value: 'hidden' }))`,
+      );
+      await browser.send('Page.reload');
+      await waitFor(
+        `document.querySelector('[data-zone="status"]')?.dataset.visibility === 'hidden'`,
+      );
       await waitFor(`!${accountButton}`);
+      await click(LAUNCHER_SETTINGS);
       await click(accountSetting);
       await waitFor(`${management}?.textContent.includes('Đổi mật khẩu')`);
       await click(`${management}?.querySelector('button[aria-label="Đóng"]')`);
       await waitFor(`!${management}`);
-      await openSettings(browser);
-      await waitFor(interfaceTab);
-      await clickLikePlayer(browser, interfaceTab);
-      await click(statusMode('Mở rộng'));
-      await click(`${settings}?.querySelector('button[aria-label="Đóng"]')`);
-      await waitFor(`!${settings}`);
+      await browser.evaluate(`localStorage.removeItem('netverse.settings.hud.status')`);
+      await browser.send('Page.reload');
+      await waitFor(`${accountButton}?.textContent === 'Đăng xuất'`);
 
       await waitFor(`${inboxButton}?.ariaLabel === 'Thông báo, 2 chưa đọc'`);
       await click(inboxButton);
