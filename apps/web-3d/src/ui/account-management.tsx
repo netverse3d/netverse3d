@@ -126,7 +126,6 @@ export default function AccountManagement({
 
   return (
     <Dialog
-      appearance="quiet"
       open
       title={title}
       titleId="account-management-title"
@@ -141,16 +140,8 @@ export default function AccountManagement({
           {actions.profile.email && !actions.profile.emailVerified && (
             <Alert tone="info">{labels.emailUnverified}</Alert>
           )}
-          <Button shape="round" surface="solid" tone="neutral" onClick={() => move('email')}>
-            {labels.email}
-          </Button>
-          <Button
-            shape="round"
-            surface="solid"
-            tone="neutral"
-            disabled={!actions.profile.emailVerified}
-            onClick={() => move('password')}
-          >
+          <Button onClick={() => move('email')}>{labels.email}</Button>
+          <Button disabled={!actions.profile.emailVerified} onClick={() => move('password')}>
             {actions.profile.hasPassword ? labels.changePassword : labels.setPassword}
           </Button>
           {identities === null && !error && <Alert tone="info">{text.checking}</Alert>}
@@ -159,10 +150,6 @@ export default function AccountManagement({
             return (
               <Button
                 key={provider}
-                shape="round"
-                surface="solid"
-                tone="neutral"
-                iconSrc={`/providers/${provider.toLowerCase()}.svg`}
                 disabled={pending || identities === null}
                 onClick={() => {
                   if (linked) {
@@ -237,7 +224,7 @@ export default function AccountManagement({
             </>
           )}
           {codeSent && <Alert tone="info">{text.oauth.codeSent}</Alert>}
-          <Button type="submit" shape="round" tone="primary" state={pending ? 'pending' : 'idle'}>
+          <Button type="submit" state={pending ? 'pending' : 'idle'}>
             {step === 'email' ? text.oauth.sendCode : labels.save}
           </Button>
           {step === 'email-code' && (
@@ -274,12 +261,7 @@ export default function AccountManagement({
       {step === 'sign-out' && (
         <div className={styles.form}>
           <Text as="p">{labels.endsSession}</Text>
-          <Button
-            shape="round"
-            tone="danger"
-            state={pending ? 'pending' : 'idle'}
-            onClick={() => void run(onSignOut)}
-          >
+          <Button state={pending ? 'pending' : 'idle'} onClick={() => void run(onSignOut)}>
             {text.signOut}
           </Button>
           <TextLink disabled={pending} onClick={() => move('overview')}>

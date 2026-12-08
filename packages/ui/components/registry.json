@@ -172,8 +172,7 @@
       "className": "nv-modal",
       "uses": [],
       "props": {
-        "size": ["md", "lg", "xl"],
-        "appearance": ["quiet"]
+        "size": ["md", "lg", "xl"]
       },
       "criteria": ["T5", "L1", "L2"],
       "demo": "dialog"

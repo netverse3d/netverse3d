@@ -1,4 +1,4 @@
-import { Alert, Button, Dialog, Divider, Text, TextField, TextLink } from '@netverse/ui/react';
+import { Alert, Button, Dialog, Text, TextField, TextLink } from '@netverse/ui/react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
 import AccountManagement, {
@@ -224,7 +224,6 @@ export default function AccountPanel({
         ? trigger
         : triggerTarget && createPortal(trigger, triggerTarget)}
       <Dialog
-        appearance="quiet"
         open={open}
         title={text.titles[mode]}
         titleId="account-title"
@@ -233,127 +232,107 @@ export default function AccountPanel({
         busy={pending}
         onClose={() => setOpen(false)}
       >
-        <div className={styles.accountContent}>
-          {mode === 'login' && oauth && oauth.providers.length > 0 && (
-            <div className={styles.oauth}>
-              <div className={styles.oauthOptions}>
-                {oauth.providers.map((provider) => (
-                  <Button
-                    key={provider}
-                    surface="solid"
-                    tone="neutral"
-                    shape="round"
-                    iconSrc={`/providers/${provider.toLowerCase()}.svg`}
-                    block
-                    disabled={pending}
-                    onClick={() => void oauthAction(() => oauth.start(provider))}
-                  >
-                    {text.oauth[provider]}
-                  </Button>
-                ))}
-              </div>
-              <div className={styles.divider}>
-                <Divider />
-                <Text as="span" variant="meta" tone="muted">
-                  {text.oauth.passwordAlternative}
-                </Text>
-                <Divider />
-              </div>
-            </div>
-          )}
-          <form
-            ref={formRef}
-            key={mode}
-            className={styles.form}
-            onSubmit={submit}
-            aria-busy={pending}
-          >
+        <form
+          ref={formRef}
+          key={mode}
+          className={styles.form}
+          onSubmit={submit}
+          aria-busy={pending}
+        >
+          <TextField
+            label={text.email}
+            type="email"
+            name="email"
+            autoComplete="username"
+            defaultValue={email}
+            maxLength={320}
+            required
+            readOnly={needsCode || pending}
+            data-account-focus={!needsCode || undefined}
+          />
+          {mode === 'register' && (
             <TextField
-              label={text.email}
-              type="email"
-              name="email"
-              autoComplete="username"
-              defaultValue={email}
-              maxLength={320}
-              required
-              readOnly={needsCode || pending}
-              data-account-focus={!needsCode || undefined}
+              label={text.displayName}
+              name="displayName"
+              autoComplete="nickname"
+              maxLength={120}
+              readOnly={pending}
             />
-            {mode === 'register' && (
-              <TextField
-                label={text.displayName}
-                name="displayName"
-                autoComplete="nickname"
-                maxLength={120}
-                readOnly={pending}
-              />
-            )}
-            {needsCode && (
-              <TextField
-                label={text.code}
-                name="code"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                pattern="[0-9]{6}"
-                maxLength={6}
-                required
-                readOnly={pending}
-                data-account-focus
-              />
-            )}
-            {(mode === 'login' || needsNewPassword) && (
-              <TextField
-                label={needsNewPassword ? text.newPassword : text.password}
-                message={needsNewPassword ? text.passwordHint : undefined}
-                type="password"
-                name="password"
-                autoComplete={needsNewPassword ? 'new-password' : 'current-password'}
-                minLength={needsNewPassword ? 8 : undefined}
-                maxLength={72}
-                required
-                readOnly={pending}
-              />
-            )}
-            {error && <Alert tone="error">{accountError(error, text)}</Alert>}
-            {notice && <Alert tone="info">{text.notices[notice]}</Alert>}
-            <Button
-              type="submit"
-              size="lg"
-              shape="round"
-              tone="primary"
-              block
-              state={pending ? 'pending' : 'idle'}
-            >
-              {pending ? text.processing : text.actions[mode]}
-            </Button>
-          </form>
-          <div className={styles.links}>
-            {mode === 'login' ? (
-              <>
-                <TextLink disabled={pending} onClick={() => changeMode('register')}>
-                  {text.actions.register}
-                </TextLink>
-                <TextLink disabled={pending} onClick={() => changeMode('forgot')}>
-                  {text.titles.forgot}
-                </TextLink>
-              </>
-            ) : (
-              <TextLink disabled={pending} onClick={() => changeMode('login')}>
-                {text.backToLogin}
+          )}
+          {needsCode && (
+            <TextField
+              label={text.code}
+              name="code"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              pattern="[0-9]{6}"
+              maxLength={6}
+              required
+              readOnly={pending}
+              data-account-focus
+            />
+          )}
+          {(mode === 'login' || needsNewPassword) && (
+            <TextField
+              label={needsNewPassword ? text.newPassword : text.password}
+              message={needsNewPassword ? text.passwordHint : undefined}
+              type="password"
+              name="password"
+              autoComplete={needsNewPassword ? 'new-password' : 'current-password'}
+              minLength={needsNewPassword ? 8 : undefined}
+              maxLength={72}
+              required
+              readOnly={pending}
+            />
+          )}
+          {error && <Alert tone="error">{accountError(error, text)}</Alert>}
+          {notice && <Alert tone="info">{text.notices[notice]}</Alert>}
+          <Button type="submit" size="lg" block state={pending ? 'pending' : 'idle'}>
+            {pending ? text.processing : text.actions[mode]}
+          </Button>
+        </form>
+        <div className={styles.links}>
+          {mode === 'login' ? (
+            <>
+              <TextLink disabled={pending} onClick={() => changeMode('register')}>
+                {text.actions.register}
               </TextLink>
-            )}
-            {mode === 'verify' && (
-              <TextLink disabled={pending} onClick={resendCode}>
-                {text.resend}
-              </TextLink>
-            )}
-            {mode === 'reset' && (
               <TextLink disabled={pending} onClick={() => changeMode('forgot')}>
-                {text.resend}
+                {text.titles.forgot}
               </TextLink>
-            )}
-          </div>
+            </>
+          ) : (
+            <TextLink disabled={pending} onClick={() => changeMode('login')}>
+              {text.backToLogin}
+            </TextLink>
+          )}
+          {mode === 'verify' && (
+            <TextLink disabled={pending} onClick={resendCode}>
+              {text.resend}
+            </TextLink>
+          )}
+          {mode === 'reset' && (
+            <TextLink disabled={pending} onClick={() => changeMode('forgot')}>
+              {text.resend}
+            </TextLink>
+          )}
         </div>
+        {mode === 'login' && oauth && oauth.providers.length > 0 && (
+          <div className={styles.oauthOptions}>
+            {oauth.providers.map((provider) => (
+              <Button
+                key={provider}
+                surface="glass"
+                tone="neutral"
+                block
+                disabled={pending}
+                onClick={() => void oauthAction(() => oauth.start(provider))}
+              >
+                {text.oauth[provider]}
+              </Button>
+            ))}
+          </div>
+        )}
       </Dialog>
       {management && managing && (
         <AccountManagement
@@ -369,7 +348,6 @@ export default function AccountPanel({
         />
       )}
       <Dialog
-        appearance="quiet"
         open={confirmSignOut}
         title={text.signOut}
         titleId="account-sign-out-title"
@@ -378,15 +356,12 @@ export default function AccountPanel({
       >
         <div className={styles.form}>
           <Text as="p">{text.management.endsSession}</Text>
-          <Button shape="round" tone="danger" onClick={() => void signOut()}>
-            {text.signOut}
-          </Button>
+          <Button onClick={() => void signOut()}>{text.signOut}</Button>
           <TextLink onClick={() => setConfirmSignOut(false)}>{text.management.back}</TextLink>
         </div>
       </Dialog>
       {oauth && (
         <Dialog
-          appearance="quiet"
           open={Boolean(oauth.state || oauth.status || oauth.error)}
           title={oauth.state ? text.oauth.confirmTitle : text.oauth.title}
           titleId="account-oauth-title"

@@ -279,13 +279,6 @@
     user-select: none;
   }
 
-  .nv-button__image-icon {
-    width: var(--ui-space-6);
-    height: var(--ui-space-6);
-    flex: none;
-    border-radius: var(--ui-radius-1);
-  }
-
   .nv-button[data-size='sm'] {
     min-height: 36px;
     padding: 0 var(--ui-space-3);
@@ -952,95 +945,6 @@
   .nv-modal::backdrop {
     background: var(--ui-scrim);
     backdrop-filter: var(--ui-panel-filter);
-  }
-
-  .nv-modal[data-appearance='quiet'] {
-    width: min(476px, calc(100vw - 2 * var(--ui-space-4)));
-    max-height: calc(100dvh - 2 * var(--ui-space-4));
-    padding: 0;
-  }
-
-  .nv-modal[data-appearance='quiet'] .nv-dialog {
-    --nv-cut: var(--ui-cut-lg);
-    --nv-fill: var(--ui-surface);
-    --nv-edge: color-mix(in srgb, var(--ui-border) 52%, var(--ui-surface));
-    --nv-panel-pad: var(--ui-pad-dialog);
-    --nv-panel-gap: var(--ui-gap-section);
-    filter: drop-shadow(0 var(--ui-space-3) var(--ui-space-8) var(--ui-shadow));
-  }
-
-  .nv-modal[data-appearance='quiet'] .nv-panel__head {
-    align-items: center;
-  }
-
-  .nv-modal[data-appearance='quiet'] .nv-panel__title {
-    padding: 0;
-    color: var(--ui-text);
-    font-size: var(--ui-text-2xl);
-    line-height: var(--ui-line-tight);
-    letter-spacing: normal;
-    text-transform: none;
-  }
-
-  .nv-modal[data-appearance='quiet'] .nv-icon-button[data-surface='ghost'] {
-    color: var(--ui-text-muted);
-  }
-
-  .nv-modal[data-appearance='quiet'] .nv-field {
-    gap: var(--ui-gap-inline);
-  }
-
-  .nv-modal[data-appearance='quiet'] .nv-input {
-    --nv-outer: inset(0 round var(--ui-radius-2));
-    --nv-inner: inset(0 round max(0px, calc(var(--ui-radius-2) - var(--nv-line))));
-    --nv-edge: color-mix(in srgb, var(--nv-tone) 72%, var(--ui-canvas));
-    --nv-fill: var(--ui-canvas);
-    min-height: calc(2 * var(--ui-space-6));
-  }
-
-  .nv-modal[data-appearance='quiet'] .nv-button {
-    --nv-cut: var(--ui-radius-2);
-    min-height: calc(2 * var(--ui-space-6));
-    font-size: var(--ui-text-sm);
-    letter-spacing: normal;
-  }
-
-  .nv-modal[data-appearance='quiet'] .nv-button > svg {
-    width: var(--ui-text-xl);
-    height: var(--ui-text-xl);
-    flex-shrink: 0;
-  }
-
-  .nv-modal[data-appearance='quiet'] .nv-button[data-surface='filled'] {
-    --nv-edge: var(--ui-action-primary);
-    --nv-fill: var(--ui-action-primary);
-    font-size: var(--ui-text-base);
-  }
-
-  .nv-modal[data-appearance='quiet'] .nv-button[data-surface='filled'][data-tone='danger'] {
-    --nv-edge: var(--ui-action-danger);
-    --nv-fill: var(--ui-action-danger);
-  }
-
-  .nv-modal[data-appearance='quiet'] .nv-button[data-surface='solid'] {
-    --nv-edge: color-mix(in srgb, var(--ui-border) 72%, var(--ui-surface));
-    --nv-fill: var(--ui-surface-raised);
-  }
-
-  .nv-modal[data-appearance='quiet'] .nv-button[data-surface='solid']:hover:not(:disabled) {
-    --nv-fill: color-mix(in srgb, var(--ui-surface-raised) 86%, var(--ui-text));
-  }
-
-  .nv-modal[data-appearance='quiet'] .nv-button:focus-visible,
-  .nv-modal[data-appearance='quiet'] .nv-icon-button:focus-visible {
-    outline: var(--ui-line-width) solid var(--ui-focus);
-    outline-offset: var(--ui-space-1);
-  }
-
-  @media (max-width: 440px) {
-    .nv-modal[data-appearance='quiet'] .nv-dialog {
-      --nv-panel-pad: var(--ui-pad-surface);
-    }
   }
 
   .nv-modal[data-size='lg'] {

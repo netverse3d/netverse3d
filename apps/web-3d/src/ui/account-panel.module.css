@@ -17,43 +17,27 @@
   white-space: nowrap;
 }
 
-.accountContent {
-  display: grid;
-  gap: var(--ui-gap-actions);
-}
-
 .form {
   display: grid;
-  gap: var(--ui-space-4);
+  gap: var(--ui-space-3);
 }
 
 .links {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: var(--ui-space-2) var(--ui-space-4);
-}
-
-.oauth {
-  display: grid;
-  gap: var(--ui-space-4);
+  gap: 0 var(--ui-space-3);
 }
 
 .oauthOptions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--ui-space-3);
+  gap: var(--ui-gap-stack);
+  margin-block-start: var(--ui-gap-stack);
 }
 
 .oauthOptions > :only-child {
   grid-column: 1 / -1;
-}
-
-.divider {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: var(--ui-space-3);
 }
 
 @media (max-width: 440px) {
