@@ -95,6 +95,8 @@ Bộ `tower-parts.glb` sinh từ `pipeline/make_tower_kit.py` và `hero_towers.p
 
 Ba bộ ghép trong lab là “Tháp 20 tầng trên đế 3 tầng”, “Hai tháp chung khối đế” và “Tháp góc bo”, có nhà ống và nhân vật để so tỉ lệ. Mỗi module có bản `_low` chuyển ở 48 m theo LOD hiện có của lab. Khối xám đã được An chốt tỉ lệ ngày 29/11/2026, trước bước chi tiết. Bộ này là nền dùng chung cho các toà chung cư và văn phòng của #252.
 
+Lượt kiểm lại #251 dùng `buildTower` cho cả ba công thức trong lab, nối atlas mặt tiền và sửa khe module trên lưới 4 m. Xem [bộ ghép toà phức hợp](./tower-buildings.md) để lấy API, phép kiểm thể tích, số đo gần/xa và tình trạng duyệt khối xám theo hợp đồng mở lại ngày 06/12/2026.
+
 Ba công thức nhà tầm trung ở `MIDRISE_EXAMPLES` cũng gọi `towerPlan`: 6 tầng dùng Cam Retro, 9 tầng dùng Biển Sâu và 12 tầng dùng Tím Neon. Các ô `tower_apartment`, `tower_office`, `tower_garage` và `tower_housing_roof` nằm trong cùng bộ `tower-parts.glb`. Hình học chung cư, văn phòng, hầm xe, bồn nước, giàn nóng và sân phơi nằm ở `pipeline/hero_tower_housing.py`, được gọi từ cùng generator. Bộ ghép “Ba toà nhà tầm trung” giữ ba màu riêng và có nhân vật để so tỉ lệ. Bản nhẹ bỏ các thanh nhỏ và giảm số ô kính, nan phơi, cạnh bồn nước.
 
 ### Ô đồ và biến thể

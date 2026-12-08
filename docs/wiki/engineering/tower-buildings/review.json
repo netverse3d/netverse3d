@@ -1,0 +1,1840 @@
+{
+  "backend": "d3d11",
+  "shots": [
+    {
+      "file": "tower-1-gray-iso.png",
+      "url": "http://127.0.0.1:4405/library/lab.html?set=Th%C3%A1p+20+t%E1%BA%A7ng+tr%C3%AAn+%C4%91%E1%BA%BF+3+t%E1%BA%A7ng&spin=0&lod=near&view=iso&look=graybox",
+      "metrics": {
+        "selection": "Tháp 20 tầng trên đế 3 tầng",
+        "look": "graybox",
+        "rotation": 0,
+        "camera": {
+          "position": [150.43596145985876, 156.29906343345525, -173.7190191730653],
+          "target": [6.003749847412107, 47.97490472412026, 6.821245342493056]
+        },
+        "scene": {
+          "frame": 57,
+          "calls": 46,
+          "triangles": 75898,
+          "points": 0,
+          "lines": 26
+        },
+        "buildings": [
+          {
+            "origin": [0, 0, 0],
+            "activeLevel": 0,
+            "bounds": [24.014999628067017, 95.94999694824219, 20.014999628067017],
+            "levels": [
+              {
+                "triangles": 34568,
+                "calls": 15
+              },
+              {
+                "triangles": 2024,
+                "calls": 15
+              }
+            ],
+            "visible": {
+              "triangles": 34568,
+              "calls": 15
+            }
+          }
+        ]
+      }
+    },
+    {
+      "file": "tower-1-gray-front.png",
+      "url": "http://127.0.0.1:4405/library/lab.html?set=Th%C3%A1p+20+t%E1%BA%A7ng+tr%C3%AAn+%C4%91%E1%BA%BF+3+t%E1%BA%A7ng&spin=0&lod=near&view=front&look=graybox",
+      "metrics": {
+        "selection": "Tháp 20 tầng trên đế 3 tầng",
+        "look": "graybox",
+        "rotation": 0,
+        "camera": {
+          "position": [6.003749847412136, 132.32079794714792, -234.1670210090144],
+          "target": [6.003749847412107, 47.97490472412026, 6.821245342493056]
+        },
+        "scene": {
+          "frame": 115,
+          "calls": 46,
+          "triangles": 75898,
+          "points": 0,
+          "lines": 26
+        },
+        "buildings": [
+          {
+            "origin": [0, 0, 0],
+            "activeLevel": 0,
+            "bounds": [24.014999628067017, 95.94999694824219, 20.014999628067017],
+            "levels": [
+              {
+                "triangles": 34568,
+                "calls": 15
+              },
+              {
+                "triangles": 2024,
+                "calls": 15
+              }
+            ],
+            "visible": {
+              "triangles": 34568,
+              "calls": 15
+            }
+          }
+        ]
+      }
+    },
+    {
+      "file": "tower-1-gray-side.png",
+      "url": "http://127.0.0.1:4405/library/lab.html?set=Th%C3%A1p+20+t%E1%BA%A7ng+tr%C3%AAn+%C4%91%E1%BA%BF+3+t%E1%BA%A7ng&spin=0&lod=near&view=side&look=graybox",
+      "metrics": {
+        "selection": "Tháp 20 tầng trên đế 3 tầng",
+        "look": "graybox",
+        "rotation": 0,
+        "camera": {
+          "position": [246.99201619891957, 132.32079794714792, 6.8212453424930715],
+          "target": [6.003749847412107, 47.97490472412026, 6.821245342493056]
+        },
+        "scene": {
+          "frame": 169,
+          "calls": 46,
+          "triangles": 75898,
+          "points": 0,
+          "lines": 26
+        },
+        "buildings": [
+          {
+            "origin": [0, 0, 0],
+            "activeLevel": 0,
+            "bounds": [24.014999628067017, 95.94999694824219, 20.014999628067017],
+            "levels": [
+              {
+                "triangles": 34568,
+                "calls": 15
+              },
+              {
+                "triangles": 2024,
+                "calls": 15
+              }
+            ],
+            "visible": {
+              "triangles": 34568,
+              "calls": 15
+            }
+          }
+        ]
+      }
+    },
+    {
+      "file": "tower-1-gray-back.png",
+      "url": "http://127.0.0.1:4405/library/lab.html?set=Th%C3%A1p+20+t%E1%BA%A7ng+tr%C3%AAn+%C4%91%E1%BA%BF+3+t%E1%BA%A7ng&spin=0&lod=near&view=back&look=graybox",
+      "metrics": {
+        "selection": "Tháp 20 tầng trên đế 3 tầng",
+        "look": "graybox",
+        "rotation": 0,
+        "camera": {
+          "position": [6.003749847412107, 132.32079794714792, 247.80951169400052],
+          "target": [6.003749847412107, 47.97490472412026, 6.821245342493056]
+        },
+        "scene": {
+          "frame": 223,
+          "calls": 46,
+          "triangles": 75898,
+          "points": 0,
+          "lines": 26
+        },
+        "buildings": [
+          {
+            "origin": [0, 0, 0],
+            "activeLevel": 0,
+            "bounds": [24.014999628067017, 95.94999694824219, 20.014999628067017],
+            "levels": [
+              {
+                "triangles": 34568,
+                "calls": 15
+              },
+              {
+                "triangles": 2024,
+                "calls": 15
+              }
+            ],
+            "visible": {
+              "triangles": 34568,
+              "calls": 15
+            }
+          }
+        ]
+      }
+    },
+    {
+      "file": "tower-1-gray-top.png",
+      "url": "http://127.0.0.1:4405/library/lab.html?set=Th%C3%A1p+20+t%E1%BA%A7ng+tr%C3%AAn+%C4%91%E1%BA%BF+3+t%E1%BA%A7ng&spin=0&lod=near&view=top&look=graybox",
+      "metrics": {
+        "selection": "Tháp 20 tầng trên đế 3 tầng",
+        "look": "graybox",
+        "rotation": 0,
+        "camera": {
+          "position": [6.259072082722829, 303.2971400343412, 7.076567577803779],
+          "target": [6.003749847412107, 47.97490472412026, 6.821245342493056]
+        },
+        "scene": {
+          "frame": 277,
+          "calls": 46,
+          "triangles": 75898,
+          "points": 0,
+          "lines": 26
+        },
+        "buildings": [
+          {
+            "origin": [0, 0, 0],
+            "activeLevel": 0,
+            "bounds": [24.014999628067017, 95.94999694824219, 20.014999628067017],
+            "levels": [
+              {
+                "triangles": 34568,
+                "calls": 15
+              },
+              {
+                "triangles": 2024,
+                "calls": 15
+              }
+            ],
+            "visible": {
+              "triangles": 34568,
+              "calls": 15
+            }
+          }
+        ]
+      }
+    },
+    {
+      "file": "tower-1-gray-pedestrian.png",
+      "url": "http://127.0.0.1:4405/library/lab.html?set=Th%C3%A1p+20+t%E1%BA%A7ng+tr%C3%AAn+%C4%91%E1%BA%BF+3+t%E1%BA%A7ng&spin=0&lod=near&view=pedestrian&look=graybox",
+      "metrics": {
+        "selection": "Tháp 20 tầng trên đế 3 tầng",
+        "look": "graybox",
+        "rotation": 0,
+        "camera": {
+          "position": [-18.000000000000007, 1.6499999999999968, -31.999999999999996],
+          "target": [4, 4, 0]
+        },
+        "scene": {
+          "frame": 333,
+          "calls": 42,
+          "triangles": 73530,
+          "points": 0,
+          "lines": 26
+        },
+        "buildings": [
+          {
+            "origin": [0, 0, 0],
+            "activeLevel": 0,
+            "bounds": [24.014999628067017, 95.94999694824219, 20.014999628067017],
+            "levels": [
+              {
+                "triangles": 34568,
+                "calls": 15
+              },
+              {
+                "triangles": 2024,
+                "calls": 15
+              }
+            ],
+            "visible": {
+              "triangles": 34568,
+              "calls": 15
+            }
+          }
+        ]
+      }
+    },
+    {
+      "file": "tower-1-gray-lobby.png",
+      "url": "http://127.0.0.1:4405/library/lab.html?set=Th%C3%A1p+20+t%E1%BA%A7ng+tr%C3%AAn+%C4%91%E1%BA%BF+3+t%E1%BA%A7ng&spin=0&lod=near&view=lobby&look=graybox",
+      "metrics": {
+        "selection": "Tháp 20 tầng trên đế 3 tầng",
+        "look": "graybox",
+        "rotation": 0,
+        "camera": {
+          "position": [1.0000000000000013, 1.6500000000000001, -9],
+          "target": [4, 1.6499999999999997, -1.95]
+        },
+        "scene": {
+          "frame": 379,
+          "calls": 40,
+          "triangles": 71014,
+          "points": 0,
+          "lines": 26
+        },
+        "buildings": [
+          {
+            "origin": [0, 0, 0],
+            "activeLevel": 0,
+            "bounds": [24.014999628067017, 95.94999694824219, 20.014999628067017],
+            "levels": [
+              {
+                "triangles": 34568,
+                "calls": 15
+              },
+              {
+                "triangles": 2024,
+                "calls": 15
+              }
+            ],
+            "visible": {
+              "triangles": 34568,
+              "calls": 15
+            }
+          }
+        ]
+      }
+    },
+    {
+      "file": "tower-1-far.png",
+      "url": "http://127.0.0.1:4405/library/lab.html?set=Th%C3%A1p+20+t%E1%BA%A7ng+tr%C3%AAn+%C4%91%E1%BA%BF+3+t%E1%BA%A7ng&spin=0&lod=far&view=iso",
+      "metrics": {
+        "selection": "Tháp 20 tầng trên đế 3 tầng",
+        "look": "materials",
+        "rotation": 0,
+        "camera": {
+          "position": [150.43596145985876, 156.29906343345525, -173.7190191730653],
+          "target": [6.003749847412107, 47.97490472412026, 6.821245342493056]
+        },
+        "scene": {
+          "frame": 51,
+          "calls": 46,
+          "triangles": 43354,
+          "points": 0,
+          "lines": 26
+        },
+        "buildings": [
+          {
+            "origin": [0, 0, 0],
+            "activeLevel": 1,
+            "bounds": [24.014999628067017, 95.94999694824219, 20.014999628067017],
+            "levels": [
+              {
+                "triangles": 34568,
+                "calls": 15
+              },
+              {
+                "triangles": 2024,
+                "calls": 15
+              }
+            ],
+            "visible": {
+              "triangles": 2024,
+              "calls": 15
+            }
+          }
+        ]
+      }
+    },
+    {
+      "file": "tower-1-night.png",
+      "url": "http://127.0.0.1:4405/library/lab.html?set=Th%C3%A1p+20+t%E1%BA%A7ng+tr%C3%AAn+%C4%91%E1%BA%BF+3+t%E1%BA%A7ng&spin=0&lod=near&view=iso&lighting=street-night",
+      "metrics": {
+        "selection": "Tháp 20 tầng trên đế 3 tầng",
+        "look": "materials",
+        "rotation": 0,
+        "camera": {
+          "position": [150.43596145985876, 156.29906343345525, -173.7190191730653],
+          "target": [6.003749847412107, 47.97490472412026, 6.821245342493056]
+        },
+        "scene": {
+          "frame": 58,
+          "calls": 47,
+          "triangles": 75910,
+          "points": 0,
+          "lines": 26
+        },
+        "buildings": [
+          {
+            "origin": [0, 0, 0],
+            "activeLevel": 0,
+            "bounds": [24.014999628067017, 95.94999694824219, 20.014999628067017],
+            "levels": [
+              {
+                "triangles": 34568,
+                "calls": 15
+              },
+              {
+                "triangles": 2024,
+                "calls": 15
+              }
+            ],
+            "visible": {
+              "triangles": 34568,
+              "calls": 15
+            }
+          }
+        ]
+      }
+    },
+    {
+      "file": "tower-1-night-pedestrian.png",
+      "url": "http://127.0.0.1:4405/library/lab.html?set=Th%C3%A1p+20+t%E1%BA%A7ng+tr%C3%AAn+%C4%91%E1%BA%BF+3+t%E1%BA%A7ng&spin=0&lod=near&view=pedestrian&lighting=street-night",
+      "metrics": {
+        "selection": "Tháp 20 tầng trên đế 3 tầng",
+        "look": "materials",
+        "rotation": 0,
+        "camera": {
+          "position": [-18.000000000000007, 1.6499999999999968, -31.999999999999996],
+          "target": [4, 4, 0]
+        },
+        "scene": {
+          "frame": 114,
+          "calls": 43,
+          "triangles": 73542,
+          "points": 0,
+          "lines": 26
+        },
+        "buildings": [
+          {
+            "origin": [0, 0, 0],
+            "activeLevel": 0,
+            "bounds": [24.014999628067017, 95.94999694824219, 20.014999628067017],
+            "levels": [
+              {
+                "triangles": 34568,
+                "calls": 15
+              },
+              {
+                "triangles": 2024,
+                "calls": 15
+              }
+            ],
+            "visible": {
+              "triangles": 34568,
+              "calls": 15
+            }
+          }
+        ]
+      }
+    },
+    {
+      "file": "tower-2-gray-iso.png",
+      "url": "http://127.0.0.1:4405/library/lab.html?set=Hai+th%C3%A1p+chung+kh%E1%BB%91i+%C4%91%E1%BA%BF&spin=0&lod=near&view=iso&look=graybox",
+      "metrics": {
+        "selection": "Hai tháp chung khối đế",
+        "look": "graybox",
+        "rotation": 0,
+        "camera": {
+          "position": [136.3792826954791, 136.75655436017047, -151.1481707175906],
+          "target": [10.00374984741211, 41.97490472412028, 6.821245342493056]
+        },
+        "scene": {
+          "frame": 69,
+          "calls": 46,
+          "triangles": 87138,
+          "points": 0,
+          "lines": 26
+        },
+        "buildings": [
+          {
+            "origin": [0, 0, 0],
+            "activeLevel": 0,
+            "bounds": [32.01499962806702, 83.94999694824219, 20.014999628067017],
+            "levels": [
+              {
+                "triangles": 45808,
+                "calls": 15
+              },
+              {
+                "triangles": 2580,
+                "calls": 15
+              }
+            ],
+            "visible": {
+              "triangles": 45808,
+              "calls": 15
+            }
+          }
+        ]
+      }
+    },
+    {
+      "file": "tower-2-gray-front.png",
+      "url": "http://127.0.0.1:4405/library/lab.html?set=Hai+th%C3%A1p+chung+kh%E1%BB%91i+%C4%91%E1%BA%BF&spin=0&lod=near&view=front&look=graybox",
+      "metrics": {
+        "selection": "Hai tháp chung khối đế",
+        "look": "graybox",
+        "rotation": 0,
+        "camera": {
+          "position": [10.003749847412136, 115.77601238982675, -204.03906227381114],
+          "target": [10.00374984741211, 41.97490472412028, 6.821245342493056]
+        },
+        "scene": {
+          "frame": 131,
+          "calls": 46,
+          "triangles": 87138,
+          "points": 0,
+          "lines": 26
+        },
+        "buildings": [
+          {
+            "origin": [0, 0, 0],
+            "activeLevel": 0,
+            "bounds": [32.01499962806702, 83.94999694824219, 20.014999628067017],
+            "levels": [
+              {
+                "triangles": 45808,
+                "calls": 15
+              },
+              {
+                "triangles": 2580,
+                "calls": 15
+              }
+            ],
+            "visible": {
+              "triangles": 45808,
+              "calls": 15
+            }
+          }
+        ]
+      }
+    },
+    {
+      "file": "tower-2-gray-side.png",
+      "url": "http://127.0.0.1:4405/library/lab.html?set=Hai+th%C3%A1p+chung+kh%E1%BB%91i+%C4%91%E1%BA%BF&spin=0&lod=near&view=side&look=graybox",
+      "metrics": {
+        "selection": "Hai tháp chung khối đế",
+        "look": "graybox",
+        "rotation": 0,
+        "camera": {
+          "position": [220.8640574637163, 115.77601238982675, 6.82124534249307],
+          "target": [10.00374984741211, 41.97490472412028, 6.821245342493056]
+        },
+        "scene": {
+          "frame": 195,
+          "calls": 46,
+          "triangles": 87138,
+          "points": 0,
+          "lines": 26
+        },
+        "buildings": [
+          {
+            "origin": [0, 0, 0],
+            "activeLevel": 0,
+            "bounds": [32.01499962806702, 83.94999694824219, 20.014999628067017],
+            "levels": [
+              {
+                "triangles": 45808,
+                "calls": 15
+              },
+              {
+                "triangles": 2580,
+                "calls": 15
+              }
+            ],
+            "visible": {
+              "triangles": 45808,
+              "calls": 15
+            }
+          }
+        ]
+      }
+    },
+    {
+      "file": "tower-2-gray-back.png",
+      "url": "http://127.0.0.1:4405/library/lab.html?set=Hai+th%C3%A1p+chung+kh%E1%BB%91i+%C4%91%E1%BA%BF&spin=0&lod=near&view=back&look=graybox",
+      "metrics": {
+        "selection": "Hai tháp chung khối đế",
+        "look": "graybox",
+        "rotation": 0,
+        "camera": {
+          "position": [10.00374984741211, 115.77601238982675, 217.68155295879725],
+          "target": [10.00374984741211, 41.97490472412028, 6.821245342493056]
+        },
+        "scene": {
+          "frame": 257,
+          "calls": 46,
+          "triangles": 87138,
+          "points": 0,
+          "lines": 26
+        },
+        "buildings": [
+          {
+            "origin": [0, 0, 0],
+            "activeLevel": 0,
+            "bounds": [32.01499962806702, 83.94999694824219, 20.014999628067017],
+            "levels": [
+              {
+                "triangles": 45808,
+                "calls": 15
+              },
+              {
+                "triangles": 2580,
+                "calls": 15
+              }
+            ],
+            "visible": {
+              "triangles": 45808,
+              "calls": 15
+            }
+          }
+        ]
+      }
+    },
+    {
+      "file": "tower-2-gray-top.png",
+      "url": "http://127.0.0.1:4405/library/lab.html?set=Hai+th%C3%A1p+chung+kh%E1%BB%91i+%C4%91%E1%BA%BF&spin=0&lod=near&view=top&look=graybox",
+      "metrics": {
+        "selection": "Hai tháp chung khối đế",
+        "look": "graybox",
+        "rotation": 0,
+        "camera": {
+          "position": [10.22715211464272, 265.3771719542933, 7.044647609723668],
+          "target": [10.00374984741211, 41.97490472412028, 6.821245342493056]
+        },
+        "scene": {
+          "frame": 307,
+          "calls": 46,
+          "triangles": 87138,
+          "points": 0,
+          "lines": 26
+        },
+        "buildings": [
+          {
+            "origin": [0, 0, 0],
+            "activeLevel": 0,
+            "bounds": [32.01499962806702, 83.94999694824219, 20.014999628067017],
+            "levels": [
+              {
+                "triangles": 45808,
+                "calls": 15
+              },
+              {
+                "triangles": 2580,
+                "calls": 15
+              }
+            ],
+            "visible": {
+              "triangles": 45808,
+              "calls": 15
+            }
+          }
+        ]
+      }
+    },
+    {
+      "file": "tower-2-gray-pedestrian.png",
+      "url": "http://127.0.0.1:4405/library/lab.html?set=Hai+th%C3%A1p+chung+kh%E1%BB%91i+%C4%91%E1%BA%BF&spin=0&lod=near&view=pedestrian&look=graybox",
+      "metrics": {
+        "selection": "Hai tháp chung khối đế",
+        "look": "graybox",
+        "rotation": 0,
+        "camera": {
+          "position": [-18.000000000000007, 1.6499999999999968, -31.999999999999996],
+          "target": [4, 4, 0]
+        },
+        "scene": {
+          "frame": 361,
+          "calls": 46,
+          "triangles": 87138,
+          "points": 0,
+          "lines": 26
+        },
+        "buildings": [
+          {
+            "origin": [0, 0, 0],
+            "activeLevel": 0,
+            "bounds": [32.01499962806702, 83.94999694824219, 20.014999628067017],
+            "levels": [
+              {
+                "triangles": 45808,
+                "calls": 15
+              },
+              {
+                "triangles": 2580,
+                "calls": 15
+              }
+            ],
+            "visible": {
+              "triangles": 45808,
+              "calls": 15
+            }
+          }
+        ]
+      }
+    },
+    {
+      "file": "tower-2-gray-lobby.png",
+      "url": "http://127.0.0.1:4405/library/lab.html?set=Hai+th%C3%A1p+chung+kh%E1%BB%91i+%C4%91%E1%BA%BF&spin=0&lod=near&view=lobby&look=graybox",
+      "metrics": {
+        "selection": "Hai tháp chung khối đế",
+        "look": "graybox",
+        "rotation": 0,
+        "camera": {
+          "position": [1.0000000000000013, 1.6500000000000001, -9],
+          "target": [4, 1.6499999999999997, -1.95]
+        },
+        "scene": {
+          "frame": 405,
+          "calls": 44,
+          "triangles": 85954,
+          "points": 0,
+          "lines": 26
+        },
+        "buildings": [
+          {
+            "origin": [0, 0, 0],
+            "activeLevel": 0,
+            "bounds": [32.01499962806702, 83.94999694824219, 20.014999628067017],
+            "levels": [
+              {
+                "triangles": 45808,
+                "calls": 15
+              },
+              {
+                "triangles": 2580,
+                "calls": 15
+              }
+            ],
+            "visible": {
+              "triangles": 45808,
+              "calls": 15
+            }
+          }
+        ]
+      }
+    },
+    {
+      "file": "tower-2-far.png",
+      "url": "http://127.0.0.1:4405/library/lab.html?set=Hai+th%C3%A1p+chung+kh%E1%BB%91i+%C4%91%E1%BA%BF&spin=0&lod=far&view=iso",
+      "metrics": {
+        "selection": "Hai tháp chung khối đế",
+        "look": "materials",
+        "rotation": 0,
+        "camera": {
+          "position": [136.3792826954791, 136.75655436017047, -151.1481707175906],
+          "target": [10.00374984741211, 41.97490472412028, 6.821245342493056]
+        },
+        "scene": {
+          "frame": 53,
+          "calls": 46,
+          "triangles": 43910,
+          "points": 0,
+          "lines": 26
+        },
+        "buildings": [
+          {
+            "origin": [0, 0, 0],
+            "activeLevel": 1,
+            "bounds": [32.01499962806702, 83.94999694824219, 20.014999628067017],
+            "levels": [
+              {
+                "triangles": 45808,
+                "calls": 15
+              },
+              {
+                "triangles": 2580,
+                "calls": 15
+              }
+            ],
+            "visible": {
+              "triangles": 2580,
+              "calls": 15
+            }
+          }
+        ]
+      }
+    },
+    {
+      "file": "tower-2-night.png",
+      "url": "http://127.0.0.1:4405/library/lab.html?set=Hai+th%C3%A1p+chung+kh%E1%BB%91i+%C4%91%E1%BA%BF&spin=0&lod=near&view=iso&lighting=street-night",
+      "metrics": {
+        "selection": "Hai tháp chung khối đế",
+        "look": "materials",
+        "rotation": 0,
+        "camera": {
+          "position": [136.3792826954791, 136.75655436017047, -151.1481707175906],
+          "target": [10.00374984741211, 41.97490472412028, 6.821245342493056]
+        },
+        "scene": {
+          "frame": 50,
+          "calls": 47,
+          "triangles": 87150,
+          "points": 0,
+          "lines": 26
+        },
+        "buildings": [
+          {
+            "origin": [0, 0, 0],
+            "activeLevel": 0,
+            "bounds": [32.01499962806702, 83.94999694824219, 20.014999628067017],
+            "levels": [
+              {
+                "triangles": 45808,
+                "calls": 15
+              },
+              {
+                "triangles": 2580,
+                "calls": 15
+              }
+            ],
+            "visible": {
+              "triangles": 45808,
+              "calls": 15
+            }
+          }
+        ]
+      }
+    },
+    {
+      "file": "tower-2-night-pedestrian.png",
+      "url": "http://127.0.0.1:4405/library/lab.html?set=Hai+th%C3%A1p+chung+kh%E1%BB%91i+%C4%91%E1%BA%BF&spin=0&lod=near&view=pedestrian&lighting=street-night",
+      "metrics": {
+        "selection": "Hai tháp chung khối đế",
+        "look": "materials",
+        "rotation": 0,
+        "camera": {
+          "position": [-18.000000000000007, 1.6499999999999968, -31.999999999999996],
+          "target": [4, 4, 0]
+        },
+        "scene": {
+          "frame": 102,
+          "calls": 47,
+          "triangles": 87150,
+          "points": 0,
+          "lines": 26
+        },
+        "buildings": [
+          {
+            "origin": [0, 0, 0],
+            "activeLevel": 0,
+            "bounds": [32.01499962806702, 83.94999694824219, 20.014999628067017],
+            "levels": [
+              {
+                "triangles": 45808,
+                "calls": 15
+              },
+              {
+                "triangles": 2580,
+                "calls": 15
+              }
+            ],
+            "visible": {
+              "triangles": 45808,
+              "calls": 15
+            }
+          }
+        ]
+      }
+    },
+    {
+      "file": "tower-3-gray-iso.png",
+      "url": "http://127.0.0.1:4405/library/lab.html?set=Th%C3%A1p+g%C3%B3c+bo&spin=0&lod=near&view=iso&look=graybox",
+      "metrics": {
+        "selection": "Tháp góc bo",
+        "look": "graybox",
+        "rotation": 0,
+        "camera": {
+          "position": [124.36038977401921, 130.24238466907553, -143.62455456576572],
+          "target": [4.003749847412109, 39.97490472412028, 6.821245342493057]
+        },
+        "scene": {
+          "frame": 49,
+          "calls": 44,
+          "triangles": 117466,
+          "points": 0,
+          "lines": 26
+        },
+        "buildings": [
+          {
+            "origin": [0, 0, 0],
+            "activeLevel": 0,
+            "bounds": [20.014999628067017, 79.94999694824219, 20.014999628067017],
+            "levels": [
+              {
+                "triangles": 76136,
+                "calls": 13
+              },
+              {
+                "triangles": 9648,
+                "calls": 13
+              }
+            ],
+            "visible": {
+              "triangles": 76136,
+              "calls": 13
+            }
+          }
+        ]
+      }
+    },
+    {
+      "file": "tower-3-gray-front.png",
+      "url": "http://127.0.0.1:4405/library/lab.html?set=Th%C3%A1p+g%C3%B3c+bo&spin=0&lod=near&view=front&look=graybox",
+      "metrics": {
+        "selection": "Tháp góc bo",
+        "look": "graybox",
+        "rotation": 0,
+        "camera": {
+          "position": [4.003749847412134, 110.2610838707197, -193.99640936207678],
+          "target": [4.003749847412109, 39.97490472412028, 6.821245342493057]
+        },
+        "scene": {
+          "frame": 97,
+          "calls": 44,
+          "triangles": 117466,
+          "points": 0,
+          "lines": 26
+        },
+        "buildings": [
+          {
+            "origin": [0, 0, 0],
+            "activeLevel": 0,
+            "bounds": [20.014999628067017, 79.94999694824219, 20.014999628067017],
+            "levels": [
+              {
+                "triangles": 76136,
+                "calls": 13
+              },
+              {
+                "triangles": 9648,
+                "calls": 13
+              }
+            ],
+            "visible": {
+              "triangles": 76136,
+              "calls": 13
+            }
+          }
+        ]
+      }
+    },
+    {
+      "file": "tower-3-gray-side.png",
+      "url": "http://127.0.0.1:4405/library/lab.html?set=Th%C3%A1p+g%C3%B3c+bo&spin=0&lod=near&view=side&look=graybox",
+      "metrics": {
+        "selection": "Tháp góc bo",
+        "look": "graybox",
+        "rotation": 0,
+        "camera": {
+          "position": [204.82140455198194, 110.2610838707197, 6.82124534249307],
+          "target": [4.003749847412109, 39.97490472412028, 6.821245342493057]
+        },
+        "scene": {
+          "frame": 147,
+          "calls": 44,
+          "triangles": 117466,
+          "points": 0,
+          "lines": 26
+        },
+        "buildings": [
+          {
+            "origin": [0, 0, 0],
+            "activeLevel": 0,
+            "bounds": [20.014999628067017, 79.94999694824219, 20.014999628067017],
+            "levels": [
+              {
+                "triangles": 76136,
+                "calls": 13
+              },
+              {
+                "triangles": 9648,
+                "calls": 13
+              }
+            ],
+            "visible": {
+              "triangles": 76136,
+              "calls": 13
+            }
+          }
+        ]
+      }
+    },
+    {
+      "file": "tower-3-gray-back.png",
+      "url": "http://127.0.0.1:4405/library/lab.html?set=Th%C3%A1p+g%C3%B3c+bo&spin=0&lod=near&view=back&look=graybox",
+      "metrics": {
+        "selection": "Tháp góc bo",
+        "look": "graybox",
+        "rotation": 0,
+        "camera": {
+          "position": [4.003749847412109, 110.2610838707197, 207.6389000470629],
+          "target": [4.003749847412109, 39.97490472412028, 6.821245342493057]
+        },
+        "scene": {
+          "frame": 205,
+          "calls": 44,
+          "triangles": 117466,
+          "points": 0,
+          "lines": 26
+        },
+        "buildings": [
+          {
+            "origin": [0, 0, 0],
+            "activeLevel": 0,
+            "bounds": [20.014999628067017, 79.94999694824219, 20.014999628067017],
+            "levels": [
+              {
+                "triangles": 76136,
+                "calls": 13
+              },
+              {
+                "triangles": 9648,
+                "calls": 13
+              }
+            ],
+            "visible": {
+              "triangles": 76136,
+              "calls": 13
+            }
+          }
+        ]
+      }
+    },
+    {
+      "file": "tower-3-gray-top.png",
+      "url": "http://127.0.0.1:4405/library/lab.html?set=Th%C3%A1p+g%C3%B3c+bo&spin=0&lod=near&view=top&look=graybox",
+      "metrics": {
+        "selection": "Tháp góc bo",
+        "look": "graybox",
+        "rotation": 0,
+        "camera": {
+          "position": [4.2165121252826845, 252.73718259427736, 7.034007620363632],
+          "target": [4.003749847412109, 39.97490472412028, 6.821245342493057]
+        },
+        "scene": {
+          "frame": 271,
+          "calls": 44,
+          "triangles": 117466,
+          "points": 0,
+          "lines": 26
+        },
+        "buildings": [
+          {
+            "origin": [0, 0, 0],
+            "activeLevel": 0,
+            "bounds": [20.014999628067017, 79.94999694824219, 20.014999628067017],
+            "levels": [
+              {
+                "triangles": 76136,
+                "calls": 13
+              },
+              {
+                "triangles": 9648,
+                "calls": 13
+              }
+            ],
+            "visible": {
+              "triangles": 76136,
+              "calls": 13
+            }
+          }
+        ]
+      }
+    },
+    {
+      "file": "tower-3-gray-pedestrian.png",
+      "url": "http://127.0.0.1:4405/library/lab.html?set=Th%C3%A1p+g%C3%B3c+bo&spin=0&lod=near&view=pedestrian&look=graybox",
+      "metrics": {
+        "selection": "Tháp góc bo",
+        "look": "graybox",
+        "rotation": 0,
+        "camera": {
+          "position": [-18.000000000000007, 1.6499999999999968, -31.999999999999996],
+          "target": [4, 4, 0]
+        },
+        "scene": {
+          "frame": 313,
+          "calls": 44,
+          "triangles": 117466,
+          "points": 0,
+          "lines": 26
+        },
+        "buildings": [
+          {
+            "origin": [0, 0, 0],
+            "activeLevel": 0,
+            "bounds": [20.014999628067017, 79.94999694824219, 20.014999628067017],
+            "levels": [
+              {
+                "triangles": 76136,
+                "calls": 13
+              },
+              {
+                "triangles": 9648,
+                "calls": 13
+              }
+            ],
+            "visible": {
+              "triangles": 76136,
+              "calls": 13
+            }
+          }
+        ]
+      }
+    },
+    {
+      "file": "tower-3-gray-lobby.png",
+      "url": "http://127.0.0.1:4405/library/lab.html?set=Th%C3%A1p+g%C3%B3c+bo&spin=0&lod=near&view=lobby&look=graybox",
+      "metrics": {
+        "selection": "Tháp góc bo",
+        "look": "graybox",
+        "rotation": 0,
+        "camera": {
+          "position": [1.0000000000000013, 1.6500000000000001, -9],
+          "target": [4, 1.6499999999999997, -1.95]
+        },
+        "scene": {
+          "frame": 363,
+          "calls": 44,
+          "triangles": 117466,
+          "points": 0,
+          "lines": 26
+        },
+        "buildings": [
+          {
+            "origin": [0, 0, 0],
+            "activeLevel": 0,
+            "bounds": [20.014999628067017, 79.94999694824219, 20.014999628067017],
+            "levels": [
+              {
+                "triangles": 76136,
+                "calls": 13
+              },
+              {
+                "triangles": 9648,
+                "calls": 13
+              }
+            ],
+            "visible": {
+              "triangles": 76136,
+              "calls": 13
+            }
+          }
+        ]
+      }
+    },
+    {
+      "file": "tower-3-far.png",
+      "url": "http://127.0.0.1:4405/library/lab.html?set=Th%C3%A1p+g%C3%B3c+bo&spin=0&lod=far&view=iso",
+      "metrics": {
+        "selection": "Tháp góc bo",
+        "look": "materials",
+        "rotation": 0,
+        "camera": {
+          "position": [124.36038977401921, 130.24238466907553, -143.62455456576572],
+          "target": [4.003749847412109, 39.97490472412028, 6.821245342493057]
+        },
+        "scene": {
+          "frame": 51,
+          "calls": 44,
+          "triangles": 50978,
+          "points": 0,
+          "lines": 26
+        },
+        "buildings": [
+          {
+            "origin": [0, 0, 0],
+            "activeLevel": 1,
+            "bounds": [20.014999628067017, 79.94999694824219, 20.014999628067017],
+            "levels": [
+              {
+                "triangles": 76136,
+                "calls": 13
+              },
+              {
+                "triangles": 9648,
+                "calls": 13
+              }
+            ],
+            "visible": {
+              "triangles": 9648,
+              "calls": 13
+            }
+          }
+        ]
+      }
+    },
+    {
+      "file": "tower-3-night.png",
+      "url": "http://127.0.0.1:4405/library/lab.html?set=Th%C3%A1p+g%C3%B3c+bo&spin=0&lod=near&view=iso&lighting=street-night",
+      "metrics": {
+        "selection": "Tháp góc bo",
+        "look": "materials",
+        "rotation": 0,
+        "camera": {
+          "position": [124.36038977401921, 130.24238466907553, -143.62455456576572],
+          "target": [4.003749847412109, 39.97490472412028, 6.821245342493057]
+        },
+        "scene": {
+          "frame": 48,
+          "calls": 45,
+          "triangles": 117478,
+          "points": 0,
+          "lines": 26
+        },
+        "buildings": [
+          {
+            "origin": [0, 0, 0],
+            "activeLevel": 0,
+            "bounds": [20.014999628067017, 79.94999694824219, 20.014999628067017],
+            "levels": [
+              {
+                "triangles": 76136,
+                "calls": 13
+              },
+              {
+                "triangles": 9648,
+                "calls": 13
+              }
+            ],
+            "visible": {
+              "triangles": 76136,
+              "calls": 13
+            }
+          }
+        ]
+      }
+    },
+    {
+      "file": "tower-3-night-pedestrian.png",
+      "url": "http://127.0.0.1:4405/library/lab.html?set=Th%C3%A1p+g%C3%B3c+bo&spin=0&lod=near&view=pedestrian&lighting=street-night",
+      "metrics": {
+        "selection": "Tháp góc bo",
+        "look": "materials",
+        "rotation": 0,
+        "camera": {
+          "position": [-18.000000000000007, 1.6499999999999968, -31.999999999999996],
+          "target": [4, 4, 0]
+        },
+        "scene": {
+          "frame": 90,
+          "calls": 45,
+          "triangles": 117478,
+          "points": 0,
+          "lines": 26
+        },
+        "buildings": [
+          {
+            "origin": [0, 0, 0],
+            "activeLevel": 0,
+            "bounds": [20.014999628067017, 79.94999694824219, 20.014999628067017],
+            "levels": [
+              {
+                "triangles": 76136,
+                "calls": 13
+              },
+              {
+                "triangles": 9648,
+                "calls": 13
+              }
+            ],
+            "visible": {
+              "triangles": 76136,
+              "calls": 13
+            }
+          }
+        ]
+      }
+    },
+    {
+      "file": "tower-1-turn-00.png",
+      "url": "http://127.0.0.1:4405/library/lab.html?set=Th%C3%A1p+20+t%E1%BA%A7ng+tr%C3%AAn+%C4%91%E1%BA%BF+3+t%E1%BA%A7ng&spin=0&lod=near&view=iso&look=graybox",
+      "metrics": {
+        "selection": "Tháp 20 tầng trên đế 3 tầng",
+        "look": "graybox",
+        "rotation": 0,
+        "camera": {
+          "position": [150.43596145985876, 156.29906343345525, -173.7190191730653],
+          "target": [6.003749847412107, 47.97490472412026, 6.821245342493056]
+        },
+        "scene": {
+          "frame": 69,
+          "calls": 46,
+          "triangles": 75898,
+          "points": 0,
+          "lines": 26
+        },
+        "buildings": [
+          {
+            "origin": [0, 0, 0],
+            "activeLevel": 0,
+            "bounds": [24.014999628067017, 95.94999694824219, 20.014999628067017],
+            "levels": [
+              {
+                "triangles": 34568,
+                "calls": 15
+              },
+              {
+                "triangles": 2024,
+                "calls": 15
+              }
+            ],
+            "visible": {
+              "triangles": 34568,
+              "calls": 15
+            }
+          }
+        ]
+      }
+    },
+    {
+      "file": "tower-1-turn-01.png",
+      "metrics": {
+        "selection": "Tháp 20 tầng trên đế 3 tầng",
+        "look": "graybox",
+        "rotation": 0.5235987755982988,
+        "camera": {
+          "position": [150.43596145985876, 156.29906343345525, -173.7190191730653],
+          "target": [6.003749847412107, 47.97490472412026, 6.821245342493056]
+        },
+        "scene": {
+          "frame": 151,
+          "calls": 46,
+          "triangles": 75898,
+          "points": 0,
+          "lines": 26
+        },
+        "buildings": [
+          {
+            "origin": [0, 0, 0],
+            "activeLevel": 0,
+            "bounds": [30.805099563813393, 95.94999694824219, 29.340997948675636],
+            "levels": [
+              {
+                "triangles": 34568,
+                "calls": 15
+              },
+              {
+                "triangles": 2024,
+                "calls": 15
+              }
+            ],
+            "visible": {
+              "triangles": 34568,
+              "calls": 15
+            }
+          }
+        ]
+      }
+    },
+    {
+      "file": "tower-1-turn-02.png",
+      "metrics": {
+        "selection": "Tháp 20 tầng trên đế 3 tầng",
+        "look": "graybox",
+        "rotation": 1.0471975511965976,
+        "camera": {
+          "position": [150.43596145985876, 156.29906343345525, -173.7190191730653],
+          "target": [6.003749847412107, 47.97490472412026, 6.821245342493056]
+        },
+        "scene": {
+          "frame": 219,
+          "calls": 46,
+          "triangles": 75898,
+          "points": 0,
+          "lines": 26
+        },
+        "buildings": [
+          {
+            "origin": [0, 0, 0],
+            "activeLevel": 0,
+            "bounds": [29.340997948675636, 95.94999694824219, 30.805099563813393],
+            "levels": [
+              {
+                "triangles": 34568,
+                "calls": 15
+              },
+              {
+                "triangles": 2024,
+                "calls": 15
+              }
+            ],
+            "visible": {
+              "triangles": 34568,
+              "calls": 15
+            }
+          }
+        ]
+      }
+    },
+    {
+      "file": "tower-1-turn-03.png",
+      "metrics": {
+        "selection": "Tháp 20 tầng trên đế 3 tầng",
+        "look": "graybox",
+        "rotation": 1.5707963267948966,
+        "camera": {
+          "position": [150.43596145985876, 156.29906343345525, -173.7190191730653],
+          "target": [6.003749847412107, 47.97490472412026, 6.821245342493056]
+        },
+        "scene": {
+          "frame": 271,
+          "calls": 46,
+          "triangles": 75898,
+          "points": 0,
+          "lines": 26
+        },
+        "buildings": [
+          {
+            "origin": [0, 0, 0],
+            "activeLevel": 0,
+            "bounds": [20.01499962806702, 95.94999694824219, 24.01499962806702],
+            "levels": [
+              {
+                "triangles": 34568,
+                "calls": 15
+              },
+              {
+                "triangles": 2024,
+                "calls": 15
+              }
+            ],
+            "visible": {
+              "triangles": 34568,
+              "calls": 15
+            }
+          }
+        ]
+      }
+    },
+    {
+      "file": "tower-1-turn-04.png",
+      "metrics": {
+        "selection": "Tháp 20 tầng trên đế 3 tầng",
+        "look": "graybox",
+        "rotation": 2.0943951023931953,
+        "camera": {
+          "position": [150.43596145985876, 156.29906343345525, -173.7190191730653],
+          "target": [6.003749847412107, 47.97490472412026, 6.821245342493056]
+        },
+        "scene": {
+          "frame": 315,
+          "calls": 46,
+          "triangles": 75898,
+          "points": 0,
+          "lines": 26
+        },
+        "buildings": [
+          {
+            "origin": [0, 0, 0],
+            "activeLevel": 0,
+            "bounds": [29.340997948675636, 95.94999694824219, 30.80509956381339],
+            "levels": [
+              {
+                "triangles": 34568,
+                "calls": 15
+              },
+              {
+                "triangles": 2024,
+                "calls": 15
+              }
+            ],
+            "visible": {
+              "triangles": 34568,
+              "calls": 15
+            }
+          }
+        ]
+      }
+    },
+    {
+      "file": "tower-1-turn-05.png",
+      "metrics": {
+        "selection": "Tháp 20 tầng trên đế 3 tầng",
+        "look": "graybox",
+        "rotation": 2.6179938779914944,
+        "camera": {
+          "position": [150.43596145985876, 156.29906343345525, -173.7190191730653],
+          "target": [6.003749847412107, 47.97490472412026, 6.821245342493056]
+        },
+        "scene": {
+          "frame": 363,
+          "calls": 46,
+          "triangles": 75898,
+          "points": 0,
+          "lines": 26
+        },
+        "buildings": [
+          {
+            "origin": [0, 0, 0],
+            "activeLevel": 0,
+            "bounds": [30.805099563813393, 95.94999694824219, 29.340997948675636],
+            "levels": [
+              {
+                "triangles": 34568,
+                "calls": 15
+              },
+              {
+                "triangles": 2024,
+                "calls": 15
+              }
+            ],
+            "visible": {
+              "triangles": 34568,
+              "calls": 15
+            }
+          }
+        ]
+      }
+    },
+    {
+      "file": "tower-1-turn-06.png",
+      "metrics": {
+        "selection": "Tháp 20 tầng trên đế 3 tầng",
+        "look": "graybox",
+        "rotation": 3.141592653589793,
+        "camera": {
+          "position": [150.43596145985876, 156.29906343345525, -173.7190191730653],
+          "target": [6.003749847412107, 47.97490472412026, 6.821245342493056]
+        },
+        "scene": {
+          "frame": 415,
+          "calls": 46,
+          "triangles": 75898,
+          "points": 0,
+          "lines": 26
+        },
+        "buildings": [
+          {
+            "origin": [0, 0, 0],
+            "activeLevel": 0,
+            "bounds": [24.01499962806702, 95.94999694824219, 20.01499962806702],
+            "levels": [
+              {
+                "triangles": 34568,
+                "calls": 15
+              },
+              {
+                "triangles": 2024,
+                "calls": 15
+              }
+            ],
+            "visible": {
+              "triangles": 34568,
+              "calls": 15
+            }
+          }
+        ]
+      }
+    },
+    {
+      "file": "tower-1-turn-07.png",
+      "metrics": {
+        "selection": "Tháp 20 tầng trên đế 3 tầng",
+        "look": "graybox",
+        "rotation": 3.665191429188092,
+        "camera": {
+          "position": [150.43596145985876, 156.29906343345525, -173.7190191730653],
+          "target": [6.003749847412107, 47.97490472412026, 6.821245342493056]
+        },
+        "scene": {
+          "frame": 451,
+          "calls": 46,
+          "triangles": 75898,
+          "points": 0,
+          "lines": 26
+        },
+        "buildings": [
+          {
+            "origin": [0, 0, 0],
+            "activeLevel": 0,
+            "bounds": [30.80509956381339, 95.94999694824219, 29.340997948675636],
+            "levels": [
+              {
+                "triangles": 34568,
+                "calls": 15
+              },
+              {
+                "triangles": 2024,
+                "calls": 15
+              }
+            ],
+            "visible": {
+              "triangles": 34568,
+              "calls": 15
+            }
+          }
+        ]
+      }
+    },
+    {
+      "file": "tower-1-turn-08.png",
+      "metrics": {
+        "selection": "Tháp 20 tầng trên đế 3 tầng",
+        "look": "graybox",
+        "rotation": 4.1887902047863905,
+        "camera": {
+          "position": [150.43596145985876, 156.29906343345525, -173.7190191730653],
+          "target": [6.003749847412107, 47.97490472412026, 6.821245342493056]
+        },
+        "scene": {
+          "frame": 505,
+          "calls": 46,
+          "triangles": 75898,
+          "points": 0,
+          "lines": 26
+        },
+        "buildings": [
+          {
+            "origin": [0, 0, 0],
+            "activeLevel": 0,
+            "bounds": [29.340997948675636, 95.94999694824219, 30.80509956381339],
+            "levels": [
+              {
+                "triangles": 34568,
+                "calls": 15
+              },
+              {
+                "triangles": 2024,
+                "calls": 15
+              }
+            ],
+            "visible": {
+              "triangles": 34568,
+              "calls": 15
+            }
+          }
+        ]
+      }
+    },
+    {
+      "file": "tower-1-turn-09.png",
+      "metrics": {
+        "selection": "Tháp 20 tầng trên đế 3 tầng",
+        "look": "graybox",
+        "rotation": 4.71238898038469,
+        "camera": {
+          "position": [150.43596145985876, 156.29906343345525, -173.7190191730653],
+          "target": [6.003749847412107, 47.97490472412026, 6.821245342493056]
+        },
+        "scene": {
+          "frame": 551,
+          "calls": 46,
+          "triangles": 75898,
+          "points": 0,
+          "lines": 26
+        },
+        "buildings": [
+          {
+            "origin": [0, 0, 0],
+            "activeLevel": 0,
+            "bounds": [20.01499962806702, 95.94999694824219, 24.01499962806702],
+            "levels": [
+              {
+                "triangles": 34568,
+                "calls": 15
+              },
+              {
+                "triangles": 2024,
+                "calls": 15
+              }
+            ],
+            "visible": {
+              "triangles": 34568,
+              "calls": 15
+            }
+          }
+        ]
+      }
+    },
+    {
+      "file": "tower-1-turn-10.png",
+      "metrics": {
+        "selection": "Tháp 20 tầng trên đế 3 tầng",
+        "look": "graybox",
+        "rotation": 5.235987755982989,
+        "camera": {
+          "position": [150.43596145985876, 156.29906343345525, -173.7190191730653],
+          "target": [6.003749847412107, 47.97490472412026, 6.821245342493056]
+        },
+        "scene": {
+          "frame": 597,
+          "calls": 46,
+          "triangles": 75898,
+          "points": 0,
+          "lines": 26
+        },
+        "buildings": [
+          {
+            "origin": [0, 0, 0],
+            "activeLevel": 0,
+            "bounds": [29.340997948675636, 95.94999694824219, 30.805099563813393],
+            "levels": [
+              {
+                "triangles": 34568,
+                "calls": 15
+              },
+              {
+                "triangles": 2024,
+                "calls": 15
+              }
+            ],
+            "visible": {
+              "triangles": 34568,
+              "calls": 15
+            }
+          }
+        ]
+      }
+    },
+    {
+      "file": "tower-1-turn-11.png",
+      "metrics": {
+        "selection": "Tháp 20 tầng trên đế 3 tầng",
+        "look": "graybox",
+        "rotation": 5.759586531581287,
+        "camera": {
+          "position": [150.43596145985876, 156.29906343345525, -173.7190191730653],
+          "target": [6.003749847412107, 47.97490472412026, 6.821245342493056]
+        },
+        "scene": {
+          "frame": 631,
+          "calls": 46,
+          "triangles": 75898,
+          "points": 0,
+          "lines": 26
+        },
+        "buildings": [
+          {
+            "origin": [0, 0, 0],
+            "activeLevel": 0,
+            "bounds": [30.805099563813393, 95.94999694824219, 29.340997948675643],
+            "levels": [
+              {
+                "triangles": 34568,
+                "calls": 15
+              },
+              {
+                "triangles": 2024,
+                "calls": 15
+              }
+            ],
+            "visible": {
+              "triangles": 34568,
+              "calls": 15
+            }
+          }
+        ]
+      }
+    },
+    {
+      "file": "tower-1-turn-12.png",
+      "metrics": {
+        "selection": "Tháp 20 tầng trên đế 3 tầng",
+        "look": "graybox",
+        "rotation": 6.283185307179586,
+        "camera": {
+          "position": [150.43596145985876, 156.29906343345525, -173.7190191730653],
+          "target": [6.003749847412107, 47.97490472412026, 6.821245342493056]
+        },
+        "scene": {
+          "frame": 669,
+          "calls": 46,
+          "triangles": 75898,
+          "points": 0,
+          "lines": 26
+        },
+        "buildings": [
+          {
+            "origin": [0, 0, 0],
+            "activeLevel": 0,
+            "bounds": [24.01499962806702, 95.94999694824219, 20.014999628067024],
+            "levels": [
+              {
+                "triangles": 34568,
+                "calls": 15
+              },
+              {
+                "triangles": 2024,
+                "calls": 15
+              }
+            ],
+            "visible": {
+              "triangles": 34568,
+              "calls": 15
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "midrise": {
+    "selection": "Ba toà nhà tầm trung",
+    "look": "materials",
+    "rotation": 0,
+    "camera": {
+      "position": [94.35970410685852, 92.50468502990161, -108.12838494009173],
+      "target": [3.999999880790711, 24.734906860350748, 4.821245342493057]
+    },
+    "scene": {
+      "frame": 45,
+      "calls": 50,
+      "triangles": 88472,
+      "points": 0,
+      "lines": 26
+    },
+    "buildings": [
+      {
+        "origin": [-24, 0, 0],
+        "activeLevel": 0,
+        "bounds": [12.014999628067017, 25.43199920654297, 12.007499694824219],
+        "levels": [
+          {
+            "triangles": 9672,
+            "calls": 9
+          },
+          {
+            "triangles": 1030,
+            "calls": 9
+          }
+        ],
+        "visible": {
+          "triangles": 9672,
+          "calls": 9
+        }
+      },
+      {
+        "origin": [0, 0, 0],
+        "activeLevel": 0,
+        "bounds": [16.014999628067017, 37.470001220703125, 12.014999628067017],
+        "levels": [
+          {
+            "triangles": 16848,
+            "calls": 9
+          },
+          {
+            "triangles": 942,
+            "calls": 9
+          }
+        ],
+        "visible": {
+          "triangles": 16848,
+          "calls": 9
+        }
+      },
+      {
+        "origin": [24, 0, 0],
+        "activeLevel": 0,
+        "bounds": [12.014999628067017, 49.470001220703125, 16.00749969482422],
+        "levels": [
+          {
+            "triangles": 22788,
+            "calls": 9
+          },
+          {
+            "triangles": 2442,
+            "calls": 9
+          }
+        ],
+        "visible": {
+          "triangles": 22788,
+          "calls": 9
+        }
+      }
+    ]
+  },
+  "errors": [],
+  "artifact": {
+    "purpose": "Khối xám #251, chưa được duyệt trực quan",
+    "renderer": "Chrome headless / d3d11, không phải số đo FPS thiết bị thật",
+    "viewport": [1600, 1000],
+    "towerGlbSHA256": "5faab896735642c95a315ede1cecd04da9db4c09e972d6e7dd2e79c703c38395",
+    "towerSourceSHA256": "8f65590229696c0f22fac28efa934a3f502db15e850963f56211ef5a1638f179",
+    "imageProcessing": "Ảnh ghép cắt phần canvas, thu nhỏ 50%; không dựng lại nội dung. Ảnh gốc và URL sinh lại bằng review-towers.mjs."
+  }
+}

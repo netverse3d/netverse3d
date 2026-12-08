@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { towerBatches, towerBatchStats } from '../runtime/tower-assembly.mjs';
-import { MIDRISE_EXAMPLES, towerPlan } from '../runtime/tower-plan.mjs';
+import { MIDRISE_EXAMPLES, TOWER_EXAMPLES, towerPlan } from '../runtime/tower-plan.mjs';
 import { readGlb } from './lib.mjs';
 import { towerPrimitives } from './tower-metrics.mjs';
 
@@ -9,8 +9,9 @@ const config = JSON.parse(readFileSync(new URL('assets.config.json', root)));
 const kit = config.kits.find(({ file }) => file === 'tower-parts.glb');
 const gltf = readGlb(readFileSync(new URL(`exported/${kit.file}`, root)));
 const primitives = towerPrimitives(gltf, kit);
-const result = MIDRISE_EXAMPLES.map((recipe) => ({
-  floors: recipe.podium.floors + recipe.towers[0].floors,
+const examples = process.argv.includes('--complex') ? TOWER_EXAMPLES : MIDRISE_EXAMPLES;
+const result = examples.map((recipe) => ({
+  floors: recipe.podium.floors + Math.max(...recipe.towers.map(({ floors }) => floors)),
   palette: recipe.palette,
   ...Object.fromEntries(
     ['near', 'far'].map((level) => {

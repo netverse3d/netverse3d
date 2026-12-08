@@ -8,11 +8,12 @@ from hero_solid import rbox
 from hero_tower_geometry import facade_box, remove_floor_bottoms
 
 
-def face(part, kind, lit, low, side=False):
+def face(part, kind, lit, low, side=False, corner=False):
     rotation = Matrix.Rotation(pi / 2, 3, 'Z') if side else None
     if kind not in ('shop', 'lobby'):
-        origin = Vector((0, 1.95, 0.02))
-        facade_grid(part, 3.9, 3.96, 3, 1,
+        shift = (-0.025 if side else 0.025) if corner else 0
+        origin = Vector((shift, 1.95, 0))
+        facade_grid(part, 3.95 if corner else 4, 4, 3, 1,
                     style='fins' if kind in ('technical', 'louver') else 'curtain',
                     seed=91 if lit else 17, origin=rotation @ origin if side else origin,
                     rotation=rotation, low=low)
@@ -26,7 +27,7 @@ def face(part, kind, lit, low, side=False):
         facade_box(part, point, size, row, radius=bevel, low=low, rot=rotation,
                    caps=size[1] >= 0.1)
 
-    box((0, 1.77, 2), (3.92, 0.18, 3.96), 'wall')
+    box((0, 1.77, 2), (4, 0.18, 4), 'wall')
     for z in (0.16, 3.8):
         box((0, 1.87, z), (3.9, 0.24, 0.26), 'metal')
     for x in (-1.87, 1.87):
@@ -66,7 +67,7 @@ def rounded_corner(part, low):
                     2 * cos(pi * step / (2 * segments)))
                    for step in range(1, segments + 1))
     outline.append((-2, -2))
-    for z, thickness in ((0.02, 0.22), (3.76, 0.22)):
+    for z, thickness in ((0, 0.3), (3.7, 0.3)):
         part.loft([[(x, y, z) for x, y in outline],
                    [(x, y, z + thickness) for x, y in outline]],
                   lambda _r, _c: 'metal', levels=0, smooth=False)
@@ -74,14 +75,14 @@ def rounded_corner(part, low):
         a = pi * step / (2 * segments)
         b = pi * (step + 1) / (2 * segments)
         middle = (a + b) / 2
-        origin = (-0.97 * (sin(a) + sin(b)), 0.97 * (cos(a) + cos(b)), 0.3)
-        facade_grid(part, 3.88 * sin((b - a) / 2), 3.4, 1, 3,
+        origin = (-0.975 * (sin(a) + sin(b)), 0.975 * (cos(a) + cos(b)), 0.3)
+        facade_grid(part, 3.9 * sin((b - a) / 2), 3.4, 1, 3,
                     frame_depth=0.07, seed=17 + step * 13, origin=origin,
                     rotation=Matrix.Rotation(middle, 3, 'Z'), low=low)
     for x, y in ((0, 1.96), (-1.96, 0)):
         rbox(part, (x, y, 2), (0.06, 0.06, 3.5), 'metal')
-    facade_grid(part, 1.9, 3.4, 2, 2, seed=173, origin=(1, 1.95, 0.3), low=low)
-    facade_grid(part, 1.9, 3.4, 2, 2, seed=191, origin=(-1.95, -1, 0.3),
+    facade_grid(part, 2, 3.4, 2, 2, seed=173, origin=(1, 1.95, 0.3), low=low)
+    facade_grid(part, 2, 3.4, 2, 2, seed=191, origin=(-1.95, -1, 0.3),
                 rotation=Matrix.Rotation(pi / 2, 3, 'Z'), low=low)
 
 
@@ -91,9 +92,10 @@ def facade_module(slot, variant, low):
     if slot == 'corner' and variant == 'b':
         rounded_corner(part, low)
         return part
-    face(part, slot, variant == 'b', low)
-    if slot in ('corner', 'podium_corner'):
-        face(part, 'glass', False, low, side=True)
+    corner = slot in ('corner', 'podium_corner')
+    face(part, slot, variant == 'b', low, corner=corner)
+    if corner:
+        face(part, 'glass', False, low, side=True, corner=True)
     rbox(part, (0, 0, 0.1), (3.93, 3.93, 0.2), 'floor')
     remove_floor_bottoms(part, low=low)
     return part
@@ -102,8 +104,8 @@ def facade_module(slot, variant, low):
 def roof_module(slot, variant, low):
     part = HeroPart(f'tower_{slot}_{variant}' + ('_low' if low else ''))
     if low and slot == 'terrace':
-        part.poly([(-1.99, -1.99, 0.24), (1.99, -1.99, 0.24),
-                   (1.99, 1.99, 0.24), (-1.99, 1.99, 0.24)], 'top')
+        part.poly([(-2, -2, 0.24), (2, -2, 0.24),
+                   (2, 2, 0.24), (-2, 2, 0.24)], 'top')
         part.poly([(-1.35, -0.7, 0.33), (1.35, -0.7, 0.33),
                    (1.35, 0.7, 0.33), (-1.35, 0.7, 0.33)], 'grass')
         for side in range(2 if variant == 'c' else 1 if variant == 'b' else 0):
@@ -115,7 +117,7 @@ def roof_module(slot, variant, low):
                 facade_box(part, rotation @ Vector((x, 1.9, 0.77)),
                            (0.065, 0.06, 0.88), 'metal', low=True, rot=rotation)
         return part
-    rbox(part, (0, 0, 0.12), (3.98, 3.98, 0.24), 'top')
+    rbox(part, (0, 0, 0.12), (4, 4, 0.24), 'top')
     if slot == 'terrace':
         rbox(part, (0, 0, 0.28), (2.7, 1.4, 0.1), 'grass')
         if not low:
