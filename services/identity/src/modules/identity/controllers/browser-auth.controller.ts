@@ -1,10 +1,37 @@
-import { Body, Controller, ForbiddenException, Headers, HttpCode, Post, Res } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  ForbiddenException,
+  Get,
+  Headers,
+  HttpCode,
+  Param,
+  Post,
+  Res,
+} from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ApiEnvelope, AuthThrottle, Public } from '@netverse/nest-kit';
 import type { Response } from 'express';
 import { AppConfig } from '../../../config/app-config';
-import { BrowserRevocationDto, LoginDto } from '../dto/identity-request.dto';
-import { AcceptedDto, BrowserCsrfDto, BrowserTokenDto } from '../dto/identity-response.dto';
+import { BrowserOAuthService } from '../services/browser-oauth.service';
+import {
+  BrowserOAuthCompleteDto,
+  BrowserOAuthConfirmDto,
+  BrowserOAuthProviderDto,
+  BrowserOAuthStartDto,
+  BrowserOAuthStateDto,
+  BrowserRevocationDto,
+  LoginDto,
+} from '../dto/identity-request.dto';
+import {
+  AcceptedDto,
+  BrowserCsrfDto,
+  BrowserOAuthDestinationDto,
+  BrowserOAuthResultDto,
+  BrowserTokenDto,
+  ProvidersDto,
+} from '../dto/identity-response.dto';
 import {
   BROWSER_REFRESH_COOKIE,
   BrowserSecurityService,
@@ -28,6 +55,7 @@ export class BrowserAuthController {
   constructor(
     private readonly config: AppConfig,
     private readonly security: BrowserSecurityService,
+    private readonly oauth: BrowserOAuthService,
   ) {}
 
   @Post('login')
@@ -53,6 +81,104 @@ export class BrowserAuthController {
     const result = await this.security.login(dto, browserId, cookie);
     setRefreshCookie(response, result.refreshToken, this.config.tokens.refreshTtlDays);
     return result.token;
+  }
+
+  @Get('oauth/providers')
+  @Public()
+  @ApiEnvelope(ProvidersDto)
+  @ApiOperation({ summary: 'List available browser OAuth providers' })
+  oauthProviders(): ProvidersDto {
+    return { providers: this.config.browser.enabled ? this.oauth.providers() : [] };
+  }
+
+  @Post('oauth/start/:provider')
+  @HttpCode(200)
+  @Public()
+  @AuthThrottle()
+  @ApiOperation({ summary: 'Start sign-in or linking with a browser OAuth provider' })
+  @ApiEnvelope(BrowserOAuthDestinationDto)
+  async oauthStart(
+    @Param() { provider }: BrowserOAuthProviderDto,
+    @Body() dto: BrowserOAuthStartDto,
+    @Headers('origin') origin: string | undefined,
+    @Headers('x-netverse-request') marker: string | undefined,
+    @Headers('x-netverse-browser') browserId: string | undefined,
+    @Headers('cookie') cookie: string | undefined,
+    @Headers('x-csrf-token') csrf: string | undefined,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<BrowserOAuthDestinationDto> {
+    response.setHeader('Cache-Control', 'no-store');
+    this.security.checkOrigin(origin, marker);
+    return {
+      url: await this.oauth.begin(provider, { browserId, cookie }, dto.link ?? false, csrf),
+    };
+  }
+
+  @Post('oauth/complete')
+  @HttpCode(200)
+  @Public()
+  @AuthThrottle()
+  @ApiOperation({ summary: 'Complete authorization from a browser OAuth provider' })
+  @ApiEnvelope(BrowserOAuthResultDto)
+  async oauthComplete(
+    @Body() dto: BrowserOAuthCompleteDto,
+    @Headers('origin') origin: string | undefined,
+    @Headers('x-netverse-request') marker: string | undefined,
+    @Headers('x-netverse-browser') browserId: string | undefined,
+    @Headers('cookie') cookie: string | undefined,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<BrowserOAuthResultDto> {
+    response.setHeader('Cache-Control', 'no-store');
+    this.security.checkOrigin(origin, marker);
+    const result = await this.oauth.complete(dto.state, dto.credential, { browserId, cookie });
+    if (result.status !== 'signed-in') return { status: result.status };
+    setRefreshCookie(response, result.result.refreshToken, this.config.tokens.refreshTtlDays);
+    return { status: 'signed-in', session: result.result.token };
+  }
+
+  @Post('oauth/confirmation-code')
+  @HttpCode(202)
+  @Public()
+  @AuthThrottle()
+  @ApiOperation({ summary: 'Send the code for linking a browser OAuth provider' })
+  @ApiEnvelope(AcceptedDto, 202)
+  async oauthCode(
+    @Body() dto: BrowserOAuthStateDto,
+    @Headers('origin') origin: string | undefined,
+    @Headers('x-netverse-request') marker: string | undefined,
+    @Headers('x-netverse-browser') browserId: string | undefined,
+    @Headers('cookie') cookie: string | undefined,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<AcceptedDto> {
+    response.setHeader('Cache-Control', 'no-store');
+    this.security.checkOrigin(origin, marker);
+    await this.oauth.sendCode(dto.state, { browserId, cookie });
+    return { accepted: true };
+  }
+
+  @Post('oauth/confirm')
+  @HttpCode(200)
+  @Public()
+  @AuthThrottle()
+  @ApiOperation({
+    summary: 'Confirm access to the account being linked to a browser OAuth provider',
+  })
+  @ApiEnvelope(BrowserOAuthResultDto)
+  async oauthConfirm(
+    @Body() dto: BrowserOAuthConfirmDto,
+    @Headers('origin') origin: string | undefined,
+    @Headers('x-netverse-request') marker: string | undefined,
+    @Headers('x-netverse-browser') browserId: string | undefined,
+    @Headers('cookie') cookie: string | undefined,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<BrowserOAuthResultDto> {
+    response.setHeader('Cache-Control', 'no-store');
+    this.security.checkOrigin(origin, marker);
+    if (Boolean(dto.password) === Boolean(dto.code)) throw new BadRequestException();
+    const result = await this.oauth.confirm(dto.state, dto, { browserId, cookie });
+    if (result.status !== 'signed-in') return { status: result.status };
+    setRefreshCookie(response, result.result.refreshToken, this.config.tokens.refreshTtlDays);
+    return { status: 'signed-in', session: result.result.token };
   }
 
   @Post('csrf')

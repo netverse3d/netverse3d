@@ -1,5 +1,10 @@
 import { ApiError } from './api-request.ts';
-import { identityApi, type AccountProfile, type BrowserToken } from './identity-api.ts';
+import {
+  identityApi,
+  type AccountProfile,
+  type BrowserToken,
+  type OAuthResult,
+} from './identity-api.ts';
 
 const LEGACY_KEY = 'netverse.identity.refresh';
 const PENDING_LOGOUT_KEY = 'netverse.identity.pendingLogout';
@@ -258,6 +263,80 @@ export function createIdentitySession() {
     return pendingRefresh;
   }
 
+  async function completeSignIn<Outcome>(
+    request: () => Promise<{ pair?: BrowserToken; outcome: Outcome }>,
+    preservedErrors: string[],
+  ): Promise<Outcome | undefined> {
+    const attempt = ++loginSequence;
+    activeLogin = attempt;
+    let succeeded = false;
+    try {
+      if (pendingRefresh) await pendingRefresh;
+      if (attempt !== loginSequence) throw new ApiError('COMMON.UNAUTHENTICATED');
+      const turn = ++revision;
+      return await exclusive(async () => {
+        if (attempt !== loginSequence) throw new ApiError('COMMON.UNAUTHENTICATED');
+        await finishPendingLogout();
+        const requestedAt = Date.now();
+        let result: { pair?: BrowserToken; outcome: Outcome };
+        try {
+          result = await request();
+        } catch (error) {
+          const unchanged = error instanceof ApiError && preservedErrors.includes(error.code);
+          if (!unchanged && revision === turn) {
+            forget('CLIENT.UNAVAILABLE');
+            publish({ ...view, retryAt: Date.now() + RETRY_MS });
+            channel?.postMessage('changed');
+          }
+          throw error;
+        }
+        const { pair, outcome } = result;
+        if (!pair) return revision === turn ? outcome : undefined;
+        if (revision !== turn && pair.revocationProof) {
+          await revokeLateSession(pair.sessionId, pair.revocationProof);
+          return;
+        }
+        if (revision === turn) {
+          accessToken = null;
+          csrfToken = null;
+          sessionId = pair.sessionId;
+          revocationProof = pair.revocationProof ?? null;
+          expiresAt = 0;
+          publish({ checking: true, profile: null, retryAt: null, error: null });
+        }
+        try {
+          const info = await bootstrap();
+          if (info.sessionId !== pair.sessionId) throw new ApiError('COMMON.UNAUTHENTICATED');
+          if (revision !== turn) {
+            await identityApi.browserLogout(info.csrfToken).catch(() => undefined);
+            return;
+          }
+          await accept(pair, info.csrfToken, turn, requestedAt, info.revocationProof);
+          succeeded = revision === turn;
+          if (succeeded) channel?.postMessage('changed');
+          return succeeded ? outcome : undefined;
+        } catch (error) {
+          if (revision === turn) {
+            publish({
+              checking: false,
+              profile: null,
+              retryAt: Date.now() + RETRY_MS,
+              error: 'CLIENT.UNAVAILABLE',
+            });
+          }
+          throw error;
+        }
+      });
+    } finally {
+      if (activeLogin === attempt) {
+        activeLogin = null;
+        const retry = refreshDeferred && !succeeded;
+        refreshDeferred = false;
+        if (retry) void refresh();
+      }
+    }
+  }
+
   return {
     snapshot: () => view,
     serverSnapshot: () => INITIAL,
@@ -295,76 +374,33 @@ export function createIdentitySession() {
       if (revision !== turn) throw new ApiError('COMMON.UNAUTHENTICATED');
       return result;
     },
+    authorizedBrowser<T>(subject: string, operation: (csrf: string) => Promise<T>): Promise<T> {
+      return this.authorized(subject, () => {
+        if (!csrfToken) throw new ApiError('COMMON.UNAUTHENTICATED');
+        return operation(csrfToken);
+      });
+    },
     async login(email: string, password: string) {
-      const attempt = ++loginSequence;
-      activeLogin = attempt;
-      let succeeded = false;
-      try {
-        if (pendingRefresh) await pendingRefresh;
-        if (attempt !== loginSequence) throw new ApiError('COMMON.UNAUTHENTICATED');
-        const turn = ++revision;
-        await exclusive(async () => {
-          if (attempt !== loginSequence) throw new ApiError('COMMON.UNAUTHENTICATED');
-          await finishPendingLogout();
-          const requestedAt = Date.now();
-          let pair: BrowserToken;
-          try {
-            pair = await identityApi.browserLogin(email, password);
-          } catch (error) {
-            const unchanged =
-              error instanceof ApiError &&
-              ['IDENTITY.INVALID_CREDENTIALS', 'CLIENT.BROWSER_STORAGE_REQUIRED'].includes(
-                error.code,
-              );
-            if (!unchanged && revision === turn) {
-              forget('CLIENT.UNAVAILABLE');
-              publish({ ...view, retryAt: Date.now() + RETRY_MS });
-              channel?.postMessage('changed');
-            }
-            throw error;
-          }
-          if (revision !== turn && pair.revocationProof) {
-            await revokeLateSession(pair.sessionId, pair.revocationProof);
-            return;
-          }
-          if (revision === turn) {
-            accessToken = null;
-            csrfToken = null;
-            sessionId = pair.sessionId;
-            revocationProof = pair.revocationProof ?? null;
-            expiresAt = 0;
-            publish({ checking: true, profile: null, retryAt: null, error: null });
-          }
-          try {
-            const info = await bootstrap();
-            if (info.sessionId !== pair.sessionId) throw new ApiError('COMMON.UNAUTHENTICATED');
-            if (revision !== turn) {
-              await identityApi.browserLogout(info.csrfToken).catch(() => undefined);
-              return;
-            }
-            await accept(pair, info.csrfToken, turn, requestedAt, info.revocationProof);
-            succeeded = revision === turn;
-            if (succeeded) channel?.postMessage('changed');
-          } catch (error) {
-            if (revision === turn) {
-              publish({
-                checking: false,
-                profile: null,
-                retryAt: Date.now() + RETRY_MS,
-                error: 'CLIENT.UNAVAILABLE',
-              });
-            }
-            throw error;
-          }
-        });
-      } finally {
-        if (activeLogin === attempt) {
-          activeLogin = null;
-          const retry = refreshDeferred && !succeeded;
-          refreshDeferred = false;
-          if (retry) void refresh();
-        }
-      }
+      await completeSignIn(
+        async () => ({
+          pair: await identityApi.browserLogin(email, password),
+          outcome: undefined,
+        }),
+        ['IDENTITY.INVALID_CREDENTIALS', 'CLIENT.BROWSER_STORAGE_REQUIRED'],
+      );
+    },
+    async oauthSignIn(request: () => Promise<OAuthResult>) {
+      return completeSignIn(async () => {
+        const outcome = await request();
+        return { outcome, pair: outcome.status === 'signed-in' ? outcome.session : undefined };
+      }, [
+        'IDENTITY.INVALID_CREDENTIALS',
+        'IDENTITY.INVALID_OTP',
+        'IDENTITY.SOCIAL_CREDENTIAL_INVALID',
+        'IDENTITY.EMAIL_LINK_REQUIRED',
+        'IDENTITY.IDENTITY_ALREADY_LINKED',
+        'CLIENT.BROWSER_STORAGE_REQUIRED',
+      ]);
     },
     async logout() {
       loginSequence += 1;

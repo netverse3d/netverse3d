@@ -1,5 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
+  IsBoolean,
   IsEmail,
   IsIn,
   IsOptional,
@@ -11,7 +12,12 @@ import {
   MaxLength,
   MinLength,
 } from 'class-validator';
-import { SOCIAL_PROVIDERS, SocialProviderName } from '../social/social-provider';
+import {
+  BROWSER_OAUTH_PROVIDERS,
+  type BrowserOAuthProvider,
+  SOCIAL_PROVIDERS,
+  SocialProviderName,
+} from '../social/social-provider';
 
 const PASSWORD_MIN = 8;
 const PASSWORD_MAX = 72;
@@ -21,6 +27,45 @@ export class BrowserRevocationDto {
   @IsString()
   @Length(1, 256)
   proof: string;
+}
+
+export class BrowserOAuthProviderDto {
+  @IsIn(BROWSER_OAUTH_PROVIDERS)
+  provider: BrowserOAuthProvider;
+}
+
+export class BrowserOAuthStartDto {
+  @ApiPropertyOptional({ type: Boolean })
+  @IsOptional()
+  @IsBoolean()
+  link?: boolean;
+}
+
+export class BrowserOAuthStateDto {
+  @ApiProperty()
+  @IsString()
+  @Matches(/^[A-Za-z0-9_-]{43}$/)
+  state: string;
+}
+
+export class BrowserOAuthCompleteDto extends BrowserOAuthStateDto {
+  @ApiProperty()
+  @IsString()
+  @Length(1, 8192)
+  credential: string;
+}
+
+export class BrowserOAuthConfirmDto extends BrowserOAuthStateDto {
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @Length(1, PASSWORD_MAX)
+  password?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Matches(/^\d{6}$/)
+  code?: string;
 }
 
 export class RegisterDto {
@@ -106,6 +151,18 @@ export class RefreshDto {
 }
 
 export class ResetPasswordDto extends VerifyEmailDto {
+  @ApiProperty({ minLength: PASSWORD_MIN, maxLength: PASSWORD_MAX })
+  @IsString()
+  @Length(PASSWORD_MIN, PASSWORD_MAX)
+  newPassword: string;
+}
+
+export class SetupPasswordDto {
+  @ApiProperty()
+  @IsString()
+  @Matches(/^\d{6}$/)
+  code: string;
+
   @ApiProperty({ minLength: PASSWORD_MIN, maxLength: PASSWORD_MAX })
   @IsString()
   @Length(PASSWORD_MIN, PASSWORD_MAX)

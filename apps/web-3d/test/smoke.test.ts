@@ -752,7 +752,7 @@ test('đăng ký, xác minh, vào tiệm, đọc thông báo và đặt lại m�
       const waitFor = (expression: string) => browser.waitFor(expression);
       const dialog = `document.querySelector('dialog[open]')`;
       const title = `${dialog}?.querySelector('h1')?.textContent`;
-      const accountButton = `document.querySelector('[aria-label="Tài khoản"] button:not([disabled])')`;
+      const accountButton = `document.querySelector('[aria-label="Tài khoản"] button[data-account-primary]:not([disabled])')`;
       const inbox = `document.querySelector('dialog[aria-labelledby="inbox-title"][open]')`;
       const inboxButton = `document.querySelector('button[aria-label^="Thông báo"]')`;
       const inboxAction = (label: string) =>
@@ -781,6 +781,12 @@ test('đăng ký, xác minh, vào tiệm, đọc thông báo và đặt lại m�
 
       await click(accountButton);
       await heading('Đăng nhập');
+      await waitFor(
+        `[...(${dialog}?.querySelectorAll('button') ?? [])].some((button) => button.textContent === 'Tiếp tục với Google')`,
+      );
+      await waitFor(
+        `[...(${dialog}?.querySelectorAll('button') ?? [])].some((button) => button.textContent === 'Tiếp tục với GitHub')`,
+      );
       await click(`${dialog}?.querySelector('form + div button:first-child')`);
       await heading('Tạo tài khoản');
       await submit({ email, displayName: 'Người chơi thử', password: 'test-password-1' });
@@ -831,6 +837,41 @@ test('đăng ký, xác minh, vào tiệm, đọc thông báo và đặt lại m�
             cookie.name === '__Host-nv-refresh' && cookie.value === 'browser-test-refresh-3',
         ),
       );
+      const management = `document.querySelector('dialog[open][aria-labelledby="account-management-title"]')`;
+      await click(
+        `[...document.querySelectorAll('[aria-label="Tài khoản"] button')].find((button) => button.textContent === 'Người chơi thử')`,
+      );
+      await waitFor(`${management}?.textContent.includes('GitHub')`);
+      await click(`${management}?.querySelector('button[aria-label="Đóng"]')`);
+      await waitFor(`!${management}`);
+      await click(`document.querySelector('[data-launcher="settings"]')`);
+      await click(
+        `[...document.querySelectorAll('dialog[data-settings-dialog] button')].find((button) => button.textContent === 'Tài khoản')`,
+      );
+      await waitFor(`${management}?.textContent.includes('Đổi mật khẩu')`);
+      await click(`${management}?.querySelector('button[aria-label="Đóng"]')`);
+      await waitFor(`!${management}`);
+      const settings = `document.querySelector('dialog[data-settings-dialog][open]')`;
+      const interfaceTab = `[...(${settings}?.querySelectorAll('[role="tab"]') ?? [])].find((tab) => tab.textContent?.trim() === 'Giao diện')`;
+      const statusMode = (label: string) =>
+        `[...(${settings}?.querySelectorAll('[data-setting="hud.status"] button') ?? [])].find((button) => button.textContent?.trim() === ${JSON.stringify(label)})`;
+      const accountSetting = `[...(${settings}?.querySelectorAll('button') ?? [])].find((button) => button.textContent?.trim() === 'Tài khoản')`;
+      await openSettings(browser);
+      await waitFor(interfaceTab);
+      await clickLikePlayer(browser, interfaceTab);
+      await click(statusMode('Ẩn'));
+      await waitFor(`!${accountButton}`);
+      await click(accountSetting);
+      await waitFor(`${management}?.textContent.includes('Đổi mật khẩu')`);
+      await click(`${management}?.querySelector('button[aria-label="Đóng"]')`);
+      await waitFor(`!${management}`);
+      await openSettings(browser);
+      await waitFor(interfaceTab);
+      await clickLikePlayer(browser, interfaceTab);
+      await click(statusMode('Mở rộng'));
+      await click(`${settings}?.querySelector('button[aria-label="Đóng"]')`);
+      await waitFor(`!${settings}`);
+
       await waitFor(`${inboxButton}?.ariaLabel === 'Thông báo, 2 chưa đọc'`);
       await click(inboxButton);
       await waitFor(
@@ -866,6 +907,9 @@ test('đăng ký, xác minh, vào tiệm, đọc thông báo và đặt lại m�
       await click(`${inbox}?.querySelector('button[aria-label="Đóng thông báo"]')`);
       await waitFor(`!${inbox}`);
       await click(accountButton);
+      await click(
+        `document.querySelector('dialog[open][aria-labelledby="account-sign-out-title"] button:not([aria-label])')`,
+      );
       await heading('Đăng nhập');
       await waitFor(`sessionStorage.getItem('netverse.identity.refresh') === null`);
       assert.equal(await browser.evaluate(`Boolean(${inboxButton})`), false);

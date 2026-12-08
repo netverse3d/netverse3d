@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class TokenPairDto {
   @ApiProperty()
@@ -140,4 +140,17 @@ export class LinkedIdentityDto {
 export class LinkedIdentityListDto {
   @ApiProperty({ type: [LinkedIdentityDto] })
   identities: LinkedIdentityDto[];
+}
+
+export class BrowserOAuthDestinationDto {
+  @ApiProperty()
+  url: string;
+}
+
+export class BrowserOAuthResultDto {
+  @ApiProperty({ enum: ['confirmation-required', 'signed-in', 'linked'] })
+  status: 'confirmation-required' | 'signed-in' | 'linked';
+
+  @ApiPropertyOptional({ type: BrowserTokenDto })
+  session?: BrowserTokenDto;
 }

@@ -496,6 +496,90 @@ describe('identity', () => {
         .expect(401);
     });
 
+    it('access token hết hạn vẫn làm mới được cùng phiên browser', async () => {
+      const address = await registerVerified();
+      const shortAccess = await createTestApp({ ACCESS_TOKEN_TTL_SECONDS: '1' });
+      const client = () => request(shortAccess.app.getHttpServer());
+      const headers = {
+        origin: 'https://game.example.test',
+        'x-netverse-request': '1',
+        'x-netverse-browser': randomBytes(32).toString('base64url'),
+      };
+      try {
+        const loggedIn = await client()
+          .post('/v1/auth/browser/login')
+          .set(headers)
+          .send({ email: address, password: PASSWORD })
+          .expect(200);
+        const token = loggedIn.body.result.accessToken as string;
+        const { exp, sub } = decodeJwt(token);
+        if (!exp) throw new Error('Missing access token expiry');
+        const cookie = loggedIn.headers['set-cookie']?.[0]?.split(';')[0] ?? '';
+        await new Promise((resolve) =>
+          setTimeout(resolve, Math.max(0, exp * 1000 - Date.now()) + 50),
+        );
+        await client().get('/v1/me').set(bearer(token)).expect(401);
+        const boot = await client()
+          .post('/v1/auth/browser/csrf')
+          .set(headers)
+          .set('cookie', cookie)
+          .expect(200);
+        const result = await client()
+          .post('/v1/auth/browser/refresh')
+          .set(headers)
+          .set('cookie', cookie)
+          .set('x-csrf-token', boot.body.result.csrfToken)
+          .expect(200);
+        expect(result.body.result.sessionId).toBe(loggedIn.body.result.sessionId);
+        expect(decodeJwt(result.body.result.accessToken).sub).toBe(sub);
+      } finally {
+        await shortAccess.close();
+      }
+    });
+
+    it('hết phiên browser từ chối cả cookie refresh và access token còn hạn', async () => {
+      const email = await registerVerified();
+      const headers = {
+        origin: 'https://game.example.test',
+        'x-netverse-request': '1',
+        'x-netverse-browser': randomBytes(32).toString('base64url'),
+      };
+      const login = await http()
+        .post('/v1/auth/browser/login')
+        .set(headers)
+        .send({ email, password: PASSWORD })
+        .expect(200);
+      const cookie = login.headers['set-cookie']?.[0]?.split(';')[0] ?? '';
+      const accessToken = login.body.result.accessToken as string;
+      const boot = await http()
+        .post('/v1/auth/browser/csrf')
+        .set(headers)
+        .set('cookie', cookie)
+        .expect(200);
+      const currentId = login.body.result.sessionId as string;
+      await http().get('/v1/me').set(bearer(accessToken)).expect(200);
+      await prisma.session.update({
+        where: { id: currentId },
+        data: { expiresAt: new Date(Date.now() - 1000) },
+      });
+      await http().get('/v1/me').set(bearer(accessToken)).expect(401);
+      await http().post('/v1/auth/browser/csrf').set(headers).set('cookie', cookie).expect(401);
+      await http()
+        .post('/v1/auth/browser/refresh')
+        .set(headers)
+        .set('cookie', cookie)
+        .set('x-csrf-token', boot.body.result.csrfToken)
+        .expect(401);
+      const next = await http()
+        .post('/v1/auth/browser/login')
+        .set(headers)
+        .set('cookie', cookie)
+        .send({ email, password: PASSWORD })
+        .expect(200);
+      expect(next.body.result.sessionId).not.toBe(currentId);
+      expect(decodeJwt(next.body.result.accessToken).sub).toBe(decodeJwt(accessToken).sub);
+    });
+
     it('sai mật khẩu và không có tài khoản trả cùng một lỗi', async () => {
       const address = await registerVerified();
       const wrong = await http()
@@ -923,6 +1007,21 @@ describe('identity', () => {
       await login(address, undefined, 'brand-new-password');
     });
 
+    it('chỉ đặt lại được một lần và giữ tài khoản khi gửi hai yêu cầu cùng lúc', async () => {
+      const address = await registerVerified();
+      const old = await login(address);
+      await http().post('/v1/auth/password/forgot').send({ email: address }).expect(202);
+      const code = codeFor(address);
+      const outcomes = await Promise.all(
+        ['changed-password-a', 'changed-password-b'].map((newPassword) =>
+          http().post('/v1/auth/password/reset').send({ email: address, code, newPassword }),
+        ),
+      );
+      expect(outcomes.map((result) => result.status).sort()).toEqual([200, 400]);
+      await http().get('/v1/me').set(bearer(old.accessToken)).expect(401);
+      expect((await principalOf(address)).id).toBe(decodeJwt(old.accessToken).sub);
+    });
+
     it('đổi mật khẩu phải đúng mật khẩu hiện tại', async () => {
       const tokens = await login(await registerVerified());
       await http()
@@ -1203,8 +1302,8 @@ describe('identity', () => {
       ]);
     });
 
-    it('Google tạo tài khoản mới với email đã xác minh', async () => {
-      const value = profile();
+    it('Google tạo tài khoản mới với email Gmail đã xác minh', async () => {
+      const value = profile({ email: `${randomBytes(8).toString('hex')}@gmail.com` });
       const { body } = await social('GOOGLE', await googleToken(value)).expect(200);
       const me = await http().get('/v1/me').set(bearer(body.result.accessToken)).expect(200);
       expect(me.body.result).toMatchObject({
@@ -1372,6 +1471,205 @@ describe('identity', () => {
         expect(decodeJwt(returning.body.result.accessToken).sub).toBe(owner.id);
       },
     );
+
+    it('GitHub trên web xác nhận mật khẩu rồi cấp phiên browser cho tài khoản cũ', async () => {
+      const address = await registerVerified();
+      subject.social.githubCodes.set('browser-password-code', profile({ email: address }));
+      const headers = {
+        origin: 'https://game.example.test',
+        'x-netverse-request': '1',
+        'x-netverse-browser': randomBytes(32).toString('base64url'),
+      };
+      const start = await http()
+        .post('/v1/auth/browser/oauth/start/GITHUB')
+        .set(headers)
+        .send({})
+        .expect(200);
+      const authorization = new URL(start.body.result.url);
+      const state = authorization.searchParams.get('state');
+      expect(authorization.searchParams.get('code_challenge_method')).toBe('S256');
+      const finish = {
+        state,
+        credential: 'browser-password-code',
+      };
+      const pending = await http()
+        .post('/v1/auth/browser/oauth/complete')
+        .set(headers)
+        .send(finish)
+        .expect(200);
+      expect(pending.body.result).toEqual({ status: 'confirmation-required' });
+      expect(pending.headers['set-cookie']).toBeUndefined();
+      await http().post('/v1/auth/browser/oauth/complete').set(headers).send(finish).expect(401);
+
+      const success = await http()
+        .post('/v1/auth/browser/oauth/confirm')
+        .set(headers)
+        .send({ state, password: PASSWORD })
+        .expect(200);
+      expect(success.body.result.status).toBe('signed-in');
+      expect(decodeJwt(success.body.result.session.accessToken).sub).toBe(
+        (await principalOf(address)).id,
+      );
+      expect(success.headers['set-cookie']?.[0]).toMatch(/HttpOnly/i);
+    });
+
+    it.each([true, false])(
+      'Google trên web đối chiếu nonce và OTP liên kết (nonce hợp lệ: %s)',
+      async (validNonce) => {
+        const address = await registerVerified();
+        const headers = {
+          origin: 'https://game.example.test',
+          'x-netverse-request': '1',
+          'x-netverse-browser': randomBytes(32).toString('base64url'),
+        };
+        const start = await http()
+          .post('/v1/auth/browser/oauth/start/GOOGLE')
+          .set(headers)
+          .send({})
+          .expect(200);
+        const url = new URL(start.body.result.url);
+        const state = url.searchParams.get('state');
+        const credential = randomBytes(12).toString('hex');
+        subject.social.googleCodes.set(credential, {
+          profile: profile({ email: address }),
+          nonce: validNonce ? (url.searchParams.get('nonce') ?? '') : 'wrong-nonce',
+          challenge: url.searchParams.get('code_challenge') ?? '',
+        });
+        const complete = await http()
+          .post('/v1/auth/browser/oauth/complete')
+          .set(headers)
+          .send({ state, credential })
+          .expect(validNonce ? 200 : 401);
+        if (!validNonce) return;
+        expect(complete.body.result.status).toBe('confirmation-required');
+        await http()
+          .post('/v1/auth/browser/oauth/confirmation-code')
+          .set({ ...headers, 'x-netverse-browser': randomBytes(32).toString('base64url') })
+          .send({ state })
+          .expect(401);
+        await http()
+          .post('/v1/auth/browser/oauth/confirmation-code')
+          .set(headers)
+          .send({ state })
+          .expect(202);
+        const delivered = subject.otp.latestFor(address);
+        expect(delivered?.purpose).toBe('SOCIAL_LINK');
+        const successful = await http()
+          .post('/v1/auth/browser/oauth/confirm')
+          .set(headers)
+          .send({ state, code: delivered?.code })
+          .expect(200);
+        expect(decodeJwt(successful.body.result.session.accessToken).sub).toBe(
+          (await principalOf(address)).id,
+        );
+        await http()
+          .post('/v1/auth/browser/oauth/confirm')
+          .set(headers)
+          .send({ state, code: delivered?.code })
+          .expect(401);
+      },
+    );
+
+    it('API social cũ cho Google đăng nhập và yêu cầu xác minh riêng email bên thứ ba', async () => {
+      const address = email();
+      const signedIn = await social(
+        'GOOGLE',
+        await googleToken(profile({ email: address })),
+      ).expect(200);
+      const account = await http()
+        .get('/v1/me')
+        .set(bearer(signedIn.body.result.accessToken))
+        .expect(200);
+      expect(account.body.result).toMatchObject({ email: null, emailVerified: false });
+    });
+
+    it('Google trên web cho đăng nhập với email bên thứ ba chưa xác minh tại Netverse', async () => {
+      const address = email();
+      const headers = {
+        origin: 'https://game.example.test',
+        'x-netverse-request': '1',
+        'x-netverse-browser': randomBytes(32).toString('base64url'),
+      };
+      const start = await http()
+        .post('/v1/auth/browser/oauth/start/GOOGLE')
+        .set(headers)
+        .send({})
+        .expect(200);
+      const url = new URL(start.body.result.url);
+      const credential = randomBytes(12).toString('hex');
+      subject.social.googleCodes.set(credential, {
+        profile: profile({ email: address }),
+        nonce: url.searchParams.get('nonce') ?? '',
+        challenge: url.searchParams.get('code_challenge') ?? '',
+      });
+      const signedIn = await http()
+        .post('/v1/auth/browser/oauth/complete')
+        .set(headers)
+        .send({ state: url.searchParams.get('state'), credential })
+        .expect(200);
+      expect(signedIn.body.result.status).toBe('signed-in');
+      const auth = bearer(signedIn.body.result.session.accessToken);
+      const account = await http().get('/v1/me').set(auth).expect(200);
+      expect(account.body.result).toMatchObject({ email: null, emailVerified: false });
+      await http().post('/v1/me/password/setup-code').set(auth).expect(403);
+    });
+
+    it('tài khoản GitHub thiếu email xác minh địa chỉ rồi đặt mật khẩu qua Tài khoản', async () => {
+      const value = profile({ email: undefined });
+      subject.social.githubCodes.set('gh-account-setup', value);
+      const response = await social('GITHUB', 'gh-account-setup').expect(200);
+      const original = response.body.result.accessToken as string;
+      const ownerId = decodeJwt(original).sub;
+      await http().post('/v1/me/password/setup-code').set(bearer(original)).expect(403);
+      const address = email();
+      await http().post('/v1/me/email').set(bearer(original)).send({ email: address }).expect(202);
+      const verify = subject.otp.latestFor(address);
+      expect(verify?.purpose).toBe('EMAIL_CHANGE');
+      await http().post('/v1/me/email').set(bearer(original)).send({ email: email() }).expect(429);
+
+      await http()
+        .post('/v1/me/email/verify')
+        .set(bearer(original))
+        .send({ email: email(), code: verify?.code })
+        .expect(400);
+      await http()
+        .post('/v1/me/email/verify')
+        .set(bearer(original))
+        .send({ email: address, code: verify?.code })
+        .expect(200);
+      await http().post('/v1/me/password/setup-code').set(bearer(original)).expect(202);
+      const setup = subject.otp.latestFor(address);
+      expect(setup?.purpose).toBe('PASSWORD_SETUP');
+      await http()
+        .post('/v1/me/password/setup')
+        .set(bearer(original))
+        .send({ code: setup?.code, newPassword: 'new-test-password' })
+        .expect(200);
+      await http().get('/v1/me').set(bearer(original)).expect(401);
+      expect(
+        decodeJwt((await login(address, undefined, 'new-test-password')).accessToken).sub,
+      ).toBe(ownerId);
+      const viaGithub = await social('GITHUB', 'gh-account-setup').expect(200);
+      expect(decodeJwt(viaGithub.body.result.accessToken).sub).toBe(ownerId);
+    });
+
+    it('gỡ đồng thời hai phương thức chỉ cho gỡ một nếu tài khoản chưa có mật khẩu', async () => {
+      const value = profile({ email: undefined });
+      subject.social.githubCodes.set('unlink-race-new', value);
+      const result = await social('GITHUB', 'unlink-race-new').expect(200);
+      const auth = bearer(result.body.result.accessToken);
+      await http()
+        .post('/v1/me/identities/GOOGLE')
+        .set(auth)
+        .send({ credential: await googleToken(value) })
+        .expect(200);
+      const outcomes = await Promise.all(
+        ['GOOGLE', 'GITHUB'].map((provider) =>
+          http().delete(`/v1/me/identities/${provider}`).set(auth),
+        ),
+      );
+      expect(outcomes.map((item) => item.status).sort()).toEqual([204, 409]);
+    });
 
     it('không chiếm tài khoản chưa xác minh cùng email', async () => {
       const address = email();

@@ -60,8 +60,7 @@ export const IdentityErrorCode = {
   EMAIL_LINK_REQUIRED: {
     code: 'IDENTITY.EMAIL_LINK_REQUIRED',
     httpStatus: HttpStatus.CONFLICT,
-    message:
-      'An unverified account already uses this email; verify it before signing in with a provider',
+    message: 'Confirm access to the Netverse account before linking this sign-in provider',
   },
   IDENTITY_ALREADY_LINKED: {
     code: 'IDENTITY.IDENTITY_ALREADY_LINKED',
@@ -72,6 +71,26 @@ export const IdentityErrorCode = {
     code: 'IDENTITY.LAST_SIGN_IN_METHOD',
     httpStatus: HttpStatus.CONFLICT,
     message: 'Add another sign-in method before removing this one',
+  },
+  RECENT_SIGN_IN_REQUIRED: {
+    code: 'IDENTITY.RECENT_SIGN_IN_REQUIRED',
+    httpStatus: HttpStatus.FORBIDDEN,
+    message: 'Sign in again before changing account credentials',
+  },
+  EMAIL_ALREADY_VERIFIED: {
+    code: 'IDENTITY.EMAIL_ALREADY_VERIFIED',
+    httpStatus: HttpStatus.CONFLICT,
+    message: 'This email address is already verified for the account',
+  },
+  EMAIL_IN_USE: {
+    code: 'IDENTITY.EMAIL_IN_USE',
+    httpStatus: HttpStatus.CONFLICT,
+    message: 'This email address cannot be added to the account',
+  },
+  PASSWORD_ALREADY_SET: {
+    code: 'IDENTITY.PASSWORD_ALREADY_SET',
+    httpStatus: HttpStatus.CONFLICT,
+    message: 'This account already has a password',
   },
   PASSWORD_NOT_SET: {
     code: 'IDENTITY.PASSWORD_NOT_SET',

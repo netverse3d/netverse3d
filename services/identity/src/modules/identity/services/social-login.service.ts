@@ -4,17 +4,22 @@ import { AuditService } from '@netverse/nest-kit';
 import { TokenPairDto } from '../dto/identity-response.dto';
 import { IdentityErrorCode } from '../identity-error-codes';
 import {
+  DbTransaction,
   ExternalIdentityRow,
   PrincipalRepository,
   PrincipalRow,
 } from '../repositories/principal.repository';
-import { SocialCredential, SocialProfile, SocialProviderName } from '../social/social-provider';
+import {
+  SocialCredential,
+  SocialProfile,
+  SocialProviderName,
+  usesBrowserOAuth,
+} from '../social/social-provider';
 import { SocialProviderRegistry } from '../social/social-provider.registry';
 import { CredentialService, normalizeEmail } from './credential.service';
-import { TokenService } from './token.service';
+import { TokenService, type BrowserSessionExpectation } from './token.service';
 
 const UNIQUE_VIOLATION = 'P2002';
-const explicitLinkProviders = new Set<SocialProviderName>(['GOOGLE', 'GITHUB']);
 
 @Injectable()
 export class SocialLoginService {
@@ -37,7 +42,20 @@ export class SocialLoginService {
   ): Promise<TokenPairDto> {
     const profile = await this.registry.verify(provider, input);
     const principal = await this.resolvePrincipal(provider, profile);
-    const pair = await this.tokens.startSession(principal, tenantId);
+    return this.startSession(principal, provider, tenantId);
+  }
+
+  async startSession(
+    principal: PrincipalRow,
+    provider: SocialProviderName,
+    tenantId: string | null,
+    browserHash?: string,
+    previousBrowserSession?: BrowserSessionExpectation,
+  ): Promise<TokenPairDto> {
+    const pair = await this.tokens.startSession(principal, tenantId, {
+      browserHash,
+      previousBrowserSession,
+    });
     await this.audit.recordWithoutFailing({
       action: 'auth.social_login',
       resourceType: 'principal',
@@ -56,13 +74,21 @@ export class SocialLoginService {
     input: SocialCredential,
   ): Promise<void> {
     const profile = await this.registry.verify(provider, input);
+    await this.linkVerified(principalId, provider, profile.subject, this.matchEmail(profile));
+  }
+
+  async linkVerified(
+    principalId: string,
+    provider: SocialProviderName,
+    providerSubject: string,
+    email: string | null,
+    transaction?: DbTransaction,
+  ): Promise<void> {
     try {
-      await this.principals.createExternal({
-        principalId,
-        provider,
-        providerSubject: profile.subject,
-        email: this.trustedEmail(profile),
-      });
+      await this.principals.createExternal(
+        { principalId, provider, providerSubject, email },
+        transaction,
+      );
     } catch (error) {
       if ((error as { code?: string } | null)?.code === UNIQUE_VIOLATION) {
         throw new AppException(IdentityErrorCode.IDENTITY_ALREADY_LINKED);
@@ -76,24 +102,31 @@ export class SocialLoginService {
   }
 
   async unlink(principalId: string, provider: SocialProviderName): Promise<void> {
-    const [principal, linked] = await Promise.all([
-      this.credentials.requirePrincipal(principalId),
-      this.principals.listExternal(principalId),
-    ]);
-    if (!linked.some((identity) => identity.provider === provider)) {
-      throw new AppException(IdentityErrorCode.PROVIDER_DISABLED);
-    }
-    if (!principal.passwordHash && linked.length === 1) {
-      throw new AppException(IdentityErrorCode.LAST_SIGN_IN_METHOD);
-    }
-    await this.principals.deleteExternal(principalId, provider);
+    await this.principals.transaction(async (transaction) => {
+      const principal = await this.principals.lockAndFind(principalId, transaction);
+      if (!principal || principal.status !== 'ACTIVE') {
+        throw new AppException(IdentityErrorCode.SESSION_REVOKED);
+      }
+      const linked = await this.principals.listExternal(principalId, transaction);
+      if (!linked.some((identity) => identity.provider === provider)) {
+        throw new AppException(IdentityErrorCode.PROVIDER_DISABLED);
+      }
+      const enabled = this.enabledProviders();
+      const hasAlternative = linked.some(
+        (identity) => identity.provider !== provider && enabled.includes(identity.provider),
+      );
+      if (!(principal.emailVerifiedAt && principal.passwordHash) && !hasAlternative) {
+        throw new AppException(IdentityErrorCode.LAST_SIGN_IN_METHOD);
+      }
+      await this.principals.deleteExternal(principalId, provider, transaction);
+    });
   }
 
-  private trustedEmail(profile: SocialProfile): string | null {
+  matchEmail(profile: SocialProfile): string | null {
     return profile.email && profile.emailVerified ? normalizeEmail(profile.email) : null;
   }
 
-  private async resolvePrincipal(
+  async resolvePrincipal(
     provider: SocialProviderName,
     profile: SocialProfile,
   ): Promise<PrincipalRow> {
@@ -102,20 +135,21 @@ export class SocialLoginService {
       return linked.principal;
     }
 
-    const email = this.trustedEmail(profile);
+    const email = this.matchEmail(profile);
     const sameEmail = email ? await this.principals.findByEmail(email) : null;
-    if (sameEmail && (!sameEmail.emailVerifiedAt || explicitLinkProviders.has(provider))) {
+    if (sameEmail && (!sameEmail.emailVerifiedAt || usesBrowserOAuth(provider))) {
       throw new AppException(IdentityErrorCode.EMAIL_LINK_REQUIRED);
     }
 
+    const recoveryEmail = profile.recoveryEmailVerified === false ? null : email;
     try {
       return await this.principals.transaction(async (transaction) => {
         const principal =
           sameEmail ??
           (await this.principals.create(
             {
-              email,
-              emailVerifiedAt: email ? new Date() : null,
+              email: recoveryEmail,
+              emailVerifiedAt: recoveryEmail ? new Date() : null,
               displayName: profile.displayName,
               avatarUrl: profile.avatarUrl,
             },
@@ -136,11 +170,7 @@ export class SocialLoginService {
         if (raced) {
           return raced.principal;
         }
-        if (
-          email &&
-          explicitLinkProviders.has(provider) &&
-          (await this.principals.findByEmail(email))
-        ) {
+        if (email && usesBrowserOAuth(provider) && (await this.principals.findByEmail(email))) {
           throw new AppException(IdentityErrorCode.EMAIL_LINK_REQUIRED);
         }
       }

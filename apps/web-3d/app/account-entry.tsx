@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
-import { identityApi } from '../src/net/identity-api.ts';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { identityApi, type OAuthProvider } from '../src/net/identity-api.ts';
 import { createIdentitySession } from '../src/net/identity-session.ts';
+import { openOAuth, redirectToOAuth, takeOAuthCallback } from '../src/net/oauth-navigation.ts';
 import { createInboxClient } from '../src/net/notification-inbox.ts';
 import type { AccountPanelProps } from '../src/ui/account-panel.tsx';
 import type { HudInbox } from '../src/ui/player-hud.tsx';
@@ -13,6 +14,11 @@ export type AccountEntry = { account: AccountPanelProps; inbox: HudInbox | null 
 export function useAccountEntry(): AccountEntry {
   const { messages } = useUiLocale();
   const [session] = useState(createIdentitySession);
+  const [oauthProviders, setOAuthProviders] = useState<OAuthProvider[]>([]);
+  const [oauthState, setOAuthState] = useState<string | null>(null);
+  const [oauthStatus, setOAuthStatus] = useState<'working' | 'cancelled' | 'linked' | null>(null);
+  const [oauthError, setOAuthError] = useState<string | null>(null);
+  const callbackRead = useRef(false);
   const { checking, profile, retryAt, error } = useSyncExternalStore(
     session.subscribe,
     session.snapshot,
@@ -30,7 +36,41 @@ export function useAccountEntry(): AccountEntry {
     [session, subject],
   );
 
-  useEffect(() => session.restore(), [session]);
+  useEffect(() => {
+    if (callbackRead.current) return;
+    callbackRead.current = true;
+    identityApi
+      .oauthProviders()
+      .then(({ providers }) => setOAuthProviders(providers))
+      .catch(() => undefined);
+    let callback: ReturnType<typeof takeOAuthCallback>;
+    try {
+      callback = takeOAuthCallback();
+    } catch (reason) {
+      setOAuthError(reason instanceof Error ? reason.message : 'CLIENT.UNAVAILABLE');
+      session.restore();
+      return;
+    }
+    if (!callback || callback === 'cancelled') {
+      if (callback === 'cancelled') setOAuthStatus('cancelled');
+      session.restore();
+      return;
+    }
+
+    setOAuthStatus('working');
+    void session
+      .oauthSignIn(() => identityApi.oauthComplete(callback.state, callback.credential))
+      .then((result) => {
+        if (result?.status === 'confirmation-required') setOAuthState(callback.state);
+        if (result?.status === 'linked') setOAuthStatus('linked');
+        if (result?.status !== 'signed-in') session.restore();
+      })
+      .catch((reason: unknown) => {
+        setOAuthError(reason instanceof Error ? reason.message : 'CLIENT.UNAVAILABLE');
+        session.restore();
+      })
+      .finally(() => setOAuthStatus((current) => (current === 'working' ? null : current)));
+  }, [session]);
 
   useEffect(() => {
     if (retryAt === null) return;
@@ -52,7 +92,57 @@ export function useAccountEntry(): AccountEntry {
           identityApi.register(email, password, displayName),
         verify: ({ email, code }) => identityApi.verify(email, code),
         forgot: ({ email }) => identityApi.forgot(email),
-        reset: ({ email, code, password }) => identityApi.reset(email, code, password),
+        reset: async ({ email, code, password }) => {
+          await identityApi.reset(email, code, password);
+          if (profile?.email?.toLowerCase() === email.toLowerCase()) await session.logout();
+        },
+      },
+      management: profile && {
+        profile,
+        providers: oauthProviders,
+        list: () => session.authorized(profile.id, identityApi.linkedProviders),
+        link: async (provider) => {
+          const { url } = await session.authorizedBrowser(profile.id, (csrf) =>
+            identityApi.oauthStart(provider, csrf),
+          );
+          redirectToOAuth(provider, url);
+        },
+        unlink: (provider) =>
+          session.authorized(profile.id, (token) => identityApi.unlinkProvider(token, provider)),
+        requestEmail: (email) =>
+          session.authorized(profile.id, (token) => identityApi.requestEmail(token, email)),
+        verifyEmail: async (email, code) => {
+          await session.authorized(profile.id, (token) =>
+            identityApi.verifyEmailChange(token, email, code),
+          );
+          await session.refresh();
+        },
+        requestPassword: () => session.authorized(profile.id, identityApi.requestPasswordSetup),
+        savePassword: async ({ password, newPassword, code }) => {
+          await session.authorized(profile.id, (token) =>
+            profile.hasPassword
+              ? identityApi.changePassword(token, password, newPassword)
+              : identityApi.setupPassword(token, code, newPassword),
+          );
+          await session.logout();
+        },
+      },
+      oauth: {
+        providers: oauthProviders,
+        state: oauthState,
+        status: oauthStatus,
+        error: oauthError,
+        start: (provider) => openOAuth(provider),
+        dismiss: () => {
+          setOAuthState(null);
+          setOAuthError(null);
+          setOAuthStatus(null);
+        },
+        sendCode: (state) => identityApi.oauthCode(state),
+        confirm: async (state, proof) => {
+          const result = await session.oauthSignIn(() => identityApi.oauthConfirm(state, proof));
+          if (result?.status === 'signed-in') setOAuthState(null);
+        },
       },
       resend: identityApi.resend,
       logout: session.logout,
