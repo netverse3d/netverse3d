@@ -449,26 +449,12 @@
     },
     "characterStage": {
       "label": "Nhân vật của Lan Anh",
-      "views": "Góc nhìn",
       "empty": "Chưa chụp được nhân vật",
-      "angles": [
-        {
-          "value": "three-quarter",
-          "label": "3/4"
-        },
-        {
-          "value": "front",
-          "label": "Trước"
-        },
-        {
-          "value": "side",
-          "label": "Nghiêng"
-        },
-        {
-          "value": "back",
-          "label": "Sau"
-        }
-      ]
+      "turn": "Góc xoay nhân vật",
+      "hint": "Kéo để xoay",
+      "play": "Xoay tiếp",
+      "pause": "Dừng xoay",
+      "reset": "Về góc đầu"
     }
   }
 }

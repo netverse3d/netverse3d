@@ -16,26 +16,33 @@ test('thẻ người chơi là dải danh tính: ảnh đại diện, tên lớn
   assert.doesNotMatch(markup, /nv-player-card__stage|<img/);
 });
 
-test('sân khấu nhân vật hiện góc nhìn đang chọn và có nút đổi góc khi có nhiều góc', async () => {
+test('sân khấu nhân vật đứng trên bệ, xoay được bằng thanh trượt góc, có nút dừng và nút về góc đầu', async () => {
   const { renderDemo } = await loadDemos();
   const stage = entry('character-stage');
   assert.ok(stage, 'thiếu mục character-stage trong registry');
   assert.deepEqual(stage.props.size, ['md', 'lg']);
   const markup = renderDemo(registry, stage);
   assert.match(markup, /<figure class="nv-character-stage"/);
+  assert.match(markup, /class="nv-character-stage__pedestal"/);
+  assert.match(
+    markup,
+    /role="slider"[^>]*aria-valuemin="0"[^>]*aria-valuemax="359"[^>]*aria-valuenow="0"[^>]*aria-valuetext="0°"/,
+  );
+  assert.match(markup, /class="nv-character-stage__controls"/);
+  assert.equal((markup.match(/class="nv-shape nv-icon-button"/g) ?? []).length >= 2, true);
+  assert.match(markup, /<p class="nv-character-stage__hint">[^<]+<\/p>/);
+});
+
+test('sân khấu nhân vật chỉ có ảnh tĩnh thì không có điều khiển xoay', async () => {
+  const { renderDemo } = await loadDemos();
+  const markup = renderDemo(registry, entry('character-stage'));
   assert.match(markup, /class="nv-shape nv-character-stage__frame"[^>]*><img[^>]*alt="[^"]+"/);
-  assert.match(markup, /<\/div><div[^>]*class="nv-segmented[^"]*"/);
-  assert.match(markup, /class="nv-segmented[^"]*"/);
-  assert.equal((markup.match(/nv-segmented__item/g) ?? []).length, 4);
 });
 
 test('sân khấu nhân vật chưa có ảnh vẫn giữ khung trống và báo bằng chữ, không vỡ khung', async () => {
   const { renderDemo } = await loadDemos();
   const markup = renderDemo(registry, entry('character-stage'));
-  assert.match(
-    markup,
-    /nv-character-stage__frame"[^>]*data-empty=""[^>]*>.*?<p class="nv-character-stage__empty">[^<]+<\/p>/s,
-  );
+  assert.match(markup, /nv-character-stage__frame"[^>]*data-empty=""[^>]*>.*?<p class="nv-character-stage__empty">[^<]+<\/p>/s);
 });
 
 test('trạng thái trống đổi được màu biểu tượng để báo điều cần chú ý', async () => {

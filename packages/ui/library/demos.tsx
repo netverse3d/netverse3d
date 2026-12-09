@@ -560,19 +560,29 @@ export const DEMOS: Record<string, (props: DemoProps) => ReactNode> = {
       <CharacterStage
         {...variants(values)}
         label={text.characterStage.label}
-        viewsLabel={text.characterStage.views}
         emptyLabel={text.characterStage.empty}
-        views={text.characterStage.angles.map((angle) => ({
-          value: angle.value,
-          label: angle.label,
-          src: portraitImage,
-        }))}
+        src={portraitImage}
+        pedestal
+        turn={{
+          frames: Array.from({ length: 24 }, () => portraitImage),
+          label: text.characterStage.turn,
+          hint: text.characterStage.hint,
+          playLabel: text.characterStage.play,
+          pauseLabel: text.characterStage.pause,
+          resetLabel: text.characterStage.reset,
+        }}
       />
       <CharacterStage
         {...variants(values)}
         label={text.characterStage.label}
         emptyLabel={text.characterStage.empty}
-        views={[{ value: 'front', label: text.characterStage.views, src: null }]}
+        src={portraitImage}
+      />
+      <CharacterStage
+        {...variants(values)}
+        label={text.characterStage.label}
+        emptyLabel={text.characterStage.empty}
+        src={null}
       />
     </>
   ),

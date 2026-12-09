@@ -1,6 +1,7 @@
 import type { IconWeight } from '@phosphor-icons/react';
 import {
   ArmchairIcon,
+  ArrowCounterClockwiseIcon,
   BackpackIcon,
   BellIcon,
   CalendarBlankIcon,
@@ -19,7 +20,9 @@ import {
   MagnifyingGlassIcon,
   MinusIcon,
   MonitorIcon,
+  PauseIcon,
   PersonSimpleRunIcon,
+  PlayIcon,
   PlusIcon,
   ProhibitIcon,
   SignInIcon,
@@ -57,6 +60,9 @@ const ICONS = {
   prohibit: ProhibitIcon,
   signIn: SignInIcon,
   userPlus: UserPlusIcon,
+  play: PlayIcon,
+  pause: PauseIcon,
+  rotateBack: ArrowCounterClockwiseIcon,
 } as const;
 
 export type IconName = keyof typeof ICONS;
