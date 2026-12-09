@@ -806,6 +806,8 @@ test('đăng ký, xác minh, vào tiệm, đọc thông báo và đặt lại m�
       );
       const viewport = `${dialog}?.querySelector('.nv-dialog__viewport')`;
       const viewportHeight = `Math.round(${viewport}?.getBoundingClientRect().height ?? 0)`;
+      await waitFor(`!${viewport}?.dataset.resizing`);
+      await waitForDialogSettled(browser, viewport);
       const before = (await browser.evaluate(viewportHeight)) as number;
       assert.deepEqual(
         await browser.evaluate(
@@ -1065,6 +1067,7 @@ test('đăng ký, xác minh, vào tiệm, đọc thông báo và đặt lại m�
         });
       }
       await waitFor(`!(${confirmText})`);
+      await sleep(600);
       assert.equal(await browser.evaluate(signedIn), true, 'Escape không đăng xuất');
       if (!(await browser.evaluate(`Boolean(${management})`))) await click(accountName);
       await click(signOutAction);
