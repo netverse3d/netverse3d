@@ -26,6 +26,7 @@ export interface PeopleDialogProps {
   directory: PlayerDirectory;
   onFocus: (peer: RoomPeer | null) => void;
   onClose: () => void;
+  onSignIn: () => void;
 }
 
 export default function PeopleDialog({
@@ -36,6 +37,7 @@ export default function PeopleDialog({
   directory,
   onFocus,
   onClose,
+  onSignIn,
 }: PeopleDialogProps) {
   const { messages, format } = useUiLocale();
   const text = messages.people;
@@ -130,6 +132,11 @@ export default function PeopleDialog({
     return (
       <div className={styles.feedback} data-profile-state={view.kind}>
         <Alert tone={view.kind === 'error' ? 'error' : 'info'}>{message}</Alert>
+        {view.kind === 'signed-out' && (
+          <Button size="sm" surface="neon" tone="cyan" duo="magenta" onClick={onSignIn}>
+            {messages.account.actions.login}
+          </Button>
+        )}
         {view.kind === 'error' && (
           <Button
             size="sm"

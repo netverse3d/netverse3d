@@ -3180,7 +3180,15 @@ test('chưa đăng nhập: danh sách người trong tiệm có khách, mở h�
       await backToList(browser);
       await openProfileFromList(browser, FAKE_PEOPLE.guest);
       assert.equal(await browser.evaluate(PROFILE_STATE), 'guest');
-      await closePeople(browser);
+      await backToList(browser);
+      await openProfileFromList(browser, FAKE_PEOPLE.second);
+      await clickLikePlayer(
+        browser,
+        `${PEOPLE_DIALOG}?.querySelector('[data-profile-state="signed-out"] button')`,
+      );
+      await browser.waitFor(
+        `!${PEOPLE_DIALOG} && Boolean(document.querySelector('dialog[open] [name="password"]'))`,
+      );
     },
   );
   assert.deepEqual(
