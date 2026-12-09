@@ -16,11 +16,13 @@ import {
 import type { ComponentProps } from 'react';
 import { useEffect, useState } from 'react';
 import type { RoomPeer } from '../state/shop-slice.ts';
-import { PORTRAIT_VIEWS, type PortraitView } from '../types/player.ts';
+import type { AvatarStill } from '../types/player.ts';
 import { daysSinceJoined, initialsOf, joinedDateOf, profileViewOf } from './player-profile-view.ts';
 import { useUiLocale } from './text/locale-provider.tsx';
 import type { PlayerDirectory } from './use-player-directory.ts';
 import styles from './people-dialog.module.css';
+
+const TURNTABLE_FRAMES = 48;
 
 export interface PeopleDialogProps {
   open: boolean;
@@ -28,7 +30,8 @@ export interface PeopleDialogProps {
   focus: RoomPeer | null;
   signedIn: boolean;
   directory: PlayerDirectory;
-  portraitOf: (playerId: string, view: PortraitView) => string | null;
+  portraitOf: (playerId: string, still: AvatarStill) => string | null;
+  turntableOf: (playerId: string, frames: number, signal: AbortSignal) => Promise<string[] | null>;
   onFocus: (peer: RoomPeer | null) => void;
   onClose: () => void;
   onSignIn: () => void;
@@ -41,6 +44,7 @@ export default function PeopleDialog({
   signedIn,
   directory,
   portraitOf,
+  turntableOf,
   onFocus,
   onClose,
   onSignIn,
@@ -49,17 +53,29 @@ export default function PeopleDialog({
   const text = messages.people;
   const [portraits, setPortraits] = useState<{
     playerId: string;
-    shots: Record<PortraitView, string | null>;
+    shots: Record<AvatarStill, string | null>;
   } | null>(null);
+  const [turn, setTurn] = useState<{ playerId: string; frames: string[] } | null>(null);
   const focusId = open ? (focus?.playerId ?? null) : null;
 
   useEffect(() => {
     if (!focusId) return;
-    const shots = Object.fromEntries(
-      PORTRAIT_VIEWS.map((view) => [view, portraitOf(focusId, view)]),
-    ) as Record<PortraitView, string | null>;
-    setPortraits({ playerId: focusId, shots });
-  }, [focusId, portraitOf]);
+    setPortraits({
+      playerId: focusId,
+      shots: {
+        'full-body': portraitOf(focusId, 'full-body'),
+        portrait: portraitOf(focusId, 'portrait'),
+      },
+    });
+    const abort = new AbortController();
+    turntableOf(focusId, TURNTABLE_FRAMES, abort.signal).then(
+      (frames) => {
+        if (frames && !abort.signal.aborted) setTurn({ playerId: focusId, frames });
+      },
+      () => undefined,
+    );
+    return () => abort.abort();
+  }, [focusId, portraitOf, turntableOf]);
 
   useEffect(() => {
     if (!open || !signedIn) return;
@@ -113,22 +129,18 @@ export default function PeopleDialog({
     const lookup = directory.get(focus.playerId);
     const view = profileViewOf({ account: focus.account, signedIn, lookup });
     const shots = portraits?.playerId === focus.playerId ? portraits.shots : null;
+    const frames = turn?.playerId === focus.playerId ? turn.frames : null;
     if (view.kind === 'ready' || view.kind === 'guest') {
       const profile = view.kind === 'ready' ? view.profile : null;
       const name = profile ? (profile.displayName ?? profile.username ?? text.player) : text.guest;
       const joined = profile && joinedDateOf(profile);
       const stageLabel = format(text.portrait, { name });
-      const views = PORTRAIT_VIEWS.map((angle) => ({
-        value: angle,
-        label: text.angles[angle],
-        src: shots?.[angle] ?? null,
-      }));
       const overview = (
         <div className={styles.overview}>
           <CharacterStage
             label={stageLabel}
             emptyLabel={text.stageEmpty}
-            views={views.slice(0, 1)}
+            src={shots?.['full-body'] ?? null}
           />
           <div className={styles.summary}>
             {joined && (
@@ -153,7 +165,7 @@ export default function PeopleDialog({
             handle={profile ? (profile.username ? `@${profile.username}` : '') : text.guestHandle}
             avatar={{
               label: format(text.avatar, { name }),
-              src: profile?.avatarUrl,
+              src: profile?.avatarUrl ?? shots?.portrait ?? undefined,
               initials: profile ? initialsOf(profile) : undefined,
             }}
             facts={
@@ -192,9 +204,19 @@ export default function PeopleDialog({
                     size="lg"
                     className={styles.stage}
                     label={stageLabel}
-                    viewsLabel={text.views}
                     emptyLabel={text.stageEmpty}
-                    views={views}
+                    src={shots?.['full-body'] ?? null}
+                    pedestal={frames !== null}
+                    turn={
+                      frames && {
+                        frames,
+                        label: text.turn,
+                        hint: text.turnHint,
+                        playLabel: text.turnPlay,
+                        pauseLabel: text.turnPause,
+                        resetLabel: text.turnReset,
+                      }
+                    }
                   />
                 ),
               },

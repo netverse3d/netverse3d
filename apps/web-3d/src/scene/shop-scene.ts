@@ -50,7 +50,9 @@ import { seatActions, shopSeats, type Seat } from '../game/seats.ts';
 import { CELL_SIZE, shopOpenFloor, shopPerimeter } from '../game/shop-bounds.ts';
 import { createWalk } from '../game/walk.ts';
 import type { NearbyAction, QualityLevel, SceneState, SceneStats } from '../state/shop-slice.ts';
-import type { PortraitView } from '../types/player.ts';
+import type { AvatarStill } from '../types/player.ts';
+import { AVATAR_SHOTS, frameAvatar, type ShotPreset } from './avatar-framing.ts';
+import { matteFromBackdrops } from './avatar-matte.ts';
 import {
   FAR_FIELD_OF_VIEW,
   CORNER_VIEW_TURN,
@@ -99,7 +101,8 @@ export interface ShopScene {
   entrance(): Spawn;
   setOthers(people: readonly Placement[]): void;
   pickPlayer(clientX: number, clientY: number): string | null;
-  portrait(playerId: string, view: PortraitView): string | null;
+  portrait(playerId: string, still: AvatarStill): string | null;
+  turntable(playerId: string, frames: number, signal: AbortSignal): Promise<string[] | null>;
   setSeating(seated: string | null, taken: readonly string[]): void;
   use(): void;
   dispose(): void;
@@ -124,14 +127,12 @@ const CONTEXT_RESTORE_DELAY = 400;
 const SEAT_CLIPS = ['sit_down', 'stand_up'] as const;
 const STATS_INTERVAL = 0.5;
 const PERSON_TAP_BODY = { radius: 0.4, height: 1.8 };
-const PORTRAIT_SIZE = { width: 540, height: 720 };
-const PORTRAIT_SHOT = { distance: 3.6, eyeHeight: 1.4, aimHeight: 0.92, fov: 30 };
-const PORTRAIT_TURN: Record<PortraitView, number> = {
-  'three-quarter': THREE.MathUtils.degToRad(25),
-  front: 0,
-  side: Math.PI / 2,
-  back: Math.PI,
+const AVATAR_STILL_SIZE: Record<AvatarStill, { width: number; height: number }> = {
+  'full-body': { width: 480, height: 640 },
+  portrait: { width: 256, height: 256 },
 };
+const TURNTABLE_SIZE = { width: 420, height: 560 };
+const TURNTABLE_FRAMES_PER_TICK = 2;
 
 export async function loadShopAssets(base: string): Promise<ShopAssets> {
   const json = async <T>(path: string): Promise<T> => {
@@ -262,7 +263,106 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
     seatReady: false,
   };
   let lightingHandle: LightingHandle | null = null;
-  let studio: { scene: THREE.Scene; lighting: LightingHandle | null } | null = null;
+  let studio: { scene: THREE.Scene; lighting: LightingHandle } | null = null;
+
+  function studioStage() {
+    if (studio) return studio;
+    const stage = new THREE.Scene();
+    const lighting = applyLighting(THREE, {
+      scene: stage,
+      renderer,
+      preset: lightingFor('character-studio'),
+      RoomEnvironment,
+      setExposure: false,
+    });
+    stage.add(createContactShadow(THREE, assets.contactShadow.scene, { width: 1.1, depth: 0.8 }));
+    studio = { scene: stage, lighting };
+    return studio;
+  }
+
+  function actorOf(playerId: string): THREE.Object3D | null {
+    if (state.lost || renderer.getContext().isContextLost()) return null;
+    return (
+      Array.from(others.actors()).find(({ spot }) => spot.playerId === playerId)?.actor.root ?? null
+    );
+  }
+
+  function inStudio<T>(root: THREE.Object3D, run: (pose: (turn: number) => void) => T): T {
+    const stage = studioStage();
+    const home = {
+      parent: root.parent,
+      position: root.position.clone(),
+      quaternion: root.quaternion.clone(),
+    };
+    const autoClear = renderer.autoClear;
+    stage.scene.add(root);
+    const pose = (turn: number) => {
+      root.position.set(0, 0, 0);
+      root.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), turn);
+      root.updateMatrixWorld(true);
+    };
+    pose(0);
+    renderer.autoClear = true;
+    try {
+      return run(pose);
+    } finally {
+      renderer.autoClear = autoClear;
+      home.parent?.add(root);
+      root.position.copy(home.position);
+      root.quaternion.copy(home.quaternion);
+      root.updateMatrixWorld(true);
+      composer.render();
+    }
+  }
+
+  function framedShot(root: THREE.Object3D, preset: ShotPreset) {
+    return frameAvatar(new THREE.Box3().setFromObject(root), preset);
+  }
+
+  function captureMatte(shot: THREE.Camera, size: { width: number; height: number }) {
+    const stage = studioStage();
+    const source = renderer.domElement;
+    const ratio = size.width / size.height;
+    const pixels = renderer.getPixelRatio();
+    const crop = {
+      width: Math.floor(Math.min(source.width, source.height * ratio)),
+      height: Math.floor(Math.min(source.height, source.width / ratio)),
+    };
+    const frame = document.createElement('canvas');
+    frame.width = size.width;
+    frame.height = size.height;
+    const context = frame.getContext('2d', { willReadFrequently: true });
+    if (!context) return null;
+    const take = (backdrop: string) => {
+      stage.lighting.update({ background: backdrop });
+      renderer.setViewport(0, 0, crop.width / pixels, crop.height / pixels);
+      renderer.setScissor(0, 0, crop.width / pixels, crop.height / pixels);
+      renderer.setScissorTest(true);
+      renderer.render(stage.scene, shot);
+      context.clearRect(0, 0, size.width, size.height);
+      context.drawImage(
+        source,
+        0,
+        source.height - crop.height,
+        crop.width,
+        crop.height,
+        0,
+        0,
+        size.width,
+        size.height,
+      );
+      return context.getImageData(0, 0, size.width, size.height).data;
+    };
+    try {
+      const dark = take('#000000');
+      const light = take('#ffffff');
+      context.putImageData(new ImageData(matteFromBackdrops(dark, light), size.width), 0, 0);
+    } finally {
+      renderer.setScissorTest(false);
+      renderer.setViewport(0, 0, source.width / pixels, source.height / pixels);
+    }
+    return frame;
+  }
   let materialSets: ShopMaterials[] = [];
   let player: Player | null = null;
   const raycaster = new THREE.Raycaster();
@@ -615,7 +715,7 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
     clearContent();
     lightingHandle?.dispose();
     lightingHandle = null;
-    studio?.lighting?.dispose();
+    studio?.lighting.dispose();
     studio = null;
     composer.dispose();
     renderer.dispose();
@@ -683,76 +783,39 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
         PERSON_TAP_BODY,
       );
     },
-    portrait(playerId, view) {
-      const other = Array.from(others.actors()).find(({ spot }) => spot.playerId === playerId);
-      if (!other || state.lost || renderer.getContext().isContextLost()) return null;
-      studio ??= {
-        scene: new THREE.Scene(),
-        lighting: null,
-      };
-      studio.lighting ??= applyLighting(THREE, {
-        scene: studio.scene,
-        renderer,
-        preset: lightingFor('character-studio'),
-        RoomEnvironment,
-        setExposure: false,
-      });
-      const source = renderer.domElement;
-      const ratio = PORTRAIT_SIZE.width / PORTRAIT_SIZE.height;
-      const crop = {
-        width: Math.min(source.width, source.height * ratio),
-        height: Math.min(source.height, source.width / ratio),
-      };
-      const halfView = Math.tan(THREE.MathUtils.degToRad(PORTRAIT_SHOT.fov / 2));
-      const shot = new THREE.PerspectiveCamera(
-        THREE.MathUtils.radToDeg(2 * Math.atan((halfView * source.height) / crop.height)),
-        source.width / source.height,
-        0.1,
-        20,
+    portrait(playerId, still) {
+      const root = actorOf(playerId);
+      if (!root) return null;
+      return inStudio(
+        root,
+        () =>
+          captureMatte(framedShot(root, AVATAR_SHOTS[still]), AVATAR_STILL_SIZE[still])?.toDataURL(
+            'image/png',
+          ) ?? null,
       );
-      const turn = PORTRAIT_TURN[view];
-      shot.position.set(
-        Math.sin(turn) * PORTRAIT_SHOT.distance,
-        PORTRAIT_SHOT.eyeHeight,
-        Math.cos(turn) * PORTRAIT_SHOT.distance,
-      );
-      shot.lookAt(0, PORTRAIT_SHOT.aimHeight, 0);
-      const root = other.actor.root;
-      const home = {
-        parent: root.parent,
-        position: root.position.clone(),
-        quaternion: root.quaternion.clone(),
-      };
-      const frame = document.createElement('canvas');
-      frame.width = PORTRAIT_SIZE.width;
-      frame.height = PORTRAIT_SIZE.height;
-      studio.scene.add(root);
-      root.position.set(0, 0, 0);
-      root.quaternion.identity();
-      root.updateMatrixWorld(true);
-      try {
-        renderer.render(studio.scene, shot);
-        frame
-          .getContext('2d')
-          ?.drawImage(
-            source,
-            (source.width - crop.width) / 2,
-            (source.height - crop.height) / 2,
-            crop.width,
-            crop.height,
-            0,
-            0,
-            PORTRAIT_SIZE.width,
-            PORTRAIT_SIZE.height,
-          );
-      } finally {
-        home.parent?.add(root);
-        root.position.copy(home.position);
-        root.quaternion.copy(home.quaternion);
-        root.updateMatrixWorld(true);
-        composer.render();
+    },
+    async turntable(playerId, frames, signal) {
+      const shots: string[] = [];
+      const first = actorOf(playerId);
+      if (!first) return null;
+      const shot = inStudio(first, () => framedShot(first, AVATAR_SHOTS.turntable));
+      while (shots.length < frames) {
+        await new Promise((next) => requestAnimationFrame(next));
+        if (signal.aborted) return null;
+        const root = actorOf(playerId);
+        if (!root) return null;
+        const captured = inStudio(root, (pose) => {
+          for (let step = 0; step < TURNTABLE_FRAMES_PER_TICK && shots.length < frames; step += 1) {
+            pose((shots.length / frames) * Math.PI * 2);
+            const frame = captureMatte(shot, TURNTABLE_SIZE);
+            if (!frame) return false;
+            shots.push(frame.toDataURL('image/webp', 0.9));
+          }
+          return true;
+        });
+        if (!captured) return null;
       }
-      return frame.toDataURL('image/png');
+      return shots;
     },
     setSeating(seated, taken) {
       seatedAt = seated;

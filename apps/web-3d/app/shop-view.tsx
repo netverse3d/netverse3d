@@ -42,7 +42,7 @@ import PlayerHud from '../src/ui/player-hud.tsx';
 import RecoveryOverlay from '../src/ui/recovery-overlay.tsx';
 import { applyInterfaceTheme, readThemePalette } from '../src/ui/interface-theme.ts';
 import { useUiLocale } from '../src/ui/text/locale-provider.tsx';
-import type { PortraitView } from '../src/types/player.ts';
+import type { AvatarStill } from '../src/types/player.ts';
 import type { AccountEntry } from './account-entry.tsx';
 import styles from './shop-view.module.css';
 
@@ -91,8 +91,10 @@ export default function ShopView({
       lookup: entry.players,
       pick: (clientX: number, clientY: number) =>
         shopRef.current?.pickPlayer(clientX, clientY) ?? null,
-      portrait: (playerId: string, view: PortraitView) =>
-        shopRef.current?.portrait(playerId, view) ?? null,
+      portrait: (playerId: string, still: AvatarStill) =>
+        shopRef.current?.portrait(playerId, still) ?? null,
+      turntable: (playerId: string, frames: number, signal: AbortSignal) =>
+        shopRef.current?.turntable(playerId, frames, signal) ?? Promise.resolve(null),
     }),
     [entry.players],
   );

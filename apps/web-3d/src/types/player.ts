@@ -8,6 +8,4 @@ export type PublicPlayer = {
 
 export type ProfileLookup = { profile: PublicPlayer } | { error: 'locked' | 'missing' | 'failed' };
 
-export const PORTRAIT_VIEWS = ['three-quarter', 'front', 'side', 'back'] as const;
-
-export type PortraitView = (typeof PORTRAIT_VIEWS)[number];
+export type AvatarStill = 'full-body' | 'portrait';

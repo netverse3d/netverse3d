@@ -3259,32 +3259,54 @@ test('đã đăng nhập: mở đúng hồ sơ từ danh sách và bằng cách 
         await openProfileFromList(browser, playerId);
         assert.equal(await browser.evaluate(PROFILE_STATE), 'ready');
         await browser.waitFor(
-          `${PEOPLE_DIALOG}?.querySelector('.nv-character-stage__frame img')?.complete`,
+          `${PEOPLE_DIALOG}?.querySelector('.nv-character-stage__frame img')?.complete && ${PEOPLE_DIALOG}.querySelector('.nv-player-card img')?.complete`,
         );
-        assert.ok(
-          await browser.evaluate<boolean>(`(() => {
-            const image = ${PEOPLE_DIALOG}.querySelector('.nv-character-stage__frame img');
+        const matteOf = (selector: string) => `(() => {
+            const image = ${PEOPLE_DIALOG}.querySelector('${selector}');
             const canvas = document.createElement('canvas');
             canvas.width = 36;
             canvas.height = 48;
             const context = canvas.getContext('2d');
             context.drawImage(image, 0, 0, 36, 48);
             const { data } = context.getImageData(0, 0, 36, 48);
-            const light = (x, y) => {
-              const at = (y * 36 + x) * 4;
-              return data[at] * 0.2126 + data[at + 1] * 0.7152 + data[at + 2] * 0.0722;
-            };
-            const average = (cells) => cells.reduce((sum, [x, y]) => sum + light(x, y), 0) / cells.length;
-            const body = [];
-            const backdrop = [];
-            for (let y = 8; y < 40; y += 1) for (let x = 15; x < 21; x += 1) body.push([x, y]);
-            for (let y = 0; y < 6; y += 1) for (let x = 0; x < 4; x += 1) backdrop.push([x, y], [35 - x, y]);
+            let lit = 0;
+            let covered = 0;
             const tones = new Set();
-            for (let index = 0; index < data.length; index += 4) tones.add(data[index] >> 4);
-            return image.src.startsWith('data:image/png') && tones.size > 4 && average(body) > average(backdrop) * 1.5;
-          })()`),
-          'chân dung chụp dưới đèn studio: nhân vật sáng rõ hơn nền',
-        );
+            for (let index = 0; index < data.length; index += 4) {
+              if (data[index + 3] < 200) continue;
+              covered += 1;
+              lit += data[index] * 0.2126 + data[index + 1] * 0.7152 + data[index + 2] * 0.0722;
+              tones.add(data[index] >> 4);
+            }
+            const corners = [0, 35, 36 * 47, 36 * 48 - 1].map((cell) => data[cell * 4 + 3]);
+            return {
+              png: image.src.startsWith('data:image/png'),
+              covered: covered / (36 * 48),
+              light: covered ? lit / covered : 0,
+              tones: tones.size,
+              corners: Math.max(...corners),
+            };
+          })()`;
+        for (const [selector, shot] of [
+          ['.nv-character-stage__frame img', 'toàn thân'],
+          ['.nv-player-card img', 'chân dung'],
+        ] as const) {
+          const matte = await browser.evaluate<{
+            png: boolean;
+            covered: number;
+            light: number;
+            tones: number;
+            corners: number;
+          }>(matteOf(selector));
+          assert.ok(
+            matte.png && matte.corners === 0 && matte.covered > 0.1 && matte.covered < 0.8,
+            `ảnh ${shot} tách nền trong suốt và nhân vật chiếm phần lớn khung: ${JSON.stringify(matte)}`,
+          );
+          assert.ok(
+            matte.light > 60 && matte.tones > 4,
+            `ảnh ${shot} chụp dưới đèn studio nên nhân vật sáng rõ: ${JSON.stringify(matte)}`,
+          );
+        }
         assert.match(
           String(
             await browser.evaluate(
@@ -3296,16 +3318,25 @@ test('đã đăng nhập: mở đúng hồ sơ từ danh sách và bằng cách 
         await browser.evaluate(
           `[...${PEOPLE_DIALOG}.querySelectorAll('.nv-tabs__tab')].find((tab) => tab.textContent === 'Nhân vật').dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0 }))`,
         );
+        const turn = `${PEOPLE_DIALOG}.querySelector('.nv-tabs__panel:not([hidden]) [role="slider"]')`;
         await browser.waitFor(
-          `${PEOPLE_DIALOG}?.querySelectorAll('.nv-tabs__panel:not([hidden]) .nv-segmented__item').length === 4`,
+          `${turn} && ${PEOPLE_DIALOG}.querySelector('.nv-tabs__panel:not([hidden]) .nv-character-stage__pedestal')`,
+          20_000,
         );
-        const stageImage = `${PEOPLE_DIALOG}.querySelector('.nv-tabs__panel:not([hidden]) .nv-character-stage__frame img')`;
-        await browser.evaluate(`window.__stageBefore = ${stageImage}.src`);
         await browser.evaluate(
-          `[...${PEOPLE_DIALOG}.querySelectorAll('.nv-tabs__panel:not([hidden]) .nv-segmented__item')].find((item) => item.textContent === 'Sau').click()`,
+          `${PEOPLE_DIALOG}.querySelector('.nv-tabs__panel:not([hidden]) .nv-character-stage__controls button:last-of-type').click()`,
         );
-        await browser.waitFor(
-          `${stageImage}?.src.startsWith('data:image/png') && ${stageImage}.src !== window.__stageBefore`,
+        await browser.waitFor(`${turn}.getAttribute('aria-valuenow') === '0'`);
+        await browser.evaluate(
+          `${turn}.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))`,
+        );
+        await browser.waitFor(`Number(${turn}.getAttribute('aria-valuenow')) > 0`);
+        assert.equal(
+          await browser.evaluate(
+            `${PEOPLE_DIALOG}.querySelector('.nv-tabs__panel:not([hidden]) .nv-character-stage__turn canvas').width > 0`,
+          ),
+          true,
+          'khung xoay đã vẽ ảnh nhân vật',
         );
         assert.match(
           String(
