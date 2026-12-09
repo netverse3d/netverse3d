@@ -4,7 +4,11 @@ import { createContactShadowMaterial } from '../../runtime/contact-shadow.mjs';
 import { vacancyNoticeMaterial } from '../../runtime/alley-look.mjs';
 import { legendTextures } from '../../runtime/keyboard-legends.mjs';
 import { COLORWAYS, LED_MODES, keyboardOptions } from '../../runtime/keyboard-styles.mjs';
-import { applyLandmarkGlow, kitGlowBoost } from '../../runtime/landmark-look.mjs';
+import {
+  applyLandmarkFogReach,
+  applyLandmarkGlow,
+  kitGlowBoost,
+} from '../../runtime/landmark-look.mjs';
 import { paletteRows } from '../../runtime/shop-look.mjs';
 import { createStreetLampLook } from '../../runtime/signal-look.mjs';
 import { kitFacadeTexture } from '../../runtime/facade-look.mjs';
@@ -230,6 +234,8 @@ async function main() {
       ]),
     );
     applyLandmarkGlow(materialSets['landmark-parts.glb']?.glow, rows);
+    applyLandmarkFogReach(materialSets['landmark-parts.glb']?.glow);
+    applyLandmarkFogReach(materialSets['landmark-parts.glb']?.decal, 'facadeLit');
     applyLandmarkGlow(materialSets['tower-parts.glb']?.glow, rows);
     const chosen = recipes[state.recipeId].variants;
     for (const card of cards) {

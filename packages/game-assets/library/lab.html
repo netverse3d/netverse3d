@@ -318,6 +318,7 @@
       import { createActorLook } from '../runtime/actor-look.mjs';
       import {
         LANDMARK_VIEWS,
+        applyLandmarkFogReach,
         applyLandmarkGlow,
         kitGlowBoost,
       } from '../runtime/landmark-look.mjs';
@@ -1021,6 +1022,8 @@
           ]),
         );
         applyLandmarkGlow(materialSets['landmark-parts.glb']?.glow, rows);
+        applyLandmarkFogReach(materialSets['landmark-parts.glb']?.glow);
+        applyLandmarkFogReach(materialSets['landmark-parts.glb']?.decal, 'facadeLit');
         for (const recipe of MIDRISE_EXAMPLES) {
           const set = shopMaterials(THREE, recipes[recipe.palette], rows, {
             glowBoost: kitGlowBoost('tower-parts.glb', state.glow),

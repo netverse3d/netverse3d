@@ -34,3 +34,25 @@ export const LANDMARK_VIEWS = {
   'Chân tháp Nhịp Trời': { position: [14, 1.65, 52], target: [0, 3, 30] },
   'Nhịp Trời tầm trung': { position: [52, 95, 105], target: [2, 115, 0] },
 };
+
+export const LANDMARK_GLOW_FOG = 0.35;
+
+const FOG_MIX =
+  /gl_FragColor\.rgb\s*=\s*mix\(\s*gl_FragColor\.rgb\s*,\s*fogColor\s*,\s*fogFactor\s*\)\s*;/;
+
+export function applyLandmarkFogReach(material, litMask = '1.0') {
+  if (!material) return;
+  const previous = material.onBeforeCompile;
+  const previousKey = material.customProgramCacheKey();
+  material.onBeforeCompile = (shader, renderer) => {
+    previous?.call(material, shader, renderer);
+    if (!FOG_MIX.test(shader.fragmentShader))
+      throw new Error('Landmark glow needs the city height fog mix');
+    shader.uniforms.landmarkGlowFog = { value: LANDMARK_GLOW_FOG };
+    shader.fragmentShader = `uniform float landmarkGlowFog;\n${shader.fragmentShader}`.replace(
+      FOG_MIX,
+      `gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, fogFactor * mix(1.0, landmarkGlowFog, ${litMask}));`,
+    );
+  };
+  material.customProgramCacheKey = () => `${previousKey}:landmark-fog-reach:${litMask}`;
+}
