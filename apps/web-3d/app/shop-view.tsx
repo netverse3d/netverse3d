@@ -9,6 +9,7 @@ import {
   resolveQuality,
   selectQualityChoice,
 } from '../src/settings/quality.ts';
+import type { Spawn } from '../src/scene/player.ts';
 import { createShopScene, loadShopAssets, type ShopScene } from '../src/scene/shop-scene.ts';
 import {
   DEFAULT_RECIPE,
@@ -24,6 +25,7 @@ import {
   recipeRequested,
   recipesLoaded,
   sceneChanged,
+  peopleChanged,
   seatingChanged,
   sessionChanged,
   sessionEnded,
@@ -47,15 +49,19 @@ const ASSETS_BASE = '/game-assets';
 const MOBILE_AGENT = /Android|iPhone|iPad|Mobile/i;
 const ROOM_MODE = process.env.NEXT_PUBLIC_ROOM;
 
-async function connectRoom(seats: readonly Seat[]) {
+async function connectRoom(seats: readonly Seat[], entrance: Spawn) {
   if (ROOM_MODE !== 'fake') return null;
-  const requestedSeconds = Number(new URLSearchParams(window.location.search).get('session'));
+  const search = new URLSearchParams(window.location.search);
+  const requestedSeconds = Number(search.get('session'));
   const sessionSeconds =
     Number.isSafeInteger(requestedSeconds) && requestedSeconds > 0 ? requestedSeconds : undefined;
   const { createFakeRoom } = await import('../dev/fake-room.ts');
+  const residents = search.has('people')
+    ? (await import('../dev/fake-people.ts')).fakeResidents(entrance)
+    : [];
   return createFakeRoom(
     seats.map(({ seatId, footprint }) => ({ seatId, footprint })),
-    sessionSeconds === undefined ? {} : { sessionSeconds },
+    { residents, ...(sessionSeconds === undefined ? {} : { sessionSeconds }) },
   ).createConnection();
 }
 
@@ -116,9 +122,10 @@ export default function ShopView({
       session = null;
       store.dispatch(rentalConfirmationCancelled());
       store.dispatch(seatingChanged(NO_ROOM));
+      store.dispatch(peopleChanged([]));
       shop?.setSeating(null, []);
       if (!shop) return;
-      const connection = await connectRoom(shop.seats());
+      const connection = await connectRoom(shop.seats(), shop.entrance());
       if (!connection) return;
       if (cancelled || turn !== roomTurn) {
         connection.close();
@@ -143,6 +150,7 @@ export default function ShopView({
           if (view.ended) store.dispatch(sessionEnded(view.ended.reason));
           shop?.setSeating(view.seated, view.taken);
         },
+        onPeople: (people) => store.dispatch(peopleChanged(people)),
       });
     };
     const stopRecipe = listener.startListening({

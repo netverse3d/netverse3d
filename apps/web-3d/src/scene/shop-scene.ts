@@ -93,6 +93,7 @@ export interface ShopScene {
   rendererName(): string;
   simulateContextLoss(): boolean;
   seats(): readonly Seat[];
+  entrance(): Spawn;
   setSeating(seated: string | null, taken: readonly string[]): void;
   use(): void;
   dispose(): void;
@@ -254,6 +255,7 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
   let openFloor: FloorBox = { minX: 0, maxX: 0, minZ: 0, maxZ: 0 };
   let furniture: FloorBox[] = [];
   let seats: Seat[] = [];
+  let entrance: Spawn = { x: 0, z: 0, yaw: 0 };
   let signs: SignGroup | null = null;
   let doorWall: WallSide = 'south';
   let nearby: NearbyAction | null = null;
@@ -437,7 +439,8 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
       ...stationBoxes,
       ...shopPerimeter(recipe.layout.cells),
     ];
-    const spawn = resume ? walk.position() : spawnFor(recipe);
+    entrance = spawnFor(recipe);
+    const spawn = resume ? walk.position() : entrance;
     content.add(buildShop(THREE, assets.room.scene, room, materialsOf(assets.room)));
     stationGroup = buildShop(THREE, assets.station.scene, stations, materialsOf(assets.station));
     content.add(stationGroup);
@@ -621,6 +624,9 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
     },
     seats() {
       return seats;
+    },
+    entrance() {
+      return entrance;
     },
     setSeating(seated, taken) {
       seatedAt = seated;
