@@ -181,10 +181,11 @@ export class SwitchTenantDto {
 }
 
 export class UpdateProfileDto {
-  @ApiPropertyOptional({ maxLength: 120 })
+  @ApiPropertyOptional({ maxLength: 120, pattern: '\\S' })
   @IsOptional()
   @IsString()
   @MaxLength(120)
+  @Matches(/\S/)
   displayName?: string;
 
   @ApiPropertyOptional({ maxLength: 1024 })
@@ -198,4 +199,18 @@ export class ProviderParamDto {
   @ApiProperty({ enum: SOCIAL_PROVIDERS })
   @IsIn(SOCIAL_PROVIDERS)
   provider: SocialProviderName;
+}
+
+export class SetUsernameDto {
+  @ApiProperty({ minLength: 3, maxLength: 20, example: 'baodhg' })
+  @IsString()
+  @MaxLength(64)
+  username: string;
+}
+
+export class UsernameParamDto {
+  @ApiProperty({ minLength: 3, maxLength: 20 })
+  @IsString()
+  @MaxLength(64)
+  username: string;
 }

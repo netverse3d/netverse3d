@@ -1285,6 +1285,60 @@ paths:
       summary: Update display name and avatar
       tags:
         - me
+  /v1/me/username:
+    put:
+      operationId: MeController_setUsername_v1
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetUsernameDto'
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponseDto'
+                  - properties:
+                      result:
+                        $ref: '#/components/schemas/ProfileDto'
+        '400':
+          description: Standard error envelope
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponseDto'
+        '401':
+          description: Standard error envelope
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponseDto'
+        '403':
+          description: Standard error envelope
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponseDto'
+        '429':
+          description: Standard error envelope
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponseDto'
+        '500':
+          description: Standard error envelope
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponseDto'
+      summary: Choose or change the account username
+      tags:
+        - me
   /v1/me/password:
     post:
       operationId: MeController_changePassword_v1
@@ -1853,6 +1907,61 @@ paths:
       summary: Unlink a sign-in provider
       tags:
         - me
+  /v1/usernames/{username}/availability:
+    get:
+      operationId: UsernamesController_availability_v1
+      parameters:
+        - name: username
+          required: true
+          in: path
+          schema:
+            minLength: 3
+            maxLength: 20
+            type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponseDto'
+                  - properties:
+                      result:
+                        $ref: '#/components/schemas/UsernameAvailabilityDto'
+        '400':
+          description: Standard error envelope
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponseDto'
+        '401':
+          description: Standard error envelope
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponseDto'
+        '403':
+          description: Standard error envelope
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponseDto'
+        '429':
+          description: Standard error envelope
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponseDto'
+        '500':
+          description: Standard error envelope
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponseDto'
+      summary: Whether the signed-in account can take this username
+      tags:
+        - usernames
   /.well-known/jwks.json:
     get:
       operationId: JwksController_publicKeys
@@ -3494,6 +3603,14 @@ components:
         avatarUrl:
           type: string
           nullable: true
+        username:
+          type: string
+          nullable: true
+          example: baodhg
+        usernameChangeableAt:
+          type: string
+          format: date-time
+          nullable: true
         hasPassword:
           type: boolean
         memberships:
@@ -3506,6 +3623,8 @@ components:
         - emailVerified
         - displayName
         - avatarUrl
+        - username
+        - usernameChangeableAt
         - hasPassword
         - memberships
     UpdateProfileDto:
@@ -3514,9 +3633,20 @@ components:
         displayName:
           type: string
           maxLength: 120
+          pattern: \S
         avatarUrl:
           type: string
           maxLength: 1024
+    SetUsernameDto:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 3
+          maxLength: 20
+          example: baodhg
+      required:
+        - username
     ChangePasswordDto:
       type: object
       properties:
@@ -3614,6 +3744,26 @@ components:
           type: string
       required:
         - credential
+    UsernameAvailabilityDto:
+      type: object
+      properties:
+        username:
+          type: string
+          example: baodhg
+        available:
+          type: boolean
+        reason:
+          type: string
+          enum:
+            - invalid
+            - reserved
+            - taken
+            - held
+          nullable: true
+      required:
+        - username
+        - available
+        - reason
     SigningKeySummaryDto:
       type: object
       properties:

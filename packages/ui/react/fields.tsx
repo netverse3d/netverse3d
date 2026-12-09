@@ -23,12 +23,21 @@ type FieldFrameProps = {
   label: ReactNode;
   labelId?: string;
   message?: ReactNode;
+  messageId?: string;
   state?: string;
   className?: string;
   children: ReactNode;
 };
 
-function FieldFrame({ label, labelId, message, state, className, children }: FieldFrameProps) {
+function FieldFrame({
+  label,
+  labelId,
+  message,
+  messageId,
+  state,
+  className,
+  children,
+}: FieldFrameProps) {
   return (
     <label
       className={classNames('nv-field', className)}
@@ -38,9 +47,18 @@ function FieldFrame({ label, labelId, message, state, className, children }: Fie
         {label}
       </span>
       <span className="nv-shape nv-input">{children}</span>
-      {message && <span className="nv-field__message">{message}</span>}
+      {message && (
+        <span className="nv-field__message" id={messageId}>
+          {message}
+        </span>
+      )}
     </label>
   );
+}
+
+function describedBy(...ids: (string | undefined)[]): string | undefined {
+  const joined = ids.filter(Boolean).join(' ');
+  return joined || undefined;
 }
 
 export type TextFieldProps = TextFieldVariants &
@@ -50,10 +68,18 @@ export function TextField(props: TextFieldProps) {
   const { rest } = splitVariants(props, VARIANTS.TextField);
   const { label, message, className, ...input } = rest as TextFieldProps;
   const state = props.state ?? (input.disabled ? 'disabled' : 'idle');
+  const messageId = useId();
   return (
-    <FieldFrame label={label} message={message} state={state} className={className}>
+    <FieldFrame
+      label={label}
+      message={message}
+      messageId={messageId}
+      state={state}
+      className={className}
+    >
       <input
         {...input}
+        aria-describedby={describedBy(input['aria-describedby'], message ? messageId : undefined)}
         disabled={input.disabled || state === 'disabled'}
         aria-invalid={input['aria-invalid'] ?? (state === 'error' || undefined)}
       />
@@ -71,10 +97,21 @@ export function Textarea(props: TextareaProps) {
   const { rest } = splitVariants(props, VARIANTS.Textarea);
   const { label, message, className, rows = 3, ...textarea } = rest as TextareaProps;
   const state = props.state ?? (textarea.disabled ? 'disabled' : 'idle');
+  const messageId = useId();
   return (
-    <FieldFrame label={label} message={message} state={state} className={className}>
+    <FieldFrame
+      label={label}
+      message={message}
+      messageId={messageId}
+      state={state}
+      className={className}
+    >
       <textarea
         {...textarea}
+        aria-describedby={describedBy(
+          textarea['aria-describedby'],
+          message ? messageId : undefined,
+        )}
         rows={rows}
         disabled={textarea.disabled || state === 'disabled'}
         aria-invalid={textarea['aria-invalid'] ?? (state === 'error' || undefined)}

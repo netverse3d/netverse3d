@@ -363,6 +363,9 @@ export function createIdentitySession() {
       void refresh();
     },
     refresh,
+    profileChanged(profile: AccountProfile) {
+      if (view.profile?.id === profile.id) publish({ ...view, profile });
+    },
     async authorized<T>(subject: string, operation: (token: string) => Promise<T>): Promise<T> {
       const turn = revision;
       if (activeLogin !== null || view.profile?.id !== subject)

@@ -76,4 +76,5 @@ Trang này được sinh từ các tệp ADR trong `docs/decisions`.
 | [ADR-0070](./ADR-0070-player-hud-zones.md) | HUD người chơi dựng trên khung vùng của packages/ui | Đã chốt |
 | [ADR-0071](./ADR-0071-player-settings-catalog.md) | Cài đặt người chơi khai một lần trong sổ, bảng Cài đặt sinh từ sổ | Đã chốt |
 | [ADR-0072](./ADR-0072-web-game-localization.md) | Nạp gói ngôn ngữ và thoại NPC theo nhu cầu | Đã chốt |
+| [ADR-0073](./ADR-0073-player-onboarding-names.md) | Màn nhập môn hỏi tên hiển thị và username trước khi vào game | Đã chốt |
 | [ADR-0074](./ADR-0074-web-oauth-account-methods.md) | Google, GitHub và phương thức đăng nhập của tài khoản người chơi | Đã chốt |

@@ -15,7 +15,12 @@ import { dirname, extname, join, resolve } from 'node:path';
 import { after, before, test, type TestContext } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { consoleErrorsOf, findChrome, launchChrome, sleep } from '../../../scripts/browser/cdp.mjs';
-import { identityCalls, serveIdentityFixture } from './identity-fixture.ts';
+import {
+  identityCalls,
+  serveIdentityFixture,
+  setFixtureNames,
+  TAKEN_USERNAME,
+} from './identity-fixture.ts';
 import { deliverFixtureNotice, serveInboxFixture } from './inbox-fixture.ts';
 import { HUD_ZONE_NAMES, zoneStates, type PlayerMode } from '../src/ui/hud-zones.ts';
 
@@ -754,7 +759,10 @@ test('đăng ký, xác minh, vào tiệm, đọc thông báo và đặt lại m�
       const title = `${dialog}?.querySelector('h1')?.textContent`;
       const accountButton = `document.querySelector('[aria-label="Tài khoản"] button[data-account-primary]:not([disabled])')`;
       const accountName = `document.querySelector('[aria-label="Tài khoản"] button:not([data-account-primary])')`;
-      const signedIn = `${accountName}?.textContent === 'Người chơi thử' && !document.querySelector('[aria-label="Tài khoản"] [data-account-primary]')`;
+      const signedIn = `Boolean(${accountName}) && !document.querySelector('[aria-label="Tài khoản"] [data-account-primary]')`;
+      const management = `document.querySelector('dialog[open][aria-labelledby="account-management-title"]')`;
+      const managementButton = (label: string) =>
+        `[...(${management}?.querySelectorAll('button:not([disabled])') ?? [])].find((button) => button.textContent === ${JSON.stringify(label)})`;
       const inbox = `document.querySelector('dialog[aria-labelledby="inbox-title"][open]')`;
       const inboxButton = `document.querySelector('button[aria-label^="Thông báo"]')`;
       const inboxAction = (label: string) =>
@@ -791,13 +799,43 @@ test('đăng ký, xác minh, vào tiệm, đọc thông báo và đặt lại m�
       );
       await click(`${dialog}?.querySelector('form + div button:first-child')`);
       await heading('Tạo tài khoản');
-      await submit({ email, displayName: 'Người chơi thử', password: 'test-password-1' });
+      assert.equal(
+        await browser.evaluate(`Boolean(${dialog}.querySelector('[name="displayName"]'))`),
+        false,
+        'form đăng ký chỉ có email và mật khẩu',
+      );
+      const viewport = `${dialog}?.querySelector('.nv-dialog__viewport')`;
+      const viewportHeight = `Math.round(${viewport}?.getBoundingClientRect().height ?? 0)`;
+      await waitFor(`!${viewport}?.dataset.resizing`);
+      await waitForDialogSettled(browser, viewport);
+      const before = (await browser.evaluate(viewportHeight)) as number;
+      assert.deepEqual(
+        await browser.evaluate(
+          `(({ transitionProperty, transitionDuration }) => [transitionProperty, transitionDuration])(getComputedStyle(${viewport}))`,
+        ),
+        ['height', '0.28s'],
+        'hộp đổi cỡ theo token chuyển động panel',
+      );
+      await submit({ email, password: 'test-password-1' });
       await heading('Xác minh email');
+      await waitFor(`${viewportHeight} > ${before} && !${viewport}?.dataset.resizing`);
       await click(`${dialog}?.querySelector('form + div button:last-child')`);
       await waitFor(`${dialog}?.querySelector('[role="status"]')`);
+      const codeField = `${dialog}?.querySelector('[name="code"]')`;
       await submit({ code: '000000' });
       await waitFor(
-        `${dialog}?.querySelector('[role="alert"]')?.textContent?.includes('Mã không đúng')`,
+        `${codeField}?.closest('.nv-field')?.dataset.state === 'error' && document.activeElement === ${codeField}`,
+      );
+      assert.equal(
+        await browser.evaluate(
+          `document.getElementById(${codeField}.getAttribute('aria-describedby'))?.textContent?.includes('Mã không đúng')`,
+        ),
+        true,
+        'lỗi mã sai nằm ngay dưới ô mã và gắn với ô',
+      );
+      assert.equal(
+        await browser.evaluate(`Boolean(${dialog}.querySelector('[role="alert"]'))`),
+        false,
       );
       await submit({ code: '091234' });
       await heading('Đăng nhập');
@@ -805,8 +843,115 @@ test('đăng ký, xác minh, vào tiệm, đọc thông báo và đặt lại m�
         await browser.evaluate(`${dialog}.querySelector('[name="email"]').value`),
         email,
       );
+      const passwordField = `${dialog}?.querySelector('[name="password"]')`;
+      await submit({ password: 'mat-khau-sai-1' });
+      await waitFor(
+        `${passwordField}?.closest('.nv-field')?.dataset.state === 'error' && document.activeElement === ${passwordField}`,
+      );
+      assert.equal(
+        await browser.evaluate(
+          `document.getElementById(${passwordField}.getAttribute('aria-describedby'))?.textContent?.length > 0`,
+        ),
+        true,
+        'lỗi mật khẩu sai nằm ngay dưới ô mật khẩu',
+      );
       await submit({ password: 'test-password-1' });
-      await waitFor(`${signedIn} && !${dialog}`);
+      const onboarding = `document.querySelector('dialog[data-onboarding][open]')`;
+      await waitFor(
+        `${signedIn} && !document.querySelector('dialog[aria-labelledby="account-title"][open]') && Boolean(${onboarding})`,
+      );
+      const nameField = `${onboarding}?.querySelector('[data-onboarding-name]')`;
+      const usernameField = `${onboarding}?.querySelector('[data-username-field]')`;
+      const enterButton = `${onboarding}?.querySelector('button[type="submit"]')`;
+      const preview = `${onboarding}?.querySelector('[data-onboarding-preview]')?.textContent`;
+      const usernameStatus = (status: string) =>
+        `${usernameField}?.dataset.usernameStatus === ${JSON.stringify(status)}`;
+      async function type(field: string, value: string) {
+        await browser.evaluate(`(() => {
+          const input = ${field};
+          Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, ${JSON.stringify(value)});
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+        })()`);
+      }
+      await waitFor(`document.activeElement === ${nameField}`);
+      assert.equal(await browser.evaluate(`${nameField}.value`), '', 'không lấy tên từ email');
+      assert.equal(
+        await browser.evaluate(`${enterButton}.disabled`),
+        true,
+        'chưa có tên thì chưa vào',
+      );
+      await type(nameField, 'Người chơi thử');
+      await waitFor(
+        `${usernameStatus('available')} && ${usernameField}.value === 'nguoi.choi.thu'`,
+      );
+      await waitFor(
+        `${preview}?.includes('Người chơi thử') && ${preview}?.includes('@nguoi.choi.thu')`,
+      );
+      await type(nameField, '   ');
+      await waitFor(`${enterButton}.disabled`);
+      await type(nameField, 'Người chơi thử');
+      await type(usernameField, '1ab');
+      await waitFor(usernameStatus('invalid'));
+      assert.equal(
+        await browser.evaluate(`${enterButton}.disabled`),
+        true,
+        'tên sai quy tắc không gửi được',
+      );
+      await type(usernameField, TAKEN_USERNAME);
+      await waitFor(usernameStatus('unavailable'));
+      await type(usernameField, 'NguoiChoi.Thu');
+      await waitFor(usernameStatus('available'));
+      assert.equal(
+        await browser.evaluate(`Boolean(${onboarding}.querySelector('.nv-icon-button'))`),
+        false,
+        'màn nhập môn không có nút đóng',
+      );
+      await type(nameField, 'Người chơi thử nghiệm');
+      await sleep(900);
+      assert.equal(
+        await browser.evaluate(`${usernameField}.value`),
+        'NguoiChoi.Thu',
+        'đổi tên hiển thị không ghi đè username người chơi đã sửa',
+      );
+      await click(`${onboarding}?.querySelector('button[type="submit"]:not([disabled])')`);
+      const accountBar = `document.querySelector('[aria-label="Tài khoản"]')`;
+      await waitFor(
+        `!${onboarding} && ${accountBar}?.querySelector('.nv-player-name__name')?.textContent === 'Người chơi thử nghiệm' && ${accountBar}?.querySelector('.nv-player-name__handle')?.textContent === '@nguoichoi.thu'`,
+      );
+      const renameButton = managementButton('Đổi username');
+      const renameDialog = `document.querySelector('dialog[aria-labelledby="username-change-title"][open]')`;
+      const renameField = `${renameDialog}?.querySelector('[data-username-field]')`;
+      await click(accountName);
+      await click(renameButton);
+      await waitFor(
+        `!${management} && Boolean(${renameField}) && document.activeElement === ${renameField}`,
+      );
+      await type(renameField, 'nguoichoi.moi');
+      await waitFor(`${renameField}?.dataset.usernameStatus === 'available'`);
+      await click(`${renameDialog}?.querySelector('button[type="submit"]:not([disabled])')`);
+      await waitFor(
+        `!${renameDialog} && ${accountBar}?.querySelector('.nv-player-name__handle')?.textContent === '@nguoichoi.moi'`,
+      );
+      await click(accountName);
+      await click(renameButton);
+      await waitFor(`${renameField}?.dataset.usernameStatus === 'locked'`);
+      assert.equal(await browser.evaluate(`${renameField}.disabled`), true, 'đang khoá thì ô tắt');
+      assert.equal(
+        await browser.evaluate(`${renameDialog}.querySelector('button[type="submit"]').disabled`),
+        true,
+        'đang khoá thì nút lưu tắt',
+      );
+      assert.match(
+        String(
+          await browser.evaluate(
+            `${renameDialog}.querySelector('[data-username-locked]')?.textContent`,
+          ),
+        ),
+        /\d/,
+        'báo ngày được đổi lại',
+      );
+      await click(`${renameDialog}?.querySelector('.nv-icon-button')`);
+      await waitFor(`!${renameDialog}`);
       let cookies: { name: string; value: string; httpOnly: boolean; secure: boolean }[] = [];
       for (let attempt = 0; attempt < 100; attempt += 1) {
         cookies = ((await browser.send('Network.getAllCookies')) as { cookies: typeof cookies })
@@ -839,7 +984,6 @@ test('đăng ký, xác minh, vào tiệm, đọc thông báo và đặt lại m�
             cookie.name === '__Host-nv-refresh' && cookie.value === 'browser-test-refresh-3',
         ),
       );
-      const management = `document.querySelector('dialog[open][aria-labelledby="account-management-title"]')`;
       await click(accountName);
       await waitFor(`${management}?.textContent.includes('GitHub')`);
       await click(`${management}?.querySelector('button[aria-label="Đóng"]')`);
@@ -904,10 +1048,30 @@ test('đăng ký, xác minh, vào tiệm, đọc thông báo và đặt lại m�
       );
       await click(`${inbox}?.querySelector('button[aria-label="Đóng thông báo"]')`);
       await waitFor(`!${inbox}`);
+      const signOutAction = managementButton('Đăng xuất');
+      const confirmText = `${management}?.textContent.includes('Bạn sẽ cần đăng nhập lại.')`;
       await click(accountName);
-      const signOutAction = `[...(${management}?.querySelectorAll('button:not([disabled])') ?? [])].find((button) => button.textContent === 'Đăng xuất')`;
       await click(signOutAction);
-      await waitFor(`${management}?.textContent.includes('Bạn sẽ cần đăng nhập lại.')`);
+      await waitFor(confirmText);
+      await click(managementButton('Quay lại'));
+      await waitFor(`!(${confirmText}) && Boolean(${signOutAction})`);
+      assert.equal(await browser.evaluate(signedIn), true, 'quay lại thì không đăng xuất');
+      await click(signOutAction);
+      await waitFor(confirmText);
+      for (const type of ['rawKeyDown', 'keyUp']) {
+        await browser.send('Input.dispatchKeyEvent', {
+          type,
+          key: 'Escape',
+          code: 'Escape',
+          windowsVirtualKeyCode: 27,
+        });
+      }
+      await waitFor(`!(${confirmText})`);
+      await sleep(600);
+      assert.equal(await browser.evaluate(signedIn), true, 'Escape không đăng xuất');
+      if (!(await browser.evaluate(`Boolean(${management})`))) await click(accountName);
+      await click(signOutAction);
+      await waitFor(confirmText);
       await click(signOutAction);
       await heading('Đăng nhập');
       await waitFor(`sessionStorage.getItem('netverse.identity.refresh') === null`);
@@ -942,6 +1106,13 @@ test('đăng ký, xác minh, vào tiệm, đọc thông báo và đặt lại m�
         await browser.evaluate(`window.__netverseLoseContext?.restoreContext()`);
         await waitFor(`!${recovery} && document.querySelector('#stage')?.dataset.ready === 'true'`);
       }
+      setFixtureNames({ displayName: 'Tên Từ Nhà Cung Cấp', username: null });
+      await browser.send('Page.reload');
+      const prefilled = `document.querySelector('dialog[data-onboarding][open] [data-onboarding-name]')`;
+      await waitFor(`${prefilled}?.value === 'Tên Từ Nhà Cung Cấp'`);
+      await waitFor(
+        `document.querySelector('dialog[data-onboarding][open] [data-username-field]')?.value === 'ten.tu.nha.cung.cap'`,
+      );
     },
   );
   assert.match(page.dom, /<canvas[^>]*id="gl"/);
@@ -956,11 +1127,16 @@ test('đăng ký, xác minh, vào tiệm, đọc thông báo và đặt lại m�
     'auth/password/forgot',
     'auth/password/reset',
     'me',
+    'me/username',
+    `usernames/${TAKEN_USERNAME}/availability`,
+    'usernames/nguoi.choi.thu/availability',
+    'usernames/nguoichoi.thu/availability',
+    'usernames/nguoichoi.moi/availability',
   ]) {
     assert.ok(identityCalls.includes(path), path);
   }
   assert.equal(identityCalls.filter((path) => path === 'auth/verify-email').length, 2);
-  assert.equal(identityCalls.filter((path) => path === 'auth/browser/login').length, 2);
+  assert.equal(identityCalls.filter((path) => path === 'auth/browser/login').length, 3);
   assert.ok(identityCalls.filter((path) => path === 'auth/browser/refresh').length >= 2);
   assert.equal(identityCalls.includes('auth/refresh'), false);
 });
@@ -2057,7 +2233,18 @@ const QUALITY_ROW = `document.querySelector('[data-setting="graphics.quality"]')
 const RESET_BUTTON = `document.querySelector('[data-settings-reset="graphics"]')`;
 const UNDO_BUTTON = `document.querySelector('[data-settings-undo]')`;
 
+async function waitForDialogSettled(browser: BrowserSession, element: string) {
+  await browser.waitFor(`(() => {
+    const dialog = (${element})?.closest('dialog');
+    if (!dialog) return true;
+    const surface = dialog.querySelector(':scope > .nv-dialog');
+    const moving = [dialog, surface, surface?.querySelector(':scope > .nv-dialog__viewport')];
+    return moving.every((node) => !node || node.getAnimations().every((animation) => animation.playState === 'finished'));
+  })()`);
+}
+
 async function clickLikePlayer(browser: BrowserSession, element: string) {
+  await waitForDialogSettled(browser, element);
   const point = await browser.evaluate<{ x: number; y: number }>(`(() => {
     const bounds = (${element}).getBoundingClientRect();
     return { x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2 };
@@ -2140,6 +2327,7 @@ async function resetState(browser: BrowserSession) {
 }
 
 async function settingsLayout(browser: BrowserSession) {
+  await waitForDialogSettled(browser, SETTINGS_DIALOG);
   return browser.evaluate<{
     width: number;
     height: number;

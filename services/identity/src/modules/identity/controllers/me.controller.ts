@@ -9,6 +9,7 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Put,
 } from '@nestjs/common';
 import { ApiNoContentResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Actor } from '@netverse/nest-kit';
@@ -22,6 +23,7 @@ import {
   VerifyEmailDto,
   LinkIdentityDto,
   ProviderParamDto,
+  SetUsernameDto,
   UpdateProfileDto,
 } from '../dto/identity-request.dto';
 import {
@@ -56,6 +58,14 @@ export class MeController {
   @ApiEnvelope(ProfileDto)
   update(@Body() dto: UpdateProfileDto, @CurrentActor() actor: Actor): Promise<ProfileDto> {
     return this.account.updateProfile(actor.subject, dto);
+  }
+
+  @Put('username')
+  @Audit({ action: 'principal.set_username', resourceType: 'principal' })
+  @ApiOperation({ summary: 'Choose or change the account username' })
+  @ApiEnvelope(ProfileDto)
+  setUsername(@Body() dto: SetUsernameDto, @CurrentActor() actor: Actor): Promise<ProfileDto> {
+    return this.account.setUsername(actor.subject, dto.username);
   }
 
   @Post('password')

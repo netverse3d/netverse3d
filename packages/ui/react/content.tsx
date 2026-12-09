@@ -5,6 +5,7 @@ import {
   VARIANTS,
   type HeadingVariants,
   type PlayerBadgeVariants,
+  type PlayerNameVariants,
   type TextVariants,
 } from './variants.generated.ts';
 
@@ -54,6 +55,23 @@ export function Checkbox({ label, meta, className, ...input }: CheckboxProps) {
 
 export function Avatar({ label }: { label: string }) {
   return <span className="nv-avatar" role="img" aria-label={label} />;
+}
+
+export type PlayerNameProps = PlayerNameVariants & {
+  name: ReactNode;
+  handle: ReactNode;
+  className?: string;
+};
+
+export function PlayerName(props: PlayerNameProps) {
+  const { data, rest } = splitVariants(props, VARIANTS.PlayerName);
+  const { name, handle, className } = rest as PlayerNameProps;
+  return (
+    <span className={classNames('nv-player-name', className)} {...data}>
+      <strong className="nv-player-name__name">{name}</strong>
+      <span className="nv-player-name__handle">{handle}</span>
+    </span>
+  );
 }
 
 export type PlayerBadgeProps = PlayerBadgeVariants & {

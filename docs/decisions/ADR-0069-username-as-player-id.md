@@ -2,6 +2,7 @@
 
 - Trạng thái: accepted
 - Ngày: 2026-12-07
+- Mục 4 được bổ sung bởi [ADR-0073](./ADR-0073-player-onboarding-names.md) ngày 2026-12-07: form đăng ký trên web chỉ còn email và mật khẩu; màn nhập môn hỏi tên hiển thị và username.
 - Xem thêm: [ADR-0048](./ADR-0048-avatar-recipe-identity.md), [ADR-0024](./ADR-0024-identity-origin-and-shop-tenants.md), [ADR-0067](./ADR-0067-go-game-core-and-wasm.md), [REQ-070](../requirements/registry.yaml), [REQ-003](../requirements/registry.yaml)
 
 ## Bối cảnh

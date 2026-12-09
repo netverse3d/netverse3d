@@ -1,0 +1,16 @@
+.form {
+  display: grid;
+  gap: var(--ui-space-3);
+}
+
+.preview {
+  display: grid;
+  gap: var(--ui-space-2);
+}
+
+.previewRow {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-3);
+  min-width: 0;
+}

@@ -22,7 +22,9 @@ after(() => fixture?.close());
 async function openSettings(width, height) {
   const browser = await launchChrome({ width, height });
   await browser.openPage(`${fixture.origin}/`);
-  await browser.waitFor(`${DIALOG}?.open && ${TABS}.length === 8`);
+  await browser.waitFor(
+    `${DIALOG}?.open && ${TABS}.length === 8 && ${DIALOG}.getAnimations().length === 0`,
+  );
   return browser;
 }
 

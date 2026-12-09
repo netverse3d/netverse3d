@@ -1828,6 +1828,136 @@ describe('identity', () => {
     });
   });
 
+  describe('tên hiển thị', () => {
+    it('sửa hồ sơ với tên hiển thị trống hoặc chỉ khoảng trắng bị từ chối', async () => {
+      const token = (await login(await registerVerified())).accessToken;
+      for (const displayName of ['', '   ']) {
+        await http().patch('/v1/me').set(bearer(token)).send({ displayName }).expect(400);
+      }
+    });
+
+    it('tên hiển thị được bỏ khoảng trắng hai đầu khi lưu', async () => {
+      const token = (await login(await registerVerified())).accessToken;
+      const { body } = await http()
+        .patch('/v1/me')
+        .set(bearer(token))
+        .send({ displayName: '  Gia Bảo  ' })
+        .expect(200);
+      expect(body.result.displayName).toBe('Gia Bảo');
+    });
+  });
+
+  describe('username', () => {
+    const DAY_MS = 86_400_000;
+    const name = () => `u${randomUUID().replaceAll('-', '').slice(0, 12)}`;
+
+    async function signedIn(): Promise<{ address: string; token: string }> {
+      const address = await registerVerified();
+      return { address, token: (await login(address)).accessToken };
+    }
+
+    const choose = (token: string, username: string) =>
+      http().put('/v1/me/username').set(bearer(token)).send({ username });
+
+    const rewindChange = (address: string, days: number) =>
+      prisma.principal.update({
+        where: { email: address },
+        data: { usernameChangedAt: new Date(Date.now() - days * DAY_MS) },
+      });
+
+    const rewindHold = (username: string, days: number) =>
+      prisma.usernameHold.update({
+        where: { username },
+        data: { releasesAt: new Date(Date.now() - days * DAY_MS) },
+      });
+
+    it('tài khoản mới chưa có username', async () => {
+      const { token } = await signedIn();
+      const { body } = await http().get('/v1/me').set(bearer(token)).expect(200);
+      expect(body.result.username).toBeNull();
+      expect(body.result.usernameChangeableAt).toBeNull();
+    });
+
+    it('chọn username hợp lệ thì lưu chữ thường và /v1/me trả username', async () => {
+      const { token } = await signedIn();
+      const wanted = name();
+      const { body } = await choose(token, `  ${wanted.toUpperCase()} `).expect(200);
+      expect(body.result.username).toBe(wanted);
+      const me = await http().get('/v1/me').set(bearer(token)).expect(200);
+      expect(me.body.result.username).toBe(wanted);
+    });
+
+    it.each([
+      ['sai định dạng', 'ab', 400, 'IDENTITY.USERNAME_INVALID'],
+      ['có dấu', 'bảo', 400, 'IDENTITY.USERNAME_INVALID'],
+      ['trong danh sách cấm', 'Admin', 400, 'IDENTITY.USERNAME_RESERVED'],
+    ])('từ chối tên %s', async (_case, username, status, code) => {
+      const { token } = await signedIn();
+      const { body } = await choose(token, username).expect(status);
+      expect(body.code).toBe(code);
+    });
+
+    it('từ chối tên đã có người dùng, kể cả khác hoa thường', async () => {
+      const first = await signedIn();
+      const second = await signedIn();
+      const wanted = name();
+      await choose(first.token, wanted).expect(200);
+      const { body } = await choose(second.token, wanted.toUpperCase()).expect(409);
+      expect(body.code).toBe('IDENTITY.USERNAME_TAKEN');
+    });
+
+    it('cho đổi một lần sau lần chọn đầu, lần đổi kế tiếp phải chờ đủ số ngày', async () => {
+      const { address, token } = await signedIn();
+      await choose(token, name()).expect(200);
+      const changed = await choose(token, name()).expect(200);
+      expect(changed.body.result.usernameChangeableAt).not.toBeNull();
+      const tooSoon = await choose(token, name()).expect(409);
+      expect(tooSoon.body.code).toBe('IDENTITY.USERNAME_CHANGE_TOO_SOON');
+      await rewindChange(address, 31);
+      await choose(token, name()).expect(200);
+    });
+
+    it('tên cũ được giữ, người khác không lấy được tới khi hết hạn giữ', async () => {
+      const owner = await signedIn();
+      const other = await signedIn();
+      const old = name();
+      await choose(owner.token, old).expect(200);
+      await choose(owner.token, name()).expect(200);
+      const held = await choose(other.token, old).expect(409);
+      expect(held.body.code).toBe('IDENTITY.USERNAME_HELD');
+      const check = await http()
+        .get(`/v1/usernames/${old}/availability`)
+        .set(bearer(other.token))
+        .expect(200);
+      expect(check.body.result).toEqual({ username: old, available: false, reason: 'held' });
+      await rewindHold(old, 1);
+      await choose(other.token, old).expect(200);
+    });
+
+    it('kiểm tên còn trống trả lý do cho từng trường hợp', async () => {
+      const first = await signedIn();
+      const second = await signedIn();
+      const taken = name();
+      await choose(first.token, taken).expect(200);
+      const ask = async (username: string) =>
+        (
+          await http()
+            .get(`/v1/usernames/${encodeURIComponent(username)}/availability`)
+            .set(bearer(second.token))
+            .expect(200)
+        ).body.result;
+      expect(await ask(taken)).toMatchObject({ available: false, reason: 'taken' });
+      expect(await ask('x')).toMatchObject({ available: false, reason: 'invalid' });
+      expect(await ask('netverse')).toMatchObject({ available: false, reason: 'reserved' });
+      expect(await ask(name())).toMatchObject({ available: true, reason: null });
+      expect((await http().get(`/v1/usernames/${taken}/availability`)).status).toBe(401);
+    });
+
+    it('chưa đăng nhập không đặt được username', async () => {
+      await http().put('/v1/me/username').send({ username: name() }).expect(401);
+    });
+  });
+
   describe('khởi tạo', () => {
     it('tạo quản trị nền tảng đúng một lần qua nhiều lần khởi động', async () => {
       expect(await prisma.principal.count({ where: { email: BOOTSTRAP_ADMIN.email } })).toBe(1);

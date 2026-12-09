@@ -539,7 +539,7 @@ Nguồn: `team-decision`
 
 ### REQ-070: Username duy nhất làm ID người chơi
 
-Mỗi tài khoản có một username duy nhất do người chơi tự chọn trước khi vào game, dài 3–20 ký tự gồm a-z, 0-9, dấu chấm và gạch dưới, bắt đầu bằng chữ, không phân biệt hoa thường, có danh sách tên cấm cấu hình được. Tài khoản đã có được hỏi ở lần đăng nhập tới; luồng đăng ký của REQ-001 không đổi. Username đổi được, mỗi lần cách nhau số ngày cấu hình, khởi tạo 30; tên cũ được giữ trong cùng khoảng đó. Hồ sơ công khai hiện username; trong room realtime người chơi được định danh bằng id tài khoản không đổi, theo ADR-0069.
+Mỗi tài khoản có một username duy nhất do người chơi tự chọn trước khi vào game, dài 3–20 ký tự gồm a-z, 0-9, dấu chấm và gạch dưới, bắt đầu bằng chữ, không phân biệt hoa thường, có danh sách tên cấm cấu hình được. Tài khoản đã có được hỏi ở lần đăng nhập tới. Trước khi vào game, tài khoản thiếu tên hiển thị hoặc username qua một màn nhập môn hỏi cả hai, có xem trước tên hiển thị ở trên và @username ở dưới; tên hiển thị bắt buộc, không duy nhất, điền sẵn tên từ nhà cung cấp đăng nhập nếu có; username được gợi ý từ tên hiển thị. Form đăng ký trên web chỉ có email và mật khẩu; API đăng ký của REQ-001 không đổi. Username đổi được, mỗi lần cách nhau số ngày cấu hình, khởi tạo 30; tên cũ được giữ trong cùng khoảng đó. Hồ sơ công khai hiện username; trong room realtime người chơi được định danh bằng id tài khoản không đổi, theo ADR-0069 và ADR-0073.
 
 Nguồn: `team-decision`
 

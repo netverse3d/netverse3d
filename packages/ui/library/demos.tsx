@@ -11,6 +11,8 @@ import {
   Checkbox,
   Chip,
   ColorSwatch,
+  ConfirmDialog,
+  PlayerName,
   Dialog,
   Divider,
   Drawer,
@@ -189,6 +191,27 @@ function DialogDemo({ text, values }: DemoProps) {
       >
         <LoginForm text={text} />
       </Dialog>
+    </>
+  );
+}
+
+function ConfirmDialogDemo({ text, values }: DemoProps) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>{text.confirmDemo.trigger}</Button>
+      <ConfirmDialog
+        {...variants(values)}
+        open={open}
+        title={text.confirmDemo.title}
+        titleId="library-confirm-title"
+        closeLabel={text.icons.close}
+        description={text.confirmDemo.description}
+        confirmLabel={text.confirmDemo.confirm}
+        cancelLabel={text.confirmDemo.cancel}
+        onConfirm={() => setOpen(false)}
+        onCancel={() => setOpen(false)}
+      />
     </>
   );
 }
@@ -496,6 +519,14 @@ export const DEMOS: Record<string, (props: DemoProps) => ReactNode> = {
   avatar: ({ text }) => <Avatar label={text.player} />,
   profile: ({ text, values }) => <PlayerDemo text={text} values={values} />,
   dialog: (props) => <DialogDemo {...props} />,
+  'confirm-dialog': (props) => <ConfirmDialogDemo {...props} />,
+  'player-name': ({ text, values }) => (
+    <PlayerName
+      {...variants(values)}
+      name={text.playerNameDemo.name}
+      handle={text.playerNameDemo.handle}
+    />
+  ),
   overlay: ({ text }) => (
     <div className="nv-overlay-frame">
       <Overlay>

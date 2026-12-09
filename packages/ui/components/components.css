@@ -465,6 +465,14 @@
     color: var(--ui-text-muted);
   }
 
+  .nv-input input:autofill,
+  .nv-input input:-webkit-autofill {
+    -webkit-text-fill-color: var(--ui-text);
+    caret-color: var(--ui-text);
+    box-shadow: none;
+    transition: background-color 0s 2147483647s;
+  }
+
   .nv-input:focus-within {
     --nv-tone: var(--ui-focus);
     --nv-glow: var(--ui-glow-soft);
@@ -487,6 +495,11 @@
 
   .nv-field[data-state='error'] .nv-field__message {
     color: var(--ui-error);
+    animation: nv-fade-in var(--ui-motion-base) ease-out;
+  }
+
+  .nv-field[data-state='error'] .nv-input {
+    animation: nv-attention var(--ui-motion-panel) ease-out;
   }
 
   .nv-check {
@@ -681,9 +694,83 @@
     height: var(--nv-close-size);
   }
 
+  .nv-dialog__title {
+    display: block;
+    animation: nv-fade-in var(--ui-motion-base) ease-out;
+  }
+
+  .nv-dialog__viewport {
+    height: var(--nv-dialog-height, auto);
+    transition: height var(--ui-motion-panel) cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .nv-dialog__viewport[data-resizing] {
+    overflow-x: visible;
+    overflow-y: clip;
+  }
+
+  .nv-dialog__content {
+    display: flow-root;
+  }
+
+  .nv-dialog__step {
+    display: grid;
+    gap: var(--nv-panel-gap);
+    animation: nv-fade-in var(--ui-motion-panel) ease-out;
+  }
+
+  .nv-confirm .nv-confirm__body {
+    display: grid;
+    gap: var(--ui-space-4);
+  }
+
+  .nv-confirm[data-tone='danger'] .nv-dialog {
+    --nv-tone: var(--ui-error);
+  }
+
+  .nv-confirm__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--ui-space-2);
+  }
+
   .nv-profile {
     --nv-cut: var(--ui-cut-md);
     padding: var(--ui-space-2) var(--ui-space-4) var(--ui-space-2) var(--ui-space-2);
+  }
+
+  .nv-player-name {
+    display: grid;
+    min-width: 0;
+    gap: 2px;
+    line-height: var(--ui-line-tight);
+  }
+
+  .nv-player-name__name {
+    overflow: hidden;
+    color: var(--ui-text);
+    font-size: var(--ui-text-sm);
+    font-weight: var(--ui-weight-bold);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .nv-player-name__handle {
+    overflow: hidden;
+    color: var(--ui-text-muted);
+    font-size: var(--ui-text-xs);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .nv-player-name[data-size='lg'] .nv-player-name__name {
+    font-size: var(--ui-text-lg);
+  }
+
+  .nv-player-name[data-size='lg'] .nv-player-name__handle {
+    color: var(--ui-accent);
+    font-size: var(--ui-text-sm);
   }
 
   .nv-profile__row {
@@ -858,6 +945,7 @@
 
   .nv-alert {
     --nv-alert-tone: var(--ui-error);
+    animation: nv-fade-in var(--ui-motion-base) ease-out;
     display: flex;
     align-items: flex-start;
     gap: var(--ui-space-2);
@@ -936,6 +1024,25 @@
     background: transparent;
     color: var(--ui-text);
     overflow-y: auto;
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity var(--ui-motion-panel) ease-out,
+      transform var(--ui-motion-panel) ease-out,
+      overlay var(--ui-motion-panel) allow-discrete,
+      display var(--ui-motion-panel) allow-discrete;
+  }
+
+  .nv-modal:not([open]) {
+    opacity: 0;
+    transform: translateY(var(--ui-space-2));
+  }
+
+  @starting-style {
+    .nv-modal[open] {
+      opacity: 0;
+      transform: translateY(var(--ui-space-2));
+    }
   }
 
   .nv-modal .nv-dialog {
@@ -945,6 +1052,21 @@
   .nv-modal::backdrop {
     background: var(--ui-scrim);
     backdrop-filter: var(--ui-panel-filter);
+    opacity: 1;
+    transition:
+      opacity var(--ui-motion-panel) ease-out,
+      overlay var(--ui-motion-panel) allow-discrete,
+      display var(--ui-motion-panel) allow-discrete;
+  }
+
+  .nv-modal:not([open])::backdrop {
+    opacity: 0;
+  }
+
+  @starting-style {
+    .nv-modal[open]::backdrop {
+      opacity: 0;
+    }
   }
 
   .nv-modal[data-size='lg'] {
@@ -2712,6 +2834,16 @@
   @keyframes nv-toast-in {
     from {
       transform: translateY(calc(var(--ui-space-2) * -1));
+    }
+  }
+
+  @keyframes nv-attention {
+    25% {
+      transform: translateX(calc(var(--ui-space-1) * -1));
+    }
+
+    75% {
+      transform: translateX(var(--ui-space-1));
     }
   }
 

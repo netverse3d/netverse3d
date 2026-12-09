@@ -89,6 +89,17 @@
     },
     "form": "Hộp đăng nhập",
     "login": "Đăng nhập",
+    "playerNameDemo": {
+      "name": "Đỗ Hoàng Gia Bảo",
+      "handle": "@baodhg"
+    },
+    "confirmDemo": {
+      "trigger": "Đăng xuất",
+      "title": "Đăng xuất khỏi Netverse?",
+      "description": "Bạn sẽ cần đăng nhập lại để vào tiệm.",
+      "confirm": "Đăng xuất",
+      "cancel": "Ở lại"
+    },
     "email": "Email",
     "password": "Mật khẩu",
     "emailPlaceholder": "Email đã đăng ký",

@@ -152,4 +152,30 @@ export const IdentityErrorCode = {
     httpStatus: HttpStatus.NOT_FOUND,
     message: 'Account not found',
   },
+  USERNAME_INVALID: {
+    code: 'IDENTITY.USERNAME_INVALID',
+    httpStatus: HttpStatus.BAD_REQUEST,
+    message:
+      'Username must be 3-20 characters of a-z, 0-9, dot or underscore and start with a letter',
+  },
+  USERNAME_RESERVED: {
+    code: 'IDENTITY.USERNAME_RESERVED',
+    httpStatus: HttpStatus.BAD_REQUEST,
+    message: 'Username is reserved',
+  },
+  USERNAME_TAKEN: {
+    code: 'IDENTITY.USERNAME_TAKEN',
+    httpStatus: HttpStatus.CONFLICT,
+    message: 'Username is already in use',
+  },
+  USERNAME_HELD: {
+    code: 'IDENTITY.USERNAME_HELD',
+    httpStatus: HttpStatus.CONFLICT,
+    message: 'Username was recently released and is not available yet',
+  },
+  USERNAME_CHANGE_TOO_SOON: {
+    code: 'IDENTITY.USERNAME_CHANGE_TOO_SOON',
+    httpStatus: HttpStatus.CONFLICT,
+    message: 'Username was changed recently; try again later',
+  },
 } as const satisfies Record<string, ErrorCodeDefinition>;

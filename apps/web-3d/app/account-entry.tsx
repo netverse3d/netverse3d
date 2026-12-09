@@ -1,15 +1,20 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { identityApi, type OAuthProvider } from '../src/net/identity-api.ts';
 import { createIdentitySession } from '../src/net/identity-session.ts';
 import { openOAuth, redirectToOAuth, takeOAuthCallback } from '../src/net/oauth-navigation.ts';
 import { createInboxClient } from '../src/net/notification-inbox.ts';
 import type { AccountPanelProps } from '../src/ui/account-panel.tsx';
+import Onboarding from '../src/ui/onboarding.tsx';
 import type { HudInbox } from '../src/ui/player-hud.tsx';
 import { useUiLocale } from '../src/ui/text/locale-provider.tsx';
 
-export type AccountEntry = { account: AccountPanelProps; inbox: HudInbox | null };
+export type AccountEntry = {
+  account: AccountPanelProps;
+  inbox: HudInbox | null;
+  onboarding: ReactNode;
+};
 
 export function useAccountEntry(): AccountEntry {
   const { messages } = useUiLocale();
@@ -31,6 +36,42 @@ export function useAccountEntry(): AccountEntry {
         ? {
             subject,
             client: createInboxClient((operation) => session.authorized(subject, operation)),
+          }
+        : null,
+    [session, subject],
+  );
+
+  const usernameActions = useMemo(
+    () =>
+      subject
+        ? {
+            check: (username: string) =>
+              session.authorized(subject, (token) =>
+                identityApi.usernameAvailability(token, username),
+              ),
+            save: async (username: string) => {
+              const next = await session.authorized(subject, (token) =>
+                identityApi.setUsername(token, username),
+              );
+              session.profileChanged(next);
+            },
+            onboard: async ({
+              displayName,
+              username,
+            }: {
+              displayName: string;
+              username: string | null;
+            }) => {
+              let next = await session.authorized(subject, (token) =>
+                identityApi.setDisplayName(token, displayName),
+              );
+              if (username) {
+                next = await session.authorized(subject, (token) =>
+                  identityApi.setUsername(token, username),
+                );
+              }
+              session.profileChanged(next);
+            },
           }
         : null,
     [session, subject],
@@ -80,16 +121,32 @@ export function useAccountEntry(): AccountEntry {
 
   return {
     inbox,
+    onboarding: profile &&
+      usernameActions &&
+      (!profile.username || !profile.displayName?.trim()) && (
+        <Onboarding
+          key={subject}
+          open
+          displayName={profile.displayName}
+          username={profile.username}
+          check={usernameActions.check}
+          save={usernameActions.onboard}
+        />
+      ),
     account: {
       checking,
       account: profile
-        ? { label: profile.displayName || profile.email || messages.account.signedIn }
+        ? {
+            name: profile.displayName || profile.email || messages.account.signedIn,
+            username: profile.username,
+            usernameChangeableAt: profile.usernameChangeableAt,
+          }
         : null,
+      username: usernameActions,
       sessionError: error,
       actions: {
         login: ({ email, password }) => session.login(email, password),
-        register: ({ email, password, displayName }) =>
-          identityApi.register(email, password, displayName),
+        register: ({ email, password }) => identityApi.register(email, password),
         verify: ({ email, code }) => identityApi.verify(email, code),
         forgot: ({ email }) => identityApi.forgot(email),
         reset: async ({ email, code, password }) => {
