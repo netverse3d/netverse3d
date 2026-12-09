@@ -16,9 +16,8 @@ import {
 } from '@netverse/ui/react';
 import type { ComponentProps } from 'react';
 import { useEffect, useState } from 'react';
-import type { AvatarUrls } from '../net/avatar-urls.ts';
 import type { RoomPeer } from '../state/shop-slice.ts';
-import type { AvatarStill } from '../types/player.ts';
+import type { AvatarStill, AvatarUrlSource } from '../types/player.ts';
 import { daysSinceJoined, initialsOf, joinedDateOf, profileViewOf } from './player-profile-view.ts';
 import { useUiLocale } from './text/locale-provider.tsx';
 import { useAvatarUrl } from './use-avatar-url.ts';
@@ -32,7 +31,7 @@ export interface PeopleDialogProps {
   people: readonly RoomPeer[];
   focus: RoomPeer | null;
   signedIn: boolean;
-  avatars?: AvatarUrls | null;
+  avatars?: AvatarUrlSource | null;
   directory: PlayerDirectory;
   portraitOf: (playerId: string, still: AvatarStill) => string | null;
   turntableOf: (playerId: string, frames: number, signal: AbortSignal) => Promise<string[] | null>;
@@ -333,7 +332,7 @@ export default function PeopleDialog({
 }
 
 type AvatarSource = {
-  avatars: AvatarUrls | null | undefined;
+  avatars: AvatarUrlSource | null | undefined;
   mediaId: string | undefined;
   fallback: string | null;
 };

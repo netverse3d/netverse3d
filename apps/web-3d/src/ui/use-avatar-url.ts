@@ -1,10 +1,10 @@
+import type { AvatarSize, AvatarUrlSource } from '../types/player.ts';
 import { useEffect, useSyncExternalStore } from 'react';
-import type { AvatarSize, AvatarUrls } from '../net/avatar-urls.ts';
 
 const noSubscription = () => () => undefined;
 
 export function useAvatarUrl(
-  avatars: AvatarUrls | null | undefined,
+  avatars: AvatarUrlSource | null | undefined,
   mediaId: string | null | undefined,
   size: AvatarSize,
 ): string | null {

@@ -24,7 +24,7 @@ import { HUD_SETTING_KEYS } from '../settings/catalog.ts';
 import { NOTICE_SPECS } from '../state/notice-slice.ts';
 import type { AppDispatch, RootState } from '../state/store.ts';
 import type { InboxClient } from '../types/inbox.ts';
-import type { AvatarStill } from '../types/player.ts';
+import type { AvatarStill, AvatarUrlSource } from '../types/player.ts';
 import AccountPanel, { type AccountPanelProps } from './account-panel.tsx';
 import ContextAction from './context-action.tsx';
 import HudLauncher from './hud-launcher.tsx';
@@ -47,7 +47,6 @@ import {
 } from './hud-zones.ts';
 import InboxPanel from './inbox-panel.tsx';
 import type { RoomPeer } from '../state/shop-slice.ts';
-import type { AvatarUrls } from '../net/avatar-urls.ts';
 import PeopleDialog from './people-dialog.tsx';
 import { usePlayerDirectory, type PlayerLookup } from './use-player-directory.ts';
 import Notices from './notices.tsx';
@@ -64,7 +63,7 @@ const SHORT_SCREEN = '(max-height: 499px)';
 export type HudInbox = { subject: string; client: InboxClient };
 export type HudPeople = {
   lookup: PlayerLookup | null;
-  avatars: AvatarUrls | null;
+  avatars: AvatarUrlSource | null;
   pick: (clientX: number, clientY: number) => string | null;
   portrait: (playerId: string, still: AvatarStill) => string | null;
   turntable: (playerId: string, frames: number, signal: AbortSignal) => Promise<string[] | null>;

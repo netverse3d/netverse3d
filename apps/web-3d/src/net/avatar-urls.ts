@@ -1,4 +1,6 @@
-export type AvatarSize = 64 | 256;
+import type { AvatarSize, AvatarUrlSource } from '../types/player.ts';
+
+export type { AvatarSize } from '../types/player.ts';
 export type AvatarUrlFetch = (
   mediaIds: readonly string[],
   size: AvatarSize,
@@ -10,7 +12,7 @@ const URL_LIFETIME_MS = 55 * 60_000;
 const REFRESH_MARGIN_MS = 2 * 60_000;
 const MISSING_RETRY_MS = 5 * 60_000;
 
-export class AvatarUrls {
+export class AvatarUrls implements AvatarUrlSource {
   private readonly entries = new Map<string, Entry>();
   private readonly queued = new Map<AvatarSize, Set<string>>();
   private readonly inFlight = new Set<string>();

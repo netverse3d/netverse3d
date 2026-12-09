@@ -10,9 +10,8 @@ import {
   TextLink,
 } from '@netverse/ui/react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import type { AvatarUrls } from '../net/avatar-urls.ts';
 import type { AccountProfile, OAuthProvider } from '../types/account.ts';
-import type { AvatarChoice, AvatarPreset } from '../types/player.ts';
+import type { AvatarChoice, AvatarPreset, AvatarUrlSource } from '../types/player.ts';
 import { AVATAR_UPLOAD_TYPES, avatarFileProblem, chosenPresetId } from './avatar-choice.ts';
 import { initialsOf } from './player-profile-view.ts';
 import { useAvatarUrl } from './use-avatar-url.ts';
@@ -34,7 +33,7 @@ export interface AccountManagementActions {
 }
 
 export interface AvatarActions {
-  urls: AvatarUrls;
+  urls: AvatarUrlSource;
   presets(): Promise<AvatarPreset[]>;
   choose(choice: AvatarChoice): Promise<void>;
   upload(image: Blob): Promise<void>;
@@ -45,7 +44,7 @@ function PresetPreview({
   mediaId,
   label,
 }: {
-  urls: AvatarUrls;
+  urls: AvatarUrlSource;
   mediaId: string;
   label: string;
 }) {

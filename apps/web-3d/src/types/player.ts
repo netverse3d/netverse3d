@@ -5,6 +5,12 @@ export type AvatarChoice =
   | { source: 'UPLOAD'; mediaId: string }
   | { source: 'PROVIDER' };
 export type AvatarPreset = { id: string; mediaId: string };
+export type AvatarSize = 64 | 256;
+export interface AvatarUrlSource {
+  get(mediaId: string, size: AvatarSize): string | null;
+  request(mediaId: string, size: AvatarSize): void;
+  subscribe(listener: () => void): () => void;
+}
 
 export type PublicPlayer = {
   id: string;
