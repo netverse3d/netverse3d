@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { Button, IconButton } from './actions.tsx';
 import { Icon } from './icon.tsx';
+import { MediaImage } from './media.tsx';
 import { closesOnCancel } from '../src/interaction.mjs';
 import { classNames, splitVariants } from './shared.ts';
 import { Alert, Status } from './feedback.tsx';
@@ -354,7 +355,7 @@ export function ShopCard(props: ShopCardProps) {
   return (
     <article {...native} className={classNames('nv-shape nv-card', className)} {...data}>
       <div className="nv-shape nv-card__media" data-tone="cyan" data-surface="solid">
-        {imageSrc && <img src={imageSrc} alt="" loading="lazy" />}
+        {imageSrc && <MediaImage src={imageSrc} alt="" loading="lazy" />}
       </div>
       <div className="nv-card__body">
         <h3 className="nv-card__title">{name}</h3>

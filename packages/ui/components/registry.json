@@ -541,6 +541,16 @@
       "demo": "color-swatch"
     },
     {
+      "id": "media-image",
+      "kind": "component",
+      "react": "MediaImage",
+      "className": "nv-media",
+      "uses": [],
+      "props": {},
+      "criteria": ["N3"],
+      "demo": "media-image"
+    },
+    {
       "id": "file-picker",
       "kind": "component",
       "react": "FilePicker",

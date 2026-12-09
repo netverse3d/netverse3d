@@ -1,6 +1,7 @@
-import type { HTMLAttributes, InputHTMLAttributes, ReactNode } from 'react';
+import { useState, type HTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react';
 import { Meter } from './feedback.tsx';
 import { Icon, type IconName } from './icon.tsx';
+import { MediaImage } from './media.tsx';
 import { classNames, splitVariants } from './shared.ts';
 import {
   VARIANTS,
@@ -60,14 +61,34 @@ export type AvatarProps = AvatarVariants & {
   label: string;
   src?: string | null;
   initials?: string;
+  loading?: boolean;
 };
 
 export function Avatar(props: AvatarProps) {
   const { data, rest } = splitVariants(props, VARIANTS.Avatar);
-  const { label, src, initials } = rest as AvatarProps;
-  if (src)
+  const { label, src, initials, loading } = rest as AvatarProps;
+  const [failed, setFailed] = useState<string | null>(null);
+  if (src && failed !== src)
     return (
-      <img className="nv-avatar" {...data} src={src} alt={label} referrerPolicy="no-referrer" />
+      <MediaImage
+        className="nv-avatar"
+        {...data}
+        src={src}
+        alt={label}
+        referrerPolicy="no-referrer"
+        onSettle={(state) => setFailed(state === 'failed' ? src : null)}
+      />
+    );
+  if (loading && !src)
+    return (
+      <span
+        className="nv-avatar"
+        {...data}
+        role="img"
+        aria-label={label}
+        aria-busy="true"
+        data-media="loading"
+      />
     );
   return (
     <span

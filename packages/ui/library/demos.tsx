@@ -24,6 +24,7 @@ import {
   HudFrame,
   HudZone,
   FilePicker,
+  MediaImage,
   ItemGrid,
   IconButton,
   KeyHint,
@@ -525,6 +526,7 @@ export const DEMOS: Record<string, (props: DemoProps) => ReactNode> = {
     <>
       <Avatar {...variants(values)} label={text.player} />
       <Avatar {...variants(values)} label={text.player} initials="NA" />
+      <Avatar {...variants(values)} label={text.player} loading />
     </>
   ),
   profile: ({ text, values }) => <PlayerDemo text={text} values={values} />,
@@ -694,6 +696,9 @@ export const DEMOS: Record<string, (props: DemoProps) => ReactNode> = {
         label: text.items[item.id],
       }))}
     />
+  ),
+  'media-image': ({ text }) => (
+    <MediaImage src={portraitImage} alt={text.player} width={120} height={120} />
   ),
   'file-picker': ({ text, values }) => (
     <FilePicker

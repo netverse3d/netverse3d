@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import { IconButton } from './actions.tsx';
+import { MediaImage } from './media.tsx';
 import { classNames, splitVariants } from './shared.ts';
 import { VARIANTS, type CharacterStageVariants } from './variants.generated.ts';
 
@@ -197,7 +198,7 @@ export function CharacterStage(props: CharacterStageProps) {
         {turning ? (
           <Turntable turn={turning} label={label} />
         ) : src ? (
-          <img src={src} alt={label} />
+          <MediaImage src={src} alt={label} />
         ) : (
           <p className="nv-character-stage__empty">{emptyLabel}</p>
         )}

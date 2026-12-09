@@ -2314,6 +2314,36 @@
     );
   }
 
+  .nv-media[data-media='loading'],
+  .nv-avatar[data-media='loading'] {
+    color: transparent;
+    background:
+      linear-gradient(
+          100deg,
+          transparent 30%,
+          color-mix(in srgb, var(--ui-accent) 22%, transparent) 50%,
+          transparent 70%
+        )
+        0 0 / 250% 100%,
+      var(--ui-tint);
+    animation: nv-shimmer calc(var(--ui-motion-scene) * 3) linear infinite;
+  }
+
+  .nv-media[data-media='ready'] {
+    animation: nv-fade-in var(--ui-motion-base) ease-out;
+  }
+
+  .nv-media[data-media='failed'] {
+    visibility: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nv-media[data-media],
+    .nv-avatar[data-media='loading'] {
+      animation: none;
+    }
+  }
+
   @keyframes nv-shimmer {
     from {
       background-position:

@@ -10,6 +10,8 @@ export {
 } from './content.tsx';
 export { BrandMark } from './brand-mark.tsx';
 export { Chip, Divider, EmptyState, ProgressBar, Skeleton } from './display.tsx';
+export { MediaImage } from './media.tsx';
+export type { MediaImageProps, MediaState } from './media.tsx';
 export { FilePicker, RadioGroup, SearchField, Switch, Textarea, TextField } from './fields.tsx';
 export { Accordion, Breadcrumb, Drawer, SettingRow, Table } from './layout.tsx';
 export { GroupNav, Pagination, SegmentedControl, Tabs, TextLink } from './navigation.tsx';
