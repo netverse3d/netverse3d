@@ -275,7 +275,7 @@ export const vi = {
     interactHint: 'Tương tác với {name}',
     interactButton: 'Tương tác',
     search: 'Tìm người',
-    searchPlaceholder: 'Tên hoặc @username',
+    searchPlaceholder: 'Tìm người chơi…',
     searchClear: 'Xoá ô tìm',
     groups: 'Nhóm người',
     groupAll: 'Tất cả',

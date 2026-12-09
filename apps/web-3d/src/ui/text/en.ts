@@ -283,7 +283,7 @@ export const en: Messages = {
     interactHint: 'Interact with {name}',
     interactButton: 'Interact',
     search: 'Find people',
-    searchPlaceholder: 'Name or @username',
+    searchPlaceholder: 'Find players…',
     searchClear: 'Clear search',
     groups: 'People group',
     groupAll: 'Everyone',

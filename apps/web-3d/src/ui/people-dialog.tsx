@@ -145,6 +145,7 @@ export default function PeopleDialog({
   const controls = (
     <div className={styles.controls}>
       <SearchField
+        caption="hidden"
         label={text.search}
         placeholder={text.searchPlaceholder}
         clearLabel={text.searchClear}

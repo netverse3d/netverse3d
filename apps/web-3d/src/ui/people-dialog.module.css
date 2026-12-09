@@ -5,9 +5,11 @@
 
 .controls {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--ui-space-2);
-  align-items: end;
+  gap: var(--ui-space-3);
+}
+
+.controls > :last-child {
+  justify-self: start;
 }
 
 .person {
@@ -53,10 +55,6 @@
 }
 
 @media (max-width: 560px) {
-  .controls {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .overview {
     grid-template-columns: minmax(0, 44%) minmax(0, 1fr);
     gap: var(--ui-space-3);
