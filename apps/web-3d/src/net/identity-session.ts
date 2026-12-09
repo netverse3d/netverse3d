@@ -44,6 +44,7 @@ export function createIdentitySession() {
   let loginSequence = 0;
   let activeLogin: number | null = null;
   let refreshDeferred = false;
+  let profileEdits = 0;
   let started = false;
   let pendingRefresh: Promise<void> | null = null;
   let refreshCandidate: { sessionId: string; csrfToken: string; revocationProof?: string } | null =
@@ -110,8 +111,11 @@ export function createIdentitySession() {
     proof?: string,
   ) {
     if (revision !== turn) return;
-    const profile = await identityApi.profile(pair.accessToken);
+    const edits = profileEdits;
+    const fetched = await identityApi.profile(pair.accessToken);
     if (revision !== turn) return;
+    const profile =
+      edits !== profileEdits && view.profile?.id === fetched.id ? view.profile : fetched;
     const lifetime = pair.expiresIn * 1000;
     expiresAt = requestedAt + lifetime;
     if (expiresAt <= Date.now()) throw new ApiError('COMMON.UNAUTHENTICATED');
@@ -364,7 +368,9 @@ export function createIdentitySession() {
     },
     refresh,
     profileChanged(profile: AccountProfile) {
-      if (view.profile?.id === profile.id) publish({ ...view, profile });
+      if (view.profile?.id !== profile.id) return;
+      profileEdits += 1;
+      publish({ ...view, profile });
     },
     async authorized<T>(subject: string, operation: (token: string) => Promise<T>): Promise<T> {
       const turn = revision;
