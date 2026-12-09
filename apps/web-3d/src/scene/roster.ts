@@ -5,23 +5,25 @@ export interface Placement {
   readonly yaw: number;
 }
 
-export interface RosterHooks<Actor> {
-  create(person: Placement): Actor;
-  place(actor: Actor, person: Placement): void;
+export interface RosterHooks<Actor, Person extends Placement = Placement> {
+  create(person: Person): Actor;
+  place(actor: Actor, person: Person): void;
   remove(actor: Actor): void;
 }
 
-export interface Roster<Actor> {
-  sync(people: readonly Placement[]): void;
+export interface Roster<Actor, Person extends Placement = Placement> {
+  sync(people: readonly Person[]): void;
   clear(): void;
   rebuild(): void;
   actors(): Iterable<Actor>;
 }
 
-export function createRoster<Actor>(hooks: RosterHooks<Actor>): Roster<Actor> {
+export function createRoster<Actor, Person extends Placement = Placement>(
+  hooks: RosterHooks<Actor, Person>,
+): Roster<Actor, Person> {
   const actors = new Map<string, Actor>();
-  let latest: readonly Placement[] = [];
-  const sync = (people: readonly Placement[]) => {
+  let latest: readonly Person[] = [];
+  const sync = (people: readonly Person[]) => {
     latest = people;
     const present = new Set(people.map((person) => person.playerId));
     for (const [playerId, actor] of actors) {

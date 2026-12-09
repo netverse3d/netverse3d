@@ -26,6 +26,10 @@ import {
   recipesLoaded,
   sceneChanged,
   peopleChanged,
+  distancesChanged,
+  findBearingChanged,
+  findRequested,
+  personMenuOpened,
   seatingChanged,
   sessionChanged,
   sessionEnded,
@@ -187,6 +191,13 @@ export default function ShopView({
       actionCreator: useRequested,
       effect: () => shop?.use(),
     });
+    const stopFinding = listener.startListening({
+      predicate: (_action, current, previous) =>
+        (current as RootState).shop.finding?.playerId !==
+        (previous as RootState).shop.finding?.playerId,
+      effect: (_action, api) =>
+        shop?.setFinding((api.getState() as RootState).shop.finding?.playerId ?? null),
+    });
     const stopSeatRequests = connectSeatRequests(listener, () => session);
     const detect = () =>
       detectQuality({
@@ -231,6 +242,10 @@ export default function ShopView({
             if (session) store.dispatch(rentalConfirmationRequested({ seatId, from }));
           },
           onLeaveRequest: () => store.dispatch(seatLeaveRequested()),
+          onInteract: (playerId) => store.dispatch(personMenuOpened(playerId)),
+          onDistances: (distances) => store.dispatch(distancesChanged(distances)),
+          onFindBearing: (bearing) => store.dispatch(findBearingChanged(bearing)),
+          onFindReached: () => store.dispatch(findRequested(null)),
         });
         shopRef.current = shop;
         shop.setContactShadows(contactShadowsRef.current);
@@ -255,6 +270,7 @@ export default function ShopView({
       stopQuality();
       stopQualitySetting();
       stopUse();
+      stopFinding();
       stopSeatRequests();
       roomTurn += 1;
       session?.close();

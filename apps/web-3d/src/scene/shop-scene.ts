@@ -46,6 +46,7 @@ import { createControls } from '../game/controls.ts';
 import { setActiveMonitorScreens } from './monitor-displays.ts';
 import { createSeatDrive, type SeatDrive } from '../game/seat-drive.ts';
 import { nearbyActionOf, nearestAction } from '../game/interactions.ts';
+import { PERSON_REACH, distancesFrom, personActions } from '../game/people.ts';
 import { seatActions, shopSeats, type Seat } from '../game/seats.ts';
 import { CELL_SIZE, shopOpenFloor, shopPerimeter } from '../game/shop-bounds.ts';
 import { createWalk } from '../game/walk.ts';
@@ -76,6 +77,7 @@ import { QUALITY_PRESETS, pixelRatioFor } from './quality.ts';
 import { createPlayer, type Player, type Spawn } from './player.ts';
 import { createRoster, type Placement } from './roster.ts';
 import { pickUpright } from './upright-pick.ts';
+import { createFindMarker, screenBearing } from './find-marker.ts';
 
 export interface ShopAssets {
   config: {
@@ -103,7 +105,8 @@ export interface ShopScene {
   simulateContextLoss(): boolean;
   seats(): readonly Seat[];
   entrance(): Spawn;
-  setOthers(people: readonly Placement[]): void;
+  setOthers(people: readonly OtherPlayer[]): void;
+  setFinding(playerId: string | null): void;
   pickPlayer(clientX: number, clientY: number): string | null;
   portrait(playerId: string, still: AvatarStill): string | null;
   turntable(playerId: string, frames: number, signal: AbortSignal): Promise<string[] | null>;
@@ -124,6 +127,14 @@ export interface ShopSceneOptions {
   onNearbyAction?: (action: NearbyAction | null) => void;
   onSeatRequest?: (seatId: string, from: PlayerState) => void;
   onLeaveRequest?: () => void;
+  onInteract?: (playerId: string) => void;
+  onDistances?: (distances: Readonly<Record<string, number>>) => void;
+  onFindBearing?: (bearing: number | null) => void;
+  onFindReached?: () => void;
+}
+
+export interface OtherPlayer extends Placement {
+  readonly account: boolean;
 }
 
 const YAW = { south: 0, east: Math.PI / 2, north: Math.PI, west: -Math.PI / 2 } as const;
@@ -371,15 +382,16 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
   let player: Player | null = null;
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
-  const others = createRoster<{ actor: Player; spot: { playerId: string; x: number; z: number } }>({
+  const spotOf = ({ playerId, x, z, account }: OtherPlayer) => ({ playerId, x, z, account });
+  const others = createRoster<{ actor: Player; spot: ReturnType<typeof spotOf> }, OtherPlayer>({
     create(person) {
       const actor = createPlayer(THREE, assets.player, person);
       content.add(actor.root);
-      return { actor, spot: { playerId: person.playerId, x: person.x, z: person.z } };
+      return { actor, spot: spotOf(person) };
     },
     place(other, person) {
       other.actor.moveTo(person);
-      other.spot = { playerId: person.playerId, x: person.x, z: person.z };
+      other.spot = spotOf(person);
     },
     remove({ actor }) {
       content.remove(actor.root);
@@ -405,6 +417,12 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
   let contactShadowsEnabled = true;
   const contactShadows = new Set<THREE.Mesh>();
   let standing: PlayerState = { x: 0, z: 0, yaw: 0 };
+  let distancesKey = '';
+  let finding: string | null = null;
+  let findBearing: number | null = null;
+  const findMarker = createFindMarker(THREE);
+  scene.add(findMarker.root);
+  const projected = new THREE.Vector3();
   let frames = 0;
   let elapsed = 0;
 
@@ -476,14 +494,19 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
     player.moveTo(frame.player);
     if (frame.clip) player.playClip(frame.clip);
     if (!walk.held()) standing = frame.player;
+    const spots = Array.from(others.actors(), (other) => other.spot);
     const inReach = walk.held()
       ? null
-      : nearbyActionOf(nearestAction(frame.player, seatActions(seats, takenSeats)));
+      : nearbyActionOf(
+          nearestAction(frame.player, [...seatActions(seats, takenSeats), ...personActions(spots)]),
+        );
     if (inReach?.id !== nearby?.id) {
       nearby = inReach;
       onNearbyAction(inReach);
     }
     if (controls.takeUse()) use();
+    reportDistances(frame.player, spots);
+    trackFinding(frame.player, spots);
     const pose = cameraPose(frame.player, orbit);
     const eye = clearEye(pose, furniture);
     const lens = fieldOfView(eyeDistance(eye, pose.target));
@@ -502,6 +525,46 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
   function use(): void {
     if (seatedAt !== null) onLeaveRequest();
     else if (nearby?.label === 'sit') onSeatRequest(nearby.target, standing);
+    else if (nearby?.label === 'interact') options.onInteract?.(nearby.target);
+  }
+
+  function reportDistances(
+    me: PlayerState,
+    spots: readonly { playerId: string; x: number; z: number }[],
+  ): void {
+    const distances = distancesFrom(me, spots);
+    const key = JSON.stringify(distances);
+    if (key === distancesKey) return;
+    distancesKey = key;
+    options.onDistances?.(distances);
+  }
+
+  function reportBearing(bearing: number | null): void {
+    if (bearing === findBearing) return;
+    findBearing = bearing;
+    options.onFindBearing?.(bearing);
+  }
+
+  function trackFinding(
+    me: PlayerState,
+    spots: readonly { playerId: string; x: number; z: number }[],
+  ): void {
+    const target = finding === null ? null : spots.find((spot) => spot.playerId === finding);
+    if (!target) {
+      findMarker.hide();
+      reportBearing(null);
+      return;
+    }
+    if (Math.hypot(target.x - me.x, target.z - me.z) <= PERSON_REACH) {
+      finding = null;
+      findMarker.hide();
+      reportBearing(null);
+      options.onFindReached?.();
+      return;
+    }
+    findMarker.show(target.x, target.z);
+    projected.set(target.x, 1, target.z).project(camera);
+    reportBearing(screenBearing(projected));
   }
 
   function driveSeat(delta: number): void {
@@ -717,6 +780,7 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
     canvas.removeEventListener('webglcontextlost', onContextLost);
     canvas.removeEventListener('webglcontextrestored', onContextRestored);
     clearContent();
+    findMarker.dispose();
     lightingHandle?.dispose();
     lightingHandle = null;
     studio?.lighting.dispose();
@@ -772,6 +836,13 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
     },
     setOthers(people) {
       others.sync(people);
+    },
+    setFinding(playerId) {
+      finding = playerId;
+      if (playerId === null) {
+        findMarker.hide();
+        reportBearing(null);
+      }
     },
     pickPlayer(clientX, clientY) {
       const bounds = canvas.getBoundingClientRect();
