@@ -50,6 +50,7 @@ import { seatActions, shopSeats, type Seat } from '../game/seats.ts';
 import { CELL_SIZE, shopOpenFloor, shopPerimeter } from '../game/shop-bounds.ts';
 import { createWalk } from '../game/walk.ts';
 import type { NearbyAction, QualityLevel, SceneState, SceneStats } from '../state/shop-slice.ts';
+import type { PortraitView } from '../types/player.ts';
 import {
   FAR_FIELD_OF_VIEW,
   CORNER_VIEW_TURN,
@@ -98,7 +99,7 @@ export interface ShopScene {
   entrance(): Spawn;
   setOthers(people: readonly Placement[]): void;
   pickPlayer(clientX: number, clientY: number): string | null;
-  portrait(playerId: string): string | null;
+  portrait(playerId: string, view: PortraitView): string | null;
   setSeating(seated: string | null, taken: readonly string[]): void;
   use(): void;
   dispose(): void;
@@ -123,10 +124,14 @@ const CONTEXT_RESTORE_DELAY = 400;
 const SEAT_CLIPS = ['sit_down', 'stand_up'] as const;
 const STATS_INTERVAL = 0.5;
 const PERSON_TAP_BODY = { radius: 0.4, height: 1.8 };
-const PORTRAIT_LAYER = 5;
-const PORTRAIT_SIZE = { width: 360, height: 480 };
-const PORTRAIT_BACKDROP = '#2a1d4f';
-const PORTRAIT_SHOT = { distance: 2.8, eyeHeight: 1.3, aimHeight: 1.0, fov: 30 };
+const PORTRAIT_SIZE = { width: 540, height: 720 };
+const PORTRAIT_SHOT = { distance: 3.6, eyeHeight: 1.4, aimHeight: 0.92, fov: 30 };
+const PORTRAIT_TURN: Record<PortraitView, number> = {
+  'three-quarter': THREE.MathUtils.degToRad(25),
+  front: 0,
+  side: Math.PI / 2,
+  back: Math.PI,
+};
 
 export async function loadShopAssets(base: string): Promise<ShopAssets> {
   const json = async <T>(path: string): Promise<T> => {
@@ -233,8 +238,7 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
     ([x, y, z, constant]) => new THREE.Plane(new THREE.Vector3(x, y, z), constant),
   );
   const composer = new EffectComposer(renderer);
-  const renderPass = new RenderPass(scene, camera);
-  composer.addPass(renderPass);
+  composer.addPass(new RenderPass(scene, camera));
   const bloom = createBloomPass(THREE, UnrealBloomPass);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
@@ -258,6 +262,7 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
     seatReady: false,
   };
   let lightingHandle: LightingHandle | null = null;
+  let studio: { scene: THREE.Scene; lighting: LightingHandle | null } | null = null;
   let materialSets: ShopMaterials[] = [];
   let player: Player | null = null;
   const raycaster = new THREE.Raycaster();
@@ -610,6 +615,8 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
     clearContent();
     lightingHandle?.dispose();
     lightingHandle = null;
+    studio?.lighting?.dispose();
+    studio = null;
     composer.dispose();
     renderer.dispose();
     renderer.forceContextLoss();
@@ -676,9 +683,20 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
         PERSON_TAP_BODY,
       );
     },
-    portrait(playerId) {
+    portrait(playerId, view) {
       const other = Array.from(others.actors()).find(({ spot }) => spot.playerId === playerId);
       if (!other || state.lost || renderer.getContext().isContextLost()) return null;
+      studio ??= {
+        scene: new THREE.Scene(),
+        lighting: null,
+      };
+      studio.lighting ??= applyLighting(THREE, {
+        scene: studio.scene,
+        renderer,
+        preset: lightingFor('character-studio'),
+        RoomEnvironment,
+        setExposure: false,
+      });
       const source = renderer.domElement;
       const ratio = PORTRAIT_SIZE.width / PORTRAIT_SIZE.height;
       const crop = {
@@ -692,29 +710,28 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
         0.1,
         20,
       );
-      const { x, z } = other.spot;
-      const yaw = other.actor.root.rotation.y;
-      shot.layers.set(PORTRAIT_LAYER);
+      const turn = PORTRAIT_TURN[view];
       shot.position.set(
-        x + Math.sin(yaw) * PORTRAIT_SHOT.distance,
+        Math.sin(turn) * PORTRAIT_SHOT.distance,
         PORTRAIT_SHOT.eyeHeight,
-        z + Math.cos(yaw) * PORTRAIT_SHOT.distance,
+        Math.cos(turn) * PORTRAIT_SHOT.distance,
       );
-      shot.lookAt(x, PORTRAIT_SHOT.aimHeight, z);
-      const posed: THREE.Object3D[] = [];
-      scene.traverse((object) => {
-        if ((object as THREE.Light).isLight) posed.push(object);
-      });
-      other.actor.root.traverse((object) => posed.push(object));
-      for (const object of posed) object.layers.enable(PORTRAIT_LAYER);
+      shot.lookAt(0, PORTRAIT_SHOT.aimHeight, 0);
+      const root = other.actor.root;
+      const home = {
+        parent: root.parent,
+        position: root.position.clone(),
+        quaternion: root.quaternion.clone(),
+      };
       const frame = document.createElement('canvas');
       frame.width = PORTRAIT_SIZE.width;
       frame.height = PORTRAIT_SIZE.height;
-      const backdrop = lightingHandle?.preset.background;
-      lightingHandle?.update({ background: PORTRAIT_BACKDROP });
+      studio.scene.add(root);
+      root.position.set(0, 0, 0);
+      root.quaternion.identity();
+      root.updateMatrixWorld(true);
       try {
-        renderPass.camera = shot;
-        composer.render();
+        renderer.render(studio.scene, shot);
         frame
           .getContext('2d')
           ?.drawImage(
@@ -729,9 +746,10 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
             PORTRAIT_SIZE.height,
           );
       } finally {
-        if (backdrop !== undefined) lightingHandle?.update({ background: backdrop });
-        renderPass.camera = camera;
-        for (const object of posed) object.layers.disable(PORTRAIT_LAYER);
+        home.parent?.add(root);
+        root.position.copy(home.position);
+        root.quaternion.copy(home.quaternion);
+        root.updateMatrixWorld(true);
         composer.render();
       }
       return frame.toDataURL('image/png');

@@ -45,6 +45,7 @@ declare module '@netverse/game-assets/runtime/lighting.mjs' {
       preset: string | LightingPreset;
       room?: { width: number; depth: number };
       RoomEnvironment?: new () => Scene;
+      setExposure?: boolean;
     },
   ): LightingHandle;
 }
