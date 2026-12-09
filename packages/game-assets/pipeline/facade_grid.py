@@ -4,7 +4,7 @@ from array import array
 
 from mathutils import Vector
 
-from facade_layout import facade_layout, mask_sample
+from facade_layout import facade_layout, facade_margin, mask_sample
 from hero_kit import PALETTE_ROWS
 from hero_tower_geometry import facade_box
 
@@ -76,10 +76,16 @@ class FacadeAtlas:
 ATLAS = FacadeAtlas()
 
 
+WALL_SETBACK = 0.04
+
+
 def facade_grid(part, width, height, columns=3, rows=2, style='curtain', frame_depth=0.12,
-                seed=17, lit_ratio=1 / 3, origin=(0, 0, 0), rotation=None, low=False):
+                seed=17, lit_ratio=1 / 3, origin=(0, 0, 0), rotation=None, low=False,
+                fin_projection=0.035):
     if not math.isfinite(frame_depth) or frame_depth <= 0:
         raise ValueError('Frame depth must be finite and positive')
+    if not math.isfinite(fin_projection) or fin_projection <= 0:
+        raise ValueError('Fin projection must be finite and positive')
     layout = facade_layout(width, height, columns, rows, style, seed, lit_ratio)
     atlas_index = ATLAS.register(layout)
     offset = Vector(origin)
@@ -95,7 +101,7 @@ def facade_grid(part, width, height, columns=3, rows=2, style='curtain', frame_d
     def wall(rect):
         x0, z0, x1, z1 = rect
         if x1 - x0 > 1e-6 and z1 - z0 > 1e-6:
-            part.poly(points(rect, -0.04), 'wall' if style == 'punched' else 'metal')
+            part.poly(points(rect, -WALL_SETBACK), 'wall' if style == 'punched' else 'metal')
 
     if low:
         u0, v0 = ATLAS.uv(atlas_index, -width / 2, 0, layout)
@@ -129,10 +135,16 @@ def facade_grid(part, width, height, columns=3, rows=2, style='curtain', frame_d
         previous_z = z1
     wall((-width / 2, previous_z, width / 2, height))
     if style == 'fins':
+        margin = facade_margin(width, height)
+        pitch = (width - 2 * margin) / columns
+        first = layout['cells'][0]['rect']
+        gap = pitch - (first[2] - first[0])
+        fin_width = min(0.07, gap - 0.06)
+        fin_depth = fin_projection + WALL_SETBACK + 0.02
         for column in range(columns + 1):
-            x = -width / 2 + 0.04 + column * (width - 0.08) / columns
-            facade_box(part, point(x, -0.075, height / 2), (0.06, 0.22, height),
-                       'body', radius=0.008, rot=rotation)
+            x = -width / 2 + margin + column * pitch
+            facade_box(part, point(x, fin_projection - fin_depth / 2, height / 2),
+                       (fin_width, fin_depth, height), 'body', radius=0.008, rot=rotation)
     return layout
 
 

@@ -5,18 +5,20 @@ import bpy
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from facade_grid import ATLAS, facade_grid
+from facade_layout import FACADE_EXAMPLES, check_distinct_examples
 from hero_kit import HeroPart, MATERIAL_ORDER, anchor, bake_isolated, finish_hero
 from hero_towers import build_tower_parts
 from hero_tower_housing import build_housing_parts
 
 
 def facade_examples():
+    check_distinct_examples(FACADE_EXAMPLES)
     parts = []
     for low in (False, True):
-        for variant, style in (('a', 'curtain'), ('b', 'punched'), ('c', 'fins')):
-            part = HeroPart('tower_facade_' + variant + ('_low' if low else ''))
-            facade_grid(part, 4, 8, 3, 4, style=style, seed=37,
-                        origin=(0, 0, 0), low=low)
+        for example in FACADE_EXAMPLES:
+            options = {key: value for key, value in example.items() if key != 'variant'}
+            part = HeroPart('tower_facade_' + example['variant'] + ('_low' if low else ''))
+            facade_grid(part, 4, 8, 3, 4, origin=(0, 0, 0), low=low, **options)
             parts.append(part)
     return parts
 

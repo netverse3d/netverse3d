@@ -6,7 +6,7 @@ Hệ mặt tiền của #478 dùng cho các module trong `tower-parts.glb`, th�
 
 `pipeline/facade_layout.py` là phần dữ liệu thuần Python, không cần Blender. `facade_layout(width, height, columns, rows, style, seed, lit_ratio)` nhận kích thước theo mét, số nhịp ngang/dọc, kiểu `curtain`, `punched` hoặc `fins`, hạt giống và tỷ lệ cửa sáng. Các số đo phải hữu hạn và dương; số nhịp là số nguyên, tối đa 64 cột và 128 hàng để chứa mặt cong và tháp 81 tầng, tỷ lệ nằm trong `0..1`. Hạt giống dùng hàm băm 32 bit, không dùng trạng thái ngẫu nhiên toàn cục. Số ô sáng được làm tròn gần nhất theo tỷ lệ; cùng tham số luôn cho cùng vị trí và màu.
 
-`pipeline/facade_grid.py` nhận cùng dữ liệu để dựng vào `HeroPart`. Mặt tiền trải theo trục X/Z trong Blender, hướng ra +Y. `origin` là tâm ngang ở chân mặt, `rotation` là ma trận xoay 3×3 và `frame_depth` là khoảng lùi kính, mặc định 0,12 m. Khung có mép vát, mặt tường nằm sau khung, kính nằm sau mặt tường; lam dọc có chiều sâu riêng. Module góc bo chia thành các mặt theo dây cung, giữ cùng số mặt và nhịp cửa ở hai LOD.
+`pipeline/facade_grid.py` nhận cùng dữ liệu để dựng vào `HeroPart`. Mặt tiền trải theo trục X/Z trong Blender, hướng ra +Y. `origin` là tâm ngang ở chân mặt, `rotation` là ma trận xoay 3×3 và `frame_depth` là khoảng lùi kính, mặc định 0,12 m. Khung có mép vát, mặt tường nằm sau khung, kính nằm sau mặt tường. Lam dọc đứng giữa khe hai cột ô, chạy từ sau mặt tường ra trước khung một đoạn `fin_projection` (mặc định 0,035 m, dùng cho các module tháp vì mặt tiền chỉ cách mép module 5 cm). Module góc bo chia thành các mặt theo dây cung, giữ cùng số mặt và nhịp cửa ở hai LOD.
 
 Mỗi ô có vị trí, thứ hạng sáng và tham số màu. Gần một phần ba ô sáng; một số lấy sắc ấm từ hàng `warm_lamp`, các ô khác lấy hàng `screen` của bộ màu. Không thêm hoặc thay màu trong công thức tiệm. Biến thể `a/b` chọn hai mẫu phân bố theo hạt giống khác nhau. Với mặt tiền mới, tỷ lệ cửa sáng nằm trong dữ liệu mặt tiền; `towerPlan.litRatio` vẫn chọn biến thể bố trí như trước, không phải công tắc phát sáng cho từng ô trong atlas.
 
@@ -27,6 +27,8 @@ Vật liệu lấy atlas ở `NoColorSpace`, lọc nearest và không tạo mipm
 Khi #237 chốt, thay kích thước ô/atlas và bước nướng qua giao diện bố trí này; sinh lại cả bản gần và xa, cập nhật stamp và kiểm lại hình. Không giữ một bộ quy định mật độ riêng cạnh chuẩn của Kha. Cách nướng tạm này được #478 cho phép khi #237 chưa xong.
 
 ## Xem và kiểm
+
+Ba mẫu ví dụ trong lab khai ở `FACADE_EXAMPLES` của `facade_layout.py`, mỗi mẫu một hạt giống riêng. Để ba kiểu đọc ra khác nhau, kính liền lùi kính nông 0,06 m, cửa sổ lõm lùi 0,3 m, lam dọc nhô 0,3 m. `check_distinct_examples` báo lỗi khi hai mẫu dùng chung hạt giống hoặc chung bố cục ô sáng, nên ba tấm không thể trùng nhau như trước #813.
 
 Trong lab chọn **Ba kiểu mặt tiền**, hoặc **Mặt tiền kính**, **Mặt tiền cửa sổ lõm**, **Mặt tiền lam dọc**. Mỗi bộ có nhân vật đứng cạnh. Thêm `lighting=street-night` để dùng bộ ánh sáng phố đêm; các bộ ghép dùng LOD theo khoảng cách đã khai. Ba toà tầm trung dùng hệ mặt tiền này và tiếp tục chịu [ngân sách hiệu năng](./performance-budget.md).
 

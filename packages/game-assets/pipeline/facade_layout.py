@@ -2,6 +2,11 @@ import math
 
 
 STYLES = ('curtain', 'punched', 'fins')
+FACADE_EXAMPLES = (
+    {'variant': 'a', 'style': 'curtain', 'seed': 37, 'frame_depth': 0.06},
+    {'variant': 'b', 'style': 'punched', 'seed': 59, 'frame_depth': 0.3},
+    {'variant': 'c', 'style': 'fins', 'seed': 83, 'frame_depth': 0.12, 'fin_projection': 0.3},
+)
 
 
 def cell_hash(seed, index):
@@ -9,6 +14,10 @@ def cell_hash(seed, index):
     value = ((value ^ (value >> 16)) * 0x85EBCA6B) & 0xFFFFFFFF
     value = ((value ^ (value >> 13)) * 0xC2B2AE35) & 0xFFFFFFFF
     return (value ^ (value >> 16)) & 0xFFFFFFFF
+
+
+def facade_margin(width, height):
+    return min(0.08, width / 12, height / 12)
 
 
 def facade_layout(width, height, columns, rows, style='curtain', seed=17, lit_ratio=1 / 3):
@@ -22,7 +31,7 @@ def facade_layout(width, height, columns, rows, style='curtain', seed=17, lit_ra
         raise ValueError('Unknown facade style or invalid seed')
     if not isinstance(lit_ratio, (int, float)) or not math.isfinite(lit_ratio) or not 0 <= lit_ratio <= 1:
         raise ValueError('Window ratio must be between zero and one')
-    margin = min(0.08, width / 12, height / 12)
+    margin = facade_margin(width, height)
     pitch_x = (width - 2 * margin) / columns
     pitch_z = (height - 2 * margin) / rows
     fraction_x, fraction_z = (0.68, 0.72) if style == 'punched' else (0.9, 0.9)
@@ -69,3 +78,15 @@ def mask_sample(layout, x, z):
             return {'glass': False, 'lit': False, 'score': 0, 'key': 0.5, 'row': 'metal'}
     return {'glass': False, 'lit': False, 'score': 0, 'key': 0.5,
             'row': 'wall' if layout['style'] == 'punched' else 'metal'}
+
+
+def check_distinct_examples(examples, width=4, height=8, columns=3, rows=4):
+    seen = {}
+    for example in examples:
+        if example['seed'] in seen:
+            raise ValueError('Facade examples share a seed: ' + example['variant'])
+        layout = facade_layout(width, height, columns, rows, example['style'], example['seed'])
+        lit = tuple(cell['lit'] for cell in layout['cells'])
+        if lit in seen.values():
+            raise ValueError('Facade examples share a lit layout: ' + example['variant'])
+        seen[example['seed']] = lit
