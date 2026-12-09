@@ -60,6 +60,8 @@ enum MembershipStatus {
 enum OtpPurpose {
   EMAIL_VERIFICATION
   PASSWORD_RESET
+  EMAIL_CHANGE
+  PASSWORD_SETUP
 }
 
 enum SigningKeyStatus {
@@ -110,6 +112,30 @@ model ExternalIdentity {
   @@unique([provider, providerSubject])
   @@unique([principalId, provider])
   @@map("external_identities")
+}
+
+model BrowserOAuthAttempt {
+  stateHash         String         @id @map("state_hash") @db.VarChar(64)
+  browserHash       String         @map("browser_hash") @db.VarChar(64)
+  provider          SocialProvider
+  sessionId         String?        @map("session_id") @db.Uuid
+  previousSessionId String?        @map("previous_session_id") @db.Uuid
+  link              Boolean
+  verifier          String         @db.VarChar(128)
+  nonce             String         @db.VarChar(128)
+  expiresAt         DateTime       @map("expires_at") @db.Timestamptz
+  exchangedAt       DateTime?      @map("exchanged_at") @db.Timestamptz
+  principalId       String?        @map("principal_id") @db.Uuid
+  principalVersion  Int?           @map("principal_version")
+  email             String?        @db.VarChar(320)
+  providerSubject   String?        @map("provider_subject") @db.VarChar(255)
+  consumedAt        DateTime?      @map("consumed_at") @db.Timestamptz
+  otpHash           String?        @map("otp_hash") @db.VarChar(64)
+  otpIssuedAt       DateTime?      @map("otp_issued_at") @db.Timestamptz
+  otpAttempts       Int            @default(0) @map("otp_attempts")
+
+  @@index([expiresAt])
+  @@map("browser_oauth_attempts")
 }
 
 model Tenant {
@@ -234,6 +260,7 @@ model OtpCode {
   id          String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   principalId String     @map("principal_id") @db.Uuid
   purpose     OtpPurpose
+  destination String?    @db.VarChar(320)
   codeHash    String     @map("code_hash") @db.VarChar(64)
   attempts    Int        @default(0)
   expiresAt   DateTime   @map("expires_at") @db.Timestamptz

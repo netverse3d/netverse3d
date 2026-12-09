@@ -5,6 +5,7 @@ import {
   Alert,
   Avatar,
   Badge,
+  BrandMark,
   Breadcrumb,
   Button,
   Checkbox,
@@ -682,6 +683,12 @@ export const DEMOS: Record<string, (props: DemoProps) => ReactNode> = {
         </Button>
       }
     />
+  ),
+  'brand-mark': ({ values }) => (
+    <Button surface="glass" tone="neutral">
+      <BrandMark brand={values.brand === 'github' ? 'github' : 'google'} />
+      {values.brand === 'github' ? 'GitHub' : 'Google'}
+    </Button>
   ),
   divider: ({ text, values }) => (
     <div className="nv-demo-divider" data-orientation={values.orientation}>

@@ -148,6 +148,10 @@ export interface ProgressBarVariants {
 
 export type EmptyStateVariants = Record<never, never>;
 
+export interface BrandMarkVariants {
+  brand?: 'google' | 'github';
+}
+
 export interface DividerVariants {
   orientation?: 'horizontal' | 'vertical';
 }
@@ -248,6 +252,7 @@ export const VARIANTS = {
   Skeleton: {"variant":["line","block","avatar"]},
   ProgressBar: {"tone":["accent","success","warning"]},
   EmptyState: {},
+  BrandMark: {"brand":["google","github"]},
   Divider: {"orientation":["horizontal","vertical"]},
   ToastStack: {},
   NotificationBell: {},

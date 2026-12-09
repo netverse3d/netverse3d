@@ -21,6 +21,8 @@ import { OtpService } from './services/otp.service';
 import { PasswordService } from './services/password.service';
 import { SocialLoginService } from './services/social-login.service';
 import { TokenService } from './services/token.service';
+import { BrowserOAuthRepository } from './repositories/browser-oauth.repository';
+import { BrowserOAuthService } from './services/browser-oauth.service';
 import { BrowserSecurityService } from './services/browser-security.service';
 import { FacebookProvider, GithubProvider, ZaloProvider } from './social/access-token.providers';
 import { AppleProvider, GoogleProvider } from './social/oidc-id-token.providers';
@@ -39,6 +41,8 @@ import { SocialProviderRegistry } from './social/social-provider.registry';
     OtpService,
     TokenService,
     BrowserSecurityService,
+    BrowserOAuthService,
+    BrowserOAuthRepository,
     CredentialService,
     SocialLoginService,
     SocialProviderRegistry,

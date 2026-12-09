@@ -355,7 +355,15 @@ function SettingsGroups() {
   );
 }
 
-export default function SettingsDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+export default function SettingsDialog({
+  open,
+  onClose,
+  onAccount,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onAccount?: () => void;
+}) {
   const { messages } = useUiLocale();
   const titleId = useId();
   return (
@@ -370,6 +378,7 @@ export default function SettingsDialog({ open, onClose }: { open: boolean; onClo
       data-settings-dialog
     >
       <SettingsGroups />
+      {onAccount && <Button onClick={onAccount}>{messages.account.accountLabel}</Button>}
     </Dialog>
   );
 }

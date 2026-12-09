@@ -1,3 +1,5 @@
+import type { AccountProfile, OAuthProvider } from '../types/account.ts';
+export type { AccountProfile, OAuthProvider } from '../types/account.ts';
 import { ApiError, apiRequest } from './api-request.ts';
 import { browserIdentity } from './browser-instance.ts';
 
@@ -10,7 +12,6 @@ export type BrowserToken = {
   expiresIn: number;
   revocationProof?: string;
 };
-export type AccountProfile = { id: string; email: string | null; displayName: string | null };
 
 function request<T>(path: string, body?: object, accessToken?: string): Promise<T> {
   return apiRequest(`${BASE}/${path}`, { body, accessToken });
@@ -30,7 +31,51 @@ function requireBootstrap<T extends { revocationProof?: string; rotationPending?
   return result;
 }
 
+export type OAuthResult =
+  { status: 'confirmation-required' | 'linked' } | { status: 'signed-in'; session: BrowserToken };
+
+async function browserOAuth<T>(path: string, body: object, csrfToken?: string): Promise<T> {
+  return apiRequest<T>(`${BASE}/auth/browser/oauth/${path}`, {
+    body,
+    browserSession: true,
+    browserId: await browserIdentity.get(),
+    csrfToken,
+  });
+}
+
 export const identityApi = {
+  oauthProviders: () => request<{ providers: OAuthProvider[] }>('auth/browser/oauth/providers'),
+  oauthStart: (provider: OAuthProvider) => browserOAuth<{ url: string }>(`start/${provider}`, {}),
+  oauthLink: async (provider: OAuthProvider, accessToken: string, csrfToken: string) =>
+    apiRequest<{ url: string }>(`${BASE}/auth/browser/oauth/link/${provider}`, {
+      body: {},
+      browserSession: true,
+      browserId: await browserIdentity.get(),
+      csrfToken,
+      accessToken,
+    }),
+  oauthComplete: (state: string, credential: string) =>
+    browserOAuth<OAuthResult>('complete', { state, credential }),
+  oauthCode: (state: string) => browserOAuth('confirmation-code', { state }),
+  oauthConfirm: (state: string, proof: { password: string } | { code: string }) =>
+    browserOAuth<OAuthResult>('confirm', { state, ...proof }),
+
+  linkedProviders: (accessToken: string) =>
+    request<{ identities: { provider: string }[] }>('me/identities', undefined, accessToken),
+  unlinkProvider: (accessToken: string, provider: OAuthProvider) =>
+    apiRequest<void>(`${BASE}/me/identities/${provider}`, {
+      method: 'DELETE',
+      accessToken,
+      acceptsNoContent: true,
+    }),
+  requestEmail: (accessToken: string, email: string) => request('me/email', { email }, accessToken),
+  verifyEmailChange: (accessToken: string, email: string, code: string) =>
+    request('me/email/verify', { email, code }, accessToken),
+  changePassword: (accessToken: string, currentPassword: string, newPassword: string) =>
+    request('me/password', { currentPassword, newPassword }, accessToken),
+  requestPasswordSetup: (accessToken: string) => request('me/password/setup-code', {}, accessToken),
+  setupPassword: (accessToken: string, code: string, newPassword: string) =>
+    request('me/password/setup', { code, newPassword }, accessToken),
   browserLogin: async (email: string, password: string) =>
     apiRequest<BrowserToken>(`${BASE}/auth/browser/login`, {
       body: { email, password },

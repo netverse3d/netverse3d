@@ -26,6 +26,12 @@ function hashToken(token: string): string {
   return createHash('sha256').update(token).digest('hex');
 }
 
+export interface BrowserSessionExpectation {
+  previousSessionId: string | null;
+  isActive: boolean;
+  beforeIssue?: (principal: PrincipalRow, transaction: DbTransaction) => Promise<void>;
+}
+
 @Injectable()
 export class TokenService {
   constructor(
@@ -43,6 +49,7 @@ export class TokenService {
       sourceSessionId?: string;
       sourceVersion?: number;
       browserHash?: string;
+      previousBrowserSession?: BrowserSessionExpectation;
     } = {},
   ): Promise<TokenPairDto> {
     this.assertActive(principal);
@@ -81,7 +88,14 @@ export class TokenService {
         );
       }
       if (options.browserHash) {
-        await this.sessions.lockBrowserBinding(options.browserHash, expiresAt, transaction);
+        const validBinding = await this.sessions.lockBrowserBinding(
+          options.browserHash,
+          expiresAt,
+          transaction,
+          options.previousBrowserSession,
+        );
+        if (!validBinding) throw new AppException(IdentityErrorCode.SESSION_REVOKED);
+        await options.previousBrowserSession?.beforeIssue?.(current, transaction);
       }
       const created = await this.sessions.createSession(
         {

@@ -1,9 +1,10 @@
-import { createHmac } from 'node:crypto';
+import { createHash, createHmac } from 'node:crypto';
 import { createServer, IncomingMessage, Server, ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { exportJWK, generateKeyPair, JWK, KeyLike, SignJWT } from 'jose';
 
 export const GOOGLE_CLIENT = 'google-client';
+export const GOOGLE_SECRET = 'test-google-secret';
 export const APPLE_CLIENT = 'apple-client';
 export const GOOGLE_ISSUER = 'https://google.test';
 export const APPLE_ISSUER = 'https://apple.test';
@@ -31,6 +32,10 @@ function readBody(request: IncomingMessage): Promise<string> {
 export class FakeSocialProviders {
   readonly facebookTokens = new Map<string, FakeProfile & { appId: string }>();
   readonly zaloTokens = new Map<string, FakeProfile>();
+  readonly googleCodes = new Map<
+    string,
+    { profile: FakeProfile; nonce: string; challenge: string }
+  >();
   readonly githubCodes = new Map<string, FakeProfile>();
   failing = false;
 
@@ -58,11 +63,12 @@ export class FakeSocialProviders {
     return instance;
   }
 
-  idToken(issuer: string, audience: string, profile: FakeProfile): Promise<string> {
+  idToken(issuer: string, audience: string, profile: FakeProfile, nonce?: string): Promise<string> {
     return new SignJWT({
       email: profile.email,
       email_verified: profile.verified ?? true,
       name: profile.name,
+      nonce,
     })
       .setProtectedHeader({ alg: 'RS256', kid: 'social-key' })
       .setSubject(profile.id)
@@ -100,6 +106,22 @@ export class FakeSocialProviders {
     switch (url.pathname) {
       case '/jwks':
         return this.json(response, 200, { keys: [jwk] });
+      case '/google/token': {
+        const body = new URLSearchParams(await readBody(request));
+        const found = this.googleCodes.get(body.get('code') ?? '');
+        const verifier = body.get('code_verifier') ?? '';
+        if (
+          !found ||
+          body.get('client_id') !== GOOGLE_CLIENT ||
+          body.get('client_secret') !== GOOGLE_SECRET ||
+          createHash('sha256').update(verifier).digest('base64url') !== found.challenge
+        ) {
+          return this.json(response, 400, { error: 'invalid_grant' });
+        }
+        return this.json(response, 200, {
+          id_token: await this.idToken(GOOGLE_ISSUER, GOOGLE_CLIENT, found.profile, found.nonce),
+        });
+      }
       case '/facebook/debug_token': {
         const profile = this.facebookTokens.get(url.searchParams.get('input_token') ?? '');
         const appAuthorized =

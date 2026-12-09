@@ -161,6 +161,101 @@ export class CredentialService implements OnApplicationBootstrap {
     return pair;
   }
 
+  async verifyLinkPassword(principal: PrincipalRow, password: string): Promise<void> {
+    const locked = principal.lockedUntil !== null && principal.lockedUntil > new Date();
+    if (!principal.passwordHash || locked) {
+      await this.passwords.burnComparisonTime(password);
+      throw new AppException(IdentityErrorCode.INVALID_CREDENTIALS);
+    }
+    if (!(await this.passwords.matches(password, principal.passwordHash))) {
+      await this.registerFailure(principal);
+      throw new AppException(IdentityErrorCode.INVALID_CREDENTIALS);
+    }
+  }
+
+  async requireRecentSignIn(principalId: string, sessionId?: string): Promise<void> {
+    const session = sessionId && (await this.sessions.findActiveWithPrincipal(sessionId));
+    if (
+      !session ||
+      session.principalId !== principalId ||
+      Date.now() - session.createdAt.getTime() >= this.config.otp.ttlMinutes * 60_000
+    ) {
+      throw new AppException(IdentityErrorCode.RECENT_SIGN_IN_REQUIRED);
+    }
+  }
+
+  async beginEmailChange(principalId: string, rawEmail: string): Promise<void> {
+    const email = normalizeEmail(rawEmail);
+    const existing = await this.principals.findByEmail(email);
+    if (existing && existing.id !== principalId) {
+      throw new AppException(IdentityErrorCode.EMAIL_IN_USE);
+    }
+    const current = await this.requirePrincipal(principalId);
+    if (current.email === email && current.emailVerifiedAt) {
+      throw new AppException(IdentityErrorCode.EMAIL_ALREADY_VERIFIED);
+    }
+    await this.otp.issue(principalId, email, 'EMAIL_CHANGE');
+  }
+
+  async confirmEmailChange(principalId: string, rawEmail: string, code: string): Promise<void> {
+    const email = normalizeEmail(rawEmail);
+    const proof = await this.otp.matchLatest(principalId, 'EMAIL_CHANGE', code, email);
+    if (!proof) throw new AppException(IdentityErrorCode.INVALID_OTP);
+    try {
+      await this.principals.transaction(async (transaction) => {
+        const current = await this.principals.lockAndFind(principalId, transaction);
+        if (current?.status !== 'ACTIVE' || !(await this.otp.consume(proof, transaction))) {
+          throw new AppException(IdentityErrorCode.INVALID_OTP);
+        }
+        const verified = await this.principals.update(
+          principalId,
+          { email, emailVerifiedAt: new Date() },
+          transaction,
+        );
+        await this.otp.invalidate(principalId, transaction);
+        if (!current.emailVerifiedAt) {
+          await this.emitUserEvent('user.email-verified', verified, transaction);
+        }
+      });
+    } catch (error) {
+      if ((error as { code?: string } | null)?.code === 'P2002') {
+        throw new AppException(IdentityErrorCode.EMAIL_IN_USE);
+      }
+      throw error;
+    }
+  }
+
+  async requestPasswordSetup(principalId: string): Promise<void> {
+    const principal = await this.requirePrincipal(principalId);
+    if (principal.passwordHash) throw new AppException(IdentityErrorCode.PASSWORD_ALREADY_SET);
+    if (!principal.email || !principal.emailVerifiedAt) {
+      throw new AppException(IdentityErrorCode.EMAIL_NOT_VERIFIED);
+    }
+    await this.otp.issue(principalId, principal.email, 'PASSWORD_SETUP');
+  }
+
+  async setupPassword(principalId: string, code: string, newPassword: string): Promise<void> {
+    const principal = await this.requirePrincipal(principalId);
+    const proof =
+      principal.email &&
+      (await this.otp.matchLatest(principalId, 'PASSWORD_SETUP', code, principal.email));
+    if (!proof) throw new AppException(IdentityErrorCode.INVALID_OTP);
+    const passwordHash = await this.passwords.hash(newPassword);
+    await this.principals.transaction(async (transaction) => {
+      const current = await this.principals.lockAndFind(principalId, transaction);
+      if (current?.passwordHash) throw new AppException(IdentityErrorCode.PASSWORD_ALREADY_SET);
+      if (
+        current?.status !== 'ACTIVE' ||
+        current.email !== principal.email ||
+        !current.emailVerifiedAt ||
+        !(await this.otp.consume(proof, transaction))
+      ) {
+        throw new AppException(IdentityErrorCode.INVALID_OTP);
+      }
+      await this.applyNewPassword(principalId, passwordHash, transaction);
+    });
+  }
+
   async forgotPassword(rawEmail: string): Promise<void> {
     const email = normalizeEmail(rawEmail);
     const principal = await this.principals.findByEmail(email);
@@ -170,20 +265,29 @@ export class CredentialService implements OnApplicationBootstrap {
   }
 
   async resetPassword(rawEmail: string, code: string, newPassword: string): Promise<void> {
-    const principal = await this.principals.findByEmail(normalizeEmail(rawEmail));
-    const otp = principal && (await this.otp.matchLatest(principal.id, 'PASSWORD_RESET', code));
+    const email = normalizeEmail(rawEmail);
+    const principal = await this.principals.findByEmail(email);
+    const otp =
+      principal?.status === 'ACTIVE' &&
+      (await this.otp.matchLatest(principal.id, 'PASSWORD_RESET', code, email));
     if (!principal || !otp) {
       throw new AppException(IdentityErrorCode.INVALID_OTP);
     }
     const passwordHash = await this.passwords.hash(newPassword);
     await this.principals.transaction(async (transaction) => {
-      if (!(await this.otp.consume(otp, transaction))) {
+      const current = await this.principals.lockAndFind(principal.id, transaction);
+      if (
+        current?.status !== 'ACTIVE' ||
+        current.email !== email ||
+        current.tokenVersion !== principal.tokenVersion ||
+        !(await this.otp.consume(otp, transaction))
+      ) {
         throw new AppException(IdentityErrorCode.INVALID_OTP);
       }
       await this.applyNewPassword(principal.id, passwordHash, transaction);
       await this.principals.update(
         principal.id,
-        { emailVerifiedAt: principal.emailVerifiedAt ?? new Date() },
+        { emailVerifiedAt: current.emailVerifiedAt ?? new Date() },
         transaction,
       );
     });
@@ -202,9 +306,17 @@ export class CredentialService implements OnApplicationBootstrap {
       throw new AppException(IdentityErrorCode.INVALID_CREDENTIALS);
     }
     const passwordHash = await this.passwords.hash(newPassword);
-    await this.principals.transaction((transaction) =>
-      this.applyNewPassword(principalId, passwordHash, transaction),
-    );
+    await this.principals.transaction(async (transaction) => {
+      const current = await this.principals.lockAndFind(principalId, transaction);
+      if (
+        current?.status !== 'ACTIVE' ||
+        current.passwordHash !== principal.passwordHash ||
+        current.tokenVersion !== principal.tokenVersion
+      ) {
+        throw new AppException(IdentityErrorCode.INVALID_CREDENTIALS);
+      }
+      await this.applyNewPassword(principalId, passwordHash, transaction);
+    });
   }
 
   async logoutEverywhere(principalId: string): Promise<void> {
@@ -245,6 +357,7 @@ export class CredentialService implements OnApplicationBootstrap {
       transaction,
     );
     await this.sessions.revokeAll(principalId, transaction);
+    await this.otp.invalidate(principalId, transaction);
   }
 
   private async registerFailure(principal: PrincipalRow): Promise<void> {

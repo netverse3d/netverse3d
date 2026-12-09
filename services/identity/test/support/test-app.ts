@@ -16,6 +16,7 @@ import {
   GITHUB_SECRET,
   GOOGLE_CLIENT,
   GOOGLE_ISSUER,
+  GOOGLE_SECRET,
   ZALO_SECRET,
 } from './fake-social-providers';
 import { TEST_AUDIENCE, TEST_ISSUER, TokenIssuer } from '@netverse/nest-kit/testing';
@@ -74,6 +75,8 @@ export async function createTestApp(overrides: Record<string, string> = {}): Pro
     BROWSER_CSRF_PREVIOUS_SECRET: 'f'.repeat(32),
     REFRESH_REUSE_GRACE_SECONDS: '10',
     GOOGLE_CLIENT_IDS: GOOGLE_CLIENT,
+    GOOGLE_WEB_CLIENT_SECRET: GOOGLE_SECRET,
+    GOOGLE_OAUTH_URL: `${social.baseUrl}/google/token`,
     GOOGLE_JWKS_URL: `${social.baseUrl}/jwks`,
     GOOGLE_ISSUERS: GOOGLE_ISSUER,
     APPLE_CLIENT_IDS: APPLE_CLIENT,

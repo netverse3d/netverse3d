@@ -26,19 +26,27 @@ export class BrowserSecurityService {
     browserId: string | undefined,
     cookie: string | undefined,
   ): Promise<BrowserSessionResult> {
-    if (
-      !browserId ||
-      !/^[A-Za-z0-9_-]{43}$/.test(browserId) ||
-      Buffer.from(browserId, 'base64url').toString('base64url') !== browserId
-    )
-      throw new ForbiddenException();
-    const browserHash = createHash('sha256').update(browserId).digest('hex');
+    const browserHash = this.browserHash(browserId);
     const pair = await this.credentials.login(
       dto.email,
       dto.password,
       dto.tenantId ?? null,
       browserHash,
     );
+    return this.finishLogin(pair, cookie);
+  }
+
+  browserHash(browserId: string | undefined): string {
+    if (
+      !browserId ||
+      !/^[A-Za-z0-9_-]{43}$/.test(browserId) ||
+      Buffer.from(browserId, 'base64url').toString('base64url') !== browserId
+    )
+      throw new ForbiddenException();
+    return createHash('sha256').update(browserId).digest('hex');
+  }
+
+  async finishLogin(pair: TokenPairDto, cookie: string | undefined): Promise<BrowserSessionResult> {
     const previous = this.refreshCookie(cookie);
     if (previous) await this.tokens.revokeByRefreshToken(previous);
     return this.deliver(pair);

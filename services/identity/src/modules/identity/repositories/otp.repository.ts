@@ -20,6 +20,7 @@ export class OtpRepository {
   async replace(
     principalId: string,
     purpose: OtpPurposeValue,
+    destination: string,
     codeHash: string,
     expiresAt: Date,
   ): Promise<void> {
@@ -28,7 +29,9 @@ export class OtpRepository {
         where: { principalId, purpose, consumedAt: null },
         data: { consumedAt: new Date() },
       }),
-      this.prisma.otpCode.create({ data: { principalId, purpose, codeHash, expiresAt } }),
+      this.prisma.otpCode.create({
+        data: { principalId, purpose, destination, codeHash, expiresAt },
+      }),
     ]);
   }
 
@@ -40,12 +43,24 @@ export class OtpRepository {
     return attempts;
   }
 
-  async consume(id: string, now: Date, transaction: DbTransaction): Promise<boolean> {
+  async consume(
+    id: string,
+    now: Date,
+    maxAttempts: number,
+    transaction: DbTransaction,
+  ): Promise<boolean> {
     const { count } = await transaction.otpCode.updateMany({
-      where: { id, consumedAt: null },
+      where: { id, consumedAt: null, expiresAt: { gt: now }, attempts: { lt: maxAttempts } },
       data: { consumedAt: now },
     });
     return count === 1;
+  }
+
+  async invalidate(principalId: string, transaction: DbTransaction): Promise<void> {
+    await transaction.otpCode.updateMany({
+      where: { principalId, consumedAt: null },
+      data: { consumedAt: new Date() },
+    });
   }
 
   async deleteExpired(before: Date): Promise<number> {
