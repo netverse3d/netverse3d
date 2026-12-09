@@ -1,6 +1,6 @@
 import unittest
 
-from facade_layout import facade_layout, mask_sample
+from facade_layout import FACADE_EXAMPLES, check_distinct_examples, facade_layout, mask_sample
 
 
 class FacadeLayoutTest(unittest.TestCase):
@@ -51,6 +51,18 @@ class FacadeLayoutTest(unittest.TestCase):
                 self.assertTrue(-2 < x0 < x1 < 2)
                 self.assertTrue(0 < z0 < z1 < 8)
                 self.assertEqual(mask_sample(layout, (x0 + x1) / 2, (z0 + z1) / 2)['key'], cell['key'])
+
+    def test_ba_mẫu_mặt_tiền_ví_dụ_có_bố_cục_ô_sáng_khác_nhau_từng_đôi(self):
+        self.assertEqual([example['style'] for example in FACADE_EXAMPLES], ['curtain', 'punched', 'fins'])
+        check_distinct_examples(FACADE_EXAMPLES)
+        layouts = {tuple(cell['lit'] for cell in facade_layout(4, 8, 3, 4, example['style'], example['seed'])['cells'])
+                   for example in FACADE_EXAMPLES}
+        self.assertEqual(len(layouts), 3)
+
+    def test_từ_chối_hai_mẫu_ví_dụ_dùng_chung_hạt_giống(self):
+        same_seed = [dict(example, seed=37) for example in FACADE_EXAMPLES]
+        with self.assertRaises(ValueError):
+            check_distinct_examples(same_seed)
 
     def test_từ_chối_tham_số_không_hợp_lệ(self):
         for options in ({'width': 0}, {'height': float('inf')}, {'columns': 0},
