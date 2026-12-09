@@ -367,10 +367,5 @@ function ProfileCard({
 }: AvatarSource &
   Omit<ComponentProps<typeof PlayerCard>, 'avatar'> & { avatarLabel: string; initials?: string }) {
   const url = useAvatarUrl(avatars, mediaId, 256);
-  return (
-    <PlayerCard
-      {...card}
-      avatar={{ label: avatarLabel, src: url ?? fallback, initials, size: 'lg' }}
-    />
-  );
+  return <PlayerCard {...card} avatar={{ label: avatarLabel, src: url ?? fallback, initials }} />;
 }

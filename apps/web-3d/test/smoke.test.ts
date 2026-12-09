@@ -3382,7 +3382,7 @@ test('đã đăng nhập: mở đúng hồ sơ từ danh sách và bằng cách 
           })()`;
         assert.equal(
           await browser.evaluate(
-            `new URL(${PEOPLE_DIALOG}.querySelector('.nv-player-card img.nv-avatar[data-size="lg"]').src).pathname`,
+            `new URL(${PEOPLE_DIALOG}.querySelector('.nv-player-card img.nv-avatar').src).pathname`,
           ),
           `/api/media-fixture/${expected.avatar.mediaId}/256.webp`,
           'thẻ hồ sơ dùng ảnh đại diện 256 px của người chơi',
