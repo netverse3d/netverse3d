@@ -34,7 +34,13 @@ Khi thêm locale, cung cấp cùng bộ khoá và tham số. Bước build kiể
 
 ## Tài khoản
 
-Nút **Đăng nhập** trong tiệm mở các bước đăng ký, xác minh email, đăng nhập và đặt lại mật khẩu. Khi tải lại cùng tab, ứng dụng khôi phục phiên qua Identity. Refresh token chỉ lưu trong bộ nhớ phiên của tab, còn access token chỉ giữ trong bộ nhớ để gọi API. Đăng xuất dọn phiên trên trình duyệt và yêu cầu Identity thu hồi phiên.
+Nút **Đăng nhập** trong tiệm mở các bước đăng nhập bằng email và mật khẩu, Google hoặc GitHub, đăng ký, xác minh email và đặt lại mật khẩu. Form đăng ký chỉ hỏi email và mật khẩu. Lỗi mã xác minh hoặc mật khẩu hiện ngay dưới ô gây lỗi và đưa con trỏ về ô đó.
+
+Tài khoản chưa có tên hiển thị hoặc username phải qua màn nhập môn trước khi vào game: tên hiển thị bắt buộc, điền sẵn tên từ nhà cung cấp đăng nhập nếu có; username được gợi ý từ tên hiển thị và kiểm còn trống với Identity; thẻ xem trước hiện tên ở trên và `@username` ở dưới.
+
+Sau khi đăng nhập, thanh tài khoản hiện tên và `@username`. Bấm vào tên hoặc mục **Tài khoản** trong Cài đặt mở màn Tài khoản: đổi username, đổi email, đặt hoặc đổi mật khẩu, liên kết hoặc gỡ Google và GitHub, đăng xuất. Đổi username bị khoá tới ngày được đổi lại. Đăng xuất đi qua bước xác nhận; quay lại hoặc Escape thì vẫn đăng nhập.
+
+Phiên trình duyệt dùng cookie HttpOnly của Identity theo [ADR-0045](../../docs/decisions/ADR-0045-browser-session-cookie.md); access token chỉ giữ trong bộ nhớ để gọi API. Khi tải lại trang, ứng dụng khôi phục phiên qua Identity. Đăng xuất dọn phiên trên trình duyệt và yêu cầu Identity thu hồi phiên.
 
 Các yêu cầu tài khoản dùng `/api/identity/v1` qua gateway. Khi chạy `pnpm dev`, Next.js chuyển đường dẫn này tới gateway Compose ở `http://127.0.0.1:58080`. Nếu gateway dùng cổng khác, truyền `GATEWAY_PORT` vào tiến trình dev. Xem [kịch bản chạy thử stack](../../docs/runbooks/stack-smoke.md) để bật Identity và nhận mã xác minh ở môi trường dev.
 

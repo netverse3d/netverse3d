@@ -15,7 +15,7 @@ components:
     path: services/identity
     kind: service
     stack: NestJS, Prisma, PostgreSQL
-    summary: Đăng ký, đăng nhập, JWT, RBAC
+    summary: Đăng ký, đăng nhập, username, JWT, RBAC
     milestone: M1
     maps_to: Đăng ký, đăng nhập, token, vai trò trong ứng dụng nghiệp vụ
   - id: shop
