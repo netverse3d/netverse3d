@@ -16,6 +16,20 @@ test('thẻ người chơi là dải danh tính: ảnh đại diện, tên lớn
   assert.doesNotMatch(markup, /nv-player-card__stage|<img/);
 });
 
+test('nút thao tác trên thẻ người chơi có biểu tượng đứng trước chữ', async () => {
+  const { renderDemo } = await loadDemos();
+  const markup = renderDemo(registry, entry('player-card'));
+  const actions = /class="nv-player-card__actions">(.*?)<\/div>/s.exec(markup)?.[1] ?? '';
+  const buttons =
+    actions.match(/<button[^>]*class="nv-shape nv-button"[^>]*>.*?<\/button>/gs) ?? [];
+  assert.equal(buttons.length, 2);
+  for (const button of buttons)
+    assert.match(
+      button,
+      /^<button[^>]*><svg[^>]*aria-hidden="true"[^>]*>.*?<\/svg>[^<]+<\/button>$/s,
+    );
+});
+
 test('sân khấu nhân vật đứng trên bệ, xoay được bằng thanh trượt góc, có nút dừng và nút về góc đầu', async () => {
   const { renderDemo } = await loadDemos();
   const stage = entry('character-stage');

@@ -389,6 +389,12 @@
     height: 20px;
   }
 
+  .nv-button > svg {
+    flex: none;
+    width: 1.25em;
+    height: 1.25em;
+  }
+
   .nv-icon-button:hover {
     --nv-glow: var(--ui-glow-strong);
   }

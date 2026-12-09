@@ -537,10 +537,10 @@ export const DEMOS: Record<string, (props: DemoProps) => ReactNode> = {
         facts={[{ icon: 'calendar', label: text.playerCard.joined }]}
         actions={
           <>
-            <Button size="sm" surface="glass" tone="cyan" disabled>
+            <Button size="sm" surface="glass" tone="cyan" icon="chat" disabled>
               {text.playerCard.message}
             </Button>
-            <Button size="sm" surface="glass" tone="neutral" disabled>
+            <Button size="sm" surface="glass" tone="neutral" icon="userPlus" disabled>
               {text.playerCard.befriend}
             </Button>
           </>

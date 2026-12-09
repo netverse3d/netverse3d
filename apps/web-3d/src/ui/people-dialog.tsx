@@ -182,10 +182,10 @@ export default function PeopleDialog({
             actions={
               profile && (
                 <>
-                  <Button size="sm" surface="glass" tone="cyan" disabled>
+                  <Button size="sm" surface="glass" tone="cyan" icon="chat" disabled>
                     {text.chat}
                   </Button>
-                  <Button size="sm" surface="glass" tone="neutral" disabled>
+                  <Button size="sm" surface="glass" tone="neutral" icon="userPlus" disabled>
                     {text.befriend}
                   </Button>
                 </>

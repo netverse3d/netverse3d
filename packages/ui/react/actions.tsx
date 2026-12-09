@@ -16,7 +16,7 @@ export function Spinner() {
   return <span className="nv-spinner" aria-hidden="true" />;
 }
 
-export type ButtonProps = ButtonVariants & NativeButton & { block?: boolean };
+export type ButtonProps = ButtonVariants & NativeButton & { block?: boolean; icon?: IconName };
 
 export function Button(props: ButtonProps) {
   const { data, rest } = splitVariants(props, VARIANTS.Button, {
@@ -24,7 +24,15 @@ export function Button(props: ButtonProps) {
     duo: 'magenta',
     glow: 'none',
   });
-  const { block, className, children, disabled, type = 'button', ...native } = rest as ButtonProps;
+  const {
+    block,
+    icon,
+    className,
+    children,
+    disabled,
+    type = 'button',
+    ...native
+  } = rest as ButtonProps;
   const interaction = buttonInteraction(props.state ?? 'idle', disabled);
   return (
     <button
@@ -36,7 +44,7 @@ export function Button(props: ButtonProps) {
       disabled={interaction.disabled}
       aria-busy={interaction.busy || undefined}
     >
-      {interaction.spinner && <Spinner />}
+      {interaction.spinner ? <Spinner /> : icon && <Icon name={icon} />}
       {children}
     </button>
   );
