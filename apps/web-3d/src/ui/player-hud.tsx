@@ -99,7 +99,7 @@ export default function PlayerHud({
   );
   const seated = mode === 'seated';
   const hasSession = seated || mode === 'interacting';
-  const hasAction = useSelector((state: RootState) => contextActionOf(state.shop) !== null);
+  const hasNearby = useSelector((state: RootState) => contextActionOf(state.shop) !== null);
   const notices = useSelector((state: RootState) => state.notices.queue);
   const hasErrors = notices.some((notice) => NOTICE_SPECS[notice.kind].tone === 'error');
   const [hidden, setHidden] = useState(false);
@@ -108,7 +108,8 @@ export default function PlayerHud({
   const nearbyPerson = useSelector((state: RootState) =>
     state.shop.nearbyAction?.label === 'interact' ? state.shop.nearbyAction.target : null,
   );
-  const baseZones = zoneStates(mode, { action: hasAction || finding !== null });
+  const hasAction = hasNearby || finding !== null;
+  const baseZones = zoneStates(mode, { action: hasAction });
   const visibility = useMemo(
     () => ({ preferences, hidden, hasAction, hasSession, hasErrors }),
     [preferences, hidden, hasAction, hasSession, hasErrors],
