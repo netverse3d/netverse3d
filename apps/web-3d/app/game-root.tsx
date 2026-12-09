@@ -12,6 +12,7 @@ export default function GameRoot() {
   return (
     <Provider store={app.store}>
       <ShopView app={app} entry={entry} />
+      {entry.onboarding}
     </Provider>
   );
 }

@@ -32,24 +32,26 @@ Tiêu chí nào chuyển được từ duyệt sang test thì chuyển, và sử
 
 ### N. Ngữ nghĩa và màu
 
-| Mã     | Tiêu chí                                                                                                        | Cách kiểm                                                                            |
-| :----- | :-------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------- |
-| **N1** | Component không ghi mã màu, cỡ chữ, khoảng cách hay thời lượng; chỉ dùng token ngữ nghĩa hoặc token thành phần. | Test "component không ghi giá trị trực tiếp và chỉ dùng biến đã khai" (#417).        |
-| **N2** | Màu riêng của tiệm chỉ đổi màu nhấn. Chữ, viền focus và màu trạng thái giữ nguyên với mọi tiệm.                 | Test "đổi accent tiệm không đổi màu trạng thái lỗi" (#417).                          |
-| **N3** | Trạng thái không chỉ nói bằng màu: lỗi, cảnh báo, thành công luôn có chữ hoặc biểu tượng đi kèm.                | Thư viện; test "chữ báo lỗi dùng màu lỗi, chỉ chữ từ chối dùng màu cảnh báo" (#417). |
-| **N4** | Nền panel tối ở mọi màn, kể cả màn toàn trang.                                                                  | Thư viện, chạy thử.                                                                  |
-| **N5** | HUD và gợi ý đọc rõ trên mọi loại cảnh: hẻm tối, đường sáng đèn, mưa, nhiều neon; không cạnh tranh với cảnh 3D. | Chạy thử ở các cảnh đó.                                                              |
+| Mã     | Tiêu chí                                                                                                               | Cách kiểm                                                                            |
+| :----- | :--------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------- |
+| **N1** | Component không ghi mã màu, cỡ chữ, khoảng cách hay thời lượng; chỉ dùng token ngữ nghĩa hoặc token thành phần.        | Test "component không ghi giá trị trực tiếp và chỉ dùng biến đã khai" (#417).        |
+| **N2** | Màu riêng của tiệm chỉ đổi màu nhấn. Chữ, viền focus và màu trạng thái giữ nguyên với mọi tiệm.                        | Test "đổi accent tiệm không đổi màu trạng thái lỗi" (#417).                          |
+| **N3** | Trạng thái không chỉ nói bằng màu: lỗi, cảnh báo, thành công luôn có chữ hoặc biểu tượng đi kèm.                       | Thư viện; test "chữ báo lỗi dùng màu lỗi, chỉ chữ từ chối dùng màu cảnh báo" (#417). |
+| **N4** | Nền panel tối ở mọi màn, kể cả màn toàn trang.                                                                         | Thư viện, chạy thử.                                                                  |
+| **N5** | HUD và gợi ý đọc rõ trên mọi loại cảnh: hẻm tối, đường sáng đèn, mưa, nhiều neon; không cạnh tranh với cảnh 3D.        | Chạy thử ở các cảnh đó.                                                              |
+| **N6** | Ô được trình duyệt tự điền giữ nền, chữ và viền của giao diện; không hiện nền trắng hoặc màu mặc định của trình duyệt. | Thư viện; test CSS của ô nhập (#740).                                                |
 
 ### T. Tương tác
 
-| Mã     | Tiêu chí                                                                                                                                                                         | Cách kiểm                                                                                                                                         |
-| :----- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **T1** | Mỗi vùng thao tác có đúng một hành động chính nổi bật; các hành động khác ở mức phụ.                                                                                             | Thư viện, chạy thử.                                                                                                                               |
-| **T2** | Mọi nút có nhãn đọc được. Nút chỉ có biểu tượng vẫn có nhãn cho trình đọc màn hình.                                                                                              | Thư viện.                                                                                                                                         |
-| **T3** | Đang chờ kết quả thì không gửi thêm cùng một lệnh, dù bấm đúp hay giữ phím; nút báo bận trong lúc chờ.                                                                           | Test "nút đang chờ không nhận lệnh và báo bận cho trình đọc màn hình" (#418); test "nhấn E hai lần khi đang chờ chỉ gửi một yêu cầu ngồi" (#419). |
-| **T4** | Giao diện chỉ báo thành công khi phòng hoặc server đã xác nhận. Giữ chỗ máy vẫn do phòng bảo đảm theo REQ-018, giao dịch Xèng theo REQ-028 và ADR-0010.                          | Test "chỉ phòng mới đặt được trạng thái đã ngồi" (#419); smoke "nút ngồi báo bận trong lúc chờ phòng xác nhận" (#419).                            |
-| **T5** | Hộp thoại thường đóng bằng Escape và trả focus về chỗ cũ; hộp thoại đang xử lý giao dịch không đóng bằng Escape.                                                                 | Test "hộp thoại đang xử lý không đóng bằng Escape" (#418); smoke "hộp đăng nhập giữ focus và đóng bằng Escape" (#418).                            |
-| **T6** | Lớp nổi (tooltip, menu, popover) mở được bằng phím, đóng bằng Escape hoặc bấm ra ngoài, rồi trả focus về nút mở. Tooltip chỉ bổ sung nhãn, không lấy focus, không chứa thao tác. | Thư viện, chạy thử.                                                                                                                               |
+| Mã     | Tiêu chí                                                                                                                                                                             | Cách kiểm                                                                                                                                         |
+| :----- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **T1** | Mỗi vùng thao tác có đúng một hành động chính nổi bật; các hành động khác ở mức phụ.                                                                                                 | Thư viện, chạy thử.                                                                                                                               |
+| **T2** | Mọi nút có nhãn đọc được. Nút chỉ có biểu tượng vẫn có nhãn cho trình đọc màn hình.                                                                                                  | Thư viện.                                                                                                                                         |
+| **T3** | Đang chờ kết quả thì không gửi thêm cùng một lệnh, dù bấm đúp hay giữ phím; nút báo bận trong lúc chờ.                                                                               | Test "nút đang chờ không nhận lệnh và báo bận cho trình đọc màn hình" (#418); test "nhấn E hai lần khi đang chờ chỉ gửi một yêu cầu ngồi" (#419). |
+| **T4** | Giao diện chỉ báo thành công khi phòng hoặc server đã xác nhận. Giữ chỗ máy vẫn do phòng bảo đảm theo REQ-018, giao dịch Xèng theo REQ-028 và ADR-0010.                              | Test "chỉ phòng mới đặt được trạng thái đã ngồi" (#419); smoke "nút ngồi báo bận trong lúc chờ phòng xác nhận" (#419).                            |
+| **T5** | Hộp thoại thường đóng bằng Escape và trả focus về chỗ cũ; hộp thoại đang xử lý giao dịch không đóng bằng Escape.                                                                     | Test "hộp thoại đang xử lý không đóng bằng Escape" (#418); smoke "hộp đăng nhập giữ focus và đóng bằng Escape" (#418).                            |
+| **T6** | Lớp nổi (tooltip, menu, popover) mở được bằng phím, đóng bằng Escape hoặc bấm ra ngoài, rồi trả focus về nút mở. Tooltip chỉ bổ sung nhãn, không lấy focus, không chứa thao tác.     | Thư viện, chạy thử.                                                                                                                               |
+| **T7** | Thao tác làm mất phiên hoặc tiến trình, như đăng xuất, luôn qua hộp xác nhận của thư viện: nút chính nói đúng hành động, nút phụ để ở lại; Escape hoặc ở lại thì không có gì xảy ra. | Smoke "đăng xuất cần xác nhận" (#740).                                                                                                            |
 
 ### P. Phản hồi và tải
 
@@ -86,12 +88,13 @@ Tiêu chí nào chuyển được từ duyệt sang test thì chuyển, và sử
 
 ### H. Hiệu năng và chuyển động
 
-| Mã     | Tiêu chí                                                                                                              | Cách kiểm                                                                      |
-| :----- | :-------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------- |
-| **H1** | Ở mức chất lượng thấp, hoặc khi hệ điều hành báo người dùng chọn giảm trong suốt, mọi panel kính chuyển sang nền đặc. | Test "mức chất lượng thấp hoặc giảm trong suốt dùng nền đặc thay kính" (#417). |
-| **H2** | Khi hệ điều hành báo người dùng chọn giảm chuyển động, mọi thời lượng chuyển động về 0.                               | Test "khi người dùng chọn giảm chuyển động, mọi thời lượng về 0" (#417).       |
-| **H3** | Kính mờ chỉ dùng cho panel cần cảm giác không gian, không phủ toàn bộ HUD.                                            | Thư viện.                                                                      |
-| **H4** | Chuyển động không chặn thao tác, không làm mất focus, không làm nhảy bố cục.                                          | Thư viện, chạy thử.                                                            |
+| Mã     | Tiêu chí                                                                                                                                                                     | Cách kiểm                                                                      |
+| :----- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------- |
+| **H1** | Ở mức chất lượng thấp, hoặc khi hệ điều hành báo người dùng chọn giảm trong suốt, mọi panel kính chuyển sang nền đặc.                                                        | Test "mức chất lượng thấp hoặc giảm trong suốt dùng nền đặc thay kính" (#417). |
+| **H2** | Khi hệ điều hành báo người dùng chọn giảm chuyển động, mọi thời lượng chuyển động về 0.                                                                                      | Test "khi người dùng chọn giảm chuyển động, mọi thời lượng về 0" (#417).       |
+| **H3** | Kính mờ chỉ dùng cho panel cần cảm giác không gian, không phủ toàn bộ HUD.                                                                                                   | Thư viện.                                                                      |
+| **H4** | Chuyển động không chặn thao tác, không làm mất focus, không làm nhảy bố cục.                                                                                                 | Thư viện, chạy thử.                                                            |
+| **H5** | Hộp thoại đổi bước hoặc đổi nội dung thì đổi kích thước mượt theo token chuyển động và có chuyển cảnh nội dung; không giật giữa các cỡ. Mở và đóng hộp thoại có chuyển động. | Thư viện; test và smoke của hộp tài khoản (#740).                              |
 
 ### R. Đăng ký component
 
@@ -108,11 +111,11 @@ Dùng khi thêm hoặc sửa một component trong `packages/ui` hay `apps/web-3
 
 - [ ] **R1**, **R2**: component có mục trong sổ đăng ký và test của `packages/ui` đạt.
 - [ ] Component có mặt trong Thư viện giao diện với đủ trạng thái áp dụng: thường, hover, focus, chờ, tắt, lỗi. Component của `packages/ui` có test giữ điều này (#418); component riêng của game đưa vào mục Mẫu tương tác và duyệt bằng mắt.
-- [ ] **N1**, **L1**: không có mã màu, cỡ, khoảng cách, số lớp, thời lượng viết thẳng; test quét xanh.
+- [ ] **N1**, **L1**, **N6**: để trình duyệt tự điền ô nhập; không có mã màu, cỡ, khoảng cách, số lớp, thời lượng viết thẳng; test quét xanh.
 - [ ] **N2**, **K1**, **K2**: xem với ít nhất hai bộ màu tiệm; test tương phản xanh.
 - [ ] **N3**, **T2**: trạng thái có chữ hoặc biểu tượng; nút có nhãn.
 - [ ] **T1**: vùng thao tác có đúng một hành động chính.
-- [ ] **T3**, **T5**, **T6**: có trạng thái chờ nếu component gửi lệnh; hộp thoại và lớp nổi đóng đúng luật.
+- [ ] **T3**, **T5**, **T6**, **T7**: có trạng thái chờ nếu component gửi lệnh; hộp thoại và lớp nổi đóng đúng luật; thao tác làm mất phiên có hộp xác nhận.
 - [ ] **K3**, **K4**, **K6**: dùng được bằng bàn phím; vùng chạm đủ lớn và chạm vào ô nhập không phóng to màn ở khổ điện thoại.
-- [ ] **H1**, **H2**, **H4**: xem ở mức chất lượng thấp và khi bật giảm chuyển động.
+- [ ] **H1**, **H2**, **H4**, **H5**: xem ở mức chất lượng thấp và khi bật giảm chuyển động; đi hết các bước của hộp thoại và nhập sai từng ô.
 - [ ] Ảnh chụp từng trạng thái trong PR.

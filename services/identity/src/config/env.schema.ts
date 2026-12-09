@@ -79,6 +79,16 @@ export const envSchema = z
     PASSWORD_BCRYPT_COST: z.coerce.number().int().min(4).max(15).default(12),
     LOGIN_MAX_FAILURES: positiveInt(5),
     LOGIN_LOCK_MINUTES: positiveInt(15),
+    USERNAME_CHANGE_DAYS: positiveInt(30),
+    USERNAME_RESERVED: z
+      .string()
+      .default('admin,netverse,support')
+      .transform((value) =>
+        value
+          .split(',')
+          .map((item) => item.trim().toLowerCase())
+          .filter((item) => item.length > 0),
+      ),
 
     OTP_TTL_MINUTES: positiveInt(10),
     OTP_MAX_ATTEMPTS: positiveInt(5),

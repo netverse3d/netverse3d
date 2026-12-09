@@ -62,7 +62,7 @@
       "props": {
         "state": ["idle", "error", "disabled"]
       },
-      "criteria": ["P3", "K1", "K3", "K4"],
+      "criteria": ["P3", "K1", "K3", "K4", "N6"],
       "demo": "input"
     },
     {
@@ -166,6 +166,18 @@
       "demo": "profile"
     },
     {
+      "id": "player-name",
+      "kind": "component",
+      "react": "PlayerName",
+      "className": "nv-player-name",
+      "uses": [],
+      "props": {
+        "size": ["md", "lg"]
+      },
+      "criteria": ["K1", "K5"],
+      "demo": "player-name"
+    },
+    {
       "id": "dialog",
       "kind": "component",
       "react": "Dialog",
@@ -174,8 +186,20 @@
       "props": {
         "size": ["md", "lg", "xl"]
       },
-      "criteria": ["T5", "L1", "L2"],
+      "criteria": ["T5", "L1", "L2", "H5"],
       "demo": "dialog"
+    },
+    {
+      "id": "confirm-dialog",
+      "kind": "component",
+      "react": "ConfirmDialog",
+      "className": "nv-confirm",
+      "uses": [],
+      "props": {
+        "tone": ["primary", "danger"]
+      },
+      "criteria": ["T1", "T5", "T7", "H5"],
+      "demo": "confirm-dialog"
     },
     {
       "id": "scrim",

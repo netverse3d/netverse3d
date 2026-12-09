@@ -77,19 +77,21 @@ enum OutboxStatus {
 }
 
 model Principal {
-  id              String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  email           String?         @unique @db.VarChar(320)
-  emailVerifiedAt DateTime?       @map("email_verified_at") @db.Timestamptz
-  passwordHash    String?         @map("password_hash") @db.VarChar(255)
-  displayName     String?         @map("display_name") @db.VarChar(120)
-  avatarUrl       String?         @map("avatar_url") @db.VarChar(1024)
-  status          PrincipalStatus @default(ACTIVE)
-  isPlatformAdmin Boolean         @default(false) @map("is_platform_admin")
-  tokenVersion    Int             @default(0) @map("token_version")
-  failedLogins    Int             @default(0) @map("failed_logins")
-  lockedUntil     DateTime?       @map("locked_until") @db.Timestamptz
-  createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt       DateTime        @updatedAt @map("updated_at") @db.Timestamptz
+  id                String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email             String?         @unique @db.VarChar(320)
+  emailVerifiedAt   DateTime?       @map("email_verified_at") @db.Timestamptz
+  passwordHash      String?         @map("password_hash") @db.VarChar(255)
+  displayName       String?         @map("display_name") @db.VarChar(120)
+  avatarUrl         String?         @map("avatar_url") @db.VarChar(1024)
+  username          String?         @unique @db.VarChar(20)
+  usernameChangedAt DateTime?       @map("username_changed_at") @db.Timestamptz
+  status            PrincipalStatus @default(ACTIVE)
+  isPlatformAdmin   Boolean         @default(false) @map("is_platform_admin")
+  tokenVersion      Int             @default(0) @map("token_version")
+  failedLogins      Int             @default(0) @map("failed_logins")
+  lockedUntil       DateTime?       @map("locked_until") @db.Timestamptz
+  createdAt         DateTime        @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt         DateTime        @updatedAt @map("updated_at") @db.Timestamptz
 
   externalIdentities ExternalIdentity[]
   memberships        Membership[]
@@ -97,6 +99,15 @@ model Principal {
   otpCodes           OtpCode[]
 
   @@map("principals")
+}
+
+model UsernameHold {
+  username    String   @id @db.VarChar(20)
+  principalId String   @map("principal_id") @db.Uuid
+  releasesAt  DateTime @map("releases_at") @db.Timestamptz
+
+  @@index([releasesAt])
+  @@map("username_holds")
 }
 
 model ExternalIdentity {

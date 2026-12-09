@@ -2,6 +2,7 @@ import type { AccountProfile, OAuthProvider } from '../types/account.ts';
 export type { AccountProfile, OAuthProvider } from '../types/account.ts';
 import { ApiError, apiRequest } from './api-request.ts';
 import { browserIdentity } from './browser-instance.ts';
+import type { UsernameAvailability } from '../types/username.ts';
 
 const BASE = '/api/identity/v1';
 
@@ -13,8 +14,13 @@ export type BrowserToken = {
   revocationProof?: string;
 };
 
-function request<T>(path: string, body?: object, accessToken?: string): Promise<T> {
-  return apiRequest(`${BASE}/${path}`, { body, accessToken });
+function request<T>(
+  path: string,
+  body?: object,
+  accessToken?: string,
+  method?: 'PUT' | 'PATCH',
+): Promise<T> {
+  return apiRequest(`${BASE}/${path}`, { body, accessToken, method });
 }
 
 function requireProof<T extends { revocationProof?: string }>(result: T): T {
@@ -102,8 +108,7 @@ export const identityApi = {
     apiRequest(`${BASE}/auth/browser/logout`, { body: {}, browserSession: true, csrfToken }),
   browserRevoke: (proof: string) =>
     apiRequest(`${BASE}/auth/browser/revoke`, { body: { proof }, browserSession: true }),
-  register: (email: string, password: string, displayName: string) =>
-    request('auth/register', { email, password, ...(displayName ? { displayName } : {}) }),
+  register: (email: string, password: string) => request('auth/register', { email, password }),
   verify: (email: string, code: string) => request('auth/verify-email', { email, code }),
   resend: (email: string) => request('auth/resend-verification', { email }),
   login: (email: string, password: string) => request<TokenPair>('auth/login', { email, password }),
@@ -113,4 +118,14 @@ export const identityApi = {
   refresh: (refreshToken: string) => request<TokenPair>('auth/refresh', { refreshToken }),
   logout: (refreshToken: string) => request('auth/logout', { refreshToken }),
   profile: (accessToken: string) => request<AccountProfile>('me', undefined, accessToken),
+  usernameAvailability: (accessToken: string, username: string) =>
+    request<UsernameAvailability>(
+      `usernames/${encodeURIComponent(username)}/availability`,
+      undefined,
+      accessToken,
+    ),
+  setDisplayName: (accessToken: string, displayName: string) =>
+    request<AccountProfile>('me', { displayName }, accessToken, 'PATCH'),
+  setUsername: (accessToken: string, username: string) =>
+    request<AccountProfile>('me/username', { username }, accessToken, 'PUT'),
 };

@@ -3,12 +3,23 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 
 export const identityCalls: string[] = [];
 const email = 'player@example.test';
-const displayName = 'Người chơi thử';
+export const DISPLAY_NAME = 'Người chơi thử';
+let displayName: string | null = null;
 const initialPassword = 'test-password-1';
 let password = initialPassword;
 let verified = false;
 let generation = 0;
 let refreshToken = '';
+let username: string | null = null;
+let usernameChangeableAt: string | null = null;
+const USERNAME_HOLD_MS = 30 * 24 * 60 * 60 * 1000;
+export const TAKEN_USERNAME = 'nguoikhac';
+
+export function setFixtureNames(names: { displayName: string | null; username: string | null }) {
+  displayName = names.displayName;
+  username = names.username;
+  usernameChangeableAt = null;
+}
 
 export function hasFixtureAccess(request: IncomingMessage) {
   return (
@@ -40,6 +51,18 @@ function fail(response: ServerResponse, status: number, code: string) {
     .end(JSON.stringify({ code, message: 'Fixture error' }));
 }
 
+function profile() {
+  return {
+    id: 'test-player',
+    email,
+    displayName,
+    username,
+    usernameChangeableAt,
+    emailVerified: verified,
+    hasPassword: true,
+  };
+}
+
 export async function serveIdentityFixture(request: IncomingMessage, response: ServerResponse) {
   const path = request.url?.replace('/api/identity/v1/', '');
   if (path === 'auth/browser/oauth/providers' && request.method === 'GET') {
@@ -57,15 +80,41 @@ export async function serveIdentityFixture(request: IncomingMessage, response: S
   identityCalls.push(path ?? '');
   try {
     if (path === 'me') {
-      assert.equal(request.method, 'GET');
       assert.equal(request.headers.authorization, `Bearer browser-test-access-${generation}`);
+      if (request.method === 'PATCH') {
+        let raw = '';
+        for await (const chunk of request) raw += chunk;
+        displayName = JSON.parse(raw).displayName;
+      } else {
+        assert.equal(request.method, 'GET');
+      }
+      success(response, profile());
+      return;
+    }
+    const availability = path?.match(/^usernames\/([^/]+)\/availability$/);
+    if (availability) {
+      assert.equal(request.method, 'GET');
+      assert.ok(hasFixtureAccess(request));
+      const wanted = decodeURIComponent(availability[1] ?? '');
+      const taken = wanted === TAKEN_USERNAME;
       success(response, {
-        id: 'test-player',
-        email,
-        displayName,
-        emailVerified: verified,
-        hasPassword: true,
+        username: wanted,
+        available: !taken,
+        reason: taken ? 'taken' : null,
       });
+      return;
+    }
+    if (path === 'me/username') {
+      assert.equal(request.method, 'PUT');
+      assert.ok(hasFixtureAccess(request));
+      let raw = '';
+      for await (const chunk of request) raw += chunk;
+      const next = JSON.parse(raw).username;
+      if (username !== null && username !== next) {
+        usernameChangeableAt = new Date(Date.now() + USERNAME_HOLD_MS).toISOString();
+      }
+      username = next;
+      success(response, profile());
       return;
     }
     assert.equal(request.method, 'POST');
@@ -74,7 +123,7 @@ export async function serveIdentityFixture(request: IncomingMessage, response: S
     const body = JSON.parse(json);
     switch (path) {
       case 'auth/register':
-        assert.deepEqual(body, { email, displayName, password: initialPassword });
+        assert.deepEqual(body, { email, password: initialPassword });
         break;
       case 'auth/resend-verification':
       case 'auth/password/forgot':

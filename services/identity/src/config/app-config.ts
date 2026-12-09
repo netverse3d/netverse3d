@@ -34,6 +34,7 @@ export class AppConfig extends KitConfig {
     keyRetireGraceHours: number;
   };
   readonly password: { bcryptCost: number; maxFailures: number; lockMinutes: number };
+  readonly username: { changeDays: number; reserved: string[] };
   readonly browser: {
     enabled: boolean;
     origin?: string;
@@ -118,6 +119,10 @@ export class AppConfig extends KitConfig {
       bcryptCost: env.PASSWORD_BCRYPT_COST,
       maxFailures: env.LOGIN_MAX_FAILURES,
       lockMinutes: env.LOGIN_LOCK_MINUTES,
+    };
+    this.username = {
+      changeDays: env.USERNAME_CHANGE_DAYS,
+      reserved: env.USERNAME_RESERVED,
     };
     this.browser = {
       enabled: env.BROWSER_SESSION_ENABLED,

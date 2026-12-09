@@ -73,8 +73,16 @@ export interface PlayerBadgeVariants {
   glow?: 'soft' | 'none' | 'strong';
 }
 
+export interface PlayerNameVariants {
+  size?: 'md' | 'lg';
+}
+
 export interface DialogVariants {
   size?: 'md' | 'lg' | 'xl';
+}
+
+export interface ConfirmDialogVariants {
+  tone?: 'primary' | 'danger';
 }
 
 export type OverlayVariants = Record<never, never>;
@@ -227,7 +235,9 @@ export const VARIANTS = {
   Meter: {},
   Avatar: {},
   PlayerBadge: {"shape":["bevel","bevel-all","notch","round","pill","hex"],"cut":["md","sm","lg"],"tone":["accent","primary","magenta","cyan","success","warning","danger","neutral"],"duo":["none","magenta","cyan"],"surface":["glass","solid","neon","filled","ghost"],"glow":["soft","none","strong"]},
+  PlayerName: {"size":["md","lg"]},
   Dialog: {"size":["md","lg","xl"]},
+  ConfirmDialog: {"tone":["primary","danger"]},
   Overlay: {},
   Spinner: {},
   Heading: {"level":["2","1","3"]},

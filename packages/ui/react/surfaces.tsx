@@ -1,11 +1,21 @@
-import { useEffect, useRef, type HTMLAttributes, type KeyboardEvent, type ReactNode } from 'react';
-import { IconButton } from './actions.tsx';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type HTMLAttributes,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
+import { Button, IconButton } from './actions.tsx';
 import { Icon } from './icon.tsx';
 import { closesOnCancel } from '../src/interaction.mjs';
 import { classNames, splitVariants } from './shared.ts';
-import { Status } from './feedback.tsx';
+import { Alert, Status } from './feedback.tsx';
+import { Text } from './content.tsx';
 import {
   VARIANTS,
+  type ConfirmDialogVariants,
   type DialogVariants,
   type ListItemVariants,
   type PanelVariants,
@@ -69,20 +79,74 @@ export type DialogProps = DialogVariants &
     title: ReactNode;
     titleId: string;
     titleLevel?: 1 | 2 | 3;
-    closeLabel: string;
-    onClose: () => void;
     busy?: boolean;
     actions?: ReactNode;
+    step?: string;
     children: ReactNode;
-  };
+  } & (
+    | { dismissible?: true; closeLabel: string; onClose: () => void }
+    | { dismissible: false; closeLabel?: never; onClose?: never }
+  );
+
+function useMeasuredHeight(active: boolean) {
+  const viewport = useRef<HTMLDivElement>(null);
+  const content = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const frame = viewport.current;
+    const node = content.current;
+    if (!active || !frame || !node) return;
+    let previous = 0;
+    let request = 0;
+    const measure = () => {
+      const next = node.getBoundingClientRect().height;
+      if (!next || next === previous) return;
+      if (!previous) {
+        previous = next;
+        frame.style.transition = 'none';
+        frame.style.setProperty('--nv-dialog-height', `${next}px`);
+        void frame.offsetHeight;
+        frame.style.removeProperty('transition');
+        return;
+      }
+      frame.dataset.resizing = 'true';
+      previous = next;
+      frame.style.setProperty('--nv-dialog-height', `${next}px`);
+      cancelAnimationFrame(request);
+      request = requestAnimationFrame(() => {
+        void settled(frame).then(() => {
+          if (frame.getAnimations().length === 0) delete frame.dataset.resizing;
+        });
+      });
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(request);
+      frame.style.removeProperty('--nv-dialog-height');
+      delete frame.dataset.resizing;
+    };
+  }, [active]);
+  return { viewport, content };
+}
+
+function settled(element: Element) {
+  return Promise.all(element.getAnimations().map((animation) => animation.finished)).then(
+    () => undefined,
+    () => undefined,
+  );
+}
 
 export function Dialog({
   open,
+  step,
   title,
   titleId,
   titleLevel,
   closeLabel,
   onClose,
+  dismissible = true,
   busy = false,
   actions,
   size,
@@ -91,11 +155,28 @@ export function Dialog({
   ...native
 }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
+  const [mounted, setMounted] = useState(open);
+  const { viewport, content } = useMeasuredHeight(mounted);
+  if (open && !mounted) setMounted(true);
   useEffect(() => {
     const dialog = ref.current;
-    if (open && dialog && !dialog.open) dialog.showModal();
-    else if (!open && dialog?.open) dialog.close();
-  }, [open]);
+    if (!dialog) return;
+    if (open) {
+      if (mounted && !dialog.open) {
+        dialog.showModal();
+        dialog.querySelector<HTMLElement>('[data-dialog-autofocus]')?.focus();
+      }
+      return;
+    }
+    if (dialog.open) dialog.close();
+    let live = true;
+    void settled(dialog).then(() => {
+      if (live) setMounted(false);
+    });
+    return () => {
+      live = false;
+    };
+  }, [open, mounted]);
   return (
     <dialog
       {...native}
@@ -103,17 +184,28 @@ export function Dialog({
       className={classNames('nv-modal', className)}
       data-size={size === 'md' ? undefined : size}
       aria-labelledby={titleId}
+      {...{ closedby: dismissible ? 'closerequest' : 'none' }}
       onKeyDown={(event: KeyboardEvent) => event.stopPropagation()}
       onCancel={(event) => {
         if (event.target !== event.currentTarget) return;
         event.preventDefault();
-        if (closesOnCancel(busy)) onClose();
+        if (dismissible && closesOnCancel(busy)) onClose?.();
       }}
       onClose={(event) => {
-        if (event.target === event.currentTarget && open) onClose();
+        if (event.target !== event.currentTarget || !open) return;
+        if (dismissible) {
+          onClose?.();
+          return;
+        }
+        requestAnimationFrame(() => {
+          const dialog = ref.current;
+          if (!dialog || dialog.open) return;
+          dialog.showModal();
+          dialog.querySelector<HTMLElement>('[data-dialog-autofocus]')?.focus();
+        });
       }}
     >
-      {open && (
+      {mounted && (
         <Panel
           as="div"
           className="nv-dialog"
@@ -122,25 +214,105 @@ export function Dialog({
           tone="primary"
           duo="magenta"
           surface="solid"
-          title={title}
+          title={
+            <span key={step} className="nv-dialog__title">
+              {title}
+            </span>
+          }
           titleId={titleId}
           titleLevel={titleLevel}
           action={
-            <IconButton
-              icon="close"
-              label={closeLabel}
-              tone="neutral"
-              surface="glass"
-              disabled={busy}
-              onClick={onClose}
-            />
+            dismissible && closeLabel ? (
+              <IconButton
+                icon="close"
+                label={closeLabel}
+                tone="neutral"
+                surface="glass"
+                disabled={busy}
+                onClick={onClose}
+              />
+            ) : undefined
           }
         >
-          {children}
+          <div ref={viewport} className="nv-dialog__viewport">
+            <div ref={content} className="nv-dialog__content">
+              <div key={step} className="nv-dialog__step" data-dialog-step={step}>
+                {children}
+              </div>
+            </div>
+          </div>
           {actions !== undefined && <div className="nv-dialog__actions">{actions}</div>}
         </Panel>
       )}
     </dialog>
+  );
+}
+
+export type ConfirmDialogProps = ConfirmDialogVariants & {
+  open: boolean;
+  title: ReactNode;
+  titleId: string;
+  closeLabel: string;
+  description: ReactNode;
+  confirmLabel: ReactNode;
+  cancelLabel: ReactNode;
+  error?: ReactNode;
+  busy?: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
+};
+
+export function ConfirmDialog({
+  open,
+  title,
+  titleId,
+  closeLabel,
+  description,
+  confirmLabel,
+  cancelLabel,
+  error,
+  busy = false,
+  tone,
+  onConfirm,
+  onCancel,
+}: ConfirmDialogProps) {
+  return (
+    <Dialog
+      className="nv-confirm"
+      open={open}
+      title={title}
+      titleId={titleId}
+      closeLabel={closeLabel}
+      busy={busy}
+      onClose={onCancel}
+      data-tone={tone === 'danger' ? 'danger' : undefined}
+    >
+      <div className="nv-confirm__body">
+        <Text>{description}</Text>
+        {error && <Alert tone="error">{error}</Alert>}
+        <div className="nv-confirm__actions">
+          <Button
+            tone="neutral"
+            surface="glass"
+            disabled={busy}
+            onClick={onCancel}
+            data-confirm-cancel
+            data-dialog-autofocus={tone === 'danger' ? '' : undefined}
+          >
+            {cancelLabel}
+          </Button>
+          <Button
+            tone={tone === 'danger' ? 'danger' : 'primary'}
+            state={busy ? 'pending' : 'idle'}
+            onClick={onConfirm}
+            data-confirm-accept
+            data-dialog-autofocus={tone === 'danger' ? undefined : ''}
+          >
+            {confirmLabel}
+          </Button>
+        </div>
+      </div>
+    </Dialog>
   );
 }
 

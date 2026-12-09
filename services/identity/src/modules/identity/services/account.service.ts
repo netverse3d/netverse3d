@@ -7,6 +7,7 @@ import { ProfileDto, SessionListDto } from '../dto/identity-response.dto';
 import { PrincipalRepository } from '../repositories/principal.repository';
 import { SessionRepository } from '../repositories/session.repository';
 import { CredentialService } from './credential.service';
+import { UsernameService } from './username.service';
 
 @Injectable()
 export class AccountService {
@@ -14,6 +15,7 @@ export class AccountService {
     private readonly credentials: CredentialService,
     private readonly principals: PrincipalRepository,
     private readonly sessions: SessionRepository,
+    private readonly usernames: UsernameService,
   ) {}
 
   async profile(principalId: string): Promise<ProfileDto> {
@@ -21,12 +23,15 @@ export class AccountService {
       this.credentials.requirePrincipal(principalId),
       this.principals.listMemberships(principalId),
     ]);
+    const changeableAt = this.usernames.changeableAt(principal);
     return {
       id: principal.id,
       email: principal.email,
       emailVerified: principal.emailVerifiedAt !== null,
       displayName: principal.displayName,
       avatarUrl: principal.avatarUrl,
+      username: principal.username,
+      usernameChangeableAt: changeableAt ? changeableAt.toISOString() : null,
       hasPassword: principal.passwordHash !== null,
       memberships: memberships.map((membership) => ({
         tenantId: membership.tenant.id,
@@ -39,9 +44,14 @@ export class AccountService {
 
   async updateProfile(principalId: string, dto: UpdateProfileDto): Promise<ProfileDto> {
     await this.principals.update(principalId, {
-      displayName: dto.displayName,
+      displayName: dto.displayName?.trim(),
       avatarUrl: dto.avatarUrl,
     });
+    return this.profile(principalId);
+  }
+
+  async setUsername(principalId: string, username: string): Promise<ProfileDto> {
+    await this.usernames.set(principalId, username);
     return this.profile(principalId);
   }
 

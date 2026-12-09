@@ -8,6 +8,7 @@ import { createOtpSender } from './adapters/otp-senders';
 import { AuthController } from './controllers/auth.controller';
 import { BrowserAuthController } from './controllers/browser-auth.controller';
 import { MeController } from './controllers/me.controller';
+import { UsernamesController } from './controllers/usernames.controller';
 import { SessionStateGuard } from './guards/session-state.guard';
 import { IdentityCleanupJob } from './jobs/identity-cleanup.job';
 import { IdentityCleanupService } from './services/identity-cleanup.service';
@@ -15,6 +16,7 @@ import { OtpSender } from './ports/otp-sender';
 import { OtpRepository } from './repositories/otp.repository';
 import { PrincipalRepository } from './repositories/principal.repository';
 import { SessionRepository } from './repositories/session.repository';
+import { UsernameRepository } from './repositories/username.repository';
 import { CredentialService } from './services/credential.service';
 import { AccountService } from './services/account.service';
 import { OtpService } from './services/otp.service';
@@ -23,6 +25,7 @@ import { SocialLoginService } from './services/social-login.service';
 import { TokenService } from './services/token.service';
 import { BrowserOAuthRepository } from './repositories/browser-oauth.repository';
 import { BrowserOAuthService } from './services/browser-oauth.service';
+import { UsernameService } from './services/username.service';
 import { BrowserSecurityService } from './services/browser-security.service';
 import { FacebookProvider, GithubProvider, ZaloProvider } from './social/access-token.providers';
 import { AppleProvider, GoogleProvider } from './social/oidc-id-token.providers';
@@ -31,11 +34,13 @@ import { SocialProviderRegistry } from './social/social-provider.registry';
 @Global()
 @Module({
   imports: [KeysModule, OutboxModule, ServiceClientsModule],
-  controllers: [AuthController, BrowserAuthController, MeController],
+  controllers: [AuthController, BrowserAuthController, MeController, UsernamesController],
   providers: [
     PrincipalRepository,
     SessionRepository,
     OtpRepository,
+    UsernameRepository,
+    UsernameService,
     AccountService,
     PasswordService,
     OtpService,

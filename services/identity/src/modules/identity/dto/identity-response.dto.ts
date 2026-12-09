@@ -91,6 +91,12 @@ export class ProfileDto {
   @ApiProperty({ type: String, nullable: true })
   avatarUrl: string | null;
 
+  @ApiProperty({ type: String, nullable: true, example: 'baodhg' })
+  username: string | null;
+
+  @ApiProperty({ type: String, format: 'date-time', nullable: true })
+  usernameChangeableAt: string | null;
+
   @ApiProperty()
   hasPassword: boolean;
 
@@ -153,4 +159,18 @@ export class BrowserOAuthResultDto {
 
   @ApiPropertyOptional({ type: BrowserTokenDto })
   session?: BrowserTokenDto;
+}
+
+export const USERNAME_UNAVAILABLE_REASONS = ['invalid', 'reserved', 'taken', 'held'] as const;
+export type UsernameUnavailableReason = (typeof USERNAME_UNAVAILABLE_REASONS)[number];
+
+export class UsernameAvailabilityDto {
+  @ApiProperty({ example: 'baodhg' })
+  username: string;
+
+  @ApiProperty()
+  available: boolean;
+
+  @ApiProperty({ enum: USERNAME_UNAVAILABLE_REASONS, nullable: true })
+  reason: UsernameUnavailableReason | null;
 }

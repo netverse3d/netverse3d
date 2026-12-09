@@ -37,11 +37,17 @@ function measure(browser) {
     const round = (value) => Math.round(value * 2) / 2;
     const surface = ${SURFACE};
     const box = surface.getBoundingClientRect();
-    const blocks = [...surface.children].map((child) => child.getBoundingClientRect());
+    const children = [...surface.children].flatMap((child) =>
+      child.classList.contains('nv-dialog__viewport')
+        ? [...child.querySelector('.nv-dialog__step').children]
+        : [child],
+    );
+    const blocks = children.map((child) => child.getBoundingClientRect());
     const buttons = [...surface.querySelectorAll('.nv-dialog__actions > button')].map((button) =>
       button.getBoundingClientRect(),
     );
-    const title = surface.querySelector('.nv-panel__title');
+    const title =
+      surface.querySelector('.nv-dialog__title') ?? surface.querySelector('.nv-panel__title');
     const close = surface.querySelector('.nv-panel__head > .nv-icon-button').getBoundingClientRect();
     const words = document.createRange();
     words.selectNodeContents(title);
@@ -50,7 +56,7 @@ function measure(browser) {
       close: [round(close.width), round(close.height)],
       closeOffset: Math.abs(close.top + close.height / 2 - (firstLine.top + firstLine.height / 2)),
       size: ${INNER}.dataset.size,
-      blocks: surface.children.length,
+      blocks: children.length,
       gaps: blocks.slice(1).map((block, index) => round(block.top - blocks[index].bottom)),
       padding: [
         round(blocks[0].top - box.top),

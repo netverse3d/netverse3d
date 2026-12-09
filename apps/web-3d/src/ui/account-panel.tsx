@@ -2,8 +2,10 @@ import {
   Alert,
   BrandMark,
   Button,
+  ConfirmDialog,
   Dialog,
   Divider,
+  PlayerName,
   Text,
   TextField,
   TextLink,
@@ -15,8 +17,10 @@ import AccountManagement, {
   type AccountManagementActions,
 } from './account-management.tsx';
 import type { OAuthProvider } from '../types/account.ts';
+import type { UsernameAvailability } from '../types/username.ts';
 import { useUiLocale } from './text/locale-provider.tsx';
 import type { Messages } from './text/message-types.ts';
+import UsernameForm from './username-form.tsx';
 import styles from './account-panel.module.css';
 
 const PROVIDER_MARKS: Record<
@@ -28,12 +32,22 @@ const PROVIDER_MARKS: Record<
 };
 
 type Mode = 'login' | 'register' | 'verify' | 'forgot' | 'reset';
-type Fields = { email: string; password: string; code: string; displayName: string };
+type Fields = { email: string; password: string; code: string };
 type Actions = Record<Mode, (fields: Fields) => Promise<unknown>>;
+type FieldName = 'email' | 'password' | 'code';
+type FieldError = { field: FieldName; message: string };
 
 export type AccountPanelProps = {
   checking: boolean;
-  account: { label: string } | null;
+  account: {
+    name: string;
+    username: string | null;
+    usernameChangeableAt: string | null;
+  } | null;
+  username: {
+    check: (username: string) => Promise<UsernameAvailability>;
+    save: (username: string) => Promise<void>;
+  } | null;
   sessionError: string | null;
   actions: Actions;
   resend: (email: string) => Promise<unknown>;
@@ -62,10 +76,19 @@ const nextMode: Record<Exclude<Mode, 'login'>, Mode> = {
   forgot: 'reset',
   reset: 'login',
 };
+const FIELD_OF_ERROR: Partial<Record<string, FieldName>> = {
+  'IDENTITY.INVALID_OTP': 'code',
+  'IDENTITY.INVALID_CREDENTIALS': 'password',
+};
+
+function codeOf(reason: unknown) {
+  return reason instanceof Error && reason.message ? reason.message : 'CLIENT.UNAVAILABLE';
+}
 
 export default function AccountPanel({
   checking,
   account,
+  username,
   sessionError,
   actions,
   resend,
@@ -76,31 +99,48 @@ export default function AccountPanel({
   onManage,
   oauth,
 }: AccountPanelProps) {
-  const {
-    messages: { account: text },
-  } = useUiLocale();
+  const { messages, format, dateTime } = useUiLocale();
+  const text = messages.account;
   const formRef = useRef<HTMLFormElement>(null);
   const [open, setOpen] = useState(false);
-  const [confirmSignOut, setConfirmSignOut] = useState(false);
   const [mode, setMode] = useState<Mode>('login');
   const [email, setEmail] = useState('');
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
   const [oauthMethod, setOAuthMethod] = useState<'password' | 'code'>('password');
   const [oauthCodeSent, setOAuthCodeSent] = useState(false);
+  const [fieldError, setFieldError] = useState<FieldError | null>(null);
   const [notice, setNotice] = useState<AccountNotice | null>(null);
+  const [renaming, setRenaming] = useState(false);
+  const [confirmingSignOut, setConfirmingSignOut] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
 
   useEffect(() => {
     if (!open) return;
     formRef.current?.querySelector<HTMLInputElement>('[data-account-focus]')?.focus();
   }, [mode, open]);
 
+  useEffect(() => {
+    if (!fieldError) return;
+    const input = formRef.current?.querySelector<HTMLInputElement>(`[name="${fieldError.field}"]`);
+    input?.focus();
+    input?.select();
+  }, [fieldError]);
+
   function changeMode(next: Mode, message: AccountNotice | null = null) {
     const input = formRef.current?.querySelector<HTMLInputElement>('[name="email"]');
     if (input) setEmail(input.value.trim());
     setMode(next);
     setError('');
+    setFieldError(null);
     setNotice(message);
+  }
+
+  function fail(reason: unknown) {
+    const code = codeOf(reason);
+    const field = FIELD_OF_ERROR[code];
+    if (field) setFieldError({ field, message: accountError(code, text) });
+    else setError(code);
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -111,25 +151,21 @@ export default function AccountPanel({
       email: String(data.get('email') ?? '').trim(),
       password: String(data.get('password') ?? ''),
       code: String(data.get('code') ?? '').trim(),
-      displayName: String(data.get('displayName') ?? '').trim(),
     };
     setEmail(fields.email);
     setPending(true);
     setError('');
+    setFieldError(null);
     setNotice(null);
     try {
       await actions[mode](fields);
       if (mode === 'login') setOpen(false);
       else changeMode(nextMode[mode], mode);
     } catch (reason) {
-      if (
-        mode === 'login' &&
-        reason instanceof Error &&
-        reason.message === 'IDENTITY.EMAIL_NOT_VERIFIED'
-      ) {
+      if (mode === 'login' && codeOf(reason) === 'IDENTITY.EMAIL_NOT_VERIFIED') {
         changeMode('verify');
       }
-      setError(reason instanceof Error && reason.message ? reason.message : 'CLIENT.UNAVAILABLE');
+      fail(reason);
     } finally {
       setPending(false);
     }
@@ -139,36 +175,37 @@ export default function AccountPanel({
     if (pending) return;
     setPending(true);
     setError('');
+    setFieldError(null);
     setNotice(null);
     try {
       await resend(email);
       setNotice('register');
     } catch (reason) {
-      setError(reason instanceof Error && reason.message ? reason.message : 'CLIENT.UNAVAILABLE');
+      setError(codeOf(reason));
     } finally {
       setPending(false);
     }
   }
 
   async function signOut() {
+    if (signingOut) return;
+    setSigningOut(true);
     onManage?.(false);
-    setConfirmSignOut(false);
+    setConfirmingSignOut(false);
     setEmail('');
     setMode('login');
     setError('');
+    setFieldError(null);
     setNotice(null);
     setOpen(true);
     setPending(true);
     try {
       await logout();
     } catch (reason) {
-      setError(
-        reason instanceof Error && reason.message === 'CLIENT.LOGOUT_NOT_SAVED'
-          ? 'logoutNotSaved'
-          : 'logoutError',
-      );
+      setError(codeOf(reason) === 'CLIENT.LOGOUT_NOT_SAVED' ? 'logoutNotSaved' : 'logoutError');
     } finally {
       setPending(false);
+      setSigningOut(false);
     }
   }
 
@@ -194,16 +231,38 @@ export default function AccountPanel({
 
   const needsCode = mode === 'verify' || mode === 'reset';
   const needsNewPassword = mode === 'register' || mode === 'reset';
+  const errorFor = (field: FieldName) =>
+    fieldError?.field === field ? fieldError.message : undefined;
+  const clearFieldError = (field: FieldName) => {
+    if (fieldError?.field === field) setFieldError(null);
+  };
+  const changeableAt = account?.usernameChangeableAt
+    ? new Date(account.usernameChangeableAt)
+    : null;
+  const lockedUntil =
+    changeableAt && changeableAt.getTime() > Date.now()
+      ? format(messages.username.changeableAt, { date: dateTime.format(changeableAt) })
+      : undefined;
+
+  const accountName = account?.username ? (
+    <PlayerName
+      className={styles.accountName}
+      name={account.name}
+      handle={`@${account.username}`}
+    />
+  ) : (
+    <Text as="span" variant="meta" className={styles.accountName}>
+      {account?.name}
+    </Text>
+  );
 
   const trigger = (
     <div className={styles.account} role="group" aria-label={text.accountLabel}>
       {account &&
         (management && onManage ? (
-          <TextLink onClick={() => onManage(true)}>{account.label}</TextLink>
+          <TextLink onClick={() => onManage(true)}>{accountName}</TextLink>
         ) : (
-          <Text as="span" variant="meta" className={styles.accountName}>
-            {account.label}
-          </Text>
+          accountName
         ))}
       {account ? (
         !(management && onManage) && (
@@ -211,8 +270,9 @@ export default function AccountPanel({
             surface="glass"
             tone="cyan"
             duo="magenta"
+            aria-haspopup="dialog"
             data-account-primary
-            onClick={() => setConfirmSignOut(true)}
+            onClick={() => setConfirmingSignOut(true)}
           >
             {text.signOut}
           </Button>
@@ -244,6 +304,7 @@ export default function AccountPanel({
         : triggerTarget && createPortal(trigger, triggerTarget)}
       <Dialog
         open={open}
+        step={mode}
         title={text.titles[mode]}
         titleId="account-title"
         titleLevel={1}
@@ -295,16 +356,10 @@ export default function AccountPanel({
             required
             readOnly={needsCode || pending}
             data-account-focus={!needsCode || undefined}
+            state={errorFor('email') ? 'error' : 'idle'}
+            message={errorFor('email')}
+            onInput={() => clearFieldError('email')}
           />
-          {mode === 'register' && (
-            <TextField
-              label={text.displayName}
-              name="displayName"
-              autoComplete="nickname"
-              maxLength={120}
-              readOnly={pending}
-            />
-          )}
           {needsCode && (
             <TextField
               label={text.code}
@@ -316,12 +371,15 @@ export default function AccountPanel({
               required
               readOnly={pending}
               data-account-focus
+              state={errorFor('code') ? 'error' : 'idle'}
+              message={errorFor('code')}
+              onInput={() => clearFieldError('code')}
             />
           )}
           {(mode === 'login' || needsNewPassword) && (
             <TextField
               label={needsNewPassword ? text.newPassword : text.password}
-              message={needsNewPassword ? text.passwordHint : undefined}
+              message={errorFor('password') ?? (needsNewPassword ? text.passwordHint : undefined)}
               type="password"
               name="password"
               autoComplete={needsNewPassword ? 'new-password' : 'current-password'}
@@ -329,6 +387,8 @@ export default function AccountPanel({
               maxLength={72}
               required
               readOnly={pending}
+              state={errorFor('password') ? 'error' : 'idle'}
+              onInput={() => clearFieldError('password')}
             />
           )}
           {error && <Alert tone="error">{accountError(error, text)}</Alert>}
@@ -375,21 +435,28 @@ export default function AccountPanel({
             setOpen(true);
           }}
           onSignOut={signOut}
+          onRename={
+            account?.username && username
+              ? () => {
+                  onManage?.(false);
+                  setRenaming(true);
+                }
+              : undefined
+          }
         />
       )}
-      <Dialog
-        open={confirmSignOut}
-        title={text.signOut}
-        titleId="account-sign-out-title"
+      <ConfirmDialog
+        open={confirmingSignOut}
+        title={text.signOutConfirm.title}
+        titleId="sign-out-title"
         closeLabel={text.close}
-        onClose={() => setConfirmSignOut(false)}
-      >
-        <div className={styles.form}>
-          <Text as="p">{text.management.endsSession}</Text>
-          <Button onClick={() => void signOut()}>{text.signOut}</Button>
-          <TextLink onClick={() => setConfirmSignOut(false)}>{text.management.back}</TextLink>
-        </div>
-      </Dialog>
+        description={text.signOutConfirm.body}
+        confirmLabel={signingOut ? text.processing : text.signOutConfirm.confirm}
+        cancelLabel={text.signOutConfirm.cancel}
+        busy={signingOut}
+        onConfirm={() => void signOut()}
+        onCancel={() => setConfirmingSignOut(false)}
+      />
       {oauth && (
         <Dialog
           open={Boolean(oauth.state || oauth.status || oauth.error)}
@@ -476,6 +543,26 @@ export default function AccountPanel({
           {oauth.status === 'cancelled' && <Alert tone="info">{text.oauth.cancelled}</Alert>}
           {oauth.status === 'linked' && <Alert tone="info">{text.oauth.linked}</Alert>}
           {oauth.error && <Alert tone="error">{accountError(oauth.error, text)}</Alert>}
+        </Dialog>
+      )}
+      {account?.username && username && (
+        <Dialog
+          open={renaming}
+          title={messages.username.changeTitle}
+          titleId="username-change-title"
+          titleLevel={1}
+          closeLabel={text.close}
+          onClose={() => setRenaming(false)}
+        >
+          <UsernameForm
+            current={account.username}
+            lockedUntil={lockedUntil}
+            check={username.check}
+            save={async (next) => {
+              await username.save(next);
+              setRenaming(false);
+            }}
+          />
         </Dialog>
       )}
     </>

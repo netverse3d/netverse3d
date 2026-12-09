@@ -33,14 +33,16 @@ export default function AccountManagement({
   onClose,
   onForgot,
   onSignOut,
+  onRename,
 }: {
   actions: AccountManagementActions;
   onClose(): void;
   onForgot(email: string): void;
   onSignOut(): Promise<void>;
+  onRename?: () => void;
 }) {
   const {
-    messages: { account: text },
+    messages: { account: text, username: usernameText },
   } = useUiLocale();
   const labels = text.management;
   const [step, setStep] = useState<Step>('overview');
@@ -140,6 +142,7 @@ export default function AccountManagement({
           {actions.profile.email && !actions.profile.emailVerified && (
             <Alert tone="info">{labels.emailUnverified}</Alert>
           )}
+          {onRename && <Button onClick={onRename}>{usernameText.change}</Button>}
           <Button onClick={() => move('email')}>{labels.email}</Button>
           <Button disabled={!actions.profile.emailVerified} onClick={() => move('password')}>
             {actions.profile.hasPassword ? labels.changePassword : labels.setPassword}

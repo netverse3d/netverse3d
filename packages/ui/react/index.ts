@@ -1,5 +1,5 @@
 export { ActionButton, Button, IconButton, KeyHint, Keycap, Spinner } from './actions.tsx';
-export { Avatar, Checkbox, Heading, PlayerBadge, Text } from './content.tsx';
+export { Avatar, Checkbox, Heading, PlayerBadge, PlayerName, Text } from './content.tsx';
 export { BrandMark } from './brand-mark.tsx';
 export { Chip, Divider, EmptyState, ProgressBar, Skeleton } from './display.tsx';
 export { RadioGroup, SearchField, Switch, Textarea, TextField } from './fields.tsx';
@@ -10,7 +10,7 @@ export { ColorSwatch, ItemGrid, NumberStepper, Slider } from './pickers.tsx';
 export { DropdownMenu, Popover, Tooltip, TooltipGroup } from './overlays.tsx';
 export { Select } from './select.tsx';
 export { Alert, Badge, Meter, Overlay, Status, Toast } from './feedback.tsx';
-export { Dialog, ListItem, Panel, ShopCard, Tile } from './surfaces.tsx';
+export { ConfirmDialog, Dialog, ListItem, Panel, ShopCard, Tile } from './surfaces.tsx';
 export { HudFrame, HudZone } from './hud.tsx';
 export { Subtitle } from './subtitle.tsx';
 export type { RadioOption } from './fields.tsx';
