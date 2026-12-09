@@ -139,6 +139,7 @@ export interface TextareaVariants {
 
 export interface SearchFieldVariants {
   state?: 'idle' | 'disabled';
+  caption?: 'shown' | 'hidden';
 }
 
 export type TooltipVariants = Record<never, never>;
@@ -288,7 +289,7 @@ export const VARIANTS = {
   Switch: {"tone":["accent","cyan","magenta","success"]},
   RadioGroup: {"direction":["column","row"]},
   Textarea: {"state":["idle","error","disabled"]},
-  SearchField: {"state":["idle","disabled"]},
+  SearchField: {"state":["idle","disabled"],"caption":["shown","hidden"]},
   Tooltip: {},
   TooltipGroup: {},
   DropdownMenu: {},

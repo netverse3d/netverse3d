@@ -27,6 +27,7 @@ type FieldFrameProps = {
   message?: ReactNode;
   messageId?: string;
   state?: string;
+  caption?: 'shown' | 'hidden';
   className?: string;
   children: ReactNode;
 };
@@ -37,6 +38,7 @@ function FieldFrame({
   message,
   messageId,
   state,
+  caption,
   className,
   children,
 }: FieldFrameProps) {
@@ -44,6 +46,7 @@ function FieldFrame({
     <label
       className={classNames('nv-field', className)}
       data-state={state === 'idle' ? undefined : state}
+      data-caption={caption === 'hidden' ? caption : undefined}
     >
       <span className="nv-field__label" id={labelId}>
         {label}
@@ -133,12 +136,19 @@ export type SearchFieldProps = SearchFieldVariants &
 export function SearchField(props: SearchFieldProps) {
   const { rest } = splitVariants(props, VARIANTS.SearchField);
   const { label, value, onValueChange, clearLabel, className, ...input } = rest as SearchFieldProps;
+  const caption = props.caption ?? 'shown';
   const state = props.state ?? (input.disabled ? 'disabled' : 'idle');
   const disabled = input.disabled || state === 'disabled';
   const labelId = useId();
   const field = useRef<HTMLInputElement>(null);
   return (
-    <FieldFrame label={label} labelId={labelId} state={state} className={className}>
+    <FieldFrame
+      label={label}
+      labelId={labelId}
+      state={state}
+      caption={caption}
+      className={className}
+    >
       <Icon name="search" />
       <input
         {...input}

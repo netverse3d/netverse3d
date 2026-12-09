@@ -331,7 +331,8 @@
       "className": "nv-field",
       "uses": [],
       "props": {
-        "state": ["idle", "disabled"]
+        "state": ["idle", "disabled"],
+        "caption": ["shown", "hidden"]
       },
       "criteria": ["K3", "K4"],
       "demo": "search"

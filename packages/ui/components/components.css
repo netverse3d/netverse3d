@@ -3104,6 +3104,15 @@
     display: none;
   }
 
+  .nv-field[data-caption='hidden'] .nv-field__label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
   .nv-edge-pointer {
     position: absolute;
     inset: var(--ui-space-8);
