@@ -1986,6 +1986,7 @@ describe('identity', () => {
         username: target.username,
         displayName: 'Người chơi công khai',
         avatarUrl: null,
+        joinedOn: (await principalOf(target.address)).createdAt.toISOString().slice(0, 10),
       };
       const byId = await http().get(`/v1/players/${target.id}`).set(bearer(token)).expect(200);
       expect(byId.body.result).toEqual(expected);
@@ -2042,6 +2043,7 @@ describe('identity', () => {
         'avatarUrl',
         'displayName',
         'id',
+        'joinedOn',
         'username',
       ]);
     });

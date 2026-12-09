@@ -33,7 +33,7 @@ Mỗi tài khoản có một username duy nhất làm ID người chơi, theo [A
 
 `GET /v1/players/:player` trả hồ sơ công khai của một người chơi, theo [ADR-0048](../../docs/decisions/ADR-0048-avatar-recipe-identity.md) mục 5–7. `:player` là id tài khoản hoặc username, không phân biệt hoa thường. Chỉ token người dùng gọi được; khách nhận 401, token service nhận 403.
 
-- Thân trả về chỉ có `id`, `username`, `displayName`, `avatarUrl`. Không có email, membership hay trạng thái đăng nhập; `/v1/me` không đổi.
+- Thân trả về chỉ có `id`, `username`, `displayName`, `avatarUrl` và `joinedOn` (ngày tạo tài khoản, chỉ tới ngày theo UTC). Không có email, membership hay trạng thái đăng nhập; `/v1/me` không đổi.
 - Tài khoản bị quản trị khoá (`SUSPENDED`) trả 403 `IDENTITY.PLAYER_LOCKED`, không kèm dữ liệu tài khoản.
 - Id hay username không tồn tại, kể cả vé khách trong room, trả 404 `IDENTITY.PLAYER_NOT_FOUND`.
 - Khoá đăng nhập tạm vì nhập sai mật khẩu không được tính là bị khoá và không lộ qua hồ sơ.

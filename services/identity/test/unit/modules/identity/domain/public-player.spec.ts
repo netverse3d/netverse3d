@@ -28,12 +28,13 @@ describe('hồ sơ công khai chỉ gồm trường được phép', () => {
     displayName: 'Người chơi',
     avatarUrl: 'https://cdn.example.test/a.png',
     status: 'ACTIVE' as const,
+    createdAt: new Date('2026-11-03T23:45:12.345Z'),
     email: 'private@example.test',
     lockedUntil: new Date(Date.now() + 60_000),
     failedLogins: 3,
   };
 
-  it('trả đúng bốn trường công khai', () => {
+  it('trả đúng năm trường công khai, ngày tham gia chỉ tới ngày', () => {
     const result = publicPlayer(row);
     expect(result).toEqual({
       kind: 'profile',
@@ -42,12 +43,14 @@ describe('hồ sơ công khai chỉ gồm trường được phép', () => {
         username: 'nguoichoi',
         displayName: 'Người chơi',
         avatarUrl: 'https://cdn.example.test/a.png',
+        joinedOn: '2026-11-03',
       },
     });
     expect(Object.keys(result.kind === 'profile' ? result.profile : {}).sort()).toEqual([
       'avatarUrl',
       'displayName',
       'id',
+      'joinedOn',
       'username',
     ]);
   });

@@ -4288,9 +4288,10 @@
           "id": { "type": "string", "format": "uuid" },
           "username": { "type": "string", "nullable": true, "example": "baodhg" },
           "displayName": { "type": "string", "nullable": true },
-          "avatarUrl": { "type": "string", "nullable": true }
+          "avatarUrl": { "type": "string", "nullable": true },
+          "joinedOn": { "type": "string", "format": "date", "example": "2026-11-03" }
         },
-        "required": ["id", "username", "displayName", "avatarUrl"]
+        "required": ["id", "username", "displayName", "avatarUrl", "joinedOn"]
       },
       "UsernameAvailabilityDto": {
         "type": "object",

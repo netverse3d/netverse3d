@@ -173,6 +173,9 @@ export class PublicPlayerDto {
 
   @ApiProperty({ type: String, nullable: true })
   avatarUrl: string | null;
+
+  @ApiProperty({ format: 'date', example: '2026-11-03' })
+  joinedOn: string;
 }
 
 export const USERNAME_UNAVAILABLE_REASONS = ['invalid', 'reserved', 'taken', 'held'] as const;

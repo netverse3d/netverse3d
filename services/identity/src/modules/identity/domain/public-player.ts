@@ -10,6 +10,7 @@ export interface PublicPlayerSource {
   displayName: string | null;
   avatarUrl: string | null;
   status: 'ACTIVE' | 'SUSPENDED';
+  createdAt: Date;
 }
 
 export interface PublicPlayer {
@@ -17,6 +18,7 @@ export interface PublicPlayer {
   username: string | null;
   displayName: string | null;
   avatarUrl: string | null;
+  joinedOn: string;
 }
 
 export type PublicPlayerLookup = { kind: 'profile'; profile: PublicPlayer } | { kind: 'locked' };
@@ -37,6 +39,7 @@ export function publicPlayer(source: PublicPlayerSource): PublicPlayerLookup {
       username: source.username,
       displayName: source.displayName,
       avatarUrl: source.avatarUrl,
+      joinedOn: source.createdAt.toISOString().slice(0, 10),
     },
   };
 }

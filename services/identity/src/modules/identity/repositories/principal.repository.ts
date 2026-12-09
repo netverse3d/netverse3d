@@ -53,7 +53,14 @@ export class PrincipalRepository {
   findPublic(key: PlayerKey): Promise<PublicPlayerSource | null> {
     return this.prisma.principal.findUnique({
       where: 'id' in key ? { id: key.id } : { username: key.username },
-      select: { id: true, username: true, displayName: true, avatarUrl: true, status: true },
+      select: {
+        id: true,
+        username: true,
+        displayName: true,
+        avatarUrl: true,
+        status: true,
+        createdAt: true,
+      },
     });
   }
 
