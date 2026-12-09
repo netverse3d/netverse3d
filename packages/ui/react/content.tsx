@@ -1,10 +1,12 @@
 import type { HTMLAttributes, InputHTMLAttributes, ReactNode } from 'react';
 import { Meter } from './feedback.tsx';
+import { Icon, type IconName } from './icon.tsx';
 import { classNames, splitVariants } from './shared.ts';
 import {
   VARIANTS,
   type HeadingVariants,
   type PlayerBadgeVariants,
+  type PlayerCardVariants,
   type PlayerNameVariants,
   type TextVariants,
 } from './variants.generated.ts';
@@ -114,5 +116,67 @@ export function PlayerBadge(props: PlayerBadgeProps) {
         </div>
       </div>
     </div>
+  );
+}
+
+export type PlayerCardProps = PlayerCardVariants &
+  Omit<HTMLAttributes<HTMLElement>, 'style' | 'title'> & {
+    name: ReactNode;
+    handle: ReactNode;
+    avatar: { label: string; src?: string | null; initials?: string };
+    portrait?: { src: string; label: string } | null;
+    facts?: readonly { icon: IconName; label: ReactNode }[];
+    actions?: ReactNode;
+    note?: ReactNode;
+  };
+
+export function PlayerCard(props: PlayerCardProps) {
+  const { data, rest } = splitVariants(props, VARIANTS.PlayerCard, {
+    shape: 'bevel-all',
+    cut: 'lg',
+    tone: 'magenta',
+    duo: 'cyan',
+    surface: 'glass',
+  });
+  const {
+    name,
+    handle,
+    avatar,
+    portrait,
+    facts = [],
+    actions,
+    note,
+    className,
+    ...native
+  } = rest as PlayerCardProps;
+  return (
+    <article {...native} className={classNames('nv-shape nv-player-card', className)} {...data}>
+      <div
+        className="nv-shape nv-player-card__stage"
+        data-tone="cyan"
+        data-surface="solid"
+        data-empty={portrait ? undefined : ''}
+      >
+        {portrait && <img src={portrait.src} alt={portrait.label} />}
+      </div>
+      <div className="nv-player-card__body">
+        <div className="nv-player-card__identity">
+          <Avatar {...avatar} />
+          <PlayerName size="lg" name={name} handle={handle} />
+        </div>
+        {facts.length > 0 && (
+          <ul className="nv-player-card__facts">
+            {facts.map((fact, index) => (
+              <li key={index}>
+                <Icon name={fact.icon} />
+                {fact.label}
+              </li>
+            ))}
+          </ul>
+        )}
+        {note && <p className="nv-player-card__note">{note}</p>}
+        {actions && <div className="nv-player-card__actions">{actions}</div>}
+      </div>
+    </article>
   );
 }

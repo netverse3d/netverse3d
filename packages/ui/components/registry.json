@@ -178,6 +178,16 @@
       "demo": "player-name"
     },
     {
+      "id": "player-card",
+      "kind": "component",
+      "react": "PlayerCard",
+      "className": "nv-player-card",
+      "uses": ["shape"],
+      "props": {},
+      "criteria": ["N3", "P5"],
+      "demo": "player-card"
+    },
+    {
       "id": "dialog",
       "kind": "component",
       "react": "Dialog",
@@ -460,7 +470,9 @@
       "react": "EmptyState",
       "className": "nv-empty",
       "uses": [],
-      "props": {},
+      "props": {
+        "tone": ["cyan", "magenta", "warning", "danger"]
+      },
       "criteria": ["P7"],
       "demo": "empty-state"
     },

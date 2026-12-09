@@ -1,5 +1,13 @@
 export { ActionButton, Button, IconButton, KeyHint, Keycap, Spinner } from './actions.tsx';
-export { Avatar, Checkbox, Heading, PlayerBadge, PlayerName, Text } from './content.tsx';
+export {
+  Avatar,
+  Checkbox,
+  Heading,
+  PlayerBadge,
+  PlayerCard,
+  PlayerName,
+  Text,
+} from './content.tsx';
 export { BrandMark } from './brand-mark.tsx';
 export { Chip, Divider, EmptyState, ProgressBar, Skeleton } from './display.tsx';
 export { RadioGroup, SearchField, Switch, Textarea, TextField } from './fields.tsx';

@@ -3,6 +3,7 @@ import {
   ArmchairIcon,
   BackpackIcon,
   BellIcon,
+  CalendarBlankIcon,
   CameraIcon,
   CaretDownIcon,
   CaretLeftIcon,
@@ -20,6 +21,9 @@ import {
   MonitorIcon,
   PersonSimpleRunIcon,
   PlusIcon,
+  ProhibitIcon,
+  SignInIcon,
+  UserPlusIcon,
   UsersThreeIcon,
   WarningIcon,
   XIcon,
@@ -49,6 +53,10 @@ const ICONS = {
   lock: LockSimpleIcon,
   plus: PlusIcon,
   minus: MinusIcon,
+  calendar: CalendarBlankIcon,
+  prohibit: ProhibitIcon,
+  signIn: SignInIcon,
+  userPlus: UserPlusIcon,
 } as const;
 
 export type IconName = keyof typeof ICONS;

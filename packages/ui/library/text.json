@@ -434,6 +434,19 @@
       "cancel": "Huỷ",
       "confirm": "Khôi phục",
       "cancelLabel": "Huỷ khôi phục"
+    },
+    "playerCard": {
+      "name": "Lan Anh",
+      "handle": "@lan.anh",
+      "initials": "LA",
+      "avatar": "Ảnh đại diện của Lan Anh",
+      "portrait": "Nhân vật của Lan Anh",
+      "joined": "Tham gia tháng 11 năm 2026",
+      "message": "Nhắn tin",
+      "befriend": "Kết bạn",
+      "soon": "Nhắn tin và kết bạn sắp có.",
+      "guest": "Khách",
+      "guestHandle": "Chưa đăng nhập"
     }
   }
 }

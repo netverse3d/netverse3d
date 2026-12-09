@@ -784,6 +784,119 @@
     font-size: var(--ui-text-sm);
   }
 
+  .nv-player-card {
+    display: grid;
+    grid-template-columns: clamp(104px, 38%, 168px) minmax(0, 1fr);
+    gap: var(--ui-space-4);
+    padding: var(--ui-space-3);
+  }
+
+  .nv-player-card__stage {
+    --nv-cut: var(--ui-cut-md);
+    --nv-glow: 0px;
+    align-self: start;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    background:
+      radial-gradient(
+        circle at 50% 30%,
+        color-mix(in srgb, var(--ui-neon-cyan) 28%, transparent),
+        transparent 62%
+      ),
+      linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--ui-neon-magenta) 30%, var(--ui-surface)),
+        var(--ui-surface-raised)
+      );
+  }
+
+  .nv-player-card__stage img {
+    display: block;
+    clip-path: var(--nv-outer);
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 20%;
+  }
+
+  .nv-player-card__stage[data-empty] {
+    background:
+      radial-gradient(circle at 50% 34%, var(--ui-highlight) 0 14%, transparent 15%),
+      radial-gradient(ellipse at 50% 92%, var(--ui-accent) 0 34%, transparent 35%),
+      linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--ui-neon-magenta) 30%, var(--ui-surface)),
+        var(--ui-surface-raised)
+      );
+  }
+
+  .nv-player-card__body {
+    display: grid;
+    align-content: start;
+    gap: var(--ui-space-3);
+    min-width: 0;
+  }
+
+  @media (max-width: 480px) {
+    .nv-player-card {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .nv-player-card__stage {
+      aspect-ratio: 4 / 3;
+    }
+
+    .nv-player-card__stage img {
+      object-position: 50% 0%;
+    }
+  }
+
+  .nv-player-card__identity {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-3);
+    min-width: 0;
+  }
+
+  .nv-player-card__identity .nv-avatar {
+    flex: none;
+  }
+
+  .nv-player-card__facts {
+    display: grid;
+    gap: var(--ui-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--ui-text-muted);
+    font-size: var(--ui-text-sm);
+  }
+
+  .nv-player-card__facts li {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-2);
+  }
+
+  .nv-player-card__facts svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    color: var(--ui-neon-cyan);
+  }
+
+  .nv-player-card__note {
+    margin: 0;
+    color: var(--ui-text-muted);
+    font-size: var(--ui-text-xs);
+  }
+
+  .nv-player-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ui-space-2);
+  }
+
   .nv-profile__row {
     display: flex;
     align-items: center;

@@ -77,6 +77,15 @@ export interface PlayerNameVariants {
   size?: 'md' | 'lg';
 }
 
+export interface PlayerCardVariants {
+  shape?: 'bevel' | 'bevel-all' | 'notch' | 'round' | 'pill' | 'hex';
+  cut?: 'md' | 'sm' | 'lg';
+  tone?: 'accent' | 'primary' | 'magenta' | 'cyan' | 'success' | 'warning' | 'danger' | 'neutral';
+  duo?: 'none' | 'magenta' | 'cyan';
+  surface?: 'glass' | 'solid' | 'neon' | 'filled' | 'ghost';
+  glow?: 'soft' | 'none' | 'strong';
+}
+
 export interface DialogVariants {
   size?: 'md' | 'lg' | 'xl';
 }
@@ -154,7 +163,9 @@ export interface ProgressBarVariants {
   tone?: 'accent' | 'success' | 'warning';
 }
 
-export type EmptyStateVariants = Record<never, never>;
+export interface EmptyStateVariants {
+  tone?: 'cyan' | 'magenta' | 'warning' | 'danger';
+}
 
 export interface BrandMarkVariants {
   brand?: 'google' | 'github';
@@ -236,6 +247,7 @@ export const VARIANTS = {
   Avatar: {},
   PlayerBadge: {"shape":["bevel","bevel-all","notch","round","pill","hex"],"cut":["md","sm","lg"],"tone":["accent","primary","magenta","cyan","success","warning","danger","neutral"],"duo":["none","magenta","cyan"],"surface":["glass","solid","neon","filled","ghost"],"glow":["soft","none","strong"]},
   PlayerName: {"size":["md","lg"]},
+  PlayerCard: {"shape":["bevel","bevel-all","notch","round","pill","hex"],"cut":["md","sm","lg"],"tone":["accent","primary","magenta","cyan","success","warning","danger","neutral"],"duo":["none","magenta","cyan"],"surface":["glass","solid","neon","filled","ghost"],"glow":["soft","none","strong"]},
   Dialog: {"size":["md","lg","xl"]},
   ConfirmDialog: {"tone":["primary","danger"]},
   Overlay: {},
@@ -261,7 +273,7 @@ export const VARIANTS = {
   Chip: {"tone":["neutral","accent","cyan","magenta"]},
   Skeleton: {"variant":["line","block","avatar"]},
   ProgressBar: {"tone":["accent","success","warning"]},
-  EmptyState: {},
+  EmptyState: {"tone":["cyan","magenta","warning","danger"]},
   BrandMark: {"brand":["google","github"]},
   Divider: {"orientation":["horizontal","vertical"]},
   ToastStack: {},

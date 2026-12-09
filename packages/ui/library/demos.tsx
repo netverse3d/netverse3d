@@ -34,6 +34,7 @@ import {
   Pagination,
   Panel,
   PlayerBadge,
+  PlayerCard,
   Popover,
   ProgressBar,
   RadioGroup,
@@ -64,6 +65,7 @@ import {
 } from '../react/index.ts';
 import { Icon } from '../react/icon.tsx';
 import { componentProps } from '../src/registry.mjs';
+import portraitImage from './media/player-portrait.jpg';
 import shopImage from './media/shop.jpg';
 import type libraryText from './text.json';
 
@@ -524,6 +526,35 @@ export const DEMOS: Record<string, (props: DemoProps) => ReactNode> = {
     </>
   ),
   profile: ({ text, values }) => <PlayerDemo text={text} values={values} />,
+  'player-card': ({ text, values }) => (
+    <>
+      <PlayerCard
+        {...variants(values)}
+        name={text.playerCard.name}
+        handle={text.playerCard.handle}
+        avatar={{ label: text.playerCard.avatar, initials: text.playerCard.initials }}
+        portrait={{ src: portraitImage, label: text.playerCard.portrait }}
+        facts={[{ icon: 'calendar', label: text.playerCard.joined }]}
+        actions={
+          <>
+            <Button size="sm" surface="glass" tone="cyan" disabled>
+              {text.playerCard.message}
+            </Button>
+            <Button size="sm" surface="glass" tone="neutral" disabled>
+              {text.playerCard.befriend}
+            </Button>
+          </>
+        }
+        note={text.playerCard.soon}
+      />
+      <PlayerCard
+        {...variants(values)}
+        name={text.playerCard.guest}
+        handle={text.playerCard.guestHandle}
+        avatar={{ label: text.playerCard.guest }}
+      />
+    </>
+  ),
   dialog: (props) => <DialogDemo {...props} />,
   'confirm-dialog': (props) => <ConfirmDialogDemo {...props} />,
   'player-name': ({ text, values }) => (
