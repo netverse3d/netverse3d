@@ -130,3 +130,26 @@ test('bỏ bộ ghép hoặc làm mất tham số look khiến kiểm hồi quy 
     null,
   );
 });
+
+test('nhân vật trong bộ ghép hai tháp đứng trên sân trước bậc thềm, không lọt vào khối đế', () => {
+  const proportions = JSON.parse(
+    readFileSync(new URL('pipeline/landmark-proportions.json', ROOT), 'utf8'),
+  );
+  const podiums = {
+    crescent_podium_a: proportions.crescent.podium,
+    bundled_podium_a: proportions.bundled.podium,
+  };
+  const checked = [];
+  for (const [name, placements] of Object.entries(setsOf(HTML))) {
+    const podium = placements.find(([part]) => part in podiums);
+    const player = placements.find(([part]) => part === 'player');
+    if (!podium || !player) continue;
+    const [, depth] = podiums[podium[0]];
+    const [, y, z] = player[1];
+    assert.ok(z > depth / 2 + 2.4, `${name}: nhân vật nằm trong khối đế hoặc trên bậc`);
+    assert.ok(z <= depth / 2 + 12, `${name}: nhân vật ra ngoài sân`);
+    assert.equal(y, 0.36, `${name}: nhân vật phải đứng trên mặt sân`);
+    checked.push(name);
+  }
+  assert.ok(checked.includes('Chân tháp Vành Mây') && checked.includes('Chân tháp Nhịp Trời'));
+});
