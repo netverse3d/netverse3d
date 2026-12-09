@@ -354,11 +354,13 @@ export default function AccountManagement({
               label={labels.avatarUpload}
               buttonLabel={labels.avatarUploadButton}
               accept={AVATAR_UPLOAD_TYPES.join(',')}
-              message={labels.avatarUploadHint}
+              state={error ? 'error' : undefined}
+              message={error ? accountError(error, text) : labels.avatarUploadHint}
               disabled={pending}
               onFile={uploadAvatar}
             />
           </div>
+          {avatarSaved && <Alert tone="success">{labels.avatarSaved}</Alert>}
           {presets === null && !error && <Alert tone="info">{text.checking}</Alert>}
           {presets && (
             <ItemGrid
@@ -388,7 +390,6 @@ export default function AccountManagement({
               {labels.avatarProvider}
             </Button>
           )}
-          {avatarSaved && <Alert tone="success">{labels.avatarSaved}</Alert>}
           <TextLink disabled={pending} onClick={() => move('overview')}>
             {labels.back}
           </TextLink>
@@ -425,7 +426,7 @@ export default function AccountManagement({
           </TextLink>
         </div>
       )}
-      {error && <Alert tone="error">{accountError(error, text)}</Alert>}
+      {error && step !== 'avatar' && <Alert tone="error">{accountError(error, text)}</Alert>}
     </Dialog>
   );
 }

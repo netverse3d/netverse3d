@@ -997,7 +997,9 @@ test('đăng ký, xác minh, vào tiệm, đọc thông báo và đặt lại m�
       await waitFor(`${currentAvatar}?.src.includes('${FIXTURE_PRESETS[4]!.mediaId}/256.webp')`);
       const uploadsBefore = mediaCalls.filter((path) => path === 'avatars').length;
       await pick('anh.gif', 'image/gif');
-      await waitFor(`${avatarNotice} === 'Chỉ nhận ảnh PNG, JPEG hoặc WebP.'`);
+      await waitFor(
+        `${management}?.querySelector('.nv-file-picker[data-state="error"] .nv-field__message')?.textContent === 'Chỉ nhận ảnh PNG, JPEG hoặc WebP.' && !${management}.querySelector('.nv-alert')`,
+      );
       assert.equal(
         mediaCalls.filter((path) => path === 'avatars').length,
         uploadsBefore,
