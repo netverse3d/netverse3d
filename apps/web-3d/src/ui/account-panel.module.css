@@ -23,11 +23,20 @@
   gap: var(--ui-space-3);
 }
 
+.avatarStep {
+  display: grid;
+  gap: var(--ui-gap-section);
+}
+
 .identity {
   display: flex;
   align-items: center;
   gap: var(--ui-space-3);
   min-width: 0;
+}
+
+.identity > :last-child {
+  flex: 1;
 }
 
 .identityText {

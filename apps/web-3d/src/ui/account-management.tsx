@@ -197,6 +197,7 @@ export default function AccountManagement({
   return (
     <Dialog
       open
+      size={step === 'avatar' ? 'lg' : undefined}
       title={title}
       titleId="account-management-title"
       closeLabel={text.close}
@@ -341,7 +342,7 @@ export default function AccountManagement({
         </form>
       )}
       {step === 'avatar' && avatar && (
-        <div className={styles.form} aria-busy={pending}>
+        <div className={styles.avatarStep} aria-busy={pending}>
           <div className={styles.identity}>
             <Avatar
               size="lg"
@@ -349,11 +350,18 @@ export default function AccountManagement({
               src={currentAvatarUrl}
               initials={initialsOf(actions.profile)}
             />
+            <FilePicker
+              label={labels.avatarUpload}
+              buttonLabel={labels.avatarUploadButton}
+              accept={AVATAR_UPLOAD_TYPES.join(',')}
+              message={labels.avatarUploadHint}
+              disabled={pending}
+              onFile={uploadAvatar}
+            />
           </div>
           {presets === null && !error && <Alert tone="info">{text.checking}</Alert>}
           {presets && (
             <ItemGrid
-              size="lg"
               label={labels.avatarPresets}
               lockedLabel={labels.avatarPresets}
               value={chosenPresetId(profileAvatar, presets)}
@@ -372,14 +380,6 @@ export default function AccountManagement({
               })}
             />
           )}
-          <FilePicker
-            label={labels.avatarUpload}
-            buttonLabel={labels.avatarUploadButton}
-            accept={AVATAR_UPLOAD_TYPES.join(',')}
-            message={labels.avatarUploadHint}
-            disabled={pending}
-            onFile={uploadAvatar}
-          />
           {actions.profile.providerAvatarMediaId && profileAvatar?.source !== 'PROVIDER' && (
             <Button
               disabled={pending}
