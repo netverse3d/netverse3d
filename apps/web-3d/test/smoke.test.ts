@@ -3216,9 +3216,38 @@ async function openPeopleList(browser: BrowserSession) {
   await browser.waitFor(`Boolean(${PEOPLE_DIALOG}?.querySelector('[data-people-list]'))`);
 }
 
-async function openProfileFromList(browser: BrowserSession, playerId: string) {
+const OPEN_MENU = `document.querySelector('.nv-menu[data-state="open"]')`;
+
+async function openRowMenu(browser: BrowserSession, playerId: string) {
   await clickLikePlayer(browser, `${personRow(playerId)}?.querySelector('button')`);
+  await browser.waitFor(`Boolean(${OPEN_MENU}?.querySelector('.nv-menu__item'))`);
+  return browser.evaluate<[string, boolean][]>(
+    `[...${OPEN_MENU}.querySelectorAll('.nv-menu__item')].map((item) => [item.dataset.item, item.hasAttribute('data-disabled')])`,
+  );
+}
+
+async function chooseMenuItem(browser: BrowserSession, item: string) {
+  await clickLikePlayer(browser, `${OPEN_MENU}?.querySelector('[data-item="${item}"]')`);
+  await browser.waitFor(`!${OPEN_MENU}`);
+}
+
+async function openProfileFromList(browser: BrowserSession, playerId: string) {
+  await openRowMenu(browser, playerId);
+  await chooseMenuItem(browser, 'profile');
   await browser.waitFor(`Boolean(${PROFILE_STATE})`);
+}
+
+async function typeIntoPeopleSearch(browser: BrowserSession, value: string) {
+  const field = `${PEOPLE_DIALOG}?.querySelector('[data-people-search]')`;
+  await browser.evaluate(`(${field}).focus(); (${field}).select()`);
+  await browser.send('Input.insertText', { text: value });
+  await browser.waitFor(`(${field}).value === ${JSON.stringify(value)}`);
+}
+
+function shownPeopleIds(browser: BrowserSession) {
+  return browser.evaluate<string[]>(
+    `[...${PEOPLE_DIALOG}.querySelectorAll('[data-person]')].map((row) => row.dataset.person)`,
+  );
 }
 
 async function backToList(browser: BrowserSession) {
@@ -3266,15 +3295,13 @@ test('chưa đăng nhập: danh sách người trong tiệm có khách, mở h�
       await openProfileFromList(browser, FAKE_PEOPLE.first);
       assert.equal(await browser.evaluate(PROFILE_STATE), 'signed-out');
       await backToList(browser);
-      await openProfileFromList(browser, FAKE_PEOPLE.guest);
-      assert.equal(await browser.evaluate(PROFILE_STATE), 'guest');
-      assert.ok(
-        await browser.evaluate<boolean>(
-          `${PEOPLE_DIALOG}.querySelector('.nv-player-card img.nv-avatar')?.src.startsWith('data:image/png')`,
-        ),
-        'hồ sơ khách dùng chân dung chụp từ cảnh',
+      assert.deepEqual(
+        await openRowMenu(browser, FAKE_PEOPLE.guest),
+        [['find', false]],
+        'dòng của khách chỉ có tìm trong tiệm',
       );
-      await backToList(browser);
+      await pressKey(browser, 'Escape', 'Escape');
+      await browser.waitFor(`!${OPEN_MENU} && Boolean(${PEOPLE_DIALOG})`);
       await openProfileFromList(browser, FAKE_PEOPLE.second);
       await clickLikePlayer(
         browser,
@@ -3462,13 +3489,60 @@ test('đã đăng nhập: mở đúng hồ sơ từ danh sách và bằng cách 
       for (const [playerId, state] of [
         [FAKE_PEOPLE.locked, 'locked'],
         [FAKE_PEOPLE.missing, 'missing'],
-        [FAKE_PEOPLE.guest, 'guest'],
       ] as const) {
         await openProfileFromList(browser, playerId);
         assert.equal(await browser.evaluate(PROFILE_STATE), state, playerId);
         await backToList(browser);
       }
-      await closePeople(browser);
+
+      assert.deepEqual(await openRowMenu(browser, FAKE_PEOPLE.first), [
+        ['profile', false],
+        ['find', false],
+        ['chat', true],
+        ['friend', true],
+      ]);
+      await pressKey(browser, 'Escape', 'Escape');
+      await browser.waitFor(`!${OPEN_MENU} && Boolean(${PEOPLE_DIALOG})`);
+      const statuses = await browser.evaluate<string[]>(
+        `[...${PEOPLE_DIALOG}.querySelectorAll('[data-person-status]')].map((line) => line.textContent)`,
+      );
+      assert.ok(
+        statuses.length === Object.keys(FAKE_PEOPLE).length &&
+          statuses.every((line) => /^Đang đứng · (cách \d+ m|ngay cạnh bạn)$/.test(line ?? '')),
+        `mỗi dòng ghi đang làm gì và cách bao xa: ${JSON.stringify(statuses)}`,
+      );
+      const distances = await browser.evaluate<number[]>(
+        `[...${PEOPLE_DIALOG}.querySelectorAll('[data-person]')].map((row) => Number(row.dataset.distance))`,
+      );
+      assert.deepEqual(
+        distances,
+        [...distances].sort((a, b) => a - b),
+        'người gần đứng trước',
+      );
+      await typeIntoPeopleSearch(browser, `@${first.username}`);
+      await browser.waitFor(`${PEOPLE_DIALOG}.querySelectorAll('[data-person]').length === 1`);
+      assert.deepEqual(await shownPeopleIds(browser), [FAKE_PEOPLE.first]);
+      await clickLikePlayer(browser, `${PEOPLE_DIALOG}?.querySelector('.nv-field__clear')`);
+      await browser.waitFor(
+        `${PEOPLE_DIALOG}.querySelectorAll('[data-person]').length === ${Object.keys(FAKE_PEOPLE).length}`,
+      );
+      await clickLikePlayer(
+        browser,
+        `[...${PEOPLE_DIALOG}.querySelectorAll('.nv-segmented__item')].find((item) => item.textContent === 'Khách')`,
+      );
+      await browser.waitFor(`${PEOPLE_DIALOG}.querySelectorAll('[data-person]').length === 1`);
+      assert.deepEqual(await shownPeopleIds(browser), [FAKE_PEOPLE.guest]);
+      await openRowMenu(browser, FAKE_PEOPLE.guest);
+      await chooseMenuItem(browser, 'find');
+      await browser.waitFor(
+        `!${PEOPLE_DIALOG} && document.querySelector('[data-finding]')?.dataset.finding === ${JSON.stringify(FAKE_PEOPLE.guest)}`,
+      );
+      assert.match(
+        String(await browser.evaluate(`document.querySelector('[data-finding]')?.textContent`)),
+        /^Đang tìm Khách/,
+      );
+      await clickLikePlayer(browser, `document.querySelector('[data-finding] .nv-chip__remove')`);
+      await browser.waitFor(`!document.querySelector('[data-finding]')`);
 
       const tapped = new Set<string>();
       const size = await browser.evaluate<{ width: number; height: number }>(
@@ -3505,6 +3579,42 @@ test('đã đăng nhập: mở đúng hồ sơ từ danh sách và bằng cách 
         [`@${first.username}`, `@${second.username}`].sort(),
         'chạm vào hai nhân vật mở đúng hai hồ sơ khác nhau',
       );
+
+      const personHint = `document.querySelector('[data-context-action^="person:"]')`;
+      await pressKeysUntil(browser, [['KeyW', 'w']], personHint);
+      assert.ok(
+        await browser.evaluate<boolean>(`Boolean(${personHint})`),
+        'đi tới gần người chơi khác thì hiện gợi ý tương tác',
+      );
+      const nearId = String(await browser.evaluate(`${personHint}.dataset.person`));
+      const near = (
+        FIXTURE_PLAYERS as Record<string, (typeof FIXTURE_PLAYERS)[keyof typeof FIXTURE_PLAYERS]>
+      )[nearId];
+      assert.ok(near, `người ở gần là người có tài khoản: ${nearId}`);
+      await browser.waitFor(
+        `${personHint}.textContent.includes(${JSON.stringify(near.displayName)})`,
+      );
+      await pressKey(browser, 'KeyE', 'e');
+      await browser.waitFor(`Boolean(${OPEN_MENU})`);
+      assert.deepEqual(
+        await browser.evaluate(
+          `[...${OPEN_MENU}.querySelectorAll('.nv-menu__item')].map((item) => [item.dataset.item, item.hasAttribute('data-disabled')])`,
+        ),
+        [
+          ['profile', false],
+          ['chat', true],
+          ['friend', true],
+        ],
+      );
+      await chooseMenuItem(browser, 'profile');
+      await browser.waitFor(`${PROFILE_STATE} === 'ready'`);
+      assert.equal(
+        await browser.evaluate(
+          `${PEOPLE_DIALOG}.querySelector('.nv-player-name__handle')?.textContent`,
+        ),
+        `@${near.username}`,
+      );
+      await closePeople(browser);
     },
   );
   assert.deepEqual(withoutRefusedProfiles(page.consoleErrors), []);
