@@ -345,12 +345,13 @@ function PersonAvatar({
   label,
   initials,
 }: AvatarSource & { size: 64 | 256; label: string; initials?: string }) {
-  const url = useAvatarUrl(avatars, mediaId, size);
+  const { url, loading } = useAvatarUrl(avatars, mediaId, size);
   return (
     <Avatar
       size={size === 64 ? 'sm' : 'lg'}
       label={label}
       src={url ?? fallback}
+      loading={loading}
       initials={initials}
     />
   );
@@ -365,6 +366,11 @@ function ProfileCard({
   ...card
 }: AvatarSource &
   Omit<ComponentProps<typeof PlayerCard>, 'avatar'> & { avatarLabel: string; initials?: string }) {
-  const url = useAvatarUrl(avatars, mediaId, 256);
-  return <PlayerCard {...card} avatar={{ label: avatarLabel, src: url ?? fallback, initials }} />;
+  const { url, loading } = useAvatarUrl(avatars, mediaId, 256);
+  return (
+    <PlayerCard
+      {...card}
+      avatar={{ label: avatarLabel, src: url ?? fallback, loading, initials }}
+    />
+  );
 }

@@ -32,8 +32,8 @@ export class AvatarUrls implements AvatarUrlSource {
     this.lifetimeMs = lifetimeMs;
   }
 
-  get(mediaId: string, size: AvatarSize): string | null {
-    return this.entries.get(`${size}:${mediaId}`)?.url ?? null;
+  get(mediaId: string, size: AvatarSize): string | null | undefined {
+    return this.entries.get(`${size}:${mediaId}`)?.url;
   }
 
   request(mediaId: string, size: AvatarSize): void {
@@ -76,7 +76,9 @@ export class AvatarUrls implements AvatarUrlSource {
       }
       for (const listener of this.listeners) listener();
     } catch {
-      return;
+      const now = this.now();
+      for (const id of ids) this.entries.set(`${size}:${id}`, { url: null, expiresAt: now });
+      for (const listener of this.listeners) listener();
     } finally {
       for (const key of keys) this.inFlight.delete(key);
     }

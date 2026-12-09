@@ -82,3 +82,13 @@ test('lỗi mạng thì để lần sau xin lại', async () => {
   await settle();
   assert.equal(urls.get('a', 64), 'a');
 });
+
+test('chưa xin thì chưa biết (đang tải), lỗi mạng thì báo không có để giao diện hiện chữ viết tắt', async () => {
+  const urls = new AvatarUrls(async () => {
+    throw new Error('offline');
+  });
+  assert.equal(urls.get('a', 64), undefined);
+  urls.request('a', 64);
+  await settle();
+  assert.equal(urls.get('a', 64), null);
+});

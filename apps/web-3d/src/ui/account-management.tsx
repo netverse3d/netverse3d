@@ -48,7 +48,8 @@ function PresetPreview({
   mediaId: string;
   label: string;
 }) {
-  return <Avatar label={label} src={useAvatarUrl(urls, mediaId, 64)} />;
+  const { url, loading } = useAvatarUrl(urls, mediaId, 64);
+  return <Avatar label={label} src={url} loading={loading} />;
 }
 
 const providerName = { GOOGLE: 'Google', GITHUB: 'GitHub' } as const;
@@ -91,7 +92,7 @@ export default function AccountManagement({
   const [avatarSaved, setAvatarSaved] = useState(false);
   const avatar = actions.avatar;
   const profileAvatar = actions.profile.avatar;
-  const currentAvatarUrl = useAvatarUrl(avatar?.urls, profileAvatar?.mediaId, 256);
+  const currentAvatar = useAvatarUrl(avatar?.urls, profileAvatar?.mediaId, 256);
   const list = useRef(actions.list);
   list.current = actions.list;
 
@@ -209,7 +210,8 @@ export default function AccountManagement({
             <Avatar
               size="lg"
               label={labels.avatarCurrent}
-              src={currentAvatarUrl}
+              src={currentAvatar.url}
+              loading={currentAvatar.loading}
               initials={initialsOf(actions.profile)}
             />
             <div className={styles.identityText}>
@@ -346,7 +348,8 @@ export default function AccountManagement({
             <Avatar
               size="lg"
               label={labels.avatarCurrent}
-              src={currentAvatarUrl}
+              src={currentAvatar.url}
+              loading={currentAvatar.loading}
               initials={initialsOf(actions.profile)}
             />
             <FilePicker

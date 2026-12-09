@@ -7,14 +7,15 @@ export function useAvatarUrl(
   avatars: AvatarUrlSource | null | undefined,
   mediaId: string | null | undefined,
   size: AvatarSize,
-): string | null {
+): { url: string | null; loading: boolean } {
+  const wanted = Boolean(avatars && mediaId);
   const url = useSyncExternalStore(
     avatars ? (listener) => avatars.subscribe(listener) : noSubscription,
     () => (avatars && mediaId ? avatars.get(mediaId, size) : null),
-    () => null,
+    () => undefined,
   );
   useEffect(() => {
     if (avatars && mediaId) avatars.request(mediaId, size);
   }, [avatars, mediaId, size, url]);
-  return url;
+  return { url: url ?? null, loading: wanted && url === undefined };
 }

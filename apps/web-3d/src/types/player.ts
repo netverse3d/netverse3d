@@ -7,7 +7,7 @@ export type AvatarChoice =
 export type AvatarPreset = { id: string; mediaId: string };
 export type AvatarSize = 64 | 256;
 export interface AvatarUrlSource {
-  get(mediaId: string, size: AvatarSize): string | null;
+  get(mediaId: string, size: AvatarSize): string | null | undefined;
   request(mediaId: string, size: AvatarSize): void;
   subscribe(listener: () => void): () => void;
 }
