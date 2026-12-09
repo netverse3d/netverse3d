@@ -48,9 +48,11 @@ Sau khi đăng nhập, nút **Thông báo** mở hộp thư của tài khoản. 
 
 ## Người trong tiệm
 
-Nút **Người trong tiệm** ở lối mở nhanh liệt kê những người khác đang ở cùng phòng, kể cả khách. Phòng gửi vị trí của họ; cảnh vẽ mỗi người một nhân vật đứng ở đúng chỗ, chưa có tư thế ngồi. Bấm **Xem hồ sơ** ở một dòng, hoặc chạm vào nhân vật của người đó trong cảnh, để mở hồ sơ công khai: ảnh đại diện (chưa có ảnh thì hiện chữ cái đầu), tên hiển thị và `@username`.
+Nút **Người trong tiệm** ở lối mở nhanh liệt kê những người khác đang ở cùng phòng, kể cả khách; dòng phụ dưới tiêu đề đếm số người. Phòng gửi vị trí của họ; cảnh vẽ mỗi người một nhân vật đứng ở đúng chỗ, chưa có tư thế ngồi. Bấm **Xem hồ sơ** ở một dòng, hoặc chạm vào nhân vật của người đó trong cảnh, để mở hồ sơ.
 
-Hồ sơ lấy từ `GET /api/identity/v1/players/{id}` và chỉ mở được khi đã đăng nhập; chưa đăng nhập thì hộp mời đăng nhập và không gọi Identity. Khách không có hồ sơ. Tài khoản bị quản trị khoá và tài khoản không tồn tại báo hai lời khác nhau; lỗi mạng có nút thử lại. Hồ sơ đã tải được giữ trong phiên, đổi tài khoản thì tải lại.
+Thẻ hồ sơ có chân dung nhân vật chụp ngay từ cảnh lúc mở (chỉ người đó, trên phông tím), ảnh đại diện (chưa có ảnh thì hiện chữ cái đầu), tên hiển thị, `@username` và tháng tham gia. Nút **Nhắn tin** và **Kết bạn** đang tắt kèm dòng "sắp có" cho tới khi có chat và bạn bè. Khách cũng có thẻ với chân dung nhưng không có hồ sơ công khai.
+
+Hồ sơ lấy từ `GET /api/identity/v1/players/{id}` và chỉ mở được khi đã đăng nhập; chưa đăng nhập thì hộp mời đăng nhập kèm nút **Đăng nhập** và không gọi Identity. Tài khoản bị quản trị khoá, tài khoản không tồn tại và lỗi mạng mỗi loại một khung báo riêng có biểu tượng và màu riêng; lỗi mạng có nút thử lại. Hồ sơ đã tải được giữ trong phiên, đổi tài khoản thì tải lại.
 
 Ở bản room giả, thêm `people` vào URL (`/?people`) để có sẵn năm người mẫu trong tiệm: hai tài khoản, một tài khoản bị khoá, một id không tồn tại và một khách.
 
