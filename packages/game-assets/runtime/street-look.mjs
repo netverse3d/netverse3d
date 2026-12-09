@@ -15,6 +15,7 @@ import {
 } from './lighting.mjs';
 import { YAW, snap } from './shop-look.mjs';
 import { kitNameOf } from './model-source.mjs';
+import { housePlan } from './house-plan.mjs';
 import {
   FIREWORK_COLORS,
   HOLIDAY_SCHEDULE,
@@ -68,10 +69,21 @@ export {
   pickNextWeather,
 };
 
-export const STREET_CELL = 4;
-export const STOREY_HEIGHT = 3.8;
-export const LOT_CELLS = 2;
-export const SIDEWALK_TOP = 0.15;
+import {
+  STREET_CELL,
+  LOT_CELLS,
+  SIDEWALK_TOP,
+  OUTWARD,
+  cellCentre,
+  lotFrontage,
+} from './street-grid.mjs';
+export {
+  STREET_CELL,
+  STOREY_HEIGHT,
+  LOT_CELLS,
+  SIDEWALK_TOP,
+  lotFrontage,
+} from './street-grid.mjs';
 const ROAD_SURFACE_PATTERN = /^(?:road_[abcd]|(?:lane|junction)_[abc])(?:_\d+(?:_\d+)?)?$/;
 
 export function isRoadSurfacePart(name) {
@@ -80,8 +92,6 @@ export function isRoadSurfacePart(name) {
 const SIDEWALK_DEPTH = 1;
 const ROAD_VARIANT = { straight: 'a', corner: 'b', tee: 'c', cross: 'd' };
 const DEFAULT_KIT = 'street-parts';
-const OUTWARD = { south: [0, 1], north: [0, -1], east: [1, 0], west: [-1, 0] };
-const ALONG = { south: [1, 0], north: [-1, 0], east: [0, -1], west: [0, 1] };
 const OPPOSITE = { south: 'north', north: 'south', east: 'west', west: 'east' };
 const DEFAULT_VARIANTS = {
   sidewalk: 'a',
@@ -95,10 +105,6 @@ const DEFAULT_VARIANTS = {
   storey: 'a',
   roof: 'a',
 };
-
-function cellCentre([x, z], [width, depth]) {
-  return [(x - (width - 1) / 2) * STREET_CELL, (z - (depth - 1) / 2) * STREET_CELL];
-}
 
 function variantOf(block, slot, override) {
   return override ?? block.variants?.[slot] ?? DEFAULT_VARIANTS[slot] ?? 'a';
@@ -140,48 +146,8 @@ export function sidewalkPlacements(block) {
   });
 }
 
-export function lotFrontage(lot, block) {
-  const [x, z] = lot.cell;
-  const corner = cellCentre([x, z], block.cells);
-  const far = cellCentre([x + LOT_CELLS - 1, z + LOT_CELLS - 1], block.cells);
-  const centre = [(corner[0] + far[0]) / 2, (corner[1] + far[1]) / 2];
-  const [ox, oz] = OUTWARD[lot.facing];
-  const half = (LOT_CELLS * STREET_CELL) / 2;
-  return {
-    centre: [centre[0] + ox * half, centre[1] + oz * half],
-    outward: [ox, oz],
-    along: ALONG[lot.facing],
-    yaw: YAW[lot.facing],
-  };
-}
-
 export function facadePlacements(block) {
-  return (block.lots ?? [])
-    .filter((lot) => lot.kind !== 'empty')
-    .flatMap((lot) => {
-      const { centre, along, yaw } = lotFrontage(lot, block);
-      const storeys = lot.storeys ?? [variantOf(block, 'storey')];
-      const columns = [-STREET_CELL / 2, STREET_CELL / 2];
-      return columns.flatMap((offset) => {
-        const at = [centre[0] + along[0] * offset, centre[1] + along[1] * offset];
-        return [
-          placement('shopfront', variantOf(block, 'shopfront'), at, yaw, 0, { lot: lot.id }),
-          ...storeys.map((variant, index) =>
-            placement('storey', variant, at, yaw, STOREY_HEIGHT * (index + 1), { lot: lot.id }),
-          ),
-          placement(
-            'roof',
-            variantOf(block, 'roof', lot.roof),
-            at,
-            yaw,
-            STOREY_HEIGHT * (storeys.length + 1),
-            {
-              lot: lot.id,
-            },
-          ),
-        ];
-      });
-    });
+  return housePlan(block);
 }
 
 function propPlacement(block, prop, origin, yawBase) {

@@ -8,6 +8,8 @@ Nhân vật và đồ vật nằm ở `packages/game-assets`. Lý do chọn các
 
 Ngân sách cho hẻm và khu thành phố, phép đo instancing và quy ước LOD nằm ở [ngân sách hiệu năng thành phố](./performance-budget.md). Tiêu chí mỹ thuật cho hình khối, vật liệu, ánh sáng, mặt đường, xe và thời tiết nằm ở [tiêu chí mỹ thuật thành phố](../product/art-criteria.md) (kèm bảng kiểm duyệt mô hình và cảnh).
 
+Bộ vỏ và công thức nhà ống hoàn chỉnh của #181, trạng thái khối xám, cách đối chiếu các mặt và đo riêng công trình nằm ở [Nhà ống có thể tích](./row-houses.md).
+
 Hàm dựng khung, cửa kính lõm và lam dọc dùng chung, vật liệu kính cùng atlas cho LOD xa nằm ở [mặt tiền dùng chung](./facades.md). Mật độ nướng của công trình theo [chuẩn mật độ lightmap](#chuẩn-mật-độ-lightmap).
 
 ## Xem những gì đã có

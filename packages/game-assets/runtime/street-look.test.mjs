@@ -128,7 +128,7 @@ test('vỉa hè bám cạnh ô phía lô, quay bó vỉa ra đường, và lô q
 });
 
 test('mỗi lô dựng hai cột mặt tiền 4 m: trệt, các lầu theo thứ tự rồi mái, cao mỗi tầng 3,8 m', () => {
-  const stack = facadePlacements(BLOCK);
+  const stack = facadePlacements(BLOCK).filter((item) => item.kit === 'street-parts');
   assert.equal(stack.length, 8);
   const column = stack
     .filter((item) => item.position[0] === -4)
@@ -139,7 +139,9 @@ test('mỗi lô dựng hai cột mặt tiền 4 m: trệt, các lầu theo thứ
     ['storey_b', 7.6],
     ['roof_a', 11.4],
   ]);
-  assert.ok(stack.every((item) => item.lot === 'lo' && item.position[2] === 4 && item.yaw === 0));
+  assert.ok(
+    stack.every((item) => item.lot === 'lo' && item.position[2] === 3.85 && item.yaw === 0),
+  );
 });
 
 test('đồ của khối đặt theo mét từ góc tây-bắc, đồ của lô đặt so với tâm mép phố, đều đứng trên mặt vỉa hè', () => {
@@ -171,9 +173,13 @@ test('lô quay mặt sang east đặt cột mặt tiền dọc trục z, đồ t
   };
   const stack = facadePlacements(east);
   const columns = [
-    ...new Set(stack.map((item) => `${item.position[0]},${item.position[2]}`)),
+    ...new Set(
+      stack
+        .filter((item) => item.kit === 'street-parts')
+        .map((item) => `${item.position[0]},${item.position[2]}`),
+    ),
   ].sort();
-  assert.deepEqual(columns, ['2,-2', '2,2']);
+  assert.deepEqual(columns, ['1.85,-2', '1.85,2']);
   assert.ok(stack.every((item) => item.yaw === Math.PI / 2));
   const bin = propPlacements(east).find((item) => item.slot === 'bin');
   assert.deepEqual(bin.position, [2.5, SIDEWALK_TOP, -1]);

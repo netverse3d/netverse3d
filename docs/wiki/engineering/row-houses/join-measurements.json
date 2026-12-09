@@ -1,0 +1,209 @@
+{
+  "sourceSha256": "8549f11029ec35eb99e5fb39ce43163a0b7863bd2b665781fa46d00654dd4fab",
+  "default": {
+    "buildings": [
+      {
+        "lot": "end",
+        "placements": 12,
+        "triangles": 4416,
+        "calls": 20
+      },
+      {
+        "lot": "middle",
+        "placements": 9,
+        "triangles": 2894,
+        "calls": 15
+      },
+      {
+        "lot": "corner",
+        "placements": 6,
+        "triangles": 1838,
+        "calls": 12
+      }
+    ],
+    "triangles": 9148,
+    "callsBeforeInstancing": 47,
+    "callsAfterInstancing": 17,
+    "budget": {
+      "source": "#239",
+      "zoneTriangles": 250000
+    },
+    "overlaps": []
+  },
+  "cornerWest": {
+    "buildings": [
+      {
+        "lot": "end",
+        "placements": 12,
+        "triangles": 4416,
+        "calls": 20
+      },
+      {
+        "lot": "middle",
+        "placements": 9,
+        "triangles": 2894,
+        "calls": 15
+      },
+      {
+        "lot": "corner",
+        "placements": 2,
+        "triangles": 74,
+        "calls": 2
+      }
+    ],
+    "triangles": 7384,
+    "callsBeforeInstancing": 37,
+    "callsAfterInstancing": 16,
+    "budget": {
+      "source": "#239",
+      "zoneTriangles": 250000
+    },
+    "overlaps": []
+  },
+  "cases": [
+    {
+      "facing": "south",
+      "floors": 1,
+      "roof": "a",
+      "overlaps": 0
+    },
+    {
+      "facing": "south",
+      "floors": 1,
+      "roof": "b",
+      "overlaps": 0
+    },
+    {
+      "facing": "south",
+      "floors": 2,
+      "roof": "a",
+      "overlaps": 0
+    },
+    {
+      "facing": "south",
+      "floors": 2,
+      "roof": "b",
+      "overlaps": 0
+    },
+    {
+      "facing": "south",
+      "floors": 3,
+      "roof": "a",
+      "overlaps": 0
+    },
+    {
+      "facing": "south",
+      "floors": 3,
+      "roof": "b",
+      "overlaps": 0
+    },
+    {
+      "facing": "north",
+      "floors": 1,
+      "roof": "a",
+      "overlaps": 0
+    },
+    {
+      "facing": "north",
+      "floors": 1,
+      "roof": "b",
+      "overlaps": 0
+    },
+    {
+      "facing": "north",
+      "floors": 2,
+      "roof": "a",
+      "overlaps": 0
+    },
+    {
+      "facing": "north",
+      "floors": 2,
+      "roof": "b",
+      "overlaps": 0
+    },
+    {
+      "facing": "north",
+      "floors": 3,
+      "roof": "a",
+      "overlaps": 0
+    },
+    {
+      "facing": "north",
+      "floors": 3,
+      "roof": "b",
+      "overlaps": 0
+    },
+    {
+      "facing": "east",
+      "floors": 1,
+      "roof": "a",
+      "overlaps": 0
+    },
+    {
+      "facing": "east",
+      "floors": 1,
+      "roof": "b",
+      "overlaps": 0
+    },
+    {
+      "facing": "east",
+      "floors": 2,
+      "roof": "a",
+      "overlaps": 0
+    },
+    {
+      "facing": "east",
+      "floors": 2,
+      "roof": "b",
+      "overlaps": 0
+    },
+    {
+      "facing": "east",
+      "floors": 3,
+      "roof": "a",
+      "overlaps": 0
+    },
+    {
+      "facing": "east",
+      "floors": 3,
+      "roof": "b",
+      "overlaps": 0
+    },
+    {
+      "facing": "west",
+      "floors": 1,
+      "roof": "a",
+      "overlaps": 0
+    },
+    {
+      "facing": "west",
+      "floors": 1,
+      "roof": "b",
+      "overlaps": 0
+    },
+    {
+      "facing": "west",
+      "floors": 2,
+      "roof": "a",
+      "overlaps": 0
+    },
+    {
+      "facing": "west",
+      "floors": 2,
+      "roof": "b",
+      "overlaps": 0
+    },
+    {
+      "facing": "west",
+      "floors": 3,
+      "roof": "a",
+      "overlaps": 0
+    },
+    {
+      "facing": "west",
+      "floors": 3,
+      "roof": "b",
+      "overlaps": 0
+    }
+  ]
+}

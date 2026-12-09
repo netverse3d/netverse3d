@@ -1,0 +1,11 @@
+{
+  "viewport": [1600, 1100],
+  "renderer": "Chrome headless / SwiftShader",
+  "weather": "clear",
+  "metrics": {
+    "calls": 102,
+    "triangles": 55053
+  },
+  "errors": [],
+  "limits": "Moving vehicles and bots remain active; screenshot and metrics are sampled at separate moments. Not a hardware FPS measurement."
+}

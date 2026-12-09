@@ -514,6 +514,26 @@
       }
     },
     {
+      "file": "house-shell.glb",
+      "source": "house-shell.blend",
+      "generator": "pipeline/make_house_shell.py",
+      "lightmap": true,
+      "lightmapClass": "building",
+      "lightmapTarget": 24,
+      "slots": {
+        "house_body": {
+          "variants": ["a", "b", "c", "d", "e", "f", "g", "h"],
+          "maxTriangles": 1000,
+          "size": [8.01, 3.81, 8.01]
+        },
+        "house_roof": {
+          "variants": ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l"],
+          "maxTriangles": 700,
+          "size": [8.01, 0.71, 8.01]
+        }
+      }
+    },
+    {
       "file": "skyline-parts.glb",
       "source": "parts-skyline.blend",
       "generator": "pipeline/make_skyline_kit.py",
@@ -1203,7 +1223,7 @@
         "base": "showcase-hem-mau-base.jpg",
         "spill": "showcase-hem-mau-spill.jpg"
       },
-      "kits": ["street-parts.glb", "sign-parts.glb", "alley-parts.glb"]
+      "kits": ["street-parts.glb", "sign-parts.glb", "alley-parts.glb", "house-shell.glb"]
     }
   ],
   "environments": {

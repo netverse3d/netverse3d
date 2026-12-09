@@ -1,5 +1,5 @@
 {
-  "config": "11256818ad2cfe16218b14721f7d83fa36e822edcd5b21879075fcc2aa1a9fcf",
+  "config": "52ca02cab9f166b62231f31712befd082c312b8b45d321c2cff48d2bc78c6176",
   "sources": {
     "character-base.blend": "d95d6a4244635eb30bb06af70a11946ba1091dce9676af811f9d910123f1b445",
     "clips.blend": "99383511e93e0cab91a401957c879dd4889c5ebd1c446689319f28de676cddfb",
@@ -12,6 +12,7 @@
     "parts-signs.blend": "ebbacda65786f4b34930d680c65e19f987748d0cf1cf11138bfb21f7e7493738",
     "parts-stall.blend": "56eb630a902c9108f921a11d780745127d8555a1a856c492befc99a18e5fef9f",
     "parts-street.blend": "483d5a296ddbb7fcd4681353440472a894ba67b8b8edac20ff365cb92a5ebd0f",
+    "house-shell.blend": "77e388f19b3b355da424c2abd67802c06962aa6e3718ae61956eccb2c804aaf9",
     "parts-skyline.blend": "297960878c7d2436ceff5e4aa57c270d27313364aa347cf39f7a2ded903dbbe4",
     "parts-vehicles.blend": "21139ca53c380e82ec645572da45bfc51396bad62e0a3cc35a7f875656679991",
     "parts-traffic.blend": "7b0bb2844f6c66dac717ed8caf56078ea4c580991813986d6593243c782f0575",
@@ -26,7 +27,7 @@
     "parts-credit-coin.blend": "2afb4e37ec8a83dec8ca4ec7d2d0764511c3cd0a520083e9596e9ce0502802c2",
     "contact-shadow.blend": "8053b5d9112788ad637954bff21889d80997311de5f1a87d758d0a846850fdd5",
     "showcase-tim-neon.blend": "eb1a4a0779f774ce3847738626003eecb6e24f53cc3e44c2611ce99008ad13ae",
-    "showcase-hem-mau.blend": "d37a83a7d88d83481015927c20f2e106dfd17471ee3ebcaa9587cc07d7b6b387"
+    "showcase-hem-mau.blend": "f9d342b7e1d810c70c965c52d6df285e7cc1f55d9df4139401d3945fbfc052d1"
   },
   "exported": {
     "player.glb": "aa38e78f59488785a874092ee5a7c3b8e2040929203ca6872a4942605b0e78c4",
@@ -38,6 +39,7 @@
     "sign-parts.glb": "7ccbfca33d7b76bdb26345f5742fb183b8516f7a72a4c5cb108f6ea629493fee",
     "stall-parts.glb": "f083cdac7ac6ae5896dc11a832bca1a5edb8532f6f19a09f542637dde8728ace",
     "street-parts.glb": "76978734c1b10d15a40e90283901763292202b8a5ae25ece9adf32dcc2bd6e7f",
+    "house-shell.glb": "8549f11029ec35eb99e5fb39ce43163a0b7863bd2b665781fa46d00654dd4fab",
     "skyline-parts.glb": "ef5d05347012c2181e71b43b868328de682b9b18f64376df127bb2f78cb417c8",
     "vehicle-parts.glb": "99163144584911a21a3afcca202b360807d5a075d748eb76cdcfb8dd66e3ddd7",
     "traffic-parts.glb": "4f1b1e16fc0d7c249d0e8d6fa24fe00afc290cee5e2f8aa8856a1937007e6bfe",
@@ -54,8 +56,8 @@
     "showcase-tim-neon.glb": "ec9dafb83f4493269f4a9269c7d285714c800fd46d8910a46010d6ad098311e6",
     "showcase-tim-neon-base.jpg": "5ddc4463003a60af5bae7835daf5d7575a48a815b64eb487926828c6c1bd9ae6",
     "showcase-tim-neon-spill.jpg": "570dfe1041443daa717ac066f05615d7974858a622d319b09348d84feca07622",
-    "showcase-hem-mau.glb": "4773c43af9aa3d657581c412b92488b857470f5cdfdc2b49ebdc98ab559fb296",
-    "showcase-hem-mau-base.jpg": "eace4d8c3b85178bea1424a19de445acb5422ec552ef08dd02827b8e3dd4fd61",
-    "showcase-hem-mau-spill.jpg": "0f078c162db1b14f42526d464e1439a23791a19b05448dbd0c23fd45561dbc68"
+    "showcase-hem-mau.glb": "a31800a0fbb1dd35901b3a4d459457d480574f0f87315152014f20e7739b69f0",
+    "showcase-hem-mau-base.jpg": "5f393d93e6381e710188b9e7c9578b17a88d60133035826ebcb1448b5c7c0778",
+    "showcase-hem-mau-spill.jpg": "3d01bc2194eb331dad040f8da33ac0ed4a56405a0fa5104b9e70362dc484cf8f"
   }
 }

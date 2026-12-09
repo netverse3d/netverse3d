@@ -139,7 +139,9 @@
     "tower_housing_roof": "a",
     "probe_gray": "a",
     "probe_chrome": "a",
-    "probe_ground": "a"
+    "probe_ground": "a",
+    "house_body": "a",
+    "house_roof": "a"
   },
   "layout": {
     "cells": [3, 3],

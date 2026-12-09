@@ -81,7 +81,8 @@
       "landmark-parts.glb",
       "alley-parts.glb",
       "road-parts.glb",
-      "tower-parts.glb"
+      "tower-parts.glb",
+      "house-shell.glb"
     ],
     "pages": [
       {

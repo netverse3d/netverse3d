@@ -1,0 +1,30 @@
+{
+  "buildings": [
+    {
+      "lot": "end",
+      "placements": 12,
+      "triangles": 4416,
+      "calls": 20
+    },
+    {
+      "lot": "middle",
+      "placements": 9,
+      "triangles": 2894,
+      "calls": 15
+    },
+    {
+      "lot": "corner",
+      "placements": 6,
+      "triangles": 1838,
+      "calls": 12
+    }
+  ],
+  "triangles": 9148,
+  "callsBeforeInstancing": 47,
+  "callsAfterInstancing": 17,
+  "budget": {
+    "source": "#239",
+    "zoneTriangles": 250000
+  },
+  "overlaps": []
+}

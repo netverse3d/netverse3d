@@ -1,0 +1,10 @@
+{
+  "clones": {
+    "calls": 120,
+    "triangles": 54121
+  },
+  "instanced": {
+    "calls": 104,
+    "triangles": 55449
+  }
+}

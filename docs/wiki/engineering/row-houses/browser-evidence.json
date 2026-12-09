@@ -1,0 +1,22 @@
+{
+  "measurements": [
+    {
+      "set": "Nhà ống hoàn chỉnh — vật liệu #181",
+      "view": "low",
+      "lighting": "street-night",
+      "viewport": [1280, 900],
+      "calls": "89",
+      "triangles": "52.867"
+    },
+    {
+      "set": "Nhà ống hoàn chỉnh — vật liệu #181",
+      "view": "iso",
+      "lighting": "studio",
+      "viewport": [1280, 900],
+      "calls": "88",
+      "triangles": "52.855"
+    }
+  ],
+  "errors": [],
+  "priorCaptureAttempts": "CDP screenshot timed out twice; preserved in capture-first.log and capture.log. Repo helper and timeout unchanged."
+}
