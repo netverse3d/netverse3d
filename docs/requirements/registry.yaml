@@ -591,6 +591,14 @@ requirements:
     milestone: M1
     area: web-3d
     sources: [team-decision]
+  - id: REQ-075
+    title: Thao tác với người chơi khác trong tiệm
+    description: Người chơi đi tới cách một người có tài khoản trong vòng 1,5 m (tâm tới tâm) thì vùng gợi ý hành động hiện phím dùng kèm tên người đó; bấm phím mở menu thao tác với người đó. Danh sách người trong tiệm cho thấy mỗi người đang ngồi máy nào hay đang đứng và cách mình bao xa, xếp người gần lên đầu, có ô tìm theo tên hiển thị hoặc username và chọn nhóm tất cả, có tài khoản, khách. Mỗi dòng có cùng menu thao tác như khi đến gần, thêm mục Tìm trong tiệm để đánh dấu người đó trong cảnh và chỉ hướng khi họ ngoài màn hình. Menu đợt đầu có Xem hồ sơ, Nhắn tin và Kết bạn; hai mục sau hiện ở dạng sắp có tới khi REQ của chat và bạn bè xong. Khách không có menu vì chưa có hồ sơ. Không lộ thêm dữ liệu ngoài những gì cảnh đã cho thấy. Cơ chế theo ADR-0076.
+    status: accepted
+    priority: should
+    milestone: M1
+    area: web-3d
+    sources: [team-decision]
   - id: REQ-076
     title: Ảnh đại diện người chơi
     description: Mỗi tài khoản luôn có một ảnh đại diện hiện ở dải danh tính của hồ sơ, danh sách người trong tiệm và những chỗ cần nhận ra người chơi. Người chơi chọn một ảnh trong bộ vẽ sẵn render từ nhân vật 3D của Netverse, hoặc tải ảnh của chính mình lên; ảnh tải lên được máy chủ kiểm, cắt vuông, xoá siêu dữ liệu và lưu trong kho của Netverse. Tài khoản đăng ký bằng Google hoặc GitHub dùng ảnh của nhà cung cấp, được tải về kho Netverse một lần; tài khoản email chưa có ảnh được gán sẵn một ảnh trong bộ vẽ sẵn. Ảnh tự chọn hoặc tự tải thắng ảnh nhà cung cấp, ảnh nhà cung cấp thắng ảnh gán sẵn. Người xem không tải ảnh từ máy chủ ngoài. Khách không có ảnh đại diện và dùng chân dung chụp từ nhân vật. Nguồn, ngưỡng và cách nạp bộ vẽ sẵn theo ADR-0077.

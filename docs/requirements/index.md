@@ -27,6 +27,7 @@ Trang này được sinh từ `docs/requirements/registry.yaml`. Sửa trong t�
 | REQ-071 | HUD người chơi theo vùng và theo trạng thái | Đã chốt | Bắt buộc | `ui` |
 | REQ-072 | Bảng cài đặt người chơi theo nhóm | Đã chốt | Bắt buộc | `ui` |
 | REQ-074 | Giao diện và thoại NPC đa ngôn ngữ trên Web 3D và PWA | Đã chốt | Nên có | `web-3d` |
+| REQ-075 | Thao tác với người chơi khác trong tiệm | Đã chốt | Nên có | `web-3d` |
 | REQ-076 | Ảnh đại diện người chơi | Đã chốt | Bắt buộc | `web-3d` |
 
 ## M2 · Lát cắt đầu
@@ -565,6 +566,12 @@ Nguồn: `team-decision`
 ### REQ-074: Giao diện và thoại NPC đa ngôn ngữ trên Web 3D và PWA
 
 Người chơi dùng Web 3D và PWA bằng Tiếng Việt hoặc English. Trong Cài đặt của HUD, họ đổi ngôn ngữ giao diện và giọng thoại NPC, bật hoặc tắt phụ đề. Giao diện đổi khi gói chữ sẵn sàng và giữ cảnh, kết nối phòng cùng phiên đang chơi. Gói ngôn ngữ và clip thoại tải theo nhu cầu. Giọng mặc định theo giao diện và có thể chọn riêng. Phụ đề mặc định bật và theo giao diện. Câu đang phát giữ giọng đã bắt đầu, câu tiếp theo dùng lựa chọn mới. Mốc đầu có một lời chào NPC cố định được thu bằng cả hai ngôn ngữ trong một tiệm mẫu. Lựa chọn nhớ trên thiết bị theo REQ-072. Trang báo mất mạng của PWA dùng lựa chọn đã lưu khi đọc được. Vòng đời gói và cách thêm ngôn ngữ theo ADR-0072.
+
+Nguồn: `team-decision`
+
+### REQ-075: Thao tác với người chơi khác trong tiệm
+
+Người chơi đi tới cách một người có tài khoản trong vòng 1,5 m (tâm tới tâm) thì vùng gợi ý hành động hiện phím dùng kèm tên người đó; bấm phím mở menu thao tác với người đó. Danh sách người trong tiệm cho thấy mỗi người đang ngồi máy nào hay đang đứng và cách mình bao xa, xếp người gần lên đầu, có ô tìm theo tên hiển thị hoặc username và chọn nhóm tất cả, có tài khoản, khách. Mỗi dòng có cùng menu thao tác như khi đến gần, thêm mục Tìm trong tiệm để đánh dấu người đó trong cảnh và chỉ hướng khi họ ngoài màn hình. Menu đợt đầu có Xem hồ sơ, Nhắn tin và Kết bạn; hai mục sau hiện ở dạng sắp có tới khi REQ của chat và bạn bè xong. Khách không có menu vì chưa có hồ sơ. Không lộ thêm dữ liệu ngoài những gì cảnh đã cho thấy. Cơ chế theo ADR-0076.
 
 Nguồn: `team-decision`
 
