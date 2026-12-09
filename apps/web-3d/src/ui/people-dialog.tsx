@@ -165,7 +165,7 @@ export default function PeopleDialog({
             handle={profile ? (profile.username ? `@${profile.username}` : '') : text.guestHandle}
             avatar={{
               label: format(text.avatar, { name }),
-              src: profile?.avatarUrl ?? shots?.portrait ?? undefined,
+              src: shots?.portrait ?? undefined,
               initials: profile ? initialsOf(profile) : undefined,
             }}
             facts={

@@ -151,7 +151,7 @@
       "react": "Avatar",
       "className": "nv-avatar",
       "uses": [],
-      "props": {},
+      "props": { "size": ["md", "sm", "lg"] },
       "criteria": ["N3"],
       "demo": "avatar"
     },
@@ -539,6 +539,16 @@
       "props": {},
       "criteria": ["K3", "K4", "N3"],
       "demo": "color-swatch"
+    },
+    {
+      "id": "file-picker",
+      "kind": "component",
+      "react": "FilePicker",
+      "className": "nv-file-picker",
+      "uses": [],
+      "props": { "state": ["idle", "error"] },
+      "criteria": ["K1", "K3", "N6"],
+      "demo": "file-picker"
     },
     {
       "id": "item-grid",

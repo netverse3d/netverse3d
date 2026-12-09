@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { chooseItem, rowNeighbor, stepNumber } from '../../src/pickers.mjs';
+import { chooseItem, rowNeighbor, shownItem, stepNumber } from '../../src/pickers.mjs';
 
 const ITEMS = [{ id: 'hoodie', locked: false }, { id: 'jacket', locked: true }, { id: 'cap' }];
 
@@ -9,6 +9,13 @@ test('ô đồ khoá không chọn được', () => {
   assert.equal(chooseItem(ITEMS, 'hoodie', 'cap'), 'cap');
   assert.equal(chooseItem(ITEMS, null, 'jacket'), null);
   assert.equal(chooseItem(ITEMS, 'cap', 'missing'), 'cap');
+});
+
+test('lưới đồ chưa có giá trị thì chọn ô mở đầu tiên, giá trị rỗng thì không ô nào được chọn', () => {
+  assert.equal(shownItem(ITEMS, undefined), 'hoodie');
+  assert.equal(shownItem(ITEMS, 'missing'), 'hoodie');
+  assert.equal(shownItem(ITEMS, 'cap'), 'cap');
+  assert.equal(shownItem(ITEMS, ''), '');
 });
 
 test('ô tăng giảm số dừng ở biên và đi đúng bước', () => {

@@ -123,6 +123,16 @@ export const en: Messages = {
       unlink: 'Remove',
       save: 'Save',
       back: 'Back',
+      avatar: 'Avatar',
+      avatarCurrent: 'Current avatar',
+      avatarPresets: 'Drawn avatars',
+      avatarPreset: 'Style {number}',
+      avatarUpload: 'Your picture',
+      avatarUploadButton: 'Choose a picture',
+      avatarUploadHint:
+        'PNG, JPEG or WebP, up to 2 MB and 4096 px per side. The picture is cropped to a centred square.',
+      avatarProvider: 'Use the Google or GitHub picture',
+      avatarSaved: 'Avatar updated.',
     },
     errors: {
       'IDENTITY.RECENT_SIGN_IN_REQUIRED': 'Sign in again before changing these account details.',
@@ -133,6 +143,14 @@ export const en: Messages = {
       'IDENTITY.SOCIAL_CREDENTIAL_INVALID': 'Could not verify this sign-in. Start again.',
       'IDENTITY.EMAIL_LINK_REQUIRED': 'Confirm access to the existing Netverse account.',
       'IDENTITY.IDENTITY_ALREADY_LINKED': 'This sign-in method is already linked.',
+      'MEDIA.TYPE_NOT_ALLOWED': 'Only PNG, JPEG or WebP pictures are accepted.',
+      'MEDIA.SIZE_EXCEEDED': 'The picture is larger than 2 MB.',
+      'MEDIA.CONTENT_TYPE_MISMATCH': 'The file content does not match its picture type.',
+      'MEDIA.INVALID_IMAGE': 'This picture cannot be used: over 4096 px, animated or damaged.',
+      'IDENTITY.AVATAR_MEDIA_REJECTED': 'This picture cannot be used as an avatar.',
+      'IDENTITY.PROVIDER_AVATAR_MISSING':
+        'There is no Google or GitHub picture for this account yet.',
+      'IDENTITY.MEDIA_UNAVAILABLE': 'The picture store is busy. Please try again later.',
       'CLIENT.UNAVAILABLE': 'Could not reach the account service. Try again.',
       'CLIENT.BROWSER_STORAGE_REQUIRED':
         'Could not identify this browser. Allow site storage and use HTTPS to sign in.',

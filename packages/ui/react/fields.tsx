@@ -8,10 +8,12 @@ import {
   type ReactNode,
   type TextareaHTMLAttributes,
 } from 'react';
-import { Icon } from './icon.tsx';
+import { Button } from './actions.tsx';
+import { Icon, type IconName } from './icon.tsx';
 import { classNames, splitVariants } from './shared.ts';
 import {
   VARIANTS,
+  type FilePickerVariants,
   type RadioGroupVariants,
   type SearchFieldVariants,
   type SwitchVariants,
@@ -222,6 +224,71 @@ export function RadioGroup(props: RadioGroupProps) {
           </label>
         ))}
       </RadioPrimitive.Root>
+    </div>
+  );
+}
+
+export type FilePickerProps = FilePickerVariants & {
+  label: ReactNode;
+  buttonLabel: ReactNode;
+  accept: string;
+  onFile: (file: File) => void;
+  icon?: IconName;
+  message?: ReactNode;
+  disabled?: boolean;
+  className?: string;
+};
+
+export function FilePicker(props: FilePickerProps) {
+  const { data, rest } = splitVariants(props, VARIANTS.FilePicker);
+  const {
+    label,
+    buttonLabel,
+    accept,
+    onFile,
+    icon = 'camera',
+    message,
+    disabled,
+    className,
+  } = rest as FilePickerProps;
+  const input = useRef<HTMLInputElement>(null);
+  const labelId = useId();
+  const messageId = useId();
+  return (
+    <div className={classNames('nv-file-picker', className)} {...data}>
+      <span className="nv-field__label" id={labelId}>
+        {label}
+      </span>
+      <input
+        ref={input}
+        className="nv-file-picker__input"
+        type="file"
+        accept={accept}
+        tabIndex={-1}
+        aria-hidden="true"
+        disabled={disabled}
+        onChange={(event) => {
+          const file = event.currentTarget.files?.[0];
+          event.currentTarget.value = '';
+          if (file) onFile(file);
+        }}
+      />
+      <Button
+        surface="glass"
+        tone="cyan"
+        duo="none"
+        icon={icon}
+        disabled={disabled}
+        aria-describedby={describedBy(labelId, message ? messageId : undefined)}
+        onClick={() => input.current?.click()}
+      >
+        {buttonLabel}
+      </Button>
+      {message && (
+        <span className="nv-field__message" id={messageId}>
+          {message}
+        </span>
+      )}
     </div>
   );
 }

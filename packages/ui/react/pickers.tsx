@@ -8,7 +8,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
-import { chooseItem, rowNeighbor, stepNumber } from '../src/pickers.mjs';
+import { chooseItem, rowNeighbor, shownItem, stepNumber } from '../src/pickers.mjs';
 import { Icon, type IconName } from './icon.tsx';
 import { classNames, splitVariants, useRememberedValue } from './shared.ts';
 import { VARIANTS, type ItemGridVariants } from './variants.generated.ts';
@@ -130,9 +130,8 @@ export function ItemGrid(props: ItemGridProps) {
   const { label, items, lockedLabel, value, defaultValue, onValueChange, className, ...native } =
     rest as ItemGridProps;
   const labelId = useId();
-  const firstOpen = items.find((item) => !item.locked)?.id ?? '';
   const [current, choose] = useChoice({ value, defaultValue, onValueChange }, (candidate) =>
-    chooseItem(items, firstOpen, candidate),
+    shownItem(items, candidate),
   );
   return (
     <div {...native} className={classNames('nv-item-grid', className)} {...data}>

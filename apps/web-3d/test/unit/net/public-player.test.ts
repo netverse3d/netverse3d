@@ -7,7 +7,7 @@ const PROFILE = {
   id: '3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e',
   username: 'lan.anh',
   displayName: 'Lan Anh',
-  avatarUrl: null,
+  avatar: { source: 'PRESET' as const, mediaId: '6f1c2b8a-3d4e-5f60-8a1b-2c3d4e5f6a7b' },
   joinedOn: '2026-11-03',
 };
 

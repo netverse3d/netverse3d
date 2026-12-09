@@ -88,6 +88,19 @@ export class AvatarDto {
   mediaId: string;
 }
 
+export class AvatarPresetDto {
+  @ApiProperty({ example: 'preset-07' })
+  id: string;
+
+  @ApiProperty({ format: 'uuid' })
+  mediaId: string;
+}
+
+export class AvatarPresetListDto {
+  @ApiProperty({ type: [AvatarPresetDto] })
+  presets: AvatarPresetDto[];
+}
+
 export class ProfileDto {
   @ApiProperty({ format: 'uuid' })
   id: string;

@@ -2159,6 +2159,16 @@ describe('identity', () => {
     const avatarOf = async (id: string, token: string) =>
       (await http().get(`/v1/players/${id}`).set(bearer(token)).expect(200)).body.result.avatar;
 
+    it('liệt kê 24 ảnh vẽ sẵn kèm mã media cố định', async () => {
+      const me = await account();
+      const { body } = await http().get('/v1/me/avatar/presets').set(bearer(me.token)).expect(200);
+      expect(body.result.presets).toHaveLength(24);
+      expect(body.result.presets[6]).toEqual({
+        id: 'preset-07',
+        mediaId: avatarPresetMediaId('preset-07'),
+      });
+    });
+
     it('chọn ảnh vẽ sẵn thì hồ sơ của mình và hồ sơ công khai cùng đổi', async () => {
       const me = await account();
       const other = await account();

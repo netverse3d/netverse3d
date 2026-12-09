@@ -23,6 +23,19 @@
   gap: var(--ui-space-3);
 }
 
+.identity {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-3);
+  min-width: 0;
+}
+
+.identityText {
+  display: grid;
+  gap: var(--ui-space-1);
+  min-width: 0;
+}
+
 .links {
   display: flex;
   flex-wrap: wrap;

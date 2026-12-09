@@ -116,6 +116,16 @@ export const vi = {
       unlink: 'Gỡ liên kết',
       save: 'Lưu',
       back: 'Quay lại',
+      avatar: 'Ảnh đại diện',
+      avatarCurrent: 'Ảnh đại diện hiện tại',
+      avatarPresets: 'Ảnh vẽ sẵn',
+      avatarPreset: 'Mẫu {number}',
+      avatarUpload: 'Ảnh của bạn',
+      avatarUploadButton: 'Chọn ảnh từ máy',
+      avatarUploadHint:
+        'PNG, JPEG hoặc WebP, tối đa 2 MB và 4096 px mỗi cạnh. Ảnh được cắt vuông ở giữa.',
+      avatarProvider: 'Dùng ảnh từ Google hoặc GitHub',
+      avatarSaved: 'Đã đổi ảnh đại diện.',
     },
     errors: {
       'IDENTITY.RECENT_SIGN_IN_REQUIRED':
@@ -128,6 +138,13 @@ export const vi = {
         'Không thể xác minh lần đăng nhập này. Hãy bắt đầu lại.',
       'IDENTITY.EMAIL_LINK_REQUIRED': 'Hãy xác nhận quyền truy cập tài khoản Netverse đã có.',
       'IDENTITY.IDENTITY_ALREADY_LINKED': 'Phương thức đăng nhập này đã được liên kết.',
+      'MEDIA.TYPE_NOT_ALLOWED': 'Chỉ nhận ảnh PNG, JPEG hoặc WebP.',
+      'MEDIA.SIZE_EXCEEDED': 'Ảnh lớn hơn 2 MB.',
+      'MEDIA.CONTENT_TYPE_MISMATCH': 'Nội dung tệp không khớp với loại ảnh.',
+      'MEDIA.INVALID_IMAGE': 'Ảnh này không dùng được: cạnh quá 4096 px, ảnh động hoặc tệp hỏng.',
+      'IDENTITY.AVATAR_MEDIA_REJECTED': 'Ảnh này không dùng được làm ảnh đại diện.',
+      'IDENTITY.PROVIDER_AVATAR_MISSING': 'Chưa có ảnh từ Google hoặc GitHub cho tài khoản này.',
+      'IDENTITY.MEDIA_UNAVAILABLE': 'Kho ảnh đang bận. Vui lòng thử lại sau.',
       'CLIENT.UNAVAILABLE': 'Chưa kết nối được với dịch vụ tài khoản. Vui lòng thử lại.',
       'CLIENT.BROWSER_STORAGE_REQUIRED':
         'Không thể tạo định danh trình duyệt. Hãy cho phép lưu trữ của trang và dùng kết nối HTTPS để đăng nhập.',

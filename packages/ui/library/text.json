@@ -190,6 +190,10 @@
       "camera": "Máy ảnh"
     },
     "lockedLabel": "chưa mở khoá",
+    "fileLabel": "Ảnh của bạn",
+    "fileButton": "Chọn ảnh từ máy",
+    "fileHint": "PNG, JPEG hoặc WebP, tối đa 2 MB.",
+    "fileError": "Ảnh lớn hơn 2 MB.",
     "sliderLabel": "Chiều cao",
     "sliderUnit": "cm",
     "stepperLabel": "Số giờ thuê",

@@ -4,6 +4,7 @@ import { Icon, type IconName } from './icon.tsx';
 import { classNames, splitVariants } from './shared.ts';
 import {
   VARIANTS,
+  type AvatarVariants,
   type HeadingVariants,
   type PlayerBadgeVariants,
   type PlayerCardVariants,
@@ -55,18 +56,27 @@ export function Checkbox({ label, meta, className, ...input }: CheckboxProps) {
   );
 }
 
-export function Avatar({
-  label,
-  src,
-  initials,
-}: {
+export type AvatarProps = AvatarVariants & {
   label: string;
   src?: string | null;
   initials?: string;
-}) {
-  if (src) return <img className="nv-avatar" src={src} alt={label} referrerPolicy="no-referrer" />;
+};
+
+export function Avatar(props: AvatarProps) {
+  const { data, rest } = splitVariants(props, VARIANTS.Avatar);
+  const { label, src, initials } = rest as AvatarProps;
+  if (src)
+    return (
+      <img className="nv-avatar" {...data} src={src} alt={label} referrerPolicy="no-referrer" />
+    );
   return (
-    <span className="nv-avatar" role="img" aria-label={label} data-initials={initials || undefined}>
+    <span
+      className="nv-avatar"
+      {...data}
+      role="img"
+      aria-label={label}
+      data-initials={initials || undefined}
+    >
       {initials && <span aria-hidden="true">{initials}</span>}
     </span>
   );
@@ -123,7 +133,7 @@ export type PlayerCardProps = PlayerCardVariants &
   Omit<HTMLAttributes<HTMLElement>, 'style' | 'title'> & {
     name: ReactNode;
     handle: ReactNode;
-    avatar: { label: string; src?: string | null; initials?: string };
+    avatar: AvatarProps;
     facts?: readonly { icon: IconName; label: ReactNode }[];
     actions?: ReactNode;
     note?: ReactNode;

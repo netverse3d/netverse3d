@@ -170,7 +170,7 @@ test('tra hồ sơ công khai gọi đúng đường dẫn đã mã hoá, kèm t
                 id: 'p',
                 username: 'nguoi.choi',
                 displayName: 'Người',
-                avatarUrl: null,
+                avatar: { source: 'PRESET', mediaId: '6f1c2b8a-3d4e-5f60-8a1b-2c3d4e5f6a7b' },
                 joinedOn: '2026-11-03',
               },
             }),

@@ -1585,6 +1585,73 @@
         "tags": ["me"]
       }
     },
+    "/v1/me/avatar/presets": {
+      "get": {
+        "operationId": "MeController_avatarPresets_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    { "$ref": "#/components/schemas/ApiResponseDto" },
+                    {
+                      "properties": {
+                        "result": { "$ref": "#/components/schemas/AvatarPresetListDto" }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Standard error envelope",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiErrorResponseDto" }
+              }
+            }
+          },
+          "401": {
+            "description": "Standard error envelope",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiErrorResponseDto" }
+              }
+            }
+          },
+          "403": {
+            "description": "Standard error envelope",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiErrorResponseDto" }
+              }
+            }
+          },
+          "429": {
+            "description": "Standard error envelope",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiErrorResponseDto" }
+              }
+            }
+          },
+          "500": {
+            "description": "Standard error envelope",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiErrorResponseDto" }
+              }
+            }
+          }
+        },
+        "summary": "Preset avatars a player can choose, with their media ids",
+        "tags": ["me"]
+      }
+    },
     "/v1/me/avatar": {
       "put": {
         "operationId": "MeController_setAvatar_v1",
@@ -4303,6 +4370,24 @@
       "UpdateProfileDto": {
         "type": "object",
         "properties": { "displayName": { "type": "string", "maxLength": 120, "pattern": "\\S" } }
+      },
+      "AvatarPresetDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "example": "preset-07" },
+          "mediaId": { "type": "string", "format": "uuid" }
+        },
+        "required": ["id", "mediaId"]
+      },
+      "AvatarPresetListDto": {
+        "type": "object",
+        "properties": {
+          "presets": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/AvatarPresetDto" }
+          }
+        },
+        "required": ["presets"]
       },
       "SetAvatarDto": {
         "type": "object",

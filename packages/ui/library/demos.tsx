@@ -23,6 +23,7 @@ import {
   Heading,
   HudFrame,
   HudZone,
+  FilePicker,
   ItemGrid,
   IconButton,
   KeyHint,
@@ -520,10 +521,10 @@ export const DEMOS: Record<string, (props: DemoProps) => ReactNode> = {
   action: ({ text }) => <ActionButton icon="run" label={text.actions.run} keyLabel="Shift" />,
   status: ({ text, values }) => <Status {...variants(values)}>{text.shopOpen}</Status>,
   meter: ({ text }) => <Meter value={0.64} label={text.level} />,
-  avatar: ({ text }) => (
+  avatar: ({ text, values }) => (
     <>
-      <Avatar label={text.player} />
-      <Avatar label={text.player} initials="NA" />
+      <Avatar {...variants(values)} label={text.player} />
+      <Avatar {...variants(values)} label={text.player} initials="NA" />
     </>
   ),
   profile: ({ text, values }) => <PlayerDemo text={text} values={values} />,
@@ -692,6 +693,16 @@ export const DEMOS: Record<string, (props: DemoProps) => ReactNode> = {
         locked: 'locked' in item,
         label: text.items[item.id],
       }))}
+    />
+  ),
+  'file-picker': ({ text, values }) => (
+    <FilePicker
+      {...variants(values)}
+      label={text.fileLabel}
+      buttonLabel={text.fileButton}
+      accept="image/png,image/jpeg,image/webp"
+      message={values.state === 'error' ? text.fileError : text.fileHint}
+      onFile={() => undefined}
     />
   ),
   slider: ({ text }) => (

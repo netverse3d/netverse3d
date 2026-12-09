@@ -10,7 +10,7 @@ export {
 } from './content.tsx';
 export { BrandMark } from './brand-mark.tsx';
 export { Chip, Divider, EmptyState, ProgressBar, Skeleton } from './display.tsx';
-export { RadioGroup, SearchField, Switch, Textarea, TextField } from './fields.tsx';
+export { FilePicker, RadioGroup, SearchField, Switch, Textarea, TextField } from './fields.tsx';
 export { Accordion, Breadcrumb, Drawer, SettingRow, Table } from './layout.tsx';
 export { GroupNav, Pagination, SegmentedControl, Tabs, TextLink } from './navigation.tsx';
 export { NotificationBell, ToastStack } from './notices.tsx';
@@ -23,6 +23,7 @@ export { Alert, Badge, Meter, Overlay, Status, Toast } from './feedback.tsx';
 export { ConfirmDialog, Dialog, ListItem, Panel, ShopCard, Tile } from './surfaces.tsx';
 export { HudFrame, HudZone } from './hud.tsx';
 export { Subtitle } from './subtitle.tsx';
+export type { AvatarProps } from './content.tsx';
 export type { RadioOption } from './fields.tsx';
 export type { AccordionItem, BreadcrumbItem, SettingRowIds, TableColumn } from './layout.tsx';
 export type { GroupNavItem, SegmentOption, TabItem } from './navigation.tsx';

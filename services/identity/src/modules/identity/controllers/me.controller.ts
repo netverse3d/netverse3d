@@ -13,6 +13,7 @@ import {
 } from '@nestjs/common';
 import { ApiNoContentResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Actor } from '@netverse/nest-kit';
+import { AVATAR_PRESET_IDS, avatarPresetMediaId } from '@netverse/nest-kit';
 import { CurrentActor } from '@netverse/nest-kit';
 import { ApiEnvelope } from '@netverse/nest-kit';
 import { Audit } from '@netverse/nest-kit';
@@ -28,6 +29,7 @@ import {
   UpdateProfileDto,
 } from '../dto/identity-request.dto';
 import {
+  AvatarPresetListDto,
   AcceptedDto,
   LinkedIdentityListDto,
   ProfileDto,
@@ -59,6 +61,15 @@ export class MeController {
   @ApiEnvelope(ProfileDto)
   update(@Body() dto: UpdateProfileDto, @CurrentActor() actor: Actor): Promise<ProfileDto> {
     return this.account.updateProfile(actor.subject, dto);
+  }
+
+  @Get('avatar/presets')
+  @ApiOperation({ summary: 'Preset avatars a player can choose, with their media ids' })
+  @ApiEnvelope(AvatarPresetListDto)
+  avatarPresets(): AvatarPresetListDto {
+    return {
+      presets: AVATAR_PRESET_IDS.map((id) => ({ id, mediaId: avatarPresetMediaId(id) })),
+    };
   }
 
   @Put('avatar')

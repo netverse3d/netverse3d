@@ -62,7 +62,9 @@ export interface StatusVariants {
 
 export type MeterVariants = Record<never, never>;
 
-export type AvatarVariants = Record<never, never>;
+export interface AvatarVariants {
+  size?: 'md' | 'sm' | 'lg';
+}
 
 export interface PlayerBadgeVariants {
   shape?: 'bevel' | 'bevel-all' | 'notch' | 'round' | 'pill' | 'hex';
@@ -191,6 +193,10 @@ export type NotificationBellVariants = Record<never, never>;
 
 export type ColorSwatchVariants = Record<never, never>;
 
+export interface FilePickerVariants {
+  state?: 'idle' | 'error';
+}
+
 export interface ItemGridVariants {
   size?: 'md' | 'lg';
 }
@@ -254,7 +260,7 @@ export const VARIANTS = {
   ActionButton: {},
   Status: {"tone":["success","warning","danger"]},
   Meter: {},
-  Avatar: {},
+  Avatar: {"size":["md","sm","lg"]},
   PlayerBadge: {"shape":["bevel","bevel-all","notch","round","pill","hex"],"cut":["md","sm","lg"],"tone":["accent","primary","magenta","cyan","success","warning","danger","neutral"],"duo":["none","magenta","cyan"],"surface":["glass","solid","neon","filled","ghost"],"glow":["soft","none","strong"]},
   PlayerName: {"size":["md","lg"]},
   PlayerCard: {"shape":["bevel","bevel-all","notch","round","pill","hex"],"cut":["md","sm","lg"],"tone":["accent","primary","magenta","cyan","success","warning","danger","neutral"],"duo":["none","magenta","cyan"],"surface":["glass","solid","neon","filled","ghost"],"glow":["soft","none","strong"]},
@@ -290,6 +296,7 @@ export const VARIANTS = {
   ToastStack: {},
   NotificationBell: {},
   ColorSwatch: {},
+  FilePicker: {"state":["idle","error"]},
   ItemGrid: {"size":["md","lg"]},
   Slider: {},
   NumberStepper: {},
