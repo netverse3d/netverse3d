@@ -8,6 +8,9 @@ export class MediaResponseDto {
   @ApiProperty({ enum: ['SYSTEM_ASSET', 'USER_CONTENT'] })
   mediaClass: string;
 
+  @ApiProperty({ type: String, enum: ['AVATAR'], nullable: true })
+  purpose: string | null;
+
   @ApiProperty({ enum: ['PENDING', 'ACTIVE', 'DELETED'] })
   status: string;
 
@@ -60,6 +63,7 @@ export class MediaResponseDto {
     return {
       id: row.id,
       mediaClass: row.mediaClass,
+      purpose: row.purpose,
       status: row.status,
       visibility: row.visibility,
       lifecycle: row.lifecycle,

@@ -41,6 +41,13 @@ Không có quyền thì trả `404`, không để lộ việc tệp có tồn t�
 
 URL ký sẵn được ký theo địa chỉ kho mà client gọi tới. Lúc địa chỉ đó khác địa chỉ service dùng nội bộ, khai `S3_PUBLIC_ENDPOINT`, `S3_PUBLIC_PORT`, `S3_PUBLIC_USE_SSL`; `infra/compose` khai sẵn để trình duyệt trên máy dev dùng được URL.
 
+## Ảnh đại diện
+
+Tải lên với `purpose: "AVATAR"`, `ownerType: "account"` và `ownerId` là chính tài khoản, theo [ADR-0077](../../docs/decisions/ADR-0077-player-avatars.md). Chỉ token không gắn tenant được tải. Ảnh luôn `PUBLIC`, không gắn tenant, bỏ `metadata` gửi kèm.
+
+- Nhận PNG, JPEG, WebP tối đa 2 MB và 4096 px mỗi chiều, không nhận ảnh động. Lúc xác nhận, service đọc byte đầu tệp và giải mã thử; tệp sai thì trả `422 MEDIA.INVALID_IMAGE`, xoá tệp và chuyển bản ghi sang `DELETED`.
+- Ảnh hợp lệ được xoay theo EXIF, cắt vuông giữa ảnh, xoá siêu dữ liệu, ghi thành `avatar-256.webp` và `avatar-64.webp` cùng thư mục với tệp gốc, rồi xoá tệp gốc. Bản ghi trỏ vào bản 256 px; bản 64 px suy ra từ cùng thư mục. Dọn dẹp xoá cả hai bản.
+
 Định dạng và dung lượng cho từng lớp cấu hình qua `MEDIA_SYSTEM_ASSET_*`, `MEDIA_USER_CONTENT_*`. Đặt `MEDIA_USER_CONTENT_REQUIRES_REVIEW=true` để nội dung người dùng phải được `POST /v1/media/:id/moderation` duyệt trước lúc người khác tải được.
 
 ## Xác thực

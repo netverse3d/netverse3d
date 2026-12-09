@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { AppConfig } from '../../../config/app-config';
 import { StorageService } from '../../../infrastructure/storage/storage.service';
+import { storedObjectKeys } from '../domain/avatar-image';
 import { MediaRepository, MediaRow } from '../repositories/media.repository';
 
 const BATCH_SIZE = 100;
@@ -43,7 +44,9 @@ export class MediaReaperService {
     let processed = 0;
     for (const row of rows) {
       try {
-        await this.storage.remove(row.bucket, row.objectKey);
+        for (const key of storedObjectKeys(row)) {
+          await this.storage.remove(row.bucket, key);
+        }
       } catch (error) {
         this.logger.warn(
           `could not remove ${row.bucket}/${row.objectKey}: ${error instanceof Error ? error.message : String(error)}`,

@@ -63,6 +63,10 @@ enum ModerationStatus {
   REJECTED
 }
 
+enum MediaPurpose {
+  AVATAR
+}
+
 enum OutboxStatus {
   PENDING
   PUBLISHED
@@ -73,6 +77,7 @@ model MediaObject {
   id                String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   tenantId          String?          @map("tenant_id") @db.VarChar(128)
   mediaClass        MediaClass       @map("media_class")
+  purpose           MediaPurpose?
   ownerType         String?          @map("owner_type") @db.VarChar(64)
   ownerId           String?          @map("owner_id") @db.VarChar(255)
   bucket            String           @db.VarChar(128)

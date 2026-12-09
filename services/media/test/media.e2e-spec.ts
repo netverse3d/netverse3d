@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import sharp from 'sharp';
 import request from 'supertest';
 import { PrismaService } from '../src/infrastructure/prisma/prisma.service';
 import {
@@ -589,6 +590,145 @@ describe('media', () => {
       const { id } = await pendingReview();
       const forged = await bearerFor('eve', ['platform_admin']);
       await decide(id, forged, 'APPROVED').expect(403);
+    });
+  });
+
+  describe('ảnh đại diện', () => {
+    const avatarUpload = (owner: string, overrides: Record<string, unknown> = {}) => ({
+      purpose: 'AVATAR',
+      contentType: 'image/jpeg',
+      declaredSizeBytes: 5000,
+      ownerType: 'account',
+      ownerId: owner,
+      originalFilename: 'me.jpg',
+      ...overrides,
+    });
+
+    const photo = () =>
+      sharp({ create: { width: 320, height: 200, channels: 3, background: '#ff5cc8' } })
+        .withExif({ IFD0: { Copyright: 'someone' } })
+        .jpeg()
+        .toBuffer();
+
+    async function uploadAvatar(
+      bearer: string,
+      owner: string,
+      body: Buffer,
+      contentType = 'image/jpeg',
+    ) {
+      const id = await issue(bearer, avatarUpload(owner, { contentType }));
+      const pending = await row(id);
+      subject.storage.put(pending.bucket, pending.objectKey, body.length, contentType, body);
+      const response = await call('post', `/v1/media/${id}/complete`, bearer);
+      return { id, pending, response };
+    }
+
+    it('cắt vuông, xoá siêu dữ liệu, giữ bản 256 và 64 px, xoá bản gốc', async () => {
+      const owner = `ann-${randomUUID()}`;
+      const { id, pending, response } = await uploadAvatar(
+        await playerToken(owner),
+        owner,
+        await photo(),
+      );
+
+      expect(response.status).toBe(200);
+      expect(response.body.result).toMatchObject({
+        purpose: 'AVATAR',
+        status: 'ACTIVE',
+        visibility: 'PUBLIC',
+        contentType: 'image/webp',
+      });
+      const media = await row(id);
+      expect(media.tenantId).toBeNull();
+      expect(subject.storage.has(pending.bucket, pending.objectKey)).toBe(false);
+      for (const size of [256, 64]) {
+        const key = media.objectKey.replace(/avatar-256\.webp$/, `avatar-${size}.webp`);
+        const stored = subject.storage.body(media.bucket, key);
+        expect(stored).toBeDefined();
+        const meta = await sharp(stored).metadata();
+        expect(meta).toMatchObject({ format: 'webp', width: size, height: size });
+        expect(meta.exif).toBeUndefined();
+      }
+      const events = await prisma.outboxEvent.findMany({ where: { aggregateId: id } });
+      expect(events.map((event) => event.type)).toEqual(['media.completed']);
+    });
+
+    it('ảnh của người chơi khác xem và tải được', async () => {
+      const owner = `ann-${randomUUID()}`;
+      const { id } = await uploadAvatar(await playerToken(owner), owner, await photo());
+      const viewer = await playerToken(`ben-${randomUUID()}`);
+      expect((await call('get', `/v1/media/${id}`, viewer)).status).toBe(200);
+      expect((await call('post', `/v1/media/${id}/issue-download-url`, viewer, {})).status).toBe(
+        200,
+      );
+    });
+
+    it('tệp không phải ảnh thật bị từ chối và xoá khỏi kho', async () => {
+      const owner = `ann-${randomUUID()}`;
+      const { id, pending, response } = await uploadAvatar(
+        await playerToken(owner),
+        owner,
+        Buffer.from('<html>not an image</html>'),
+      );
+      expect(response.status).toBe(422);
+      expect(response.body.code).toBe('MEDIA.INVALID_IMAGE');
+      expect(subject.storage.has(pending.bucket, pending.objectKey)).toBe(false);
+      expect((await row(id)).status).toBe('DELETED');
+      expect(await prisma.outboxEvent.count({ where: { aggregateId: id } })).toBe(0);
+    });
+
+    it('không đặt được ảnh dưới mã tài khoản khác hay bằng token của tiệm', async () => {
+      const owner = `ann-${randomUUID()}`;
+      const asOther = await call(
+        'post',
+        '/v1/media/issue-upload-url',
+        await playerToken(`ben-${randomUUID()}`),
+        avatarUpload(owner),
+      );
+      expect(asOther.status).toBe(403);
+      const asTenant = await call(
+        'post',
+        '/v1/media/issue-upload-url',
+        await token(owner),
+        avatarUpload(owner),
+      );
+      expect(asTenant.status).toBe(403);
+    });
+
+    it('chỉ nhận PNG, JPEG, WebP tối đa 2 MB', async () => {
+      const owner = `ann-${randomUUID()}`;
+      const bearer = await playerToken(owner);
+      const gif = await call(
+        'post',
+        '/v1/media/issue-upload-url',
+        bearer,
+        avatarUpload(owner, { contentType: 'image/gif' }),
+      );
+      expect(gif.status).toBe(415);
+      const large = await call(
+        'post',
+        '/v1/media/issue-upload-url',
+        bearer,
+        avatarUpload(owner, { declaredSizeBytes: 2 * 1024 * 1024 + 1 }),
+      );
+      expect(large.status).toBe(413);
+    });
+
+    it('xoá hẳn thì xoá cả hai bản ảnh', async () => {
+      const owner = `ann-${randomUUID()}`;
+      const bearer = await playerToken(owner);
+      const { id } = await uploadAvatar(bearer, owner, await photo());
+      const media = await row(id);
+      await call('delete', `/v1/media/${id}`, bearer);
+      await prisma.mediaObject.update({
+        where: { id },
+        data: { deletedAt: new Date(Date.now() - 7_200_000) },
+      });
+      await subject.app.get(HardDeleteReaper).runOnce();
+      expect((await row(id)).hardDeletedAt).not.toBeNull();
+      const small = media.objectKey.replace(/avatar-256\.webp$/, 'avatar-64.webp');
+      expect(subject.storage.has(media.bucket, media.objectKey)).toBe(false);
+      expect(subject.storage.has(media.bucket, small)).toBe(false);
     });
   });
 
