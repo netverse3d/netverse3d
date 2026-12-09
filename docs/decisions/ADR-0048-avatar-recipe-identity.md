@@ -2,6 +2,7 @@
 
 - Trạng thái: accepted
 - Ngày: 2026-12-04
+- Thay một phần bởi [ADR-0077](./ADR-0077-player-avatars.md) ở mục 5: ảnh đại diện là media do Netverse xử lý lại và phục vụ, không phải đường dẫn tuỳ ý
 - Xem thêm: [ADR-0024](./ADR-0024-identity-origin-and-shop-tenants.md), [ADR-0045](./ADR-0045-browser-session-cookie.md), [REQ-003](../requirements/registry.yaml), [REQ-036](../requirements/registry.yaml)
 
 ## Bối cảnh

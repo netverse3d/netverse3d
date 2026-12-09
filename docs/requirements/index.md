@@ -27,6 +27,7 @@ Trang này được sinh từ `docs/requirements/registry.yaml`. Sửa trong t�
 | REQ-071 | HUD người chơi theo vùng và theo trạng thái | Đã chốt | Bắt buộc | `ui` |
 | REQ-072 | Bảng cài đặt người chơi theo nhóm | Đã chốt | Bắt buộc | `ui` |
 | REQ-074 | Giao diện và thoại NPC đa ngôn ngữ trên Web 3D và PWA | Đã chốt | Nên có | `web-3d` |
+| REQ-076 | Ảnh đại diện người chơi | Đã chốt | Bắt buộc | `web-3d` |
 
 ## M2 · Lát cắt đầu
 
@@ -564,5 +565,11 @@ Nguồn: `team-decision`
 ### REQ-074: Giao diện và thoại NPC đa ngôn ngữ trên Web 3D và PWA
 
 Người chơi dùng Web 3D và PWA bằng Tiếng Việt hoặc English. Trong Cài đặt của HUD, họ đổi ngôn ngữ giao diện và giọng thoại NPC, bật hoặc tắt phụ đề. Giao diện đổi khi gói chữ sẵn sàng và giữ cảnh, kết nối phòng cùng phiên đang chơi. Gói ngôn ngữ và clip thoại tải theo nhu cầu. Giọng mặc định theo giao diện và có thể chọn riêng. Phụ đề mặc định bật và theo giao diện. Câu đang phát giữ giọng đã bắt đầu, câu tiếp theo dùng lựa chọn mới. Mốc đầu có một lời chào NPC cố định được thu bằng cả hai ngôn ngữ trong một tiệm mẫu. Lựa chọn nhớ trên thiết bị theo REQ-072. Trang báo mất mạng của PWA dùng lựa chọn đã lưu khi đọc được. Vòng đời gói và cách thêm ngôn ngữ theo ADR-0072.
+
+Nguồn: `team-decision`
+
+### REQ-076: Ảnh đại diện người chơi
+
+Mỗi tài khoản luôn có một ảnh đại diện hiện ở dải danh tính của hồ sơ, danh sách người trong tiệm và những chỗ cần nhận ra người chơi. Người chơi chọn một ảnh trong bộ vẽ sẵn render từ nhân vật 3D của Netverse, hoặc tải ảnh của chính mình lên; ảnh tải lên được máy chủ kiểm, cắt vuông, xoá siêu dữ liệu và lưu trong kho của Netverse. Tài khoản đăng ký bằng Google hoặc GitHub dùng ảnh của nhà cung cấp, được tải về kho Netverse một lần; tài khoản email chưa có ảnh được gán sẵn một ảnh trong bộ vẽ sẵn. Ảnh tự chọn hoặc tự tải thắng ảnh nhà cung cấp, ảnh nhà cung cấp thắng ảnh gán sẵn. Người xem không tải ảnh từ máy chủ ngoài. Khách không có ảnh đại diện và dùng chân dung chụp từ nhân vật. Nguồn, ngưỡng và cách nạp bộ vẽ sẵn theo ADR-0077.
 
 Nguồn: `team-decision`

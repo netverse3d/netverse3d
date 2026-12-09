@@ -79,3 +79,4 @@ Trang này được sinh từ các tệp ADR trong `docs/decisions`.
 | [ADR-0073](./ADR-0073-player-onboarding-names.md) | Màn nhập môn hỏi tên hiển thị và username trước khi vào game | Đã chốt |
 | [ADR-0074](./ADR-0074-web-oauth-account-methods.md) | Google, GitHub và phương thức đăng nhập của tài khoản người chơi | Đã chốt |
 | [ADR-0075](./ADR-0075-player-profile-layout.md) | Bố cục hồ sơ người chơi theo ý định và ánh sáng studio cho nhân vật | Đã chốt |
+| [ADR-0077](./ADR-0077-player-avatars.md) | Ảnh đại diện người chơi lưu trong kho Netverse | Đã chốt |
