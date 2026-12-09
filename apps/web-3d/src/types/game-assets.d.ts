@@ -222,6 +222,34 @@ declare module '@netverse/game-assets/runtime/shop-sign.mjs' {
   export function disposeSigns(group: SignGroup): void;
 }
 
+declare module '@netverse/game-assets/runtime/avatar-studio.mjs' {
+  import type { Box3, OrthographicCamera } from 'three';
+
+  export type AvatarShot = 'full-body' | 'portrait' | 'turntable';
+
+  export interface ShotPreset {
+    readonly yaw: number;
+    readonly pitch: number;
+    readonly aspect: number;
+    readonly occupancy: number;
+    readonly headroom: number;
+    readonly band: readonly [number, number];
+    readonly spin: boolean;
+  }
+
+  export const AVATAR_SHOTS: Readonly<Record<AvatarShot, ShotPreset>>;
+  export function frameAvatar(
+    three: typeof import('three'),
+    bounds: Box3,
+    preset: ShotPreset,
+    camera?: OrthographicCamera,
+  ): OrthographicCamera;
+  export function matteFromBackdrops(
+    dark: Uint8ClampedArray,
+    light: Uint8ClampedArray,
+  ): Uint8ClampedArray<ArrayBuffer>;
+}
+
 declare module '@netverse/game-assets/runtime/actor-look.mjs' {
   import type { Material, Object3D, Texture } from 'three';
 

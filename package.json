@@ -29,6 +29,7 @@
     "assets:measure": "node packages/game-assets/tools/measure-street.mjs",
     "assets:measure:renderer": "node packages/game-assets/tools/measure-street-renderer.mjs",
     "assets:library": "pnpm --filter @netverse/game-assets run library",
+    "assets:avatars": "pnpm --filter @netverse/game-assets run avatars",
     "ui:library": "pnpm --filter @netverse/ui run library",
     "assets:sketch": "pnpm --filter @netverse/game-assets run sketch",
     "bootstrap": "node scripts/bootstrap.mjs",

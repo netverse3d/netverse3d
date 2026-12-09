@@ -13,7 +13,8 @@
     "library": "node tools/serve-library.mjs",
     "sketch": "node tools/blender-socket.mjs",
     "validators:generate": "node tools/district-validators.mjs",
-    "validators:check": "node tools/district-validators.mjs --check"
+    "validators:check": "node tools/district-validators.mjs --check",
+    "avatars": "node tools/avatar-presets.mjs"
   },
   "dependencies": {
     "@netverse/contracts": "workspace:*",

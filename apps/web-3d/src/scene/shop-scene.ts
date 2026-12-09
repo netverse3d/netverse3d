@@ -51,8 +51,12 @@ import { CELL_SIZE, shopOpenFloor, shopPerimeter } from '../game/shop-bounds.ts'
 import { createWalk } from '../game/walk.ts';
 import type { NearbyAction, QualityLevel, SceneState, SceneStats } from '../state/shop-slice.ts';
 import type { AvatarStill } from '../types/player.ts';
-import { AVATAR_SHOTS, frameAvatar, type ShotPreset } from './avatar-framing.ts';
-import { matteFromBackdrops } from './avatar-matte.ts';
+import {
+  AVATAR_SHOTS,
+  frameAvatar,
+  matteFromBackdrops,
+  type ShotPreset,
+} from '@netverse/game-assets/runtime/avatar-studio.mjs';
 import {
   FAR_FIELD_OF_VIEW,
   CORNER_VIEW_TURN,
@@ -316,7 +320,7 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
   }
 
   function framedShot(root: THREE.Object3D, preset: ShotPreset) {
-    return frameAvatar(new THREE.Box3().setFromObject(root), preset);
+    return frameAvatar(THREE, new THREE.Box3().setFromObject(root), preset);
   }
 
   function captureMatte(shot: THREE.Camera, size: { width: number; height: number }) {

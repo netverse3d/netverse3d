@@ -1,0 +1,246 @@
+{
+  "size": 512,
+  "outputs": [256, 64],
+  "colors": {
+    "hair": {
+      "cocoa": "#6b4a3a",
+      "ink": "#2a2433",
+      "honey": "#d9a35b",
+      "sakura": "#ff7fb0",
+      "mint": "#7fd9c4",
+      "silver": "#a9b0c6"
+    },
+    "hoodie": {
+      "lavender": "#c9b8ff",
+      "seafoam": "#8fe3cf",
+      "coral": "#ff9a8a",
+      "sky": "#8cc8ff",
+      "graphite": "#5b5670",
+      "sunflower": "#ffd36b"
+    },
+    "backdrop": {
+      "cyan": "#5ce1ff",
+      "magenta": "#ff5cc8",
+      "violet": "#9b6bff",
+      "amber": "#ffb347"
+    }
+  },
+  "presets": [
+    {
+      "id": "preset-01",
+      "hair": "cocoa",
+      "hoodie": "lavender",
+      "headset": true,
+      "glasses": true,
+      "face": "smile",
+      "backdrop": "cyan"
+    },
+    {
+      "id": "preset-02",
+      "hair": "ink",
+      "hoodie": "sunflower",
+      "headset": true,
+      "glasses": true,
+      "face": "excited",
+      "backdrop": "magenta"
+    },
+    {
+      "id": "preset-03",
+      "hair": "honey",
+      "hoodie": "graphite",
+      "headset": false,
+      "glasses": false,
+      "face": "wink",
+      "backdrop": "violet"
+    },
+    {
+      "id": "preset-04",
+      "hair": "sakura",
+      "hoodie": "sky",
+      "headset": true,
+      "glasses": false,
+      "face": "shy",
+      "backdrop": "amber"
+    },
+    {
+      "id": "preset-05",
+      "hair": "mint",
+      "hoodie": "coral",
+      "headset": true,
+      "glasses": true,
+      "face": "focus",
+      "backdrop": "magenta"
+    },
+    {
+      "id": "preset-06",
+      "hair": "silver",
+      "hoodie": "seafoam",
+      "headset": false,
+      "glasses": true,
+      "face": "laugh",
+      "backdrop": "violet"
+    },
+    {
+      "id": "preset-07",
+      "hair": "cocoa",
+      "hoodie": "seafoam",
+      "headset": true,
+      "glasses": false,
+      "face": "excited",
+      "backdrop": "amber"
+    },
+    {
+      "id": "preset-08",
+      "hair": "ink",
+      "hoodie": "lavender",
+      "headset": true,
+      "glasses": false,
+      "face": "wink",
+      "backdrop": "cyan"
+    },
+    {
+      "id": "preset-09",
+      "hair": "honey",
+      "hoodie": "sunflower",
+      "headset": false,
+      "glasses": true,
+      "face": "shy",
+      "backdrop": "violet"
+    },
+    {
+      "id": "preset-10",
+      "hair": "sakura",
+      "hoodie": "graphite",
+      "headset": true,
+      "glasses": true,
+      "face": "focus",
+      "backdrop": "amber"
+    },
+    {
+      "id": "preset-11",
+      "hair": "mint",
+      "hoodie": "sky",
+      "headset": true,
+      "glasses": false,
+      "face": "laugh",
+      "backdrop": "cyan"
+    },
+    {
+      "id": "preset-12",
+      "hair": "silver",
+      "hoodie": "coral",
+      "headset": false,
+      "glasses": false,
+      "face": "smile",
+      "backdrop": "magenta"
+    },
+    {
+      "id": "preset-13",
+      "hair": "cocoa",
+      "hoodie": "coral",
+      "headset": true,
+      "glasses": true,
+      "face": "wink",
+      "backdrop": "amber"
+    },
+    {
+      "id": "preset-14",
+      "hair": "ink",
+      "hoodie": "seafoam",
+      "headset": true,
+      "glasses": true,
+      "face": "shy",
+      "backdrop": "cyan"
+    },
+    {
+      "id": "preset-15",
+      "hair": "honey",
+      "hoodie": "lavender",
+      "headset": false,
+      "glasses": false,
+      "face": "focus",
+      "backdrop": "magenta"
+    },
+    {
+      "id": "preset-16",
+      "hair": "sakura",
+      "hoodie": "sunflower",
+      "headset": true,
+      "glasses": false,
+      "face": "laugh",
+      "backdrop": "violet"
+    },
+    {
+      "id": "preset-17",
+      "hair": "mint",
+      "hoodie": "graphite",
+      "headset": true,
+      "glasses": true,
+      "face": "smile",
+      "backdrop": "cyan"
+    },
+    {
+      "id": "preset-18",
+      "hair": "silver",
+      "hoodie": "sky",
+      "headset": false,
+      "glasses": true,
+      "face": "excited",
+      "backdrop": "magenta"
+    },
+    {
+      "id": "preset-19",
+      "hair": "cocoa",
+      "hoodie": "sky",
+      "headset": true,
+      "glasses": false,
+      "face": "shy",
+      "backdrop": "violet"
+    },
+    {
+      "id": "preset-20",
+      "hair": "ink",
+      "hoodie": "coral",
+      "headset": true,
+      "glasses": false,
+      "face": "focus",
+      "backdrop": "amber"
+    },
+    {
+      "id": "preset-21",
+      "hair": "honey",
+      "hoodie": "seafoam",
+      "headset": false,
+      "glasses": true,
+      "face": "laugh",
+      "backdrop": "magenta"
+    },
+    {
+      "id": "preset-22",
+      "hair": "sakura",
+      "hoodie": "lavender",
+      "headset": true,
+      "glasses": true,
+      "face": "smile",
+      "backdrop": "violet"
+    },
+    {
+      "id": "preset-23",
+      "hair": "mint",
+      "hoodie": "sunflower",
+      "headset": true,
+      "glasses": false,
+      "face": "excited",
+      "backdrop": "amber"
+    },
+    {
+      "id": "preset-24",
+      "hair": "silver",
+      "hoodie": "graphite",
+      "headset": false,
+      "glasses": false,
+      "face": "wink",
+      "backdrop": "cyan"
+    }
+  ]
+}

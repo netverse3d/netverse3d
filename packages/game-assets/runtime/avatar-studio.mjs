@@ -1,19 +1,5 @@
-import * as THREE from 'three';
-
-export type AvatarShot = 'full-body' | 'portrait' | 'turntable';
-
-export interface ShotPreset {
-  readonly yaw: number;
-  readonly pitch: number;
-  readonly aspect: number;
-  readonly occupancy: number;
-  readonly headroom: number;
-  readonly band: readonly [number, number];
-  readonly spin: boolean;
-}
-
-export const AVATAR_SHOTS: Readonly<Record<AvatarShot, ShotPreset>> = {
-  'full-body': {
+export const AVATAR_SHOTS = Object.freeze({
+  'full-body': Object.freeze({
     yaw: 0,
     pitch: 4,
     aspect: 3 / 4,
@@ -21,17 +7,17 @@ export const AVATAR_SHOTS: Readonly<Record<AvatarShot, ShotPreset>> = {
     headroom: 0.09,
     band: [0, 1],
     spin: false,
-  },
-  portrait: {
+  }),
+  portrait: Object.freeze({
     yaw: 6,
     pitch: 3,
     aspect: 1,
-    occupancy: 0.8,
-    headroom: 0.1,
+    occupancy: 0.7,
+    headroom: 0.12,
     band: [0.5, 1],
     spin: false,
-  },
-  turntable: {
+  }),
+  turntable: Object.freeze({
     yaw: 0,
     pitch: 6,
     aspect: 3 / 4,
@@ -39,10 +25,10 @@ export const AVATAR_SHOTS: Readonly<Record<AvatarShot, ShotPreset>> = {
     headroom: 0.08,
     band: [0, 1],
     spin: true,
-  },
-};
+  }),
+});
 
-function shotRegion(bounds: THREE.Box3, preset: ShotPreset): THREE.Box3 {
+function shotRegion(THREE, bounds, preset) {
   const height = bounds.max.y - bounds.min.y;
   const region = new THREE.Box3(
     new THREE.Vector3(bounds.min.x, bounds.min.y + height * preset.band[0], bounds.min.z),
@@ -62,13 +48,9 @@ function shotRegion(bounds: THREE.Box3, preset: ShotPreset): THREE.Box3 {
   return region;
 }
 
-export function frameAvatar(
-  bounds: THREE.Box3,
-  preset: ShotPreset,
-  camera = new THREE.OrthographicCamera(),
-): THREE.OrthographicCamera {
+export function frameAvatar(THREE, bounds, preset, camera = new THREE.OrthographicCamera()) {
   if (bounds.isEmpty()) throw new RangeError('avatar bounds are empty');
-  const region = shotRegion(bounds, preset);
+  const region = shotRegion(THREE, bounds, preset);
   const target = region.getCenter(new THREE.Vector3());
   const size = region.getSize(new THREE.Vector3());
   const distance = Math.max(size.length() * 2, 1);
@@ -99,4 +81,29 @@ export function frameAvatar(
   camera.far = distance * 2 + size.length();
   camera.updateProjectionMatrix();
   return camera;
+}
+
+export function matteFromBackdrops(dark, light) {
+  if (dark.length !== light.length || dark.length % 4 !== 0) {
+    throw new RangeError('backdrop captures must have the same size');
+  }
+  const out = new Uint8ClampedArray(dark.length);
+  for (let index = 0; index < dark.length; index += 4) {
+    const spread =
+      (light[index] -
+        dark[index] +
+        light[index + 1] -
+        dark[index + 1] +
+        light[index + 2] -
+        dark[index + 2]) /
+      3;
+    const alpha = Math.min(255, Math.max(0, 255 - spread));
+    if (alpha < 1) continue;
+    const gain = 255 / alpha;
+    out[index] = dark[index] * gain;
+    out[index + 1] = dark[index + 1] * gain;
+    out[index + 2] = dark[index + 2] * gain;
+    out[index + 3] = alpha;
+  }
+  return out;
 }

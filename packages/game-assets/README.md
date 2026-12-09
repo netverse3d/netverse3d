@@ -20,7 +20,10 @@ tools/               lệnh xuất, bộ kiểm, máy chủ xem thư viện
 pnpm assets:library
 pnpm assets:export
 pnpm assets:check
+pnpm assets:avatars
 ```
+
+`pnpm assets:avatars` vẽ 24 ảnh đại diện có sẵn từ nhân vật trong game theo `avatar-presets.json`, ra `exported/avatars` (WebP 256 và 64 px kèm `manifest.json`). Cần Chrome, đặt `CHROME_PATH` nếu không tự tìm thấy. Chạy lại cho ra đúng từng byte cũ. Xem [ADR-0077](../../docs/decisions/ADR-0077-player-avatars.md).
 
 `library/models/` chứa hai mô hình thử nghiệm cũ chỉ để xem, không có tệp gốc.
 

@@ -48,8 +48,8 @@ Chọn phương án 3.
 
 ### Bộ vẽ sẵn
 
-11. Bộ vẽ sẵn render từ nhân vật 3D của Netverse bằng script trong `packages/game-assets/pipeline`, dưới bộ đèn studio nhân vật, mỗi ảnh một phối màu tóc, áo và phụ kiện. Đợt đầu có 24 ảnh. Sửa ảnh là sửa script rồi sinh lại, không sửa tay tệp ảnh.
-12. Script xuất kèm danh sách có mã cố định và mã kiểm tệp của từng ảnh. Media nạp bộ ảnh thành asset hệ thống từ danh sách đó bằng một bước seed: chạy lại không đổi gì, tệp đổi thì cập nhật, thiếu tệp thì báo lỗi. Seed chạy như một job sau migration trong compose và k8s; không ai tải ảnh vẽ sẵn lên bằng tay.
+11. Bộ vẽ sẵn render từ nhân vật 3D của Netverse bằng chính runtime của game: công cụ trong `packages/game-assets/tools` dựng nhân vật bằng three.js như trong game, mặt vẽ lúc chạy, bộ đèn studio nhân vật và khung chân dung dùng chung với hồ sơ (ADR-0075). Blender không dùng được ở đây vì mặt nhân vật chỉ có khi chạy. Mỗi ảnh một phối màu tóc, áo, phụ kiện, biểu cảm và nền; đợt đầu có 24 ảnh. Sửa ảnh là sửa danh sách phối rồi sinh lại, không sửa tay tệp ảnh.
+12. Công cụ xuất kèm danh sách có mã cố định và mã kiểm tệp của từng ảnh. Media nạp bộ ảnh thành asset hệ thống từ danh sách đó bằng một bước seed: chạy lại không đổi gì, tệp đổi thì cập nhật, thiếu tệp thì báo lỗi. Seed chạy như một job sau migration trong compose và k8s; không ai tải ảnh vẽ sẵn lên bằng tay.
 
 ## Hệ quả
 
