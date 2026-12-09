@@ -18,6 +18,11 @@ def ellipse(z, cx, cy, rx, ry, segments):
     ]
 
 
+def helipad_profile(top, depth, radius):
+    underside = [(0.0, 0.80), (0.25, 0.90), (0.50, 0.955), (0.75, 0.99), (0.90, 1.0), (1.0, 1.0)]
+    return [(top - depth * (1 - height), radius * reach) for height, reach in underside]
+
+
 def crescent_section(z):
     columns = [tuple((ring[0], ring[i]) for ring in CRESCENT['profile']) for i in range(1, 5)]
     cx, cy, rx, ry = (smooth_table(column, z) for column in columns)
@@ -26,7 +31,8 @@ def crescent_section(z):
 
 def build_crescent_shaft(low=False):
     part = HeroPart('crescent_shaft_a_low' if low else 'crescent_shaft_a')
-    segments = 12 if low else 48
+    segments = 32 if low else 48
+    deck_segments = 32 if low else 96
     levels = sorted({ring[0] for ring in CRESCENT['profile']} | {CRESCENT['occupiedHeight']})
     tables = [tuple((ring[0], ring[i]) for ring in CRESCENT['profile']) for i in range(1, 5)]
     rings = [ellipse(z - SHAFT_BASE, *(lerp_table(table, z) for table in tables), segments)
@@ -55,10 +61,12 @@ def build_crescent_shaft(low=False):
     body_cx, _, body_rx, _ = crescent_section(deck_height)
     radius = CRESCENT['helipadDiameter'] / 2
     deck_cx = body_cx + body_rx + CRESCENT['helipadProjection'] - radius
-    deck = [(deck_height - CRESCENT['helipadDepth'], radius - 2), (deck_height, radius)]
-    part.loft([ellipse(z - SHAFT_BASE, deck_cx, 0, r, r, segments) for z, r in deck],
-              lambda _r, _c: 'metal', levels=0, smooth=False)
-    roof_edges(part, ellipse(deck_height - SHAFT_BASE, deck_cx, 0, radius, radius, segments))
+    deck_rings = [ellipse(z - SHAFT_BASE, deck_cx, 0, r, r, deck_segments)
+                  for z, r in helipad_profile(deck_height, CRESCENT['helipadDepth'], radius)]
+    part.loft(deck_rings, lambda _r, _c: 'metal', levels=0, cap=False, smooth=True)
+    part.poly(list(reversed(deck_rings[0])), 'metal')
+    part.poly(deck_rings[-1], 'metal')
+    roof_edges(part, deck_rings[-1])
     if not low:
         for y in (-6, 6):
             part.tube([(body_cx + body_rx - 4, y, deck_height - SHAFT_BASE - 9),

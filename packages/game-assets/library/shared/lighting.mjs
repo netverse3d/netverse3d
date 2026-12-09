@@ -11,7 +11,11 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { createActorLook } from '../../runtime/actor-look.mjs';
 import { legendTextures } from '../../runtime/keyboard-legends.mjs';
-import { applyLandmarkGlow, kitGlowBoost } from '../../runtime/landmark-look.mjs';
+import {
+  applyLandmarkFogReach,
+  applyLandmarkGlow,
+  kitGlowBoost,
+} from '../../runtime/landmark-look.mjs';
 import { applyBenchLighting, REFERENCE_MATERIALS } from '../../runtime/lighting-bench.mjs';
 import { applyLighting, createBloomPass, lightingFor } from '../../runtime/lighting.mjs';
 import { paletteRows } from '../../runtime/shop-look.mjs';
@@ -289,6 +293,10 @@ async function main() {
         });
         if (/^(tower_|crescent_|bundled_)/.test(choice.part ?? ''))
           applyLandmarkGlow(modelMaterials.glow, rows);
+        if (/^(crescent_|bundled_)/.test(choice.part ?? '')) {
+          applyLandmarkFogReach(modelMaterials.glow);
+          applyLandmarkFogReach(modelMaterials.decal, 'facadeLit');
+        }
         model.traverse((node) => {
           if (!node.isMesh) return;
           node.material =

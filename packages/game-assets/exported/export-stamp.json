@@ -1,5 +1,5 @@
 {
-  "config": "11256818ad2cfe16218b14721f7d83fa36e822edcd5b21879075fcc2aa1a9fcf",
+  "config": "5b7482d137e1462e141650d37e632dd51a7eea397b2291e09c9ce6f0cb6c2f9d",
   "sources": {
     "character-base.blend": "d95d6a4244635eb30bb06af70a11946ba1091dce9676af811f9d910123f1b445",
     "clips.blend": "99383511e93e0cab91a401957c879dd4889c5ebd1c446689319f28de676cddfb",
@@ -18,7 +18,7 @@
     "parts-furniture.blend": "a39fd998440b0c7c3dccaaf90afaea94c03d00f0d0cf75bdff89d7ebc65c3d61",
     "parts-river.blend": "38807f8c32d214f89c3847fc711b232824aa74f7862734a38d67a9096584fcbb",
     "parts-park.blend": "a97be6fe68f2a0ebe0a76a0e1bfffb415f7ea849e6947b85a44008c43f7169b4",
-    "parts-landmark.blend": "a3f92e4a228a65fc36080c2de925fd154aa3a786a1563f9d89cc169c58a3ed17",
+    "parts-landmark.blend": "e38e7760205c1b2b7cf3d299d3d82c11bc86dd09fa4206153237f78db4739841",
     "parts-alley.blend": "2a9c7be0a13c0e7ddcb1c35f8413bd565d4894195251b22c1eb4c9424a3d7f30",
     "parts-road.blend": "f16cf961c24a0349f67193a5fbe187d2e303c6184f6cc1995e1a7143a55fe876",
     "parts-tower.blend": "26c318e523ea239d78c71ca5f89fa2a8fd608a95154ab4d33b50418c4186069b",
@@ -44,7 +44,7 @@
     "furniture-parts.glb": "75ee8f9cb91e663879850a3496dd7b7bf4cee18edc2e4c0d89028fdee9729242",
     "river-parts.glb": "fcdb9f4d40a488492b26e48acd4a3e1314ae2e3596d2f612de238aa315de4056",
     "park-parts.glb": "07c0904624c78f5cdc53cd809029321109fccb8a01f37d3c22e7db8d30427f02",
-    "landmark-parts.glb": "f32ae0bc1212d9b03be23245e3c2db1fe8ca6ab620cd8f037c4052ddea58d1fa",
+    "landmark-parts.glb": "1891f97b30f59e91b2bf7b5cef3082e93aeff0f353d2078b841c69a9c5d6294f",
     "alley-parts.glb": "c139613bcb651b297a95cdd8afc083d0b39663fc5d04bbbd920dfe040994cb8f",
     "road-parts.glb": "d4d2e65d4cd91d4f01175bee37b5a1376d159ec46d4a4c70c117ee0b704d612e",
     "tower-parts.glb": "3c9ba644eb70f33e800bf3b1e679e98397dfe9d5e4535daab3e15ec909b65315",
