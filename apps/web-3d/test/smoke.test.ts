@@ -3219,6 +3219,7 @@ async function openPeopleList(browser: BrowserSession) {
 const OPEN_MENU = `document.querySelector('.nv-menu[data-state="open"]')`;
 
 async function openRowMenu(browser: BrowserSession, playerId: string) {
+  await browser.evaluate(`${personRow(playerId)}?.scrollIntoView({ block: 'nearest' })`);
   await clickLikePlayer(browser, `${personRow(playerId)}?.querySelector('button')`);
   await browser.waitFor(`Boolean(${OPEN_MENU}?.querySelector('.nv-menu__item'))`);
   return browser.evaluate<[string, boolean][]>(
