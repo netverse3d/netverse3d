@@ -11,6 +11,9 @@ const root = new URL('../', import.meta.url);
 const dimensions = JSON.parse(readFileSync(new URL('pipeline/landmark-proportions.json', root)));
 const content = readFileSync(new URL('exported/landmark-parts.glb', root));
 const references = JSON.parse(readFileSync(new URL('landmark-references.json', import.meta.url)));
+const landmarkSlots = JSON.parse(readFileSync(new URL('assets.config.json', root))).kits.find(
+  (kit) => kit.file === 'landmark-parts.glb',
+).slots;
 
 test('số đo có nguồn độc lập của GLB thật nằm trong sai số 5%, phần chưa chứng minh vẫn được báo riêng', (t) => {
   if (isLfsPointer(content)) return t.skip('Workflow assets tải nội dung Git LFS thật.');
@@ -70,10 +73,10 @@ test('hai tháp giữ cao độ kiến trúc và đường bao ở cả hai mứ
       const materials = primitives.map((primitive) => gltf.materials[primitive.material].name);
       assert.ok(materials.includes('decal') && materials.includes('glow'), name);
       assert.ok(primitives.length <= 3, `${name}: lời gọi vẽ`);
-      assert.ok(triangles.length <= (name === 'bundled' ? 13500 : 12200), name);
+      assert.ok(triangles.length <= landmarkSlots[`${name}_shaft`].maxTriangles, name);
     }
     assert.ok(variants[1].length < variants[0].length, name);
-    assert.ok(variants[1].length <= (name === 'bundled' ? 480 : 420), name);
+    assert.ok(variants[1].length <= landmarkSlots[`${name}_shaft`].lod.maxTriangles, name);
     const extrema = (triangles, axis) => [
       Math.min(...triangles.flat().map((point) => point[axis])),
       Math.max(...triangles.flat().map((point) => point[axis])),
@@ -108,6 +111,31 @@ test('sàn trực thăng có đường kính và phần nhô đúng số đo cô
       spec.helipadProjection,
       `phần nhô ${suffix}`,
     );
+  }
+});
+
+test('mép sàn trực thăng tròn đủ 96 đỉnh ở bản gần và 32 đỉnh ở bản xa', (t) => {
+  if (isLfsPointer(content)) return t.skip('Tải nội dung Git LFS để kiểm hình học.');
+  const gltf = readGlb(content);
+  const binary = readGlbBinary(content);
+  const spec = dimensions.crescent;
+  const top = spec.helipadHeight - dimensions.shaftBase;
+  const radius = spec.helipadDiameter / 2;
+  const profile = spec.profile.find(([z]) => z === spec.helipadHeight);
+  for (const [suffix, expected] of [
+    ['', 96],
+    ['_low', 32],
+  ]) {
+    const points = partTriangles(gltf, binary, `crescent_shaft_a${suffix}`)
+      .flat()
+      .filter((point) => Math.abs(point[1] - top) < 0.001);
+    const centre = profile[1] + profile[3] + spec.helipadProjection - radius;
+    const rim = new Set(
+      points
+        .filter((point) => Math.abs(Math.hypot(point[0] - centre, point[2]) - radius) < 0.01)
+        .map((point) => `${point[0].toFixed(3)},${point[2].toFixed(3)}`),
+    );
+    assert.equal(rim.size, expected, `crescent_shaft_a${suffix}`);
   }
 });
 
