@@ -271,3 +271,96 @@ test('tab cũ bị từ chối liên kết thì đồng bộ sang tài khoản �
     profile.mock.restore();
   }
 });
+
+function account(id: string, username: string, usernameChangeableAt: string | null = null) {
+  return { id, email: null, displayName: id, username, usernameChangeableAt };
+}
+
+function refreshingSession(profileFor: (token: string) => Promise<ReturnType<typeof account>>) {
+  let rotation = 0;
+  let cookie = '';
+  const login = mock.method(identityApi, 'browserLogin', async (email: string) => {
+    cookie = email.split('@')[0] ?? '';
+    return pair(cookie);
+  });
+  const csrf = mock.method(identityApi, 'browserCsrf', async () => ({
+    sessionId: cookie,
+    csrfToken: cookie,
+  }));
+  const refresh = mock.method(identityApi, 'browserRefresh', async () => ({
+    ...pair(cookie),
+    accessToken: `${cookie}-refresh-${++rotation}`,
+  }));
+  const profile = mock.method(identityApi, 'profile', profileFor);
+  return () => {
+    login.mock.restore();
+    csrf.mock.restore();
+    refresh.mock.restore();
+    profile.mock.restore();
+  };
+}
+
+test('hồ sơ vừa đổi trong lúc gia hạn phiên không bị hồ sơ cũ ghi đè', async () => {
+  const stale = deferred<void>();
+  const fetching = deferred<void>();
+  const restore = refreshingSession(async (token) => {
+    if (token === 'player-access') return account('player', 'cu');
+    const snapshot = account('player', 'cu');
+    fetching.resolve();
+    await stale.promise;
+    return snapshot;
+  });
+  try {
+    const session = createIdentitySession();
+    await session.login('player@example.test', 'password');
+    const refreshing = session.refresh();
+    await fetching.promise;
+    session.profileChanged(account('player', 'moi', '2099-01-01T00:00:00.000Z'));
+    stale.resolve();
+    await refreshing;
+    assert.equal(session.snapshot().profile?.username, 'moi');
+    assert.equal(session.snapshot().profile?.usernameChangeableAt, '2099-01-01T00:00:00.000Z');
+    assert.equal(await session.authorized('player', async (token) => token), 'player-refresh-1');
+  } finally {
+    restore();
+  }
+});
+
+test('gia hạn phiên không có thay đổi xen giữa thì lấy hồ sơ mới nhất từ máy chủ', async () => {
+  const restore = refreshingSession(async (token) =>
+    account('player', token === 'player-access' ? 'cu' : 'tu-may-chu'),
+  );
+  try {
+    const session = createIdentitySession();
+    await session.login('player@example.test', 'password');
+    await session.refresh();
+    assert.equal(session.snapshot().profile?.username, 'tu-may-chu');
+  } finally {
+    restore();
+  }
+});
+
+test('hồ sơ của tài khoản cũ đổi trong lúc đăng nhập tài khoản mới không được giữ lại', async () => {
+  const fetching = deferred<void>();
+  const release = deferred<void>();
+  const restore = refreshingSession(async (token) => {
+    const id = token.split('-')[0] ?? '';
+    if (id === 'old') return account('old', 'cu');
+    fetching.resolve();
+    await release.promise;
+    return account('new', 'moi');
+  });
+  try {
+    const session = createIdentitySession();
+    await session.login('old@example.test', 'password');
+    const signingIn = session.login('new@example.test', 'password');
+    await fetching.promise;
+    session.profileChanged(account('old', 'doi-ten'));
+    release.resolve();
+    await signingIn;
+    assert.equal(session.snapshot().profile?.id, 'new');
+    assert.equal(session.snapshot().profile?.username, 'moi');
+  } finally {
+    restore();
+  }
+});
