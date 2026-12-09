@@ -125,7 +125,7 @@ const STATS_INTERVAL = 0.5;
 const PERSON_TAP_BODY = { radius: 0.4, height: 1.8 };
 const PORTRAIT_LAYER = 5;
 const PORTRAIT_SIZE = { width: 360, height: 480 };
-const PORTRAIT_BACKDROP = 0x2a1d4f;
+const PORTRAIT_BACKDROP = '#2a1d4f';
 const PORTRAIT_SHOT = { distance: 2.8, eyeHeight: 1.3, aimHeight: 1.0, fov: 30 };
 
 export async function loadShopAssets(base: string): Promise<ShopAssets> {
@@ -710,8 +710,8 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
       const frame = document.createElement('canvas');
       frame.width = PORTRAIT_SIZE.width;
       frame.height = PORTRAIT_SIZE.height;
-      const background = scene.background;
-      scene.background = new THREE.Color(PORTRAIT_BACKDROP);
+      const backdrop = lightingHandle?.preset.background;
+      lightingHandle?.update({ background: PORTRAIT_BACKDROP });
       try {
         renderPass.camera = shot;
         composer.render();
@@ -729,7 +729,7 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
             PORTRAIT_SIZE.height,
           );
       } finally {
-        scene.background = background;
+        if (backdrop !== undefined) lightingHandle?.update({ background: backdrop });
         renderPass.camera = camera;
         for (const object of posed) object.layers.disable(PORTRAIT_LAYER);
         composer.render();

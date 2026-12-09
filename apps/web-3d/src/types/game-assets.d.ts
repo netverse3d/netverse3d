@@ -4,6 +4,7 @@ declare module '@netverse/game-assets/runtime/lighting.mjs' {
   export interface LightingPreset {
     id: string;
     exposure: number;
+    background: string;
     environment: {
       source: string;
       intensity: number;
