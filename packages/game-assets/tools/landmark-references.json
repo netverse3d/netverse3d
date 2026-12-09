@@ -51,8 +51,9 @@
       "source": "cvu-bundled",
       "locator": "Height / Occupied",
       "method": "glb",
-      "evidence": "not-comparable",
-      "reason": "The source describes the highest occupied floor; the GLB measurement is the top of the facade material. No floor surface at that level is modeled, so the material boundary is a proxy only."
+      "evidence": "not-applicable",
+      "reason": "The source gives the highest occupied floor, but the model has no floor slabs; the top of the facade material is a proxy, not the same quantity.",
+      "decidedIn": "https://github.com/netverse3d/netverse3d/issues/541"
     },
     {
       "id": "bundled.floors",
@@ -118,8 +119,9 @@
       "source": "atkins",
       "locator": "PDF page 22, printed page 24",
       "method": "glb",
-      "evidence": "unverified",
-      "reason": "The drawing uses 4 m end segments and 9 m interior dimensions; this does not establish the model's two 8.5 m outer tube widths."
+      "evidence": "not-applicable",
+      "reason": "No public drawing dimensions the outer tube widths; the Atkins plan only gives 4 m end segments and 9 m interior spans.",
+      "decidedIn": "https://github.com/netverse3d/netverse3d/issues/541"
     },
     {
       "id": "bundled.setbackHeights",
@@ -130,8 +132,9 @@
       "source": "atkins",
       "locator": "PDF pages 11 and 15, printed pages 13 and 17",
       "method": "glb",
-      "evidence": "unverified",
-      "reason": "Visible setbacks were scaled from the elevation; hidden tube heights and locations do not have dimensioned references."
+      "evidence": "not-applicable",
+      "reason": "No public drawing dimensions the hidden tube heights; the stepped silhouette is accepted by visual review instead.",
+      "decidedIn": "https://github.com/netverse3d/netverse3d/issues/541"
     },
     {
       "id": "bundled.spireGeometry",
@@ -142,8 +145,9 @@
       "source": "atkins",
       "locator": "PDF page 15, printed page 17",
       "method": "glb+script-sampling",
-      "evidence": "unverified",
-      "reason": "Top and base elevations are published; intermediate widths, centre and transition height are not dimensioned."
+      "evidence": "not-applicable",
+      "reason": "Only the top and base elevations of the spire are published; its widths, centre and transition height are accepted by visual review.",
+      "decidedIn": "https://github.com/netverse3d/netverse3d/issues/541"
     },
     {
       "id": "bundled.floorPitch",
@@ -154,8 +158,9 @@
       "source": "atkins",
       "locator": "PDF page 15, printed page 17",
       "method": "script",
-      "evidence": "unverified",
-      "reason": "Facade rows are evenly spaced; published floor count does not establish actual individual floor elevations."
+      "evidence": "not-applicable",
+      "reason": "The model draws evenly spaced facade rows, not floors; individual floor elevations are not published.",
+      "decidedIn": "https://github.com/netverse3d/netverse3d/issues/541"
     },
     {
       "id": "crescent.architecturalHeight",
@@ -177,8 +182,9 @@
       "source": "cvu-crescent",
       "locator": "Height / Occupied",
       "method": "glb",
-      "evidence": "not-comparable",
-      "reason": "The source describes the highest occupied floor; the GLB measurement is the top of the facade material. No floor surface at that level is modeled, so the material boundary is a proxy only."
+      "evidence": "not-applicable",
+      "reason": "The source gives the highest occupied floor, but the model has no floor slabs; the top of the facade material is a proxy, not the same quantity.",
+      "decidedIn": "https://github.com/netverse3d/netverse3d/issues/541"
     },
     {
       "id": "crescent.floors",
@@ -244,8 +250,9 @@
       "source": "turner",
       "locator": "Case Study, Bitexco Financial Tower Helipad: primary girder depth",
       "method": "glb",
-      "evidence": "not-comparable",
-      "reason": "The source describes primary girders; the GLB measurement is a solid deck envelope. Equal numbers do not verify equivalent geometry."
+      "evidence": "not-applicable",
+      "reason": "The published 2.1 m is the primary girder depth; the model draws a solid deck envelope, which is a different quantity.",
+      "decidedIn": "https://github.com/netverse3d/netverse3d/issues/541"
     },
     {
       "id": "crescent.bodyProfile",
@@ -256,8 +263,9 @@
       "source": "architect-crescent",
       "locator": "Project description and photographs",
       "method": "glb+script-sampling",
-      "evidence": "unverified",
-      "reason": "No dimensioned section schedule was found for body radii, taper and centre offsets."
+      "evidence": "not-applicable",
+      "reason": "No dimensioned section schedule of the body radii, taper or centre offsets is public; the lotus-bud silhouette is accepted by visual review.",
+      "decidedIn": "https://github.com/netverse3d/netverse3d/issues/541"
     },
     {
       "id": "crescent.roofSlope",
@@ -268,8 +276,9 @@
       "source": "architect-crescent",
       "locator": "Project description and photographs",
       "method": "script",
-      "evidence": "unverified",
-      "reason": "The 10 m roof height difference has no dimensioned source."
+      "evidence": "not-applicable",
+      "reason": "The roof height difference is not dimensioned in any public source; the slanted crown is accepted by visual review.",
+      "decidedIn": "https://github.com/netverse3d/netverse3d/issues/541"
     },
     {
       "id": "crescent.floorPitch",
@@ -280,8 +289,9 @@
       "source": "cvu-crescent",
       "locator": "Floors / Above Ground",
       "method": "script",
-      "evidence": "unverified",
-      "reason": "68 facade rows do not establish the original individual floor elevations."
+      "evidence": "not-applicable",
+      "reason": "The model draws 68 evenly spaced facade rows, not floors; individual floor elevations are not published.",
+      "decidedIn": "https://github.com/netverse3d/netverse3d/issues/541"
     }
   ]
 }
