@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { initialsOf, joinedDateOf, profileViewOf } from '../../../src/ui/player-profile-view.ts';
+import {
+  initialsOf,
+  joinedDateOf,
+  daysSinceJoined,
+  profileViewOf,
+} from '../../../src/ui/player-profile-view.ts';
 
 const PROFILE = {
   id: '3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e',
@@ -45,4 +50,11 @@ test('ngày tham gia đọc theo ngày UTC, chuỗi hỏng thì bỏ qua', () =>
   assert.equal(joinedDateOf(PROFILE)?.toISOString(), '2026-11-03T00:00:00.000Z');
   assert.equal(joinedDateOf({ ...PROFILE, joinedOn: 'không phải ngày' }), null);
   assert.equal(joinedDateOf({ ...PROFILE, joinedOn: '2026-02-30' }), null);
+});
+
+test('số ngày ở Netverse đếm theo ngày lịch của người xem, ngày đầu tiên là ngày 1', () => {
+  const joined = new Date('2026-11-03T00:00:00.000Z');
+  assert.equal(daysSinceJoined(joined, new Date(2026, 10, 3, 23, 59)), 1);
+  assert.equal(daysSinceJoined(joined, new Date(2026, 11, 9, 8, 0)), 37);
+  assert.equal(daysSinceJoined(joined, new Date(2026, 10, 1)), 1);
 });

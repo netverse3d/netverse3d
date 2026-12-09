@@ -50,7 +50,7 @@ Sau khi đăng nhập, nút **Thông báo** mở hộp thư của tài khoản. 
 
 Nút **Người trong tiệm** ở lối mở nhanh liệt kê những người khác đang ở cùng phòng, kể cả khách; dòng phụ dưới tiêu đề đếm số người. Phòng gửi vị trí của họ; cảnh vẽ mỗi người một nhân vật đứng ở đúng chỗ, chưa có tư thế ngồi. Bấm **Xem hồ sơ** ở một dòng, hoặc chạm vào nhân vật của người đó trong cảnh, để mở hồ sơ.
 
-Thẻ hồ sơ có chân dung nhân vật chụp ngay từ cảnh lúc mở (chỉ người đó, trên phông tím), ảnh đại diện (chưa có ảnh thì hiện chữ cái đầu), tên hiển thị, `@username` và tháng tham gia. Nút **Nhắn tin** và **Kết bạn** đang tắt kèm dòng "sắp có" cho tới khi có chat và bạn bè. Khách cũng có thẻ với chân dung nhưng không có hồ sơ công khai.
+Hồ sơ theo ADR-0075: dải danh tính cố định ở đầu (ảnh đại diện hoặc chữ cái đầu, tên hiển thị, `@username`, tháng tham gia, nút **Nhắn tin** và **Kết bạn** đang tắt kèm dòng "sắp có"), dưới là hai mục. **Tổng quan** có sân khấu nhân vật góc 3/4, số ngày ở Netverse và dòng cùng tiệm. **Nhân vật** có sân khấu lớn đổi được bốn góc trước, 3/4, nghiêng, sau. Lúc mở hồ sơ, cảnh chụp bốn góc của đúng người đó trong một cảnh studio riêng dưới preset `character-studio`, không dùng ánh sáng tiệm. Khách cũng có hai mục nhưng không có hồ sơ công khai.
 
 Hồ sơ lấy từ `GET /api/identity/v1/players/{id}` và chỉ mở được khi đã đăng nhập; chưa đăng nhập thì hộp mời đăng nhập kèm nút **Đăng nhập** và không gọi Identity. Tài khoản bị quản trị khoá, tài khoản không tồn tại và lỗi mạng mỗi loại một khung báo riêng có biểu tượng và màu riêng; lỗi mạng có nút thử lại. Hồ sơ đã tải được giữ trong phiên, đổi tài khoản thì tải lại.
 

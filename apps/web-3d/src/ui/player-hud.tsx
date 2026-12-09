@@ -24,6 +24,7 @@ import { HUD_SETTING_KEYS } from '../settings/catalog.ts';
 import { NOTICE_SPECS } from '../state/notice-slice.ts';
 import type { AppDispatch, RootState } from '../state/store.ts';
 import type { InboxClient } from '../types/inbox.ts';
+import type { PortraitView } from '../types/player.ts';
 import AccountPanel, { type AccountPanelProps } from './account-panel.tsx';
 import ContextAction from './context-action.tsx';
 import HudLauncher from './hud-launcher.tsx';
@@ -63,7 +64,7 @@ export type HudInbox = { subject: string; client: InboxClient };
 export type HudPeople = {
   lookup: PlayerLookup | null;
   pick: (clientX: number, clientY: number) => string | null;
-  portrait: (playerId: string) => string | null;
+  portrait: (playerId: string, view: PortraitView) => string | null;
 };
 
 export default function PlayerHud({

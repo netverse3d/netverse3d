@@ -2,18 +2,22 @@
 
 import {
   Button,
+  CharacterStage,
   Dialog,
   EmptyState,
   ListItem,
   PlayerCard,
   PlayerName,
   Skeleton,
+  Tabs,
   Text,
+  Tile,
 } from '@netverse/ui/react';
 import type { ComponentProps } from 'react';
 import { useEffect, useState } from 'react';
 import type { RoomPeer } from '../state/shop-slice.ts';
-import { initialsOf, joinedDateOf, profileViewOf } from './player-profile-view.ts';
+import { PORTRAIT_VIEWS, type PortraitView } from '../types/player.ts';
+import { daysSinceJoined, initialsOf, joinedDateOf, profileViewOf } from './player-profile-view.ts';
 import { useUiLocale } from './text/locale-provider.tsx';
 import type { PlayerDirectory } from './use-player-directory.ts';
 import styles from './people-dialog.module.css';
@@ -24,7 +28,7 @@ export interface PeopleDialogProps {
   focus: RoomPeer | null;
   signedIn: boolean;
   directory: PlayerDirectory;
-  portraitOf: (playerId: string) => string | null;
+  portraitOf: (playerId: string, view: PortraitView) => string | null;
   onFocus: (peer: RoomPeer | null) => void;
   onClose: () => void;
   onSignIn: () => void;
@@ -43,11 +47,18 @@ export default function PeopleDialog({
 }: PeopleDialogProps) {
   const { messages, format, monthYear } = useUiLocale();
   const text = messages.people;
-  const [portrait, setPortrait] = useState<{ playerId: string; src: string | null } | null>(null);
+  const [portraits, setPortraits] = useState<{
+    playerId: string;
+    shots: Record<PortraitView, string | null>;
+  } | null>(null);
   const focusId = open ? (focus?.playerId ?? null) : null;
 
   useEffect(() => {
-    if (focusId) setPortrait({ playerId: focusId, src: portraitOf(focusId) });
+    if (!focusId) return;
+    const shots = Object.fromEntries(
+      PORTRAIT_VIEWS.map((view) => [view, portraitOf(focusId, view)]),
+    ) as Record<PortraitView, string | null>;
+    setPortraits({ playerId: focusId, shots });
   }, [focusId, portraitOf]);
 
   useEffect(() => {
@@ -101,46 +112,95 @@ export default function PeopleDialog({
     if (!focus) return null;
     const lookup = directory.get(focus.playerId);
     const view = profileViewOf({ account: focus.account, signedIn, lookup });
-    const shot = portrait?.playerId === focus.playerId ? portrait.src : null;
+    const shots = portraits?.playerId === focus.playerId ? portraits.shots : null;
     if (view.kind === 'ready' || view.kind === 'guest') {
       const profile = view.kind === 'ready' ? view.profile : null;
       const name = profile ? (profile.displayName ?? profile.username ?? text.player) : text.guest;
       const joined = profile && joinedDateOf(profile);
+      const stageLabel = format(text.portrait, { name });
+      const views = PORTRAIT_VIEWS.map((angle) => ({
+        value: angle,
+        label: text.angles[angle],
+        src: shots?.[angle] ?? null,
+      }));
+      const overview = (
+        <div className={styles.overview}>
+          <CharacterStage
+            label={stageLabel}
+            emptyLabel={text.stageEmpty}
+            views={views.slice(0, 1)}
+          />
+          <div className={styles.summary}>
+            {joined && (
+              <Tile data-profile-fact="days">
+                <Text variant="label">{text.daysLabel}</Text>
+                <Text variant="value">
+                  {format(text.daysValue, { count: daysSinceJoined(joined, new Date()) })}
+                </Text>
+              </Tile>
+            )}
+            <Tile data-profile-fact="here">
+              <Text variant="label">{text.hereLabel}</Text>
+              <Text variant="value">{text.hereValue}</Text>
+            </Tile>
+          </div>
+        </div>
+      );
       return (
-        <PlayerCard
-          data-profile-state={view.kind}
-          name={name}
-          handle={profile ? (profile.username ? `@${profile.username}` : '') : text.guestHandle}
-          avatar={{
-            label: format(text.avatar, { name }),
-            src: profile?.avatarUrl,
-            initials: profile ? initialsOf(profile) : undefined,
-          }}
-          portrait={shot ? { src: shot, label: format(text.portrait, { name }) } : null}
-          facts={
-            joined
-              ? [
-                  {
-                    icon: 'calendar',
-                    label: format(text.joined, { date: monthYear.format(joined) }),
-                  },
-                ]
-              : []
-          }
-          note={profile ? text.soon : text.guestNote}
-          actions={
-            profile && (
-              <>
-                <Button size="sm" surface="glass" tone="cyan" disabled>
-                  {text.chat}
-                </Button>
-                <Button size="sm" surface="glass" tone="neutral" disabled>
-                  {text.befriend}
-                </Button>
-              </>
-            )
-          }
-        />
+        <div className={styles.profile} data-profile-state={view.kind}>
+          <PlayerCard
+            name={name}
+            handle={profile ? (profile.username ? `@${profile.username}` : '') : text.guestHandle}
+            avatar={{
+              label: format(text.avatar, { name }),
+              src: profile?.avatarUrl,
+              initials: profile ? initialsOf(profile) : undefined,
+            }}
+            facts={
+              joined
+                ? [
+                    {
+                      icon: 'calendar',
+                      label: format(text.joined, { date: monthYear.format(joined) }),
+                    },
+                  ]
+                : []
+            }
+            note={profile ? text.soon : text.guestNote}
+            actions={
+              profile && (
+                <>
+                  <Button size="sm" surface="glass" tone="cyan" disabled>
+                    {text.chat}
+                  </Button>
+                  <Button size="sm" surface="glass" tone="neutral" disabled>
+                    {text.befriend}
+                  </Button>
+                </>
+              )
+            }
+          />
+          <Tabs
+            label={text.sections}
+            items={[
+              { value: 'overview', label: text.overview, content: overview },
+              {
+                value: 'character',
+                label: text.character,
+                content: (
+                  <CharacterStage
+                    size="lg"
+                    className={styles.stage}
+                    label={stageLabel}
+                    viewsLabel={text.views}
+                    emptyLabel={text.stageEmpty}
+                    views={views}
+                  />
+                ),
+              },
+            ]}
+          />
+        </div>
       );
     }
     if (view.kind === 'loading') {
@@ -200,7 +260,7 @@ export default function PeopleDialog({
   return (
     <Dialog
       open={open}
-      size="lg"
+      size={focus ? 'xl' : 'lg'}
       step={focus ? 'profile' : 'list'}
       title={focus ? text.profileTitle : text.title}
       subtitle={

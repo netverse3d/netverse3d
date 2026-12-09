@@ -243,6 +243,16 @@ export const en: Messages = {
     chat: 'Message',
     befriend: 'Add friend',
     soon: 'Messaging and friends are coming soon.',
+    sections: 'Profile sections',
+    overview: 'Overview',
+    character: 'Character',
+    views: 'View',
+    angles: { 'three-quarter': '3/4', front: 'Front', side: 'Side', back: 'Back' },
+    stageEmpty: 'Character not captured yet',
+    daysLabel: 'In Netverse',
+    daysValue: pluralMessage('count', { one: '{count} day', other: '{count} days' }),
+    hereLabel: 'Right now',
+    hereValue: 'In this shop with you',
   },
   settings: {
     language: {

@@ -18,3 +18,32 @@
   display: grid;
   gap: var(--ui-space-3);
 }
+
+.profile {
+  display: grid;
+  gap: var(--ui-space-6);
+}
+
+.overview {
+  display: grid;
+  grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
+  gap: var(--ui-space-6);
+  align-items: start;
+}
+
+.summary {
+  display: grid;
+  gap: var(--ui-space-3);
+}
+
+.stage {
+  width: min(100%, 380px, calc(min(46vh, 460px) * 0.8));
+  justify-self: center;
+}
+
+@media (max-width: 560px) {
+  .overview {
+    grid-template-columns: minmax(0, 44%) minmax(0, 1fr);
+    gap: var(--ui-space-3);
+  }
+}

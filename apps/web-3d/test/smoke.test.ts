@@ -3259,22 +3259,53 @@ test('đã đăng nhập: mở đúng hồ sơ từ danh sách và bằng cách 
         await openProfileFromList(browser, playerId);
         assert.equal(await browser.evaluate(PROFILE_STATE), 'ready');
         await browser.waitFor(
-          `${PEOPLE_DIALOG}?.querySelector('.nv-player-card__stage img')?.complete`,
+          `${PEOPLE_DIALOG}?.querySelector('.nv-character-stage__frame img')?.complete`,
         );
         assert.ok(
           await browser.evaluate<boolean>(`(() => {
-            const image = ${PEOPLE_DIALOG}.querySelector('.nv-player-card__stage img');
+            const image = ${PEOPLE_DIALOG}.querySelector('.nv-character-stage__frame img');
             const canvas = document.createElement('canvas');
             canvas.width = 36;
             canvas.height = 48;
             const context = canvas.getContext('2d');
             context.drawImage(image, 0, 0, 36, 48);
             const { data } = context.getImageData(0, 0, 36, 48);
+            const light = (x, y) => {
+              const at = (y * 36 + x) * 4;
+              return data[at] * 0.2126 + data[at + 1] * 0.7152 + data[at + 2] * 0.0722;
+            };
+            const average = (cells) => cells.reduce((sum, [x, y]) => sum + light(x, y), 0) / cells.length;
+            const body = [];
+            const backdrop = [];
+            for (let y = 8; y < 40; y += 1) for (let x = 15; x < 21; x += 1) body.push([x, y]);
+            for (let y = 0; y < 6; y += 1) for (let x = 0; x < 4; x += 1) backdrop.push([x, y], [35 - x, y]);
             const tones = new Set();
             for (let index = 0; index < data.length; index += 4) tones.add(data[index] >> 4);
-            return image.src.startsWith('data:image/png') && tones.size > 4;
+            return image.src.startsWith('data:image/png') && tones.size > 4 && average(body) > average(backdrop) * 1.5;
           })()`),
-          'hồ sơ có chân dung nhân vật chụp từ cảnh, không phải ảnh trống',
+          'chân dung chụp dưới đèn studio: nhân vật sáng rõ hơn nền',
+        );
+        assert.match(
+          String(
+            await browser.evaluate(
+              `${PEOPLE_DIALOG}.querySelector('[data-profile-fact="days"] .nv-text[data-variant="value"]')?.textContent`,
+            ),
+          ),
+          /^\d+ ngày$/,
+        );
+        await browser.evaluate(
+          `[...${PEOPLE_DIALOG}.querySelectorAll('.nv-tabs__tab')].find((tab) => tab.textContent === 'Nhân vật').dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0 }))`,
+        );
+        await browser.waitFor(
+          `${PEOPLE_DIALOG}?.querySelectorAll('.nv-tabs__panel:not([hidden]) .nv-segmented__item').length === 4`,
+        );
+        const stageImage = `${PEOPLE_DIALOG}.querySelector('.nv-tabs__panel:not([hidden]) .nv-character-stage__frame img')`;
+        await browser.evaluate(`window.__stageBefore = ${stageImage}.src`);
+        await browser.evaluate(
+          `[...${PEOPLE_DIALOG}.querySelectorAll('.nv-tabs__panel:not([hidden]) .nv-segmented__item')].find((item) => item.textContent === 'Sau').click()`,
+        );
+        await browser.waitFor(
+          `${stageImage}?.src.startsWith('data:image/png') && ${stageImage}.src !== window.__stageBefore`,
         );
         assert.match(
           String(

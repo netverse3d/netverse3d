@@ -47,3 +47,11 @@ export function joinedDateOf(profile: Pick<PublicPlayer, 'joinedOn'>): Date | nu
     ? null
     : date;
 }
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+export function daysSinceJoined(joined: Date, today: Date): number {
+  const start = Date.UTC(joined.getUTCFullYear(), joined.getUTCMonth(), joined.getUTCDate());
+  const end = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+  return Math.max(1, Math.floor((end - start) / DAY_MS) + 1);
+}
