@@ -23,8 +23,8 @@ export function setFixtureNames(names: { displayName: string | null; username: s
 }
 
 export const FIXTURE_PLAYERS = {
-  [FAKE_PEOPLE.first]: { displayName: 'Lan Anh', username: 'lan.anh' },
-  [FAKE_PEOPLE.second]: { displayName: 'Minh Tú', username: 'minh.tu' },
+  [FAKE_PEOPLE.first]: { displayName: 'Lan Anh', username: 'lan.anh', joinedOn: '2026-11-03' },
+  [FAKE_PEOPLE.second]: { displayName: 'Minh Tú', username: 'minh.tu', joinedOn: '2026-12-01' },
 } as const;
 
 export function setFixtureSignedUp() {

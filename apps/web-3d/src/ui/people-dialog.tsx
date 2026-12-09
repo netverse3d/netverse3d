@@ -1,19 +1,19 @@
 'use client';
 
 import {
-  Alert,
-  Avatar,
   Button,
   Dialog,
   EmptyState,
   ListItem,
+  PlayerCard,
   PlayerName,
   Skeleton,
   Text,
 } from '@netverse/ui/react';
-import { useEffect } from 'react';
+import type { ComponentProps } from 'react';
+import { useEffect, useState } from 'react';
 import type { RoomPeer } from '../state/shop-slice.ts';
-import { initialsOf, profileViewOf } from './player-profile-view.ts';
+import { initialsOf, joinedDateOf, profileViewOf } from './player-profile-view.ts';
 import { useUiLocale } from './text/locale-provider.tsx';
 import type { PlayerDirectory } from './use-player-directory.ts';
 import styles from './people-dialog.module.css';
@@ -24,6 +24,7 @@ export interface PeopleDialogProps {
   focus: RoomPeer | null;
   signedIn: boolean;
   directory: PlayerDirectory;
+  portraitOf: (playerId: string) => string | null;
   onFocus: (peer: RoomPeer | null) => void;
   onClose: () => void;
   onSignIn: () => void;
@@ -35,12 +36,19 @@ export default function PeopleDialog({
   focus,
   signedIn,
   directory,
+  portraitOf,
   onFocus,
   onClose,
   onSignIn,
 }: PeopleDialogProps) {
-  const { messages, format } = useUiLocale();
+  const { messages, format, monthYear } = useUiLocale();
   const text = messages.people;
+  const [portrait, setPortrait] = useState<{ playerId: string; src: string | null } | null>(null);
+  const focusId = open ? (focus?.playerId ?? null) : null;
+
+  useEffect(() => {
+    if (focusId) setPortrait({ playerId: focusId, src: portraitOf(focusId) });
+  }, [focusId, portraitOf]);
 
   useEffect(() => {
     if (!open || !signedIn) return;
@@ -93,25 +101,51 @@ export default function PeopleDialog({
     if (!focus) return null;
     const lookup = directory.get(focus.playerId);
     const view = profileViewOf({ account: focus.account, signedIn, lookup });
-    if (view.kind === 'ready') {
-      const name = view.profile.displayName ?? view.profile.username ?? text.player;
+    const shot = portrait?.playerId === focus.playerId ? portrait.src : null;
+    if (view.kind === 'ready' || view.kind === 'guest') {
+      const profile = view.kind === 'ready' ? view.profile : null;
+      const name = profile ? (profile.displayName ?? profile.username ?? text.player) : text.guest;
+      const joined = profile && joinedDateOf(profile);
       return (
-        <div className={styles.card} data-profile-state="ready">
-          <Avatar
-            label={format(text.avatar, { name })}
-            src={view.profile.avatarUrl}
-            initials={initialsOf(view.profile)}
-          />
-          <PlayerName
-            name={name}
-            handle={view.profile.username ? `@${view.profile.username}` : ''}
-          />
-        </div>
+        <PlayerCard
+          data-profile-state={view.kind}
+          name={name}
+          handle={profile ? (profile.username ? `@${profile.username}` : '') : text.guestHandle}
+          avatar={{
+            label: format(text.avatar, { name }),
+            src: profile?.avatarUrl,
+            initials: profile ? initialsOf(profile) : undefined,
+          }}
+          portrait={shot ? { src: shot, label: format(text.portrait, { name }) } : null}
+          facts={
+            joined
+              ? [
+                  {
+                    icon: 'calendar',
+                    label: format(text.joined, { date: monthYear.format(joined) }),
+                  },
+                ]
+              : []
+          }
+          note={profile ? text.soon : text.guestNote}
+          actions={
+            profile && (
+              <>
+                <Button size="sm" surface="glass" tone="cyan" disabled>
+                  {text.chat}
+                </Button>
+                <Button size="sm" surface="glass" tone="neutral" disabled>
+                  {text.befriend}
+                </Button>
+              </>
+            )
+          }
+        />
       );
     }
     if (view.kind === 'loading') {
       return (
-        <div className={styles.card} data-profile-state="loading" aria-busy="true">
+        <div className={styles.loading} data-profile-state="loading" aria-busy="true">
           <Text variant="meta" role="status">
             {text.loading}
           </Text>
@@ -119,22 +153,29 @@ export default function PeopleDialog({
         </div>
       );
     }
-    const message = {
-      guest: text.guestProfile,
-      'signed-out': text.signedOut,
-      locked: text.locked,
-      missing: text.missing,
-      error: text.failed,
-    }[view.kind];
-    return (
-      <div className={styles.feedback} data-profile-state={view.kind}>
-        <Alert tone={view.kind === 'error' ? 'error' : 'info'}>{message}</Alert>
-        {view.kind === 'signed-out' && (
+    const states: Record<
+      'signed-out' | 'locked' | 'missing' | 'error',
+      Pick<ComponentProps<typeof EmptyState>, 'icon' | 'tone' | 'title' | 'message' | 'action'>
+    > = {
+      'signed-out': {
+        icon: 'signIn',
+        tone: 'cyan',
+        title: text.signedOutTitle,
+        message: text.signedOut,
+        action: (
           <Button size="sm" surface="neon" tone="cyan" duo="magenta" onClick={onSignIn}>
             {messages.account.actions.login}
           </Button>
-        )}
-        {view.kind === 'error' && (
+        ),
+      },
+      locked: { icon: 'prohibit', tone: 'danger', title: text.lockedTitle, message: text.locked },
+      missing: { icon: 'search', tone: 'warning', title: text.missingTitle, message: text.missing },
+      error: {
+        icon: 'alert',
+        tone: 'warning',
+        title: text.failedTitle,
+        message: text.failed,
+        action: (
           <Button
             size="sm"
             surface="glass"
@@ -143,14 +184,23 @@ export default function PeopleDialog({
           >
             {text.retry}
           </Button>
-        )}
-      </div>
+        ),
+      },
+    };
+    const state = states[view.kind];
+    return (
+      <EmptyState
+        data-profile-state={view.kind}
+        role={view.kind === 'locked' || view.kind === 'error' ? 'alert' : 'status'}
+        {...state}
+      />
     );
   };
 
   return (
     <Dialog
       open={open}
+      size="lg"
       step={focus ? 'profile' : 'list'}
       title={focus ? text.profileTitle : text.title}
       subtitle={

@@ -36,3 +36,14 @@ export function initialsOf(profile: Pick<PublicPlayer, 'displayName' | 'username
     .join('')
     .toLocaleUpperCase('vi');
 }
+
+const CALENDAR_DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+export function joinedDateOf(profile: Pick<PublicPlayer, 'joinedOn'>): Date | null {
+  const parts = CALENDAR_DAY.exec(profile.joinedOn);
+  if (!parts) return null;
+  const date = new Date(`${profile.joinedOn}T00:00:00.000Z`);
+  return Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== profile.joinedOn
+    ? null
+    : date;
+}

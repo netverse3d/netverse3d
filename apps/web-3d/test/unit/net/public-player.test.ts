@@ -8,6 +8,7 @@ const PROFILE = {
   username: 'lan.anh',
   displayName: 'Lan Anh',
   avatarUrl: null,
+  joinedOn: '2026-11-03',
 };
 
 test('tra được hồ sơ thì trả nguyên hồ sơ', async () => {

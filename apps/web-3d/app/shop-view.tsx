@@ -90,6 +90,7 @@ export default function ShopView({
       lookup: entry.players,
       pick: (clientX: number, clientY: number) =>
         shopRef.current?.pickPlayer(clientX, clientY) ?? null,
+      portrait: (playerId: string) => shopRef.current?.portrait(playerId) ?? null,
     }),
     [entry.players],
   );

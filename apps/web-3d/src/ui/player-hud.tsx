@@ -63,6 +63,7 @@ export type HudInbox = { subject: string; client: InboxClient };
 export type HudPeople = {
   lookup: PlayerLookup | null;
   pick: (clientX: number, clientY: number) => string | null;
+  portrait: (playerId: string) => string | null;
 };
 
 export default function PlayerHud({
@@ -350,6 +351,7 @@ export default function PlayerHud({
         people={roster}
         focus={focus}
         signedIn={people.lookup !== null}
+        portraitOf={people.portrait}
         directory={directory}
         onFocus={setFocus}
         onClose={closePeople}

@@ -98,6 +98,7 @@ export interface ShopScene {
   entrance(): Spawn;
   setOthers(people: readonly Placement[]): void;
   pickPlayer(clientX: number, clientY: number): string | null;
+  portrait(playerId: string): string | null;
   setSeating(seated: string | null, taken: readonly string[]): void;
   use(): void;
   dispose(): void;
@@ -122,6 +123,10 @@ const CONTEXT_RESTORE_DELAY = 400;
 const SEAT_CLIPS = ['sit_down', 'stand_up'] as const;
 const STATS_INTERVAL = 0.5;
 const PERSON_TAP_BODY = { radius: 0.4, height: 1.8 };
+const PORTRAIT_LAYER = 5;
+const PORTRAIT_SIZE = { width: 360, height: 480 };
+const PORTRAIT_BACKDROP = 0x2a1d4f;
+const PORTRAIT_SHOT = { distance: 2.8, eyeHeight: 1.3, aimHeight: 1.0, fov: 30 };
 
 export async function loadShopAssets(base: string): Promise<ShopAssets> {
   const json = async <T>(path: string): Promise<T> => {
@@ -228,7 +233,8 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
     ([x, y, z, constant]) => new THREE.Plane(new THREE.Vector3(x, y, z), constant),
   );
   const composer = new EffectComposer(renderer);
-  composer.addPass(new RenderPass(scene, camera));
+  const renderPass = new RenderPass(scene, camera);
+  composer.addPass(renderPass);
   const bloom = createBloomPass(THREE, UnrealBloomPass);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
@@ -669,6 +675,66 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
         Array.from(others.actors(), (other) => other.spot),
         PERSON_TAP_BODY,
       );
+    },
+    portrait(playerId) {
+      const other = Array.from(others.actors()).find(({ spot }) => spot.playerId === playerId);
+      if (!other || state.lost || renderer.getContext().isContextLost()) return null;
+      const source = renderer.domElement;
+      const ratio = PORTRAIT_SIZE.width / PORTRAIT_SIZE.height;
+      const crop = {
+        width: Math.min(source.width, source.height * ratio),
+        height: Math.min(source.height, source.width / ratio),
+      };
+      const halfView = Math.tan(THREE.MathUtils.degToRad(PORTRAIT_SHOT.fov / 2));
+      const shot = new THREE.PerspectiveCamera(
+        THREE.MathUtils.radToDeg(2 * Math.atan((halfView * source.height) / crop.height)),
+        source.width / source.height,
+        0.1,
+        20,
+      );
+      const { x, z } = other.spot;
+      const yaw = other.actor.root.rotation.y;
+      shot.layers.set(PORTRAIT_LAYER);
+      shot.position.set(
+        x + Math.sin(yaw) * PORTRAIT_SHOT.distance,
+        PORTRAIT_SHOT.eyeHeight,
+        z + Math.cos(yaw) * PORTRAIT_SHOT.distance,
+      );
+      shot.lookAt(x, PORTRAIT_SHOT.aimHeight, z);
+      const posed: THREE.Object3D[] = [];
+      scene.traverse((object) => {
+        if ((object as THREE.Light).isLight) posed.push(object);
+      });
+      other.actor.root.traverse((object) => posed.push(object));
+      for (const object of posed) object.layers.enable(PORTRAIT_LAYER);
+      const frame = document.createElement('canvas');
+      frame.width = PORTRAIT_SIZE.width;
+      frame.height = PORTRAIT_SIZE.height;
+      const background = scene.background;
+      scene.background = new THREE.Color(PORTRAIT_BACKDROP);
+      try {
+        renderPass.camera = shot;
+        composer.render();
+        frame
+          .getContext('2d')
+          ?.drawImage(
+            source,
+            (source.width - crop.width) / 2,
+            (source.height - crop.height) / 2,
+            crop.width,
+            crop.height,
+            0,
+            0,
+            PORTRAIT_SIZE.width,
+            PORTRAIT_SIZE.height,
+          );
+      } finally {
+        scene.background = background;
+        renderPass.camera = camera;
+        for (const object of posed) object.layers.disable(PORTRAIT_LAYER);
+        composer.render();
+      }
+      return frame.toDataURL('image/png');
     },
     setSeating(seated, taken) {
       seatedAt = seated;

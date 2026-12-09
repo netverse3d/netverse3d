@@ -2241,16 +2241,32 @@ async function waitForDialogSettled(browser: BrowserSession, element: string) {
     const dialog = (${element})?.closest('dialog');
     if (!dialog) return true;
     const surface = dialog.querySelector(':scope > .nv-dialog');
-    const moving = [dialog, surface, surface?.querySelector(':scope > .nv-dialog__viewport')];
+    const viewport = surface?.querySelector(':scope > .nv-dialog__viewport');
+    const content = viewport?.querySelector(':scope > .nv-dialog__content');
+    const measured = parseFloat(viewport?.style.getPropertyValue('--nv-dialog-height') ?? '');
+    if (content && Math.abs(measured - content.getBoundingClientRect().height) > 0.5) return false;
+    const moving = [dialog, surface, viewport];
     return moving.every((node) => !node || node.getAnimations().every((animation) => animation.playState === 'finished'));
   })()`);
 }
 
 async function clickLikePlayer(browser: BrowserSession, element: string) {
   await waitForDialogSettled(browser, element);
-  const point = await browser.evaluate<{ x: number; y: number }>(`(() => {
-    const bounds = (${element}).getBoundingClientRect();
-    return { x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2 };
+  const point = await browser.evaluate<{ x: number; y: number }>(`(async () => {
+    const centre = () => {
+      const bounds = (${element}).getBoundingClientRect();
+      return { x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2 };
+    };
+    const frame = () => new Promise((done) => requestAnimationFrame(() => done()));
+    let before = centre();
+    for (let attempt = 0; attempt < 60; attempt += 1) {
+      await frame();
+      await frame();
+      const after = centre();
+      if (after.x === before.x && after.y === before.y) return after;
+      before = after;
+    }
+    return before;
   })()`);
   for (const type of ['mousePressed', 'mouseReleased']) {
     await browser.send('Input.dispatchMouseEvent', {
@@ -3242,6 +3258,32 @@ test('đã đăng nhập: mở đúng hồ sơ từ danh sách và bằng cách 
       ] as const) {
         await openProfileFromList(browser, playerId);
         assert.equal(await browser.evaluate(PROFILE_STATE), 'ready');
+        await browser.waitFor(
+          `${PEOPLE_DIALOG}?.querySelector('.nv-player-card__stage img')?.complete`,
+        );
+        assert.ok(
+          await browser.evaluate<boolean>(`(() => {
+            const image = ${PEOPLE_DIALOG}.querySelector('.nv-player-card__stage img');
+            const canvas = document.createElement('canvas');
+            canvas.width = 36;
+            canvas.height = 48;
+            const context = canvas.getContext('2d');
+            context.drawImage(image, 0, 0, 36, 48);
+            const { data } = context.getImageData(0, 0, 36, 48);
+            const tones = new Set();
+            for (let index = 0; index < data.length; index += 4) tones.add(data[index] >> 4);
+            return image.src.startsWith('data:image/png') && tones.size > 4;
+          })()`),
+          'hồ sơ có chân dung nhân vật chụp từ cảnh, không phải ảnh trống',
+        );
+        assert.match(
+          String(
+            await browser.evaluate(
+              `${PEOPLE_DIALOG}.querySelector('.nv-player-card__facts')?.textContent`,
+            ),
+          ),
+          /^Tham gia tháng \d+ năm 2026$/,
+        );
         assert.equal(
           await browser.evaluate(
             `${PEOPLE_DIALOG}.querySelector('.nv-player-name__name')?.textContent`,

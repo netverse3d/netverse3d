@@ -14,14 +14,7 @@
   gap: var(--ui-space-3);
 }
 
-.card {
-  display: flex;
-  align-items: center;
-  gap: var(--ui-space-3);
-}
-
-.feedback {
+.loading {
   display: grid;
-  justify-items: start;
   gap: var(--ui-space-3);
 }

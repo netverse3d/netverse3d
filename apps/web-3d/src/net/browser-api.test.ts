@@ -166,7 +166,13 @@ test('tra hồ sơ công khai gọi đúng đường dẫn đã mã hoá, kèm t
         ? new Response(
             JSON.stringify({
               code: 'SUCCESS',
-              result: { id: 'p', username: 'nguoi.choi', displayName: 'Người', avatarUrl: null },
+              result: {
+                id: 'p',
+                username: 'nguoi.choi',
+                displayName: 'Người',
+                avatarUrl: null,
+                joinedOn: '2026-11-03',
+              },
             }),
             { status: 200 },
           )
