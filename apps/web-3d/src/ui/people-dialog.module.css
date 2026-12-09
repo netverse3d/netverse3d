@@ -1,0 +1,27 @@
+.list {
+  display: grid;
+  gap: var(--ui-space-2);
+  max-height: min(56vh, 480px);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-3);
+}
+
+.feedback {
+  display: grid;
+  justify-items: start;
+  gap: var(--ui-space-3);
+}

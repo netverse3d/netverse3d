@@ -45,6 +45,10 @@ import {
   type ZoneStates,
 } from './hud-zones.ts';
 import InboxPanel from './inbox-panel.tsx';
+import { isAccountPlayerId } from '../net/player-id.ts';
+import type { RoomPeer } from '../state/shop-slice.ts';
+import PeopleDialog from './people-dialog.tsx';
+import { usePlayerDirectory, type PlayerLookup } from './use-player-directory.ts';
 import Notices from './notices.tsx';
 import RentalConfirmation from './rental-confirmation.tsx';
 import SettingsDialog from './settings-dialog.tsx';
@@ -57,17 +61,23 @@ import styles from './player-hud.module.css';
 const SHORT_SCREEN = '(max-height: 499px)';
 
 export type HudInbox = { subject: string; client: InboxClient };
+export type HudPeople = {
+  lookup: PlayerLookup | null;
+  pick: (clientX: number, clientY: number) => string | null;
+};
 
 export default function PlayerHud({
   scene,
   debug,
   account,
   inbox,
+  people,
 }: {
   scene: ReactNode;
   debug: ReactNode;
   account: AccountPanelProps;
   inbox: HudInbox | null;
+  people: HudPeople;
 }) {
   const { messages, format } = useUiLocale();
   const mode = useSelector((state: RootState) => playerModeOf(state.shop));
@@ -95,6 +105,14 @@ export default function PlayerHud({
   const zones = useMemo(() => effectiveHudZones(baseZones, visibility), [baseZones, visibility]);
   const [screenDismissed, setScreenDismissed] = useState(false);
   const [inboxOpen, setInboxOpen] = useState(false);
+  const roster = useSelector((state: RootState) => state.shop.people);
+  const directory = usePlayerDirectory(people.lookup);
+  const [peopleOpen, setPeopleOpen] = useState(false);
+  const [focus, setFocus] = useState<RoomPeer | null>(null);
+  const closePeople = useCallback(() => {
+    setPeopleOpen(false);
+    setFocus(null);
+  }, []);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [accountTrigger, setAccountTrigger] = useState<HTMLDivElement | null>(null);
@@ -191,7 +209,7 @@ export default function PlayerHud({
         data-player-mode={mode}
         data-hud-hidden={hidden}
         onPointerDownCapture={(event) => {
-          if (!hidden || event.button !== 0 || !(event.target instanceof HTMLCanvasElement)) return;
+          if (event.button !== 0 || !(event.target instanceof HTMLCanvasElement)) return;
           if (!event.isPrimary) {
             touch.current = null;
             return;
@@ -215,7 +233,18 @@ export default function PlayerHud({
             event.target instanceof HTMLCanvasElement &&
             sceneTap(down, event.pointerId, event.clientX, event.clientY)
           ) {
-            setHidden(false);
+            const picked = people.pick(event.clientX, event.clientY);
+            if (picked) {
+              setFocus(
+                roster.find((peer) => peer.playerId === picked) ?? {
+                  playerId: picked,
+                  account: isAccountPlayerId(picked),
+                },
+              );
+              setPeopleOpen(true);
+            } else if (hidden) {
+              setHidden(false);
+            }
           }
         }}
         onPointerCancelCapture={(event) => {
@@ -262,6 +291,7 @@ export default function PlayerHud({
           hidden={hidden}
           control={zoneControl('launcher')}
           openInbox={inbox ? () => setInboxOpen(true) : undefined}
+          openPeople={() => setPeopleOpen(true)}
           openSettings={() => setSettingsOpen(true)}
           hideAll={() => setHidden(true)}
         />
@@ -314,6 +344,15 @@ export default function PlayerHud({
         }
       />
       <RentalConfirmation />
+      <PeopleDialog
+        open={peopleOpen}
+        people={roster}
+        focus={focus}
+        signedIn={people.lookup !== null}
+        directory={directory}
+        onFocus={setFocus}
+        onClose={closePeople}
+      />
       {inbox && (
         <InboxPanel
           key={inbox.subject}

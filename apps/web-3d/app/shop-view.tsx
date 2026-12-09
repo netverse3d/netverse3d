@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 import type { FrameMeasurement } from '@netverse/game-assets/runtime/frame-measurement.mjs';
 import { detectQuality } from '../src/scene/quality.ts';
@@ -85,6 +85,14 @@ export default function ShopView({
   const { messages } = useUiLocale();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const shopRef = useRef<ShopScene | null>(null);
+  const people = useMemo(
+    () => ({
+      lookup: entry.players,
+      pick: (clientX: number, clientY: number) =>
+        shopRef.current?.pickPlayer(clientX, clientY) ?? null,
+    }),
+    [entry.players],
+  );
   const contactShadowsRef = useRef(true);
   const [contactShadows, setContactShadows] = useState(true);
   const [measuring, setMeasuring] = useState(false);
@@ -279,6 +287,7 @@ export default function ShopView({
         }
         account={entry.account}
         inbox={entry.inbox}
+        people={people}
         debug={
           showDebug && (
             <Hud

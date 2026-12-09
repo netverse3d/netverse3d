@@ -8,11 +8,13 @@ import { createInboxClient } from '../src/net/notification-inbox.ts';
 import type { AccountPanelProps } from '../src/ui/account-panel.tsx';
 import Onboarding from '../src/ui/onboarding.tsx';
 import type { HudInbox } from '../src/ui/player-hud.tsx';
+import type { PlayerLookup } from '../src/ui/use-player-directory.ts';
 import { useUiLocale } from '../src/ui/text/locale-provider.tsx';
 
 export type AccountEntry = {
   account: AccountPanelProps;
   inbox: HudInbox | null;
+  players: PlayerLookup | null;
   onboarding: ReactNode;
 };
 
@@ -37,6 +39,15 @@ export function useAccountEntry(): AccountEntry {
             subject,
             client: createInboxClient((operation) => session.authorized(subject, operation)),
           }
+        : null,
+    [session, subject],
+  );
+
+  const players = useMemo<PlayerLookup | null>(
+    () =>
+      subject
+        ? (player) =>
+            session.authorized(subject, (token) => identityApi.publicPlayer(token, player))
         : null,
     [session, subject],
   );
@@ -121,6 +132,7 @@ export function useAccountEntry(): AccountEntry {
 
   return {
     inbox,
+    players,
     onboarding: profile &&
       usernameActions &&
       (!profile.username || !profile.displayName?.trim()) && (
