@@ -62,7 +62,7 @@ export function Avatar({
   src?: string | null;
   initials?: string;
 }) {
-  if (src) return <img className="nv-avatar" src={src} alt={label} />;
+  if (src) return <img className="nv-avatar" src={src} alt={label} referrerPolicy="no-referrer" />;
   return (
     <span className="nv-avatar" role="img" aria-label={label} data-initials={initials || undefined}>
       {initials && <span aria-hidden="true">{initials}</span>}

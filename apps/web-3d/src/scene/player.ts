@@ -91,6 +91,7 @@ export function createPlayer(THREE: Three, gltf: GLTF, spawn: Spawn): Player {
         const skinned = object as SkinnedMesh;
         if (skinned.isSkinnedMesh) skinned.skeleton.dispose();
       });
+      root.userData.face?.dispose();
     },
   };
 }

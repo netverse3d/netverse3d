@@ -48,7 +48,7 @@ Sau khi đăng nhập, nút **Thông báo** mở hộp thư của tài khoản. 
 
 ## Người trong tiệm
 
-Nút **Người trong tiệm** ở lối mở nhanh liệt kê những người khác đang ở cùng phòng, kể cả khách. Phòng gửi vị trí của họ; cảnh vẽ mỗi người một nhân vật ở đúng chỗ, ngồi máy thì ngồi vào ghế. Bấm **Xem hồ sơ** ở một dòng, hoặc chạm vào nhân vật của người đó trong cảnh, để mở hồ sơ công khai: ảnh đại diện (chưa có ảnh thì hiện chữ cái đầu), tên hiển thị và `@username`.
+Nút **Người trong tiệm** ở lối mở nhanh liệt kê những người khác đang ở cùng phòng, kể cả khách. Phòng gửi vị trí của họ; cảnh vẽ mỗi người một nhân vật đứng ở đúng chỗ, chưa có tư thế ngồi. Bấm **Xem hồ sơ** ở một dòng, hoặc chạm vào nhân vật của người đó trong cảnh, để mở hồ sơ công khai: ảnh đại diện (chưa có ảnh thì hiện chữ cái đầu), tên hiển thị và `@username`.
 
 Hồ sơ lấy từ `GET /api/identity/v1/players/{id}` và chỉ mở được khi đã đăng nhập; chưa đăng nhập thì hộp mời đăng nhập và không gọi Identity. Khách không có hồ sơ. Tài khoản bị quản trị khoá và tài khoản không tồn tại báo hai lời khác nhau; lỗi mạng có nút thử lại. Hồ sơ đã tải được giữ trong phiên, đổi tài khoản thì tải lại.
 

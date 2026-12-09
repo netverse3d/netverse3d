@@ -250,13 +250,16 @@ describe('tài khoản của service', () => {
         .expect(404);
     });
 
-    it('token của service bị từ chối ở route của người dùng', async () => {
+    it('token của service bị từ chối ở route của người dùng, kể cả hồ sơ công khai', async () => {
       const client = await createClient();
       const issued = await tokenFor(client.id, client.clientSecret, TEST_AUDIENCE).expect(200);
-      await http()
-        .get('/v1/me')
-        .set(bearer(issued.body.result.accessToken as string))
+      const token = issued.body.result.accessToken as string;
+      await http().get('/v1/me').set(bearer(token)).expect(403);
+      const profile = await http()
+        .get(`/v1/players/${decodeJwt(admin).sub}`)
+        .set(bearer(token))
         .expect(403);
+      expect(profile.body.result).toBeUndefined();
     });
 
     it('audience identity không còn cấp thì tài khoản cũ cũng không xin được', async () => {
