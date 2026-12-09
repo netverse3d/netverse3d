@@ -40,9 +40,11 @@ Nguồn tham chiếu cố định tại `tools/landmark-references.json`, tách 
 | Vành Mây  | Đường kính sàn theo Z           |       40 m |                 40 / 40 |              0% | [turner](https://www.linkedin.com/pulse/program-management-approach-constructability-challenges--3c)                                 |
 | Vành Mây  | Phần nhô khỏi thân              |       22 m |          21.988626 / 22 |       0.051698% | [turner](https://www.linkedin.com/pulse/program-management-approach-constructability-challenges--3c)                                 |
 
-Các số đo hình học cộng cao độ lắp thân `shaftBase` từ cấu hình. Mặt bằng đo toàn bộ đường bao thân, gồm viền trang trí; nhịp ống lấy từ các mặt mái ngang lớn, bỏ các mép trang trí nhỏ; kiểm từng khoảng, không dùng trung vị để che một nhịp lệch. Phần nhô sàn đo từ mép sàn đến tiết diện ngoài thân ở cùng cao độ, không dùng bán kính thân khai trong script làm số đo. Đỉnh mặt tiền chỉ là đại diện cho mốc sử dụng cuối trong mô hình, chưa có mặt sàn tương ứng; hai phép so sánh này được ghi chưa xác minh dù số bằng nguồn. GLB đang kiểm có SHA-256 `f32ae0bc1212d9b03be23245e3c2db1fe8ca6ab620cd8f037c4052ddea58d1fa`.
+Các số đo hình học cộng cao độ lắp thân `shaftBase` từ cấu hình. Mặt bằng đo toàn bộ đường bao thân, gồm viền trang trí; nhịp ống lấy từ các mặt mái ngang lớn, bỏ các mép trang trí nhỏ; kiểm từng khoảng, không dùng trung vị để che một nhịp lệch. Phần nhô sàn đo từ mép sàn đến tiết diện ngoài thân ở cùng cao độ, không dùng bán kính thân khai trong script làm số đo. Đỉnh mặt tiền chỉ là đại diện cho mốc sử dụng cuối trong mô hình, chưa có mặt sàn tương ứng; hai phép so sánh này được ghi chưa xác minh dù số bằng nguồn. GLB đang kiểm có SHA-256 `1891f97b30f59e91b2bf7b5cef3082e93aeff0f353d2078b841c69a9c5d6294f` (sau #808).
 
 Bản PDF Atkins đã được xem lại ở các trang PDF 10, 11, 15, 22 (trang in 12, 13, 17, 24), đã tải lại từ hãng ngày 03/12/2026, SHA-256 `ba912d4dfcfb62eb4e458b1001d89c4aaec529f26a39e9ee3f3ab4bab7cea128`. URL không có tham số trả HTTP 403; đường dẫn chính thức thêm `?download=1` tải thành công và có cùng mã băm với bản đã dùng trong đợt review tháng 11. Chỉ lưu số và dẫn nguồn trong repo, không chép PDF hay ảnh gốc vào repo.
+
+Ảnh nghiệm thu bằng mắt của #541 chụp trên `staging` `621fcdd` (sau #808 và #810), lưu ở `assets/issue-541/`: mỗi tháp ba góc toàn tháp, một ảnh phố đêm và hai ảnh nhân vật đứng trước lối vào khối đế.
 
 ### Các đại lượng không áp dụng
 
