@@ -1,6 +1,6 @@
 # identity
 
-Service: Đăng ký, đăng nhập, JWT, RBAC.
+Service: Đăng ký, đăng nhập, username, JWT, RBAC.
 
 - Stack: NestJS, Prisma, PostgreSQL
 - Milestone: M1
@@ -18,6 +18,16 @@ Service quản lý tài khoản, phiên đăng nhập, token, tenant và vai tr�
 Người chơi là mọi tài khoản đã đăng nhập, dùng token không gắn tenant. Chủ tiệm là thành viên tenant của tiệm mình. Quản trị là quyền nền tảng gắn trên tài khoản.
 
 Tên vai trò `platform_admin` dành riêng cho nền tảng: tenant không tạo được vai trò trùng tên, và tên đó chỉ có trong token không gắn tenant. Ở production service từ chối khởi động nếu khoá hoặc mật khẩu quản trị là giá trị mẫu.
+
+## Username
+
+Mỗi tài khoản có một username duy nhất làm ID người chơi, theo [ADR-0069](../../docs/decisions/ADR-0069-username-as-player-id.md) và [ADR-0073](../../docs/decisions/ADR-0073-player-onboarding-names.md). Username dài 3–20 ký tự gồm `a-z`, `0-9`, dấu chấm, gạch dưới, bắt đầu bằng chữ; không phân biệt hoa thường và lưu chữ thường. Tài khoản mới chưa có username; web hỏi tên hiển thị và username ở màn nhập môn trước khi vào game. Id tài khoản vẫn là khoá tham chiếu giữa các service và là `playerId` trong room; username không dùng vào việc đó.
+
+- `GET /v1/usernames/:username/availability` cho biết tài khoản đang đăng nhập lấy được tên này không, kèm lý do `invalid`, `reserved`, `taken` hoặc `held`.
+- `PUT /v1/me/username` chọn hoặc đổi username. Lần chọn đầu không tính; sau mỗi lần đổi phải chờ `USERNAME_CHANGE_DAYS` ngày, mặc định 30, mới đổi tiếp. Tên cũ được giữ cho chính chủ cũ trong cùng khoảng đó rồi mới nhả cho người khác.
+- `GET /v1/me` trả `username` và `usernameChangeableAt`. `PATCH /v1/me` từ chối tên hiển thị trống hoặc chỉ khoảng trắng.
+
+`USERNAME_RESERVED` là danh sách tên cấm, phân tách bằng dấu phẩy, mặc định `admin,netverse,support`. Việc dọn định kỳ xoá các tên đã hết hạn giữ.
 
 ## Đăng nhập
 
@@ -74,6 +84,7 @@ Các biến này không có trong `.env.example`, chỉ khai lúc dùng tới:
 | `OTP_WEBHOOK_URL`, `OTP_WEBHOOK_SECRET`                 | Gửi mã một lần qua webhook                                          |
 | `OTP_NOTIFICATION_ADDRESS`, `OTP_NOTIFICATION_AUDIENCE` | Gửi mã một lần qua notification                                     |
 | `BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_PASSWORD`     | Tạo quản trị nền tảng đầu tiên                                      |
+| `USERNAME_CHANGE_DAYS`, `USERNAME_RESERVED`             | Khoảng cách giữa hai lần đổi username, danh sách tên cấm            |
 
 ## Sự kiện
 

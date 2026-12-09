@@ -23,7 +23,7 @@ Trang này được sinh từ `docs/requirements/registry.yaml`. Sửa trong t�
 | REQ-048 | Chạy toàn hệ thống trên Kubernetes local và trong CI | Đã chốt | Bắt buộc | `infra` |
 | REQ-052 | Giao diện thống nhất theo hệ thiết kế | Đã chốt | Bắt buộc | `ui` |
 | REQ-061 | Một phiên tài khoản và một tab điều khiển game | Đã chốt | Bắt buộc | `identity` |
-| REQ-070 | Username duy nhất làm ID người chơi | Đã chốt | Bắt buộc | `identity` |
+| REQ-070 | Username duy nhất làm ID người chơi | Đã làm | Bắt buộc | `identity` |
 | REQ-071 | HUD người chơi theo vùng và theo trạng thái | Đã chốt | Bắt buộc | `ui` |
 | REQ-072 | Bảng cài đặt người chơi theo nhóm | Đã chốt | Bắt buộc | `ui` |
 | REQ-074 | Giao diện và thoại NPC đa ngôn ngữ trên Web 3D và PWA | Đã chốt | Nên có | `web-3d` |
