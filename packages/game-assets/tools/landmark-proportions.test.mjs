@@ -12,7 +12,7 @@ const dimensions = JSON.parse(readFileSync(new URL('pipeline/landmark-proportion
 const content = readFileSync(new URL('exported/landmark-parts.glb', root));
 const references = JSON.parse(readFileSync(new URL('landmark-references.json', import.meta.url)));
 
-test('số đo có nguồn độc lập của GLB thật nằm trong sai số 5%, phần chưa chứng minh vẫn được báo riêng', (t) => {
+test('số đo có nguồn độc lập của GLB thật nằm trong sai số 5%, phần không áp dụng được báo riêng', (t) => {
   if (isLfsPointer(content)) return t.skip('Workflow assets tải nội dung Git LFS thật.');
   const report = auditLandmarks(content, dimensions, references);
   assert.equal(
@@ -21,8 +21,9 @@ test('số đo có nguồn độc lập của GLB thật nằm trong sai số 5%
     JSON.stringify(report.measurements.filter((row) => row.status === 'fail')),
   );
   assert.equal(report.passed, 24);
-  assert.equal(report.unverified, 20);
-  assert.equal(report.complete, false);
+  assert.equal(report.unverified, 0);
+  assert.equal(report.notApplicable, 20);
+  assert.equal(report.complete, true);
 });
 
 function close(actual, expected, label, tolerance = 0.03) {
@@ -121,11 +122,27 @@ test('sai số tương đối dùng mẫu số của nguồn, nhận đúng biê
 });
 
 test('số trùng với nguồn nhưng khác đại lượng vật lý vẫn chưa được xác minh', () => {
-  const row = references.measurements.find((row) => row.metric === 'helipadEnvelopeDepth');
+  const row = {
+    ...references.measurements.find((row) => row.metric === 'helipadEnvelopeDepth'),
+    evidence: 'not-comparable',
+  };
   assert.deepEqual(compareMeasurement(2.1, row, 5), { status: 'unverified', errorPercent: null });
   assert.throws(
     () => compareMeasurement(2.1, { ...row, reason: '' }, 5),
     /Missing evidence limitation/,
+  );
+});
+
+test('đại lượng không áp dụng phải có lý do và liên kết quyết định của chủ dự án', () => {
+  const row = references.measurements.find((row) => row.evidence === 'not-applicable');
+  assert.deepEqual(compareMeasurement(1, row, 5), { status: 'not-applicable', errorPercent: null });
+  assert.throws(
+    () => compareMeasurement(1, { ...row, reason: ' ' }, 5),
+    /Missing not-applicable reason/,
+  );
+  assert.throws(
+    () => compareMeasurement(1, { ...row, decidedIn: undefined }, 5),
+    /Missing not-applicable decision/,
   );
 });
 
@@ -177,7 +194,7 @@ test('đo tọa độ GLB thực, phát hiện mô hình bị kéo cao dù metad
   }
   for (const row of report.measurements.filter((row) => row.metric === 'occupiedHeight')) {
     assert.ok(row.actual > row.expected * 1.09);
-    assert.equal(row.status, 'unverified');
+    assert.equal(row.status, 'not-applicable');
   }
   assert.equal(report.complete, false);
 });
@@ -192,16 +209,28 @@ test('không lấy chiều cao khai trong script làm bằng chứng kích thư�
     assert.equal(row.status, 'pass');
 });
 
-test('lệnh nghiệm thu đầy đủ trả mã lỗi khi vẫn còn số đo chưa chứng minh', (t) => {
+test('lệnh nghiệm thu đầy đủ thoát 0 khi mọi đại lượng có nguồn hoặc được chốt không áp dụng', (t) => {
   if (isLfsPointer(content)) return t.skip('Cần nội dung GLB thật.');
   const script = new URL('measure-landmarks.mjs', import.meta.url);
   const result = spawnSync(process.execPath, [fileURLToPath(script), '--require-complete'], {
     encoding: 'utf8',
   });
-  assert.equal(result.status, 1, result.stderr);
+  assert.equal(result.status, 0, result.stderr);
   const report = JSON.parse(result.stdout);
   assert.equal(report.failed, 0);
-  assert.equal(report.unverified, 20);
+  assert.equal(report.unverified, 0);
+  assert.equal(report.complete, true);
+});
+
+test('chỉ cần một đại lượng chưa chốt thì báo cáo không đầy đủ', (t) => {
+  if (isLfsPointer(content)) return t.skip('Cần nội dung GLB thật.');
+  const measurements = references.measurements.map((row) =>
+    row.id === 'crescent.roofSlope'
+      ? { ...row, evidence: 'unverified', decidedIn: undefined }
+      : row,
+  );
+  const report = auditLandmarks(content, dimensions, { ...references, measurements });
+  assert.equal(report.unverified, 2);
   assert.equal(report.complete, false);
 });
 

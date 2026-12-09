@@ -127,6 +127,13 @@ export function compareMeasurement(actual, reference, maxErrorPercent) {
       throw new TypeError(`Missing evidence limitation: ${reference.id}`);
     return { status: 'unverified', errorPercent: null };
   }
+  if (reference.evidence === 'not-applicable') {
+    if (!reference.reason?.trim())
+      throw new TypeError(`Missing not-applicable reason: ${reference.id}`);
+    if (!reference.decidedIn?.startsWith('https://'))
+      throw new TypeError(`Missing not-applicable decision: ${reference.id}`);
+    return { status: 'not-applicable', errorPercent: null };
+  }
   if (!['published-number', 'dimensioned-design'].includes(reference.evidence))
     throw new TypeError(`Unknown evidence type: ${reference.id}`);
   const samples = Array.isArray(actual) ? actual : [actual];
@@ -194,6 +201,7 @@ export function auditLandmarks(content, dimensions, references) {
     passed: count('pass'),
     failed: count('fail'),
     unverified: count('unverified'),
+    notApplicable: count('not-applicable'),
     measurements,
   };
 }
