@@ -2,6 +2,7 @@ import 'reflect-metadata';
 import { Logger, Module } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { resolve } from 'node:path';
+import { AppConfig } from './config/app-config';
 import { ConfigModule } from './config/config.module';
 import { PrismaModule } from './infrastructure/prisma/prisma.module';
 import { StorageModule } from './infrastructure/storage/storage.module';
@@ -17,13 +18,13 @@ class SeedModule {}
 
 async function seedAvatarPresets(): Promise<void> {
   const logger = new Logger('AvatarPresetSeed');
-  const dir = resolve(process.env.MEDIA_AVATAR_PRESETS_DIR ?? 'seed/avatars');
-  const presets = loadPresetManifest(dir);
   const app = await NestFactory.createApplicationContext(SeedModule, {
     logger: ['error', 'warn', 'log'],
   });
   try {
     await app.init();
+    const dir = resolve(app.get(AppConfig).media.avatarPresetsDir);
+    const presets = loadPresetManifest(dir);
     const report = await app.get(SystemAvatarSeeder).seed(presets);
     logger.log(`avatar presets from ${dir}: ${JSON.stringify(report)}`);
   } finally {

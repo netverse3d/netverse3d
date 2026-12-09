@@ -47,6 +47,7 @@ export class AppConfig extends KitConfig {
     systemAsset: UploadPolicy;
     userContent: UploadPolicy;
     userContentRequiresReview: boolean;
+    avatarPresetsDir: string;
   };
   readonly events: { brokers: string[] };
   readonly jobs: {
@@ -116,6 +117,7 @@ export class AppConfig extends KitConfig {
         maxBytes: env.MEDIA_USER_CONTENT_MAX_BYTES,
       },
       userContentRequiresReview: env.MEDIA_USER_CONTENT_REQUIRES_REVIEW,
+      avatarPresetsDir: env.MEDIA_AVATAR_PRESETS_DIR,
     };
     this.events = { brokers: env.KAFKA_BROKERS };
     this.jobs = {

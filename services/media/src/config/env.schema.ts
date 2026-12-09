@@ -60,6 +60,7 @@ export const envSchema = z
     S3_PUBLIC_ENDPOINT: z.string().min(1).optional(),
     S3_PUBLIC_PORT: z.coerce.number().int().min(1).max(65535).optional(),
     S3_PUBLIC_USE_SSL: booleanFlag.optional(),
+    MEDIA_AVATAR_PRESETS_DIR: z.string().min(1).default('seed/avatars'),
     S3_BUCKET_PRIVATE: z.string().min(3),
     S3_BUCKET_INTERNAL: z.string().min(3),
     S3_BUCKET_PUBLIC: z.string().min(3),
