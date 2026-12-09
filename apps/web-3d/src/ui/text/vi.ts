@@ -216,6 +216,7 @@ export const vi = {
     loadingName: 'Đang tải…',
     unknownHandle: 'Không xem được hồ sơ',
     profileTitle: 'Hồ sơ người chơi',
+    profileSubtitle: 'Thông tin công khai trong Netverse',
     back: 'Danh sách',
     view: 'Xem hồ sơ',
     loading: 'Đang tải hồ sơ…',

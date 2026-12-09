@@ -223,6 +223,7 @@ export const en: Messages = {
     loadingName: 'Loading…',
     unknownHandle: 'Profile unavailable',
     profileTitle: 'Player profile',
+    profileSubtitle: 'Public details on Netverse',
     back: 'People',
     view: 'View profile',
     loading: 'Loading profile…',

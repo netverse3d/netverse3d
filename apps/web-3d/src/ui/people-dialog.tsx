@@ -67,9 +67,6 @@ export default function PeopleDialog({
       <EmptyState icon="friends" title={text.empty} message={text.emptyHint} />
     ) : (
       <>
-        <Text variant="meta" role="status">
-          {format(text.count, { count: people.length })}
-        </Text>
         <ul className={styles.list} data-people-list>
           {people.map((peer) => {
             const { name, handle } = nameOf(peer);
@@ -156,6 +153,13 @@ export default function PeopleDialog({
       open={open}
       step={focus ? 'profile' : 'list'}
       title={focus ? text.profileTitle : text.title}
+      subtitle={
+        focus ? (
+          text.profileSubtitle
+        ) : people.length > 0 ? (
+          <span role="status">{format(text.count, { count: people.length })}</span>
+        ) : undefined
+      }
       titleId="people-title"
       closeLabel={text.close}
       onClose={onClose}

@@ -108,6 +108,7 @@ export function QuestPanel({ text, values = {} }: { text: ComponentText; values?
       {...variants(values)}
       title={text.quests}
       titleLevel={3}
+      subtitle={text.questSubtitle}
       meta={text.questCount}
     >
       <Checkbox label={text.questDone} defaultChecked />

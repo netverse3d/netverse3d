@@ -31,9 +31,9 @@ export type PanelProps = PanelVariants &
     title?: ReactNode;
     titleId?: string;
     titleLevel?: 1 | 2 | 3;
+    subtitle?: ReactNode;
     meta?: ReactNode;
     action?: ReactNode;
-    chevrons?: boolean;
   };
 
 export function Panel(props: PanelProps) {
@@ -43,9 +43,9 @@ export function Panel(props: PanelProps) {
     title,
     titleId,
     titleLevel = 2,
+    subtitle,
     meta,
     action,
-    chevrons = true,
     className,
     children,
     ...native
@@ -57,12 +57,12 @@ export function Panel(props: PanelProps) {
       {hasHead && (
         <header className="nv-panel__head">
           {title !== undefined && (
-            <TitleTag
-              id={titleId}
-              className={classNames('nv-panel__title', chevrons && 'nv-chevrons')}
-            >
-              {title}
-            </TitleTag>
+            <div className="nv-panel__heading">
+              <TitleTag id={titleId} className="nv-panel__title">
+                {title}
+              </TitleTag>
+              {subtitle !== undefined && <p className="nv-panel__subtitle">{subtitle}</p>}
+            </div>
           )}
           {meta !== undefined && <span className="nv-panel__meta">{meta}</span>}
           {action}
@@ -79,6 +79,7 @@ export type DialogProps = DialogVariants &
     title: ReactNode;
     titleId: string;
     titleLevel?: 1 | 2 | 3;
+    subtitle?: ReactNode;
     busy?: boolean;
     actions?: ReactNode;
     step?: string;
@@ -144,6 +145,7 @@ export function Dialog({
   title,
   titleId,
   titleLevel,
+  subtitle,
   closeLabel,
   onClose,
   dismissible = true,
@@ -221,6 +223,13 @@ export function Dialog({
           }
           titleId={titleId}
           titleLevel={titleLevel}
+          subtitle={
+            subtitle === undefined ? undefined : (
+              <span key={step} className="nv-dialog__title">
+                {subtitle}
+              </span>
+            )
+          }
           action={
             dismissible && closeLabel ? (
               <IconButton

@@ -222,14 +222,6 @@
       "demo": "spinner"
     },
     {
-      "id": "chevrons",
-      "kind": "part",
-      "className": "nv-chevrons",
-      "uses": [],
-      "props": {},
-      "criteria": ["N5"]
-    },
-    {
       "uses": [],
       "props": {
         "level": ["2", "1", "3"]
