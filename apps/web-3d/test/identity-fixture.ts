@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { FAKE_PEOPLE } from '../dev/fake-people.ts';
 
 export const identityCalls: string[] = [];
 const email = 'player@example.test';
@@ -18,6 +19,19 @@ export const TAKEN_USERNAME = 'nguoikhac';
 export function setFixtureNames(names: { displayName: string | null; username: string | null }) {
   displayName = names.displayName;
   username = names.username;
+  usernameChangeableAt = null;
+}
+
+export const FIXTURE_PLAYERS = {
+  [FAKE_PEOPLE.first]: { displayName: 'Lan Anh', username: 'lan.anh' },
+  [FAKE_PEOPLE.second]: { displayName: 'Minh Tú', username: 'minh.tu' },
+} as const;
+
+export function setFixtureSignedUp() {
+  verified = true;
+  password = initialPassword;
+  displayName = DISPLAY_NAME;
+  username = 'nguoichoi.thu';
   usernameChangeableAt = null;
 }
 
@@ -75,6 +89,20 @@ export async function serveIdentityFixture(request: IncomingMessage, response: S
     } else {
       success(response, { identities: [] });
     }
+    return;
+  }
+  const player = path?.match(/^players\/([^/]+)$/);
+  if (player && request.method === 'GET') {
+    identityCalls.push(path ?? '');
+    if (!hasFixtureAccess(request)) {
+      fail(response, 401, 'COMMON.UNAUTHENTICATED');
+      return;
+    }
+    const id = decodeURIComponent(player[1] ?? '');
+    const known = FIXTURE_PLAYERS[id as keyof typeof FIXTURE_PLAYERS];
+    if (known) success(response, { id, avatarUrl: null, ...known });
+    else if (id === FAKE_PEOPLE.locked) fail(response, 403, 'IDENTITY.PLAYER_LOCKED');
+    else fail(response, 404, 'IDENTITY.PLAYER_NOT_FOUND');
     return;
   }
   identityCalls.push(path ?? '');

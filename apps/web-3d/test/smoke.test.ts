@@ -15,10 +15,13 @@ import { dirname, extname, join, resolve } from 'node:path';
 import { after, before, test, type TestContext } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { consoleErrorsOf, findChrome, launchChrome, sleep } from '../../../scripts/browser/cdp.mjs';
+import { FAKE_PEOPLE } from '../dev/fake-people.ts';
 import {
+  FIXTURE_PLAYERS,
   identityCalls,
   serveIdentityFixture,
   setFixtureNames,
+  setFixtureSignedUp,
   TAKEN_USERNAME,
 } from './identity-fixture.ts';
 import { deliverFixtureNotice, serveInboxFixture } from './inbox-fixture.ts';
@@ -3114,4 +3117,184 @@ test('màn ngang điện thoại 852 × 345: thẻ trạng thái giữ bề ngan
     },
   );
   assert.deepEqual(page.consoleErrors, []);
+});
+
+const PEOPLE_DIALOG = `document.querySelector('dialog[data-people-dialog][open]')`;
+const PROFILE_STATE = `${PEOPLE_DIALOG}?.querySelector('[data-profile-state]')?.dataset.profileState`;
+
+function personRow(playerId: string) {
+  return `${PEOPLE_DIALOG}?.querySelector('[data-person="${playerId}"]')`;
+}
+
+async function openPeopleList(browser: BrowserSession) {
+  const launcher = `document.querySelector('[data-launcher="people"]')`;
+  if (!(await browser.evaluate<boolean>(`Boolean(${launcher})`))) {
+    await clickLikePlayer(browser, `document.querySelector('[data-launcher="menu"]')`);
+  }
+  await browser.waitFor(launcher);
+  await clickLikePlayer(browser, launcher);
+  await browser.waitFor(`Boolean(${PEOPLE_DIALOG}?.querySelector('[data-people-list]'))`);
+}
+
+async function openProfileFromList(browser: BrowserSession, playerId: string) {
+  await clickLikePlayer(browser, `${personRow(playerId)}?.querySelector('button')`);
+  await browser.waitFor(`Boolean(${PROFILE_STATE})`);
+}
+
+async function backToList(browser: BrowserSession) {
+  await clickLikePlayer(browser, `${PEOPLE_DIALOG}?.querySelector('.nv-dialog__actions button')`);
+  await browser.waitFor(`Boolean(${PEOPLE_DIALOG}?.querySelector('[data-people-list]'))`);
+}
+
+async function closePeople(browser: BrowserSession) {
+  await clickLikePlayer(browser, `${PEOPLE_DIALOG}?.querySelector('.nv-icon-button')`);
+  await browser.waitFor(`!${PEOPLE_DIALOG}`);
+}
+
+function withoutRefusedProfiles(errors: string[]) {
+  return errors.filter((line) => !/status of (403|404)/.test(line));
+}
+
+test('chưa đăng nhập: danh sách người trong tiệm có khách, mở hồ sơ thì mời đăng nhập, không gọi API hồ sơ', async (context) => {
+  if (process.env.NEXT_PUBLIC_ROOM !== 'fake') {
+    context.skip('cần bản build development với room giả');
+    return;
+  }
+  if (!browserReady(context)) return;
+  const before = identityCalls.length;
+  const page = await renderPage(
+    '/?people=1',
+    (state) => state.ready === 'true' && Number(state.frames) >= 1,
+    async (browser) => {
+      await openPeopleList(browser);
+      await browser.waitFor(
+        `${PEOPLE_DIALOG}.querySelectorAll('[data-person]').length === ${Object.keys(FAKE_PEOPLE).length}`,
+      );
+      assert.match(
+        String(await browser.evaluate(`${personRow(FAKE_PEOPLE.guest)}?.textContent`)),
+        /Khách/,
+        'khách hiện là khách',
+      );
+      await openProfileFromList(browser, FAKE_PEOPLE.first);
+      assert.equal(await browser.evaluate(PROFILE_STATE), 'signed-out');
+      await backToList(browser);
+      await openProfileFromList(browser, FAKE_PEOPLE.guest);
+      assert.equal(await browser.evaluate(PROFILE_STATE), 'guest');
+      await closePeople(browser);
+    },
+  );
+  assert.deepEqual(
+    identityCalls.slice(before).filter((path) => path.startsWith('players/')),
+    [],
+    'chưa đăng nhập thì không gọi API hồ sơ',
+  );
+  assert.deepEqual(page.consoleErrors, []);
+});
+
+test('đã đăng nhập: mở đúng hồ sơ từ danh sách và bằng cách chạm vào nhân vật; khoá và không tồn tại báo khác nhau', async (context) => {
+  if (process.env.NEXT_PUBLIC_ROOM !== 'fake') {
+    context.skip('cần bản build development với room giả');
+    return;
+  }
+  if (!browserReady(context)) return;
+  setFixtureSignedUp();
+  const page = await renderPage(
+    '/?people=1',
+    (state) => state.ready === 'true' && Number(state.frames) >= 1,
+    async (browser) => {
+      const dialog = `document.querySelector('dialog[open]')`;
+      const accountButton = `document.querySelector('[aria-label="Tài khoản"] button[data-account-primary]:not([disabled])')`;
+      await browser.waitFor(accountButton);
+      await browser.evaluate(`(${accountButton}).click()`);
+      await browser.waitFor(`Boolean(${dialog}?.querySelector('[name="password"]'))`);
+      for (const [name, value] of [
+        ['email', 'player@example.test'],
+        ['password', 'test-password-1'],
+      ]) {
+        await browser.evaluate(
+          `(${dialog}.querySelector('[name="${name}"]')).value = ${JSON.stringify(value)}`,
+        );
+      }
+      await browser.evaluate(
+        `(${dialog}.querySelector('button[type="submit"]:not([disabled])')).click()`,
+      );
+      await browser.waitFor(
+        `Boolean(document.querySelector('[aria-label="Tài khoản"] .nv-player-name__handle')) && !document.querySelector('dialog[open]')`,
+      );
+
+      await openPeopleList(browser);
+      const first = FIXTURE_PLAYERS[FAKE_PEOPLE.first];
+      const second = FIXTURE_PLAYERS[FAKE_PEOPLE.second];
+      await browser.waitFor(
+        `${personRow(FAKE_PEOPLE.first)}?.textContent?.includes('@${first.username}') && ${personRow(FAKE_PEOPLE.second)}?.textContent?.includes('@${second.username}')`,
+      );
+      for (const [playerId, expected] of [
+        [FAKE_PEOPLE.first, first],
+        [FAKE_PEOPLE.second, second],
+      ] as const) {
+        await openProfileFromList(browser, playerId);
+        assert.equal(await browser.evaluate(PROFILE_STATE), 'ready');
+        assert.equal(
+          await browser.evaluate(
+            `${PEOPLE_DIALOG}.querySelector('.nv-player-name__name')?.textContent`,
+          ),
+          expected.displayName,
+        );
+        assert.equal(
+          await browser.evaluate(
+            `${PEOPLE_DIALOG}.querySelector('.nv-player-name__handle')?.textContent`,
+          ),
+          `@${expected.username}`,
+        );
+        await backToList(browser);
+      }
+      for (const [playerId, state] of [
+        [FAKE_PEOPLE.locked, 'locked'],
+        [FAKE_PEOPLE.missing, 'missing'],
+        [FAKE_PEOPLE.guest, 'guest'],
+      ] as const) {
+        await openProfileFromList(browser, playerId);
+        assert.equal(await browser.evaluate(PROFILE_STATE), state, playerId);
+        await backToList(browser);
+      }
+      await closePeople(browser);
+
+      const tapped = new Set<string>();
+      const size = await browser.evaluate<{ width: number; height: number }>(
+        `(() => { const box = document.getElementById('gl').getBoundingClientRect(); return { width: box.width, height: box.height }; })()`,
+      );
+      scan: for (let y = size.height * 0.3; y < size.height * 0.85; y += 20) {
+        for (let x = size.width * 0.2; x < size.width * 0.8; x += 20) {
+          for (const type of ['mousePressed', 'mouseReleased']) {
+            await browser.send('Input.dispatchMouseEvent', {
+              type,
+              x,
+              y,
+              button: 'left',
+              clickCount: 1,
+            });
+          }
+          if (!(await browser.evaluate<boolean>(`Boolean(${PEOPLE_DIALOG})`))) continue;
+          await browser.waitFor(`Boolean(${PROFILE_STATE})`);
+          if ((await browser.evaluate(PROFILE_STATE)) === 'ready') {
+            tapped.add(
+              String(
+                await browser.evaluate(
+                  `${PEOPLE_DIALOG}.querySelector('.nv-player-name__handle')?.textContent`,
+                ),
+              ),
+            );
+          }
+          await closePeople(browser);
+          if (tapped.size >= 2) break scan;
+        }
+      }
+      assert.deepEqual(
+        [...tapped].sort(),
+        [`@${first.username}`, `@${second.username}`].sort(),
+        'chạm vào hai nhân vật mở đúng hai hồ sơ khác nhau',
+      );
+    },
+  );
+  assert.deepEqual(withoutRefusedProfiles(page.consoleErrors), []);
 });
