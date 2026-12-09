@@ -46,7 +46,15 @@ Các yêu cầu tài khoản dùng `/api/identity/v1` qua gateway. Khi chạy `p
 
 Sau khi đăng nhập, nút **Thông báo** mở hộp thư của tài khoản. Người chơi có thể đánh dấu từng tin hoặc tất cả là đã đọc. Giao diện đồng bộ số chưa đọc qua `/api/notification/v1/inbox` mỗi 30 giây khi tab hiển thị, và tải danh sách khi mở hộp thư. Ở dev, các yêu cầu thông báo cũng đi qua gateway Compose.
 
-Tham số trên URL: `?shop=<id>` chọn tiệm mẫu, `?quality=low|medium|high` ép mức chất lượng, `?probe=context-loss` giả lập mất ngữ cảnh WebGL để kiểm khôi phục.
+## Người trong tiệm
+
+Nút **Người trong tiệm** ở lối mở nhanh liệt kê những người khác đang ở cùng phòng, kể cả khách. Phòng gửi vị trí của họ; cảnh vẽ mỗi người một nhân vật ở đúng chỗ, ngồi máy thì ngồi vào ghế. Bấm **Xem hồ sơ** ở một dòng, hoặc chạm vào nhân vật của người đó trong cảnh, để mở hồ sơ công khai: ảnh đại diện (chưa có ảnh thì hiện chữ cái đầu), tên hiển thị và `@username`.
+
+Hồ sơ lấy từ `GET /api/identity/v1/players/{id}` và chỉ mở được khi đã đăng nhập; chưa đăng nhập thì hộp mời đăng nhập và không gọi Identity. Khách không có hồ sơ. Tài khoản bị quản trị khoá và tài khoản không tồn tại báo hai lời khác nhau; lỗi mạng có nút thử lại. Hồ sơ đã tải được giữ trong phiên, đổi tài khoản thì tải lại.
+
+Ở bản room giả, thêm `people` vào URL (`/?people`) để có sẵn năm người mẫu trong tiệm: hai tài khoản, một tài khoản bị khoá, một id không tồn tại và một khách.
+
+Tham số trên URL: `?shop=<id>` chọn tiệm mẫu, `?quality=low|medium|high` ép mức chất lượng, `?probe=context-loss` giả lập mất ngữ cảnh WebGL để kiểm khôi phục, `?people` thêm người mẫu vào room giả.
 
 ## Bảng gỡ lỗi
 
