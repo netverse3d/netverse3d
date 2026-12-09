@@ -18,7 +18,7 @@ ADR-0070 cho vùng `context-action` hiện hành động của vật gần nhấ
 
 1. Thao tác với một người là một danh sách hành động tính từ người đó và người xem, đặt ở một chỗ trong `apps/web-3d/src/ui`, có test. Danh sách người trong tiệm và menu khi đến gần cùng đọc danh sách này.
 2. Đợt đầu có: Xem hồ sơ; Nhắn tin, Kết bạn ở dạng tắt kèm nhãn sắp có cho tới khi #623, #592 xong. Issue nào thêm thao tác mới thì thêm vào danh sách này, không thêm thẳng vào màn hình.
-3. Khách không có hồ sơ nên không có menu. Người xem là khách không thấy menu vì hồ sơ công khai chỉ dành cho người đã đăng nhập (REQ-003).
+3. Khách không có hồ sơ nên đứng cạnh khách không có menu. Người xem chưa đăng nhập vẫn thấy menu; mục Xem hồ sơ mời đăng nhập vì hồ sơ công khai chỉ dành cho người đã đăng nhập (REQ-003).
 
 ### Khi đến gần
 

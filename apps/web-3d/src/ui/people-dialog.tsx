@@ -9,6 +9,8 @@ import {
   ListItem,
   PlayerCard,
   PlayerName,
+  SearchField,
+  SegmentedControl,
   Skeleton,
   Tabs,
   Text,
@@ -17,8 +19,16 @@ import {
 import type { ComponentProps } from 'react';
 import { useEffect, useState } from 'react';
 import type { RoomPeer } from '../state/shop-slice.ts';
+import { personActionsFor, type PersonActionId } from './person-actions.ts';
+import { shownPeople, type PeopleGroup } from './people-roster.ts';
 import type { AvatarStill, AvatarUrlSource } from '../types/player.ts';
-import { daysSinceJoined, initialsOf, joinedDateOf, profileViewOf } from './player-profile-view.ts';
+import {
+  daysSinceJoined,
+  initialsOf,
+  joinedDateOf,
+  personIdentityOf,
+  profileViewOf,
+} from './player-profile-view.ts';
 import { useUiLocale } from './text/locale-provider.tsx';
 import { useAvatarUrl } from './use-avatar-url.ts';
 import type { PlayerDirectory } from './use-player-directory.ts';
@@ -36,6 +46,7 @@ export interface PeopleDialogProps {
   portraitOf: (playerId: string, still: AvatarStill) => string | null;
   turntableOf: (playerId: string, frames: number, signal: AbortSignal) => Promise<string[] | null>;
   onFocus: (peer: RoomPeer | null) => void;
+  onFind: (peer: RoomPeer) => void;
   onClose: () => void;
   onSignIn: () => void;
 }
@@ -50,6 +61,7 @@ export default function PeopleDialog({
   portraitOf,
   turntableOf,
   onFocus,
+  onFind,
   onClose,
   onSignIn,
 }: PeopleDialogProps) {
@@ -62,6 +74,8 @@ export default function PeopleDialog({
   const [guestFaces, setGuestFaces] = useState<Record<string, string | null>>({});
   const [turn, setTurn] = useState<{ playerId: string; frames: string[] } | null>(null);
   const focusId = open ? (focus?.playerId ?? null) : null;
+  const [query, setQuery] = useState('');
+  const [group, setGroup] = useState<PeopleGroup>('all');
 
   useEffect(() => {
     if (!focusId) return;
@@ -99,51 +113,108 @@ export default function PeopleDialog({
     for (const peer of wanted) if (peer.account) directory.load(peer.playerId);
   }, [open, signedIn, focus, people, directory]);
 
-  const identityOf = (peer: RoomPeer) => {
-    if (!peer.account) return { name: text.guest, handle: text.guestHandle, profile: null };
-    const view = profileViewOf({ account: true, signedIn, lookup: directory.get(peer.playerId) });
-    if (view.kind === 'ready') {
-      const { displayName, username } = view.profile;
-      return {
-        name: displayName ?? username ?? text.player,
-        handle: username ? `@${username}` : '',
-        profile: view.profile,
-      };
-    }
-    if (view.kind === 'loading')
-      return { name: text.player, handle: text.loadingName, profile: null };
-    return { name: text.player, handle: text.unknownHandle, profile: null };
+  const identityOf = (peer: RoomPeer) =>
+    personIdentityOf(peer, signedIn, directory.get(peer.playerId), text);
+
+  const statusOf = (peer: RoomPeer) => {
+    const doing = peer.seatId
+      ? format(text.seated, { seat: peer.seatId.replace(/^seat-/, '') })
+      : text.standing;
+    if (peer.distance === null) return doing;
+    const where = peer.distance === 0 ? text.beside : format(text.away, { count: peer.distance });
+    return `${doing} · ${where}`;
   };
+
+  const runAction = (peer: RoomPeer, action: PersonActionId) => {
+    if (action === 'profile') onFocus(peer);
+    else if (action === 'find') onFind(peer);
+  };
+
+  const rows = shownPeople(
+    people.map((peer) => {
+      const identity = identityOf(peer);
+      return {
+        peer,
+        name: identity.name,
+        username: identity.profile?.username ?? null,
+      };
+    }),
+    { query, group },
+  );
+
+  const controls = (
+    <div className={styles.controls}>
+      <SearchField
+        label={text.search}
+        placeholder={text.searchPlaceholder}
+        clearLabel={text.searchClear}
+        value={query}
+        onValueChange={setQuery}
+        data-people-search
+      />
+      <SegmentedControl
+        label={text.groups}
+        value={group}
+        onValueChange={(next) => setGroup(next as PeopleGroup)}
+        options={[
+          { value: 'all', label: text.groupAll },
+          { value: 'accounts', label: text.groupAccounts },
+          { value: 'guests', label: text.groupGuests },
+        ]}
+      />
+    </div>
+  );
 
   const list =
     people.length === 0 ? (
       <EmptyState icon="friends" title={text.empty} message={text.emptyHint} />
     ) : (
-      <>
-        <ul className={styles.list} data-people-list>
-          {people.map((peer) => {
-            const { name, handle, profile } = identityOf(peer);
-            return (
-              <ListItem
-                key={peer.playerId}
-                data-person={peer.playerId}
-                onActivate={() => onFocus(peer)}
-                activatePopup="dialog"
-              >
-                <PersonAvatar
-                  avatars={avatars}
-                  mediaId={profile?.avatar.mediaId}
-                  size={64}
-                  fallback={peer.account ? null : (guestFaces[peer.playerId] ?? null)}
-                  label={format(text.avatar, { name })}
-                  initials={profile ? initialsOf(profile) : undefined}
-                />
-                <PlayerName name={name} handle={handle} />
-              </ListItem>
-            );
-          })}
-        </ul>
-      </>
+      <div className={styles.roster}>
+        {controls}
+        {rows.length === 0 ? (
+          <EmptyState icon="search" title={text.noMatch} message={text.noMatchHint} />
+        ) : (
+          <ul className={styles.list} data-people-list>
+            {rows.map(({ peer }) => {
+              const { name, handle, profile } = identityOf(peer);
+              return (
+                <ListItem
+                  key={peer.playerId}
+                  data-person={peer.playerId}
+                  data-distance={peer.distance ?? undefined}
+                  menu={{
+                    label: format(text.menu, { name }),
+                    items: personActionsFor({ account: peer.account, place: 'list' }).map(
+                      (action) => ({
+                        id: action.id,
+                        icon: action.icon,
+                        label: text.actions[action.id],
+                        disabled: !action.enabled,
+                        onSelect: () => runAction(peer, action.id),
+                      }),
+                    ),
+                  }}
+                >
+                  <PersonAvatar
+                    avatars={avatars}
+                    mediaId={profile?.avatar.mediaId}
+                    size={64}
+                    fallback={peer.account ? null : (guestFaces[peer.playerId] ?? null)}
+                    label={format(text.avatar, { name })}
+                    initials={profile ? initialsOf(profile) : undefined}
+                  />
+                  <span className={styles.person}>
+                    <PlayerName name={name} handle={handle} />
+                    <Text as="span" variant="meta" data-person-status>
+                      {statusOf(peer)}
+                    </Text>
+                  </span>
+                </ListItem>
+              );
+            })}
+          </ul>
+        )}
+      </div>
     );
 
   const profile = () => {

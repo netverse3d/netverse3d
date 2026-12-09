@@ -55,3 +55,38 @@ export function daysSinceJoined(joined: Date, today: Date): number {
   const end = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
   return Math.max(1, Math.floor((end - start) / DAY_MS) + 1);
 }
+
+export interface IdentityText {
+  readonly guest: string;
+  readonly guestHandle: string;
+  readonly player: string;
+  readonly loadingName: string;
+  readonly unknownHandle: string;
+}
+
+export interface PersonIdentity {
+  readonly name: string;
+  readonly handle: string;
+  readonly profile: PublicPlayer | null;
+}
+
+export function personIdentityOf(
+  person: { account: boolean },
+  signedIn: boolean,
+  lookup: ProfileLookup | undefined,
+  text: IdentityText,
+): PersonIdentity {
+  if (!person.account) return { name: text.guest, handle: text.guestHandle, profile: null };
+  const view = profileViewOf({ account: true, signedIn, lookup });
+  if (view.kind === 'ready') {
+    const { displayName, username } = view.profile;
+    return {
+      name: displayName ?? username ?? text.player,
+      handle: username ? `@${username}` : '',
+      profile: view.profile,
+    };
+  }
+  if (view.kind === 'loading')
+    return { name: text.player, handle: text.loadingName, profile: null };
+  return { name: text.player, handle: text.unknownHandle, profile: null };
+}

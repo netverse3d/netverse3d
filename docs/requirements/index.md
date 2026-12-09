@@ -571,7 +571,7 @@ Nguồn: `team-decision`
 
 ### REQ-075: Thao tác với người chơi khác trong tiệm
 
-Người chơi đi tới cách một người có tài khoản trong vòng 1,5 m (tâm tới tâm) thì vùng gợi ý hành động hiện phím dùng kèm tên người đó; bấm phím mở menu thao tác với người đó. Danh sách người trong tiệm cho thấy mỗi người đang ngồi máy nào hay đang đứng và cách mình bao xa, xếp người gần lên đầu, có ô tìm theo tên hiển thị hoặc username và chọn nhóm tất cả, có tài khoản, khách. Mỗi dòng có cùng menu thao tác như khi đến gần, thêm mục Tìm trong tiệm để đánh dấu người đó trong cảnh và chỉ hướng khi họ ngoài màn hình. Menu đợt đầu có Xem hồ sơ, Nhắn tin và Kết bạn; hai mục sau hiện ở dạng sắp có tới khi REQ của chat và bạn bè xong. Khách không có menu vì chưa có hồ sơ. Không lộ thêm dữ liệu ngoài những gì cảnh đã cho thấy. Cơ chế theo ADR-0076.
+Người chơi đi tới cách một người có tài khoản trong vòng 1,5 m (tâm tới tâm) thì vùng gợi ý hành động hiện phím dùng kèm tên người đó; bấm phím mở menu thao tác với người đó. Danh sách người trong tiệm cho thấy mỗi người đang ngồi máy nào hay đang đứng và cách mình bao xa, xếp người gần lên đầu, có ô tìm theo tên hiển thị hoặc username và chọn nhóm tất cả, có tài khoản, khách. Mỗi dòng có cùng menu thao tác như khi đến gần, thêm mục Tìm trong tiệm để đánh dấu người đó trong cảnh và chỉ hướng khi họ ngoài màn hình. Menu đợt đầu có Xem hồ sơ, Nhắn tin và Kết bạn; hai mục sau hiện ở dạng sắp có tới khi REQ của chat và bạn bè xong. Đứng cạnh khách thì không có menu vì khách chưa có hồ sơ; dòng của khách chỉ có Tìm trong tiệm. Không lộ thêm dữ liệu ngoài những gì cảnh đã cho thấy. Cơ chế theo ADR-0076.
 
 Nguồn: `team-decision`
 

@@ -2,6 +2,8 @@
 
 import { isClaimedKey } from '@netverse/ui/keys';
 import {
+  Chip,
+  EdgePointer,
   HudFrame,
   HudZone,
   IconButton,
@@ -26,7 +28,7 @@ import type { AppDispatch, RootState } from '../state/store.ts';
 import type { InboxClient } from '../types/inbox.ts';
 import type { AvatarStill, AvatarUrlSource } from '../types/player.ts';
 import AccountPanel, { type AccountPanelProps } from './account-panel.tsx';
-import ContextAction from './context-action.tsx';
+import ContextAction, { type ContextPeople } from './context-action.tsx';
 import HudLauncher from './hud-launcher.tsx';
 import {
   effectiveHudZones,
@@ -46,7 +48,9 @@ import {
   type ZoneStates,
 } from './hud-zones.ts';
 import InboxPanel from './inbox-panel.tsx';
-import type { RoomPeer } from '../state/shop-slice.ts';
+import { findRequested, type RoomPeer } from '../state/shop-slice.ts';
+import { personIdentityOf } from './player-profile-view.ts';
+import type { PersonActionId } from './person-actions.ts';
 import PeopleDialog from './people-dialog.tsx';
 import { usePlayerDirectory, type PlayerLookup } from './use-player-directory.ts';
 import Notices from './notices.tsx';
@@ -100,7 +104,11 @@ export default function PlayerHud({
   const hasErrors = notices.some((notice) => NOTICE_SPECS[notice.kind].tone === 'error');
   const [hidden, setHidden] = useState(false);
   const touch = useRef<SceneTouch | null>(null);
-  const baseZones = zoneStates(mode, { action: hasAction });
+  const finding = useSelector((state: RootState) => state.shop.finding);
+  const nearbyPerson = useSelector((state: RootState) =>
+    state.shop.nearbyAction?.label === 'interact' ? state.shop.nearbyAction.target : null,
+  );
+  const baseZones = zoneStates(mode, { action: hasAction || finding !== null });
   const visibility = useMemo(
     () => ({ preferences, hidden, hasAction, hasSession, hasErrors }),
     [preferences, hidden, hasAction, hasSession, hasErrors],
@@ -116,6 +124,44 @@ export default function PlayerHud({
     setPeopleOpen(false);
     setFocus(null);
   }, []);
+  const signedIn = people.lookup !== null;
+  useEffect(() => {
+    if (signedIn && nearbyPerson) directory.load(nearbyPerson);
+  }, [signedIn, nearbyPerson, directory]);
+  useEffect(() => {
+    if (signedIn && finding) directory.load(finding.playerId);
+  }, [signedIn, finding, directory]);
+  const nameOf = useCallback(
+    (playerId: string) => {
+      const peer = roster.find((person) => person.playerId === playerId);
+      return personIdentityOf(
+        { account: peer?.account ?? true },
+        signedIn,
+        directory.get(playerId),
+        messages.people,
+      ).name;
+    },
+    [roster, signedIn, directory, messages.people],
+  );
+  const contextPeople = useMemo<ContextPeople>(
+    () => ({
+      nameOf,
+      run(playerId: string, action: PersonActionId) {
+        const peer = roster.find((person) => person.playerId === playerId);
+        if (action !== 'profile' || !peer) return;
+        setFocus(peer);
+        setPeopleOpen(true);
+      },
+    }),
+    [nameOf, roster],
+  );
+  const findPerson = useCallback(
+    (peer: RoomPeer) => {
+      closePeople();
+      dispatch(findRequested(peer.playerId));
+    },
+    [closePeople, dispatch],
+  );
   const [signInRequest, setSignInRequest] = useState(0);
   const signInFromPeople = useCallback(() => {
     closePeople();
@@ -313,7 +359,18 @@ export default function PlayerHud({
           )}
         </HudZone>
         <HudZone zone="context-action" state={zones['context-action']}>
-          <ContextAction />
+          {finding && (
+            <Chip
+              tone="cyan"
+              icon="locate"
+              removeLabel={messages.people.stopFinding}
+              onRemove={() => dispatch(findRequested(null))}
+              data-finding={finding.playerId}
+            >
+              {format(messages.people.finding, { name: nameOf(finding.playerId) })}
+            </Chip>
+          )}
+          <ContextAction people={contextPeople} />
           {zoneControl('context-action')}
         </HudZone>
         <HudZone zone="state-bar" state={sessionZone} data-visibility={zones['state-bar']}>
@@ -328,6 +385,13 @@ export default function PlayerHud({
             />
           )}
         </HudZone>
+        {finding && finding.bearing !== null && !hidden && (
+          <EdgePointer
+            bearing={finding.bearing}
+            label={format(messages.people.pointer, { name: nameOf(finding.playerId) })}
+            data-find-pointer={finding.playerId}
+          />
+        )}
       </HudFrame>
       <AccountPanel
         {...account}
@@ -353,12 +417,13 @@ export default function PlayerHud({
         open={peopleOpen}
         people={roster}
         focus={focus}
-        signedIn={people.lookup !== null}
+        signedIn={signedIn}
         avatars={people.avatars}
         portraitOf={people.portrait}
         turntableOf={people.turntable}
         directory={directory}
         onFocus={setFocus}
+        onFind={findPerson}
         onClose={closePeople}
         onSignIn={signInFromPeople}
       />
