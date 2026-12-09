@@ -4,6 +4,10 @@ services:
       BROWSER_SESSION_ENABLED: 'true'
       BROWSER_ORIGIN: ${BROWSER_ORIGIN:?Set the exact HTTPS web origin}
       BROWSER_CSRF_SECRET: ${BROWSER_CSRF_SECRET:?Set a random browser session secret}
+      GOOGLE_CLIENT_IDS:
+      GOOGLE_WEB_CLIENT_SECRET:
+      GITHUB_CLIENT_ID:
+      GITHUB_CLIENT_SECRET:
   gateway:
     volumes:
       - ../gateway/compose/traefik-https.yaml:/etc/traefik/traefik.yaml:ro

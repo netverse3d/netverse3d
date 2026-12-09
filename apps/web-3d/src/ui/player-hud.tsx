@@ -96,6 +96,8 @@ export default function PlayerHud({
   const [screenDismissed, setScreenDismissed] = useState(false);
   const [inboxOpen, setInboxOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [accountTrigger, setAccountTrigger] = useState<HTMLDivElement | null>(null);
   const [unread, setUnread] = useState<number | null>(null);
   const closeInbox = useCallback(() => setInboxOpen(false), []);
   const closeSettings = useCallback(() => {
@@ -248,7 +250,7 @@ export default function PlayerHud({
                   )
                 }
               >
-                <AccountPanel {...account} />
+                <div ref={setAccountTrigger} />
               </StatusCard>
             )}
             {zoneControl('status')}
@@ -293,7 +295,24 @@ export default function PlayerHud({
           )}
         </HudZone>
       </HudFrame>
-      <SettingsDialog open={settingsOpen} onClose={closeSettings} />
+      <AccountPanel
+        {...account}
+        managing={accountOpen}
+        onManage={setAccountOpen}
+        triggerTarget={accountTrigger}
+      />
+      <SettingsDialog
+        open={settingsOpen}
+        onClose={closeSettings}
+        onAccount={
+          account.management
+            ? () => {
+                setSettingsOpen(false);
+                setAccountOpen(true);
+              }
+            : undefined
+        }
+      />
       <RentalConfirmation />
       {inbox && (
         <InboxPanel

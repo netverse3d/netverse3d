@@ -90,8 +90,8 @@ export class PrincipalRepository {
     });
   }
 
-  listExternal(principalId: string): Promise<ExternalIdentityRow[]> {
-    return this.prisma.externalIdentity.findMany({
+  listExternal(principalId: string, transaction?: DbTransaction): Promise<ExternalIdentityRow[]> {
+    return (transaction ?? this.prisma).externalIdentity.findMany({
       where: { principalId },
       orderBy: { createdAt: 'asc' },
     });
@@ -104,8 +104,9 @@ export class PrincipalRepository {
   async deleteExternal(
     principalId: string,
     provider: ExternalIdentity['provider'],
+    transaction?: DbTransaction,
   ): Promise<number> {
-    const { count } = await this.prisma.externalIdentity.deleteMany({
+    const { count } = await (transaction ?? this.prisma).externalIdentity.deleteMany({
       where: { principalId, provider },
     });
     return count;

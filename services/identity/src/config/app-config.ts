@@ -52,7 +52,13 @@ export class AppConfig extends KitConfig {
     notificationAudience: string;
   };
   readonly social: {
-    google: { clientIds: string[]; jwksUrl: string; issuers: string[] };
+    google: {
+      clientIds: string[];
+      clientSecret?: string;
+      oauthUrl: string;
+      jwksUrl: string;
+      issuers: string[];
+    };
     apple: { clientIds: string[]; jwksUrl: string; issuer: string };
     facebook: { appId?: string; appSecret?: string; graphUrl: string };
     zalo: { appSecret?: string; graphUrl: string };
@@ -133,6 +139,8 @@ export class AppConfig extends KitConfig {
     this.social = {
       google: {
         clientIds: env.GOOGLE_CLIENT_IDS,
+        clientSecret: env.GOOGLE_WEB_CLIENT_SECRET,
+        oauthUrl: env.GOOGLE_OAUTH_URL,
         jwksUrl: env.GOOGLE_JWKS_URL,
         issuers: env.GOOGLE_ISSUERS.length > 0 ? env.GOOGLE_ISSUERS : DEFAULT_GOOGLE_ISSUERS,
       },

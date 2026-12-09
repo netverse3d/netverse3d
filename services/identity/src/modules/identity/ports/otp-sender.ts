@@ -1,6 +1,7 @@
 export interface OtpMessage {
   email: string;
-  purpose: 'EMAIL_VERIFICATION' | 'PASSWORD_RESET';
+  purpose:
+    'EMAIL_VERIFICATION' | 'PASSWORD_RESET' | 'SOCIAL_LINK' | 'EMAIL_CHANGE' | 'PASSWORD_SETUP';
   code: string;
   expiresInMinutes: number;
   expiresAt: Date;

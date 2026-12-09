@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { AppException, ErrorCode } from '@netverse/nest-kit';
 import { createHmac, randomInt, timingSafeEqual } from 'node:crypto';
 import { AppConfig } from '../../../config/app-config';
 import { OtpSender } from '../ports/otp-sender';
@@ -21,12 +22,15 @@ export class OtpService {
     const latest = await this.repository.findLatest(principalId, purpose);
     const cooldownMs = this.config.otp.resendCooldownSeconds * 1000;
     if (latest && !latest.consumedAt && Date.now() - latest.createdAt.getTime() < cooldownMs) {
+      if (purpose === 'EMAIL_CHANGE' && latest.destination !== email) {
+        throw new AppException(ErrorCode.RATE_LIMITED);
+      }
       return;
     }
 
     const code = String(randomInt(CODE_SPACE)).padStart(6, '0');
     const expiresAt = new Date(Date.now() + this.config.otp.ttlMinutes * 60_000);
-    await this.repository.replace(principalId, purpose, this.hashCode(code), expiresAt);
+    await this.repository.replace(principalId, purpose, email, this.hashCode(code), expiresAt);
     try {
       await this.sender.send({
         email,
@@ -44,11 +48,13 @@ export class OtpService {
     principalId: string,
     purpose: OtpPurposeValue,
     code: string,
+    destination?: string,
   ): Promise<OtpRow | null> {
     const latest = await this.repository.findLatest(principalId, purpose);
     if (
       !latest ||
       latest.consumedAt ||
+      (destination && latest.destination && latest.destination !== destination) ||
       latest.expiresAt <= new Date() ||
       latest.attempts >= this.config.otp.maxAttempts
     ) {
@@ -62,7 +68,11 @@ export class OtpService {
   }
 
   consume(otp: OtpRow, transaction: DbTransaction): Promise<boolean> {
-    return this.repository.consume(otp.id, new Date(), transaction);
+    return this.repository.consume(otp.id, new Date(), this.config.otp.maxAttempts, transaction);
+  }
+
+  invalidate(principalId: string, transaction: DbTransaction): Promise<void> {
+    return this.repository.invalidate(principalId, transaction);
   }
 
   private hashCode(code: string): string {

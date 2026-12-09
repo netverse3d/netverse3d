@@ -30,23 +30,33 @@ export class SessionRepository {
     return count === 1;
   }
 
+  async currentBrowserBinding(browserHash: string): Promise<string | null> {
+    const binding = await this.prisma.browserSessionBinding.findUnique({ where: { browserHash } });
+    return binding?.sessionId ?? null;
+  }
+
   async lockBrowserBinding(
     browserHash: string,
     expiresAt: Date,
     transaction: DbTransaction,
-  ): Promise<void> {
+    expected?: { previousSessionId: string | null; isActive: boolean },
+  ): Promise<boolean> {
     await transaction.$executeRaw`INSERT INTO browser_session_bindings (browser_hash, expires_at)
       VALUES (${browserHash}, ${expiresAt})
       ON CONFLICT (browser_hash) DO UPDATE SET expires_at = EXCLUDED.expires_at`;
     const binding = await transaction.browserSessionBinding.findUniqueOrThrow({
       where: { browserHash },
     });
+    if (expected && binding.sessionId !== expected.previousSessionId) return false;
     if (binding.sessionId) {
-      await transaction.session.updateMany({
-        where: { id: binding.sessionId, revokedAt: null },
-        data: { revokedAt: new Date() },
+      const now = new Date();
+      const active = await transaction.session.updateMany({
+        where: { id: binding.sessionId, revokedAt: null, expiresAt: { gt: now } },
+        data: { revokedAt: now },
       });
+      if (expected && expected.isActive !== (active.count === 1)) return false;
     }
+    return true;
   }
 
   async bindBrowserSession(

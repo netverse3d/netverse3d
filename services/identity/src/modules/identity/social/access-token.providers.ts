@@ -127,8 +127,12 @@ export class GithubProvider implements SocialProviderAdapter {
     return Boolean(this.config.social.github.clientId && this.config.social.github.clientSecret);
   }
 
-  async verify({ credential, redirectUri }: SocialCredential): Promise<SocialProfile> {
-    const accessToken = await this.exchangeCode(credential, redirectUri);
+  async verify({
+    credential,
+    redirectUri,
+    browserExchange,
+  }: SocialCredential): Promise<SocialProfile> {
+    const accessToken = await this.exchangeCode(credential, redirectUri, browserExchange?.verifier);
     const { apiUrl } = this.config.social.github;
     const headers = {
       authorization: `Bearer ${accessToken}`,
@@ -141,18 +145,28 @@ export class GithubProvider implements SocialProviderAdapter {
     }
     const emails = await fetchProviderJson<GithubEmail[]>(`${apiUrl}/user/emails`, { headers });
     const primary = emails.ok
-      ? emails.body.find((email) => email.primary && email.verified)
+      ? emails.body.find(
+          (email) =>
+            email.primary &&
+            email.verified &&
+            (!browserExchange || !email.email.toLowerCase().endsWith('@users.noreply.github.com')),
+        )
       : undefined;
     return {
       subject: String(user.body.id),
       email: primary?.email ?? null,
       emailVerified: Boolean(primary),
+      ...(browserExchange && { recoveryEmailVerified: Boolean(primary) }),
       displayName: user.body.name ?? user.body.login ?? null,
       avatarUrl: user.body.avatar_url ?? null,
     };
   }
 
-  private async exchangeCode(code: string, redirectUri: string | undefined): Promise<string> {
+  private async exchangeCode(
+    code: string,
+    redirectUri: string | undefined,
+    verifier?: string,
+  ): Promise<string> {
     const { clientId, clientSecret, oauthUrl } = this.config.social.github;
     const token = await fetchProviderJson<GithubToken>(oauthUrl, {
       method: 'POST',
@@ -162,6 +176,7 @@ export class GithubProvider implements SocialProviderAdapter {
         client_secret: clientSecret,
         code,
         redirect_uri: redirectUri,
+        code_verifier: verifier,
       }),
     });
     if (!token.ok || !token.body.access_token) {

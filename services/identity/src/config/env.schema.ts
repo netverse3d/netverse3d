@@ -95,6 +95,8 @@ export const envSchema = z
     OTP_WEBHOOK_SECRET: z.string().min(32).optional(),
 
     GOOGLE_CLIENT_IDS: commaSeparated,
+    GOOGLE_WEB_CLIENT_SECRET: z.string().min(1).optional(),
+    GOOGLE_OAUTH_URL: z.url().default('https://oauth2.googleapis.com/token'),
     GOOGLE_JWKS_URL: z.url().default('https://www.googleapis.com/oauth2/v3/certs'),
     GOOGLE_ISSUERS: commaSeparated,
     APPLE_CLIENT_IDS: commaSeparated,

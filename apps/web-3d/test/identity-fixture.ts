@@ -42,12 +42,30 @@ function fail(response: ServerResponse, status: number, code: string) {
 
 export async function serveIdentityFixture(request: IncomingMessage, response: ServerResponse) {
   const path = request.url?.replace('/api/identity/v1/', '');
+  if (path === 'auth/browser/oauth/providers' && request.method === 'GET') {
+    success(response, { providers: ['GOOGLE', 'GITHUB'] });
+    return;
+  }
+  if (path === 'me/identities' && request.method === 'GET') {
+    if (request.headers.authorization !== `Bearer browser-test-access-${generation}`) {
+      fail(response, 401, 'COMMON.UNAUTHENTICATED');
+    } else {
+      success(response, { identities: [] });
+    }
+    return;
+  }
   identityCalls.push(path ?? '');
   try {
     if (path === 'me') {
       assert.equal(request.method, 'GET');
       assert.equal(request.headers.authorization, `Bearer browser-test-access-${generation}`);
-      success(response, { id: 'test-player', email, displayName });
+      success(response, {
+        id: 'test-player',
+        email,
+        displayName,
+        emailVerified: verified,
+        hasPassword: true,
+      });
       return;
     }
     assert.equal(request.method, 'POST');

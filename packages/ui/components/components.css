@@ -1831,6 +1831,16 @@
     margin-top: var(--ui-space-2);
   }
 
+  .nv-brand-mark {
+    flex: none;
+    inline-size: 20px;
+    block-size: 20px;
+  }
+
+  .nv-brand-mark[data-brand='github'] {
+    color: var(--ui-text);
+  }
+
   .nv-divider {
     flex: none;
     height: var(--ui-line-width);

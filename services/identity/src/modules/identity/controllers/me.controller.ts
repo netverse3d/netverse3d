@@ -17,6 +17,9 @@ import { ApiEnvelope } from '@netverse/nest-kit';
 import { Audit } from '@netverse/nest-kit';
 import {
   ChangePasswordDto,
+  EmailDto,
+  SetupPasswordDto,
+  VerifyEmailDto,
   LinkIdentityDto,
   ProviderParamDto,
   UpdateProfileDto,
@@ -65,6 +68,55 @@ export class MeController {
     @CurrentActor() actor: Actor,
   ): Promise<AcceptedDto> {
     await this.credentials.changePassword(actor.subject, dto.currentPassword, dto.newPassword);
+    return { accepted: true };
+  }
+
+  @Post('email')
+  @HttpCode(HttpStatus.ACCEPTED)
+  @ApiOperation({ summary: 'Request an email change verification code' })
+  @ApiEnvelope(AcceptedDto, HttpStatus.ACCEPTED)
+  async beginEmailChange(
+    @Body() dto: EmailDto,
+    @CurrentActor() actor: Actor,
+  ): Promise<AcceptedDto> {
+    await this.credentials.requireRecentSignIn(actor.subject, actor.sessionId);
+    await this.credentials.beginEmailChange(actor.subject, dto.email);
+    return { accepted: true };
+  }
+
+  @Post('email/verify')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Set the account email after verifying the new address' })
+  @ApiEnvelope(AcceptedDto)
+  async verifyEmailChange(
+    @Body() dto: VerifyEmailDto,
+    @CurrentActor() actor: Actor,
+  ): Promise<AcceptedDto> {
+    await this.credentials.requireRecentSignIn(actor.subject, actor.sessionId);
+    await this.credentials.confirmEmailChange(actor.subject, dto.email, dto.code);
+    return { accepted: true };
+  }
+
+  @Post('password/setup-code')
+  @HttpCode(HttpStatus.ACCEPTED)
+  @ApiOperation({ summary: 'Send a code to authorize setting the first password' })
+  @ApiEnvelope(AcceptedDto, HttpStatus.ACCEPTED)
+  async requestPasswordSetup(@CurrentActor() actor: Actor): Promise<AcceptedDto> {
+    await this.credentials.requireRecentSignIn(actor.subject, actor.sessionId);
+    await this.credentials.requestPasswordSetup(actor.subject);
+    return { accepted: true };
+  }
+
+  @Post('password/setup')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Set the first password with email confirmation and end every session' })
+  @ApiEnvelope(AcceptedDto)
+  async setupPassword(
+    @Body() dto: SetupPasswordDto,
+    @CurrentActor() actor: Actor,
+  ): Promise<AcceptedDto> {
+    await this.credentials.requireRecentSignIn(actor.subject, actor.sessionId);
+    await this.credentials.setupPassword(actor.subject, dto.code, dto.newPassword);
     return { accepted: true };
   }
 

@@ -8,13 +8,14 @@ export class ApiError extends Error {
 }
 
 type Options = {
-  method?: 'GET' | 'POST';
+  method?: 'GET' | 'POST' | 'DELETE';
   body?: object;
   accessToken?: string;
   signal?: AbortSignal;
   browserSession?: boolean;
   browserId?: string;
   csrfToken?: string;
+  acceptsNoContent?: boolean;
 };
 
 export async function apiRequest<T>(
@@ -27,6 +28,7 @@ export async function apiRequest<T>(
     browserSession,
     browserId,
     csrfToken,
+    acceptsNoContent,
   }: Options = {},
 ): Promise<T> {
   const timeout = AbortSignal.timeout(15000);
@@ -46,6 +48,7 @@ export async function apiRequest<T>(
   }).catch(() => {
     throw new ApiError('CLIENT.UNAVAILABLE');
   });
+  if (acceptsNoContent && response.status === 204) return undefined as T;
   const envelope = (await response.json().catch(() => null)) as {
     code?: string;
     result?: T;
