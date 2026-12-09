@@ -966,7 +966,7 @@ test('đăng ký, xác minh, vào tiệm, đọc thông báo và đặt lại m�
       const presetItem = (id: string) => `${avatarGrid}?.querySelector('[data-item="${id}"]')`;
       const currentAvatar = `${management}?.querySelector('img.nv-avatar[data-size="lg"]')`;
       const avatarPath = `new URL(${currentAvatar}.src).pathname`;
-      const avatarNotice = `${management}?.querySelector('.nv-alert')?.textContent`;
+      const avatarNotice = `${management}?.querySelector('.nv-file-picker .nv-field__message')?.textContent`;
       const pick = (name: string, type: string) =>
         browser.evaluate(`(async () => {
           const canvas = document.createElement('canvas');
@@ -998,7 +998,7 @@ test('đăng ký, xác minh, vào tiệm, đọc thông báo và đặt lại m�
       const uploadsBefore = mediaCalls.filter((path) => path === 'avatars').length;
       await pick('anh.gif', 'image/gif');
       await waitFor(
-        `${management}?.querySelector('.nv-file-picker[data-state="error"] .nv-field__message')?.textContent === 'Chỉ nhận ảnh PNG, JPEG hoặc WebP.' && !${management}.querySelector('.nv-alert')`,
+        `${management}?.querySelector('.nv-file-picker[data-state="error"]') && ${avatarNotice} === 'Chỉ nhận ảnh PNG, JPEG hoặc WebP.'`,
       );
       assert.equal(
         mediaCalls.filter((path) => path === 'avatars').length,

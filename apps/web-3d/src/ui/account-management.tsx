@@ -354,16 +354,22 @@ export default function AccountManagement({
               label={labels.avatarUpload}
               buttonLabel={labels.avatarUploadButton}
               accept={AVATAR_UPLOAD_TYPES.join(',')}
-              state={error ? 'error' : undefined}
-              message={error ? accountError(error, text) : labels.avatarUploadHint}
+              state={error ? 'error' : avatarSaved ? 'success' : undefined}
+              message={
+                error
+                  ? accountError(error, text)
+                  : avatarSaved
+                    ? labels.avatarSaved
+                    : labels.avatarUploadHint
+              }
               disabled={pending}
               onFile={uploadAvatar}
             />
           </div>
-          {avatarSaved && <Alert tone="success">{labels.avatarSaved}</Alert>}
           {presets === null && !error && <Alert tone="info">{text.checking}</Alert>}
           {presets && (
             <ItemGrid
+              scroll="rows"
               label={labels.avatarPresets}
               lockedLabel={labels.avatarPresets}
               value={chosenPresetId(profileAvatar, presets)}

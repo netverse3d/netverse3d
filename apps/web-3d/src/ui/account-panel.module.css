@@ -28,6 +28,10 @@
   gap: var(--ui-gap-section);
 }
 
+.avatarStep > .identity {
+  min-height: 136px;
+}
+
 .identity {
   display: flex;
   align-items: center;

@@ -504,6 +504,11 @@
     gap: var(--ui-space-1);
   }
 
+  .nv-file-picker[data-state='success'] .nv-field__message {
+    color: var(--ui-success);
+    animation: nv-fade-in var(--ui-motion-base) ease-out;
+  }
+
   .nv-file-picker__input {
     display: none;
   }
@@ -2485,6 +2490,23 @@
 
   .nv-item-grid[data-size='lg'] .nv-item-grid__items {
     --nv-item-size: 120px;
+  }
+
+  .nv-item-grid[data-scroll='rows'] .nv-item-grid__items {
+    --nv-visible-rows: 3;
+    grid-auto-rows: var(--nv-item-size);
+    max-height: calc(
+      var(--nv-visible-rows) * var(--nv-item-size) + (var(--nv-visible-rows) - 1) *
+        var(--ui-space-2) + 2 * var(--ui-space-1)
+    );
+    padding: var(--ui-space-1);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+  }
+
+  .nv-item-grid[data-scroll='rows'] .nv-item-grid__item {
+    aspect-ratio: auto;
   }
 
   .nv-item-grid__item {

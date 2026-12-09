@@ -194,11 +194,12 @@ export type NotificationBellVariants = Record<never, never>;
 export type ColorSwatchVariants = Record<never, never>;
 
 export interface FilePickerVariants {
-  state?: 'idle' | 'error';
+  state?: 'idle' | 'error' | 'success';
 }
 
 export interface ItemGridVariants {
   size?: 'md' | 'lg';
+  scroll?: 'none' | 'rows';
 }
 
 export type SliderVariants = Record<never, never>;
@@ -296,8 +297,8 @@ export const VARIANTS = {
   ToastStack: {},
   NotificationBell: {},
   ColorSwatch: {},
-  FilePicker: {"state":["idle","error"]},
-  ItemGrid: {"size":["md","lg"]},
+  FilePicker: {"state":["idle","error","success"]},
+  ItemGrid: {"size":["md","lg"],"scroll":["none","rows"]},
   Slider: {},
   NumberStepper: {},
   Drawer: {"side":["right","left"],"size":["md","lg"]},

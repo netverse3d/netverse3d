@@ -546,7 +546,7 @@
       "react": "FilePicker",
       "className": "nv-file-picker",
       "uses": [],
-      "props": { "state": ["idle", "error"] },
+      "props": { "state": ["idle", "error", "success"] },
       "criteria": ["K1", "K3", "N6"],
       "demo": "file-picker"
     },
@@ -557,7 +557,8 @@
       "className": "nv-item-grid",
       "uses": [],
       "props": {
-        "size": ["md", "lg"]
+        "size": ["md", "lg"],
+        "scroll": ["none", "rows"]
       },
       "criteria": ["K3", "K4", "N3"],
       "demo": "item-grid"
