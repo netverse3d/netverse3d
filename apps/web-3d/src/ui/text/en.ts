@@ -243,7 +243,6 @@ export const en: Messages = {
     profileTitle: 'Player profile',
     profileSubtitle: 'Public details on Netverse',
     back: 'People',
-    view: 'View profile',
     loading: 'Loading profile…',
     guestNote: 'Guests have no account, so there is no public profile.',
     signedOutTitle: 'Sign in to see profiles',

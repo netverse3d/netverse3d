@@ -1276,6 +1276,42 @@
     overflow-wrap: anywhere;
   }
 
+  .nv-list-item[data-interactive] {
+    padding: 0;
+  }
+
+  .nv-list-item[data-interactive]:hover,
+  .nv-list-item[data-interactive]:has(.nv-list-item__button:focus-visible) {
+    --nv-tone: var(--ui-focus);
+    --nv-glow: var(--ui-glow-soft);
+  }
+
+  .nv-list-item__button {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-3);
+    width: 100%;
+    padding: var(--ui-space-3);
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .nv-list-item__button:focus-visible {
+    outline: none;
+  }
+
+  .nv-list-item__button > svg:last-child {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin-inline-start: auto;
+    color: var(--ui-text-muted);
+  }
+
   .nv-list-item[data-state='unread'] {
     --nv-tone: var(--ui-accent);
     --nv-glow: var(--ui-glow-soft);

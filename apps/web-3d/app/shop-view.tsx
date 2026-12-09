@@ -89,6 +89,7 @@ export default function ShopView({
   const people = useMemo(
     () => ({
       lookup: entry.players,
+      avatars: entry.avatars,
       pick: (clientX: number, clientY: number) =>
         shopRef.current?.pickPlayer(clientX, clientY) ?? null,
       portrait: (playerId: string, still: AvatarStill) =>
@@ -96,7 +97,7 @@ export default function ShopView({
       turntable: (playerId: string, frames: number, signal: AbortSignal) =>
         shopRef.current?.turntable(playerId, frames, signal) ?? Promise.resolve(null),
     }),
-    [entry.players],
+    [entry.players, entry.avatars],
   );
   const contactShadowsRef = useRef(true);
   const [contactShadows, setContactShadows] = useState(true);

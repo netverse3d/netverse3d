@@ -235,7 +235,6 @@ export const vi = {
     profileTitle: 'Hồ sơ người chơi',
     profileSubtitle: 'Thông tin công khai trong Netverse',
     back: 'Danh sách',
-    view: 'Xem hồ sơ',
     loading: 'Đang tải hồ sơ…',
     guestNote: 'Khách chưa có tài khoản nên không có hồ sơ công khai.',
     signedOutTitle: 'Đăng nhập để xem hồ sơ',

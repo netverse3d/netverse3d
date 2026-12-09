@@ -844,6 +844,10 @@ export const DEMOS: Record<string, (props: DemoProps) => ReactNode> = {
           {text.listBody}
         </Text>
       </ListItem>
+      <ListItem onActivate={() => undefined} activatePopup="dialog">
+        <Avatar size="sm" label={text.player} initials="LA" />
+        <PlayerName name={text.playerCard.name} handle={text.playerCard.handle} />
+      </ListItem>
     </ul>
   ),
   'group-nav': ({ text }) => (

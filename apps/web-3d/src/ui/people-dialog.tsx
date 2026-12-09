@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  Avatar,
   Button,
   CharacterStage,
   Dialog,
@@ -15,10 +16,12 @@ import {
 } from '@netverse/ui/react';
 import type { ComponentProps } from 'react';
 import { useEffect, useState } from 'react';
+import type { AvatarUrls } from '../net/avatar-urls.ts';
 import type { RoomPeer } from '../state/shop-slice.ts';
 import type { AvatarStill } from '../types/player.ts';
 import { daysSinceJoined, initialsOf, joinedDateOf, profileViewOf } from './player-profile-view.ts';
 import { useUiLocale } from './text/locale-provider.tsx';
+import { useAvatarUrl } from './use-avatar-url.ts';
 import type { PlayerDirectory } from './use-player-directory.ts';
 import styles from './people-dialog.module.css';
 
@@ -29,6 +32,7 @@ export interface PeopleDialogProps {
   people: readonly RoomPeer[];
   focus: RoomPeer | null;
   signedIn: boolean;
+  avatars?: AvatarUrls | null;
   directory: PlayerDirectory;
   portraitOf: (playerId: string, still: AvatarStill) => string | null;
   turntableOf: (playerId: string, frames: number, signal: AbortSignal) => Promise<string[] | null>;
@@ -42,6 +46,7 @@ export default function PeopleDialog({
   people,
   focus,
   signedIn,
+  avatars,
   directory,
   portraitOf,
   turntableOf,
@@ -55,6 +60,7 @@ export default function PeopleDialog({
     playerId: string;
     shots: Record<AvatarStill, string | null>;
   } | null>(null);
+  const [guestFaces, setGuestFaces] = useState<Record<string, string | null>>({});
   const [turn, setTurn] = useState<{ playerId: string; frames: string[] } | null>(null);
   const focusId = open ? (focus?.playerId ?? null) : null;
 
@@ -78,23 +84,36 @@ export default function PeopleDialog({
   }, [focusId, portraitOf, turntableOf]);
 
   useEffect(() => {
+    if (!open) return;
+    setGuestFaces((known) => {
+      const next: Record<string, string | null> = {};
+      for (const peer of people)
+        if (!peer.account)
+          next[peer.playerId] = known[peer.playerId] ?? portraitOf(peer.playerId, 'portrait');
+      return next;
+    });
+  }, [open, people, portraitOf]);
+
+  useEffect(() => {
     if (!open || !signedIn) return;
     const wanted = focus ? [focus] : people;
     for (const peer of wanted) if (peer.account) directory.load(peer.playerId);
   }, [open, signedIn, focus, people, directory]);
 
-  const nameOf = (peer: RoomPeer) => {
-    if (!peer.account) return { name: text.guest, handle: text.guestHandle };
+  const identityOf = (peer: RoomPeer) => {
+    if (!peer.account) return { name: text.guest, handle: text.guestHandle, profile: null };
     const view = profileViewOf({ account: true, signedIn, lookup: directory.get(peer.playerId) });
     if (view.kind === 'ready') {
       const { displayName, username } = view.profile;
       return {
         name: displayName ?? username ?? text.player,
         handle: username ? `@${username}` : '',
+        profile: view.profile,
       };
     }
-    if (view.kind === 'loading') return { name: text.player, handle: text.loadingName };
-    return { name: text.player, handle: text.unknownHandle };
+    if (view.kind === 'loading')
+      return { name: text.player, handle: text.loadingName, profile: null };
+    return { name: text.player, handle: text.unknownHandle, profile: null };
   };
 
   const list =
@@ -104,19 +123,23 @@ export default function PeopleDialog({
       <>
         <ul className={styles.list} data-people-list>
           {people.map((peer) => {
-            const { name, handle } = nameOf(peer);
+            const { name, handle, profile } = identityOf(peer);
             return (
-              <ListItem key={peer.playerId} className={styles.row} data-person={peer.playerId}>
+              <ListItem
+                key={peer.playerId}
+                data-person={peer.playerId}
+                onActivate={() => onFocus(peer)}
+                activatePopup="dialog"
+              >
+                <PersonAvatar
+                  avatars={avatars}
+                  mediaId={profile?.avatar.mediaId}
+                  size={64}
+                  fallback={peer.account ? null : (guestFaces[peer.playerId] ?? null)}
+                  label={format(text.avatar, { name })}
+                  initials={profile ? initialsOf(profile) : undefined}
+                />
                 <PlayerName name={name} handle={handle} />
-                <Button
-                  size="sm"
-                  surface="glass"
-                  tone="neutral"
-                  aria-haspopup="dialog"
-                  onClick={() => onFocus(peer)}
-                >
-                  {text.view}
-                </Button>
               </ListItem>
             );
           })}
@@ -160,14 +183,14 @@ export default function PeopleDialog({
       );
       return (
         <div className={styles.profile} data-profile-state={view.kind}>
-          <PlayerCard
+          <ProfileCard
+            avatars={avatars}
+            mediaId={profile?.avatar.mediaId}
+            fallback={shots?.portrait ?? null}
             name={name}
             handle={profile ? (profile.username ? `@${profile.username}` : '') : text.guestHandle}
-            avatar={{
-              label: format(text.avatar, { name }),
-              src: shots?.portrait ?? undefined,
-              initials: profile ? initialsOf(profile) : undefined,
-            }}
+            avatarLabel={format(text.avatar, { name })}
+            initials={profile ? initialsOf(profile) : undefined}
             facts={
               joined
                 ? [
@@ -306,5 +329,48 @@ export default function PeopleDialog({
     >
       {focus ? profile() : list}
     </Dialog>
+  );
+}
+
+type AvatarSource = {
+  avatars: AvatarUrls | null | undefined;
+  mediaId: string | undefined;
+  fallback: string | null;
+};
+
+function PersonAvatar({
+  avatars,
+  mediaId,
+  fallback,
+  size,
+  label,
+  initials,
+}: AvatarSource & { size: 64 | 256; label: string; initials?: string }) {
+  const url = useAvatarUrl(avatars, mediaId, size);
+  return (
+    <Avatar
+      size={size === 64 ? 'sm' : 'lg'}
+      label={label}
+      src={url ?? fallback}
+      initials={initials}
+    />
+  );
+}
+
+function ProfileCard({
+  avatars,
+  mediaId,
+  fallback,
+  avatarLabel,
+  initials,
+  ...card
+}: AvatarSource &
+  Omit<ComponentProps<typeof PlayerCard>, 'avatar'> & { avatarLabel: string; initials?: string }) {
+  const url = useAvatarUrl(avatars, mediaId, 256);
+  return (
+    <PlayerCard
+      {...card}
+      avatar={{ label: avatarLabel, src: url ?? fallback, initials, size: 'lg' }}
+    />
   );
 }

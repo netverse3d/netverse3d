@@ -7,13 +7,6 @@
   overflow-y: auto;
 }
 
-.row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--ui-space-3);
-}
-
 .loading {
   display: grid;
   gap: var(--ui-space-3);

@@ -386,14 +386,35 @@ export function Tile({ className, children, ...native }: TileProps) {
   );
 }
 
-export type ListItemProps = ListItemVariants & Omit<HTMLAttributes<HTMLLIElement>, 'style'>;
+export type ListItemProps = ListItemVariants &
+  Omit<HTMLAttributes<HTMLLIElement>, 'style'> & {
+    onActivate?: () => void;
+    activatePopup?: 'dialog';
+  };
 
 export function ListItem(props: ListItemProps) {
   const { data, rest } = splitVariants(props, VARIANTS.ListItem);
-  const { className, children, ...native } = rest as ListItemProps;
+  const { className, children, onActivate, activatePopup, ...native } = rest as ListItemProps;
   return (
-    <li {...native} className={classNames('nv-shape nv-list-item', className)} {...data}>
-      {children}
+    <li
+      {...native}
+      className={classNames('nv-shape nv-list-item', className)}
+      {...data}
+      data-interactive={onActivate ? '' : undefined}
+    >
+      {onActivate ? (
+        <button
+          type="button"
+          className="nv-list-item__button"
+          aria-haspopup={activatePopup}
+          onClick={onActivate}
+        >
+          {children}
+          <Icon name="chevron" />
+        </button>
+      ) : (
+        children
+      )}
     </li>
   );
 }

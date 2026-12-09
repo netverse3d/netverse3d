@@ -47,6 +47,7 @@ import {
 } from './hud-zones.ts';
 import InboxPanel from './inbox-panel.tsx';
 import type { RoomPeer } from '../state/shop-slice.ts';
+import type { AvatarUrls } from '../net/avatar-urls.ts';
 import PeopleDialog from './people-dialog.tsx';
 import { usePlayerDirectory, type PlayerLookup } from './use-player-directory.ts';
 import Notices from './notices.tsx';
@@ -63,6 +64,7 @@ const SHORT_SCREEN = '(max-height: 499px)';
 export type HudInbox = { subject: string; client: InboxClient };
 export type HudPeople = {
   lookup: PlayerLookup | null;
+  avatars: AvatarUrls | null;
   pick: (clientX: number, clientY: number) => string | null;
   portrait: (playerId: string, still: AvatarStill) => string | null;
   turntable: (playerId: string, frames: number, signal: AbortSignal) => Promise<string[] | null>;
@@ -353,6 +355,7 @@ export default function PlayerHud({
         people={roster}
         focus={focus}
         signedIn={people.lookup !== null}
+        avatars={people.avatars}
         portraitOf={people.portrait}
         turntableOf={people.turntable}
         directory={directory}
