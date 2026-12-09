@@ -1,3 +1,5 @@
+import { ProviderAvatarImportJob } from './jobs/provider-avatar-import.job';
+import { ProviderAvatarImportService } from './services/provider-avatar-import.service';
 import { MediaClient } from './adapters/media-client';
 import { Global, Module } from '@nestjs/common';
 import { AppConfig } from '../../config/app-config';
@@ -70,6 +72,8 @@ import { SocialProviderRegistry } from './social/social-provider.registry';
     SessionStateGuard,
     IdentityCleanupService,
     IdentityCleanupJob,
+    ProviderAvatarImportService,
+    ProviderAvatarImportJob,
     { provide: OtpSender, useFactory: createOtpSender, inject: [AppConfig, ServiceClientService] },
   ],
   exports: [SessionStateGuard, CredentialService, TokenService],

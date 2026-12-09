@@ -25,6 +25,7 @@ import {
   AVATAR_OWNER_TYPE,
   AVATAR_SIZES,
   AVATAR_UPLOAD_POLICY,
+  type AvatarVariants,
   avatarVariantKey,
   renderAvatarVariants,
 } from '../domain/avatar-image';
@@ -157,19 +158,7 @@ export class MediaService {
         throw error;
       },
     );
-    const keys = AVATAR_SIZES.map((size) => avatarVariantKey(media.objectKey, size));
-    await this.storageCall(() =>
-      Promise.all(
-        AVATAR_SIZES.map((size) =>
-          this.storage.write(
-            media.bucket,
-            avatarVariantKey(media.objectKey, size),
-            variants[size],
-            AVATAR_CONTENT_TYPE,
-          ),
-        ),
-      ),
-    );
+    const keys = await this.writeAvatarVariants(media.bucket, media.objectKey, variants);
     const completed = await this.activate(media, {
       objectKey: avatarVariantKey(media.objectKey, 256),
       previousObjectKey: media.objectKey,
@@ -181,6 +170,76 @@ export class MediaService {
     });
     await this.removeQuietly(media.bucket, media.objectKey);
     return completed;
+  }
+
+  async importAvatar(body: Buffer, contentType: string, actor: Actor): Promise<MediaResponseDto> {
+    if (actor.tenantId !== null) {
+      throw new AppException(ErrorCode.FORBIDDEN);
+    }
+    assertContentTypeAllowed(contentType, AVATAR_UPLOAD_POLICY);
+    const variants = await renderAvatarVariants(body, contentType);
+    const bucket = this.storage.permanentBucket('PUBLIC');
+    const sourceKey = this.buildObjectKey(
+      null,
+      AVATAR_OWNER_TYPE,
+      actor.subject,
+      'avatar',
+      AVATAR_CONTENT_TYPE,
+    );
+    const keys = await this.writeAvatarVariants(bucket, sourceKey, variants);
+    const size = BigInt(variants[256].length);
+    const created = await this.repository
+      .transaction(async (transaction) => {
+        const media = await this.repository.create(
+          {
+            tenantId: null,
+            mediaClass: 'USER_CONTENT',
+            purpose: 'AVATAR',
+            ownerType: AVATAR_OWNER_TYPE,
+            ownerId: actor.subject,
+            bucket,
+            objectKey: avatarVariantKey(sourceKey, 256),
+            contentType: AVATAR_CONTENT_TYPE,
+            declaredSizeBytes: size,
+            actualSizeBytes: size,
+            status: 'ACTIVE',
+            visibility: 'PUBLIC',
+            lifecycle: 'PERMANENT',
+            moderationStatus: this.initialModeration('USER_CONTENT'),
+            completedAt: new Date(),
+            createdBy: actor.subject,
+          },
+          transaction,
+        );
+        await this.emit('media.completed', media, transaction);
+        return media;
+      })
+      .catch(async (error: unknown) => {
+        await Promise.all(keys.map((key) => this.removeQuietly(bucket, key)));
+        throw error;
+      });
+    return MediaResponseDto.from(created);
+  }
+
+  private async writeAvatarVariants(
+    bucket: string,
+    sourceKey: string,
+    variants: AvatarVariants,
+  ): Promise<string[]> {
+    const keys = AVATAR_SIZES.map((size) => avatarVariantKey(sourceKey, size));
+    await this.storageCall(() =>
+      Promise.all(
+        AVATAR_SIZES.map((size) =>
+          this.storage.write(
+            bucket,
+            avatarVariantKey(sourceKey, size),
+            variants[size],
+            AVATAR_CONTENT_TYPE,
+          ),
+        ),
+      ),
+    );
+    return keys;
   }
 
   private activate(

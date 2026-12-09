@@ -97,6 +97,7 @@ export async function createTestApp(overrides: Record<string, string> = {}): Pro
     BOOTSTRAP_ADMIN_EMAIL: BOOTSTRAP_ADMIN.email,
     BOOTSTRAP_ADMIN_PASSWORD: BOOTSTRAP_ADMIN.password,
     MEDIA_API_URL: media.baseUrl,
+    PROVIDER_AVATAR_ORIGINS: social.baseUrl,
     MEDIA_AUDIENCE: TEST_AUDIENCE,
     JOBS_ENABLED: 'false',
     OUTBOX_MAX_ATTEMPTS: '3',

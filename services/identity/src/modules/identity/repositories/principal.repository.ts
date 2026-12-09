@@ -70,6 +70,14 @@ export class PrincipalRepository {
     return this.prisma.principal.findUnique({ where: { email } });
   }
 
+  findPendingProviderAvatars(take: number): Promise<PrincipalRow[]> {
+    return this.prisma.principal.findMany({
+      where: { avatarUrl: { not: null }, providerAvatarMediaId: null, status: 'ACTIVE' },
+      orderBy: { createdAt: 'asc' },
+      take,
+    });
+  }
+
   countPlatformAdmins(): Promise<number> {
     return this.prisma.principal.count({ where: { isPlatformAdmin: true } });
   }

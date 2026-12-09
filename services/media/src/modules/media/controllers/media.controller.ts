@@ -10,8 +10,17 @@ import {
   ParseUUIDPipe,
   Post,
   Query,
+  Req,
 } from '@nestjs/common';
-import { ApiHeader, ApiNoContentResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBody,
+  ApiConsumes,
+  ApiHeader,
+  ApiNoContentResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
+import type { Request } from 'express';
 import type { Actor } from '@netverse/nest-kit';
 import { CurrentActor } from '@netverse/nest-kit';
 import { PLATFORM_ADMIN_ROLE, Roles } from '@netverse/nest-kit';
@@ -30,11 +39,15 @@ import {
 } from '../dto/media-response.dto';
 import { ModerateMediaDto } from '../dto/moderate-media.dto';
 import { PromoteBatchDto, PromoteMediaDto } from '../dto/promote-media.dto';
+import { AVATAR_CONTENT_TYPES, AVATAR_MAX_BYTES } from '../domain/avatar-image';
 import { MediaService } from '../services/media.service';
+import { readCappedBody } from './capped-body';
 
 const mediaIdParam = ({ params }: AuditResourceInput) => params.id;
 const issuedMediaId = ({ result }: AuditResourceInput) =>
   (result as UploadUrlResponseDto | undefined)?.mediaId;
+const createdMediaId = ({ result }: AuditResourceInput) =>
+  (result as MediaResponseDto | undefined)?.id;
 
 @ApiTags('media')
 @Controller('media')
@@ -52,6 +65,24 @@ export class MediaController {
     @CurrentActor() actor: Actor,
   ): Promise<UploadUrlResponseDto> {
     return this.media.issueUploadUrl(dto, idempotencyKey, actor);
+  }
+
+  @Post('avatars')
+  @Audit({ action: 'media.avatar_imported', resourceType: 'media', resourceId: createdMediaId })
+  @ApiOperation({
+    summary:
+      'Store an avatar for the caller from raw image bytes, as a server that fetched it would; same checks and re-encoding as an AVATAR upload',
+  })
+  @ApiConsumes(...AVATAR_CONTENT_TYPES)
+  @ApiBody({ schema: { type: 'string', format: 'binary', maxLength: AVATAR_MAX_BYTES } })
+  @ApiEnvelope(MediaResponseDto, HttpStatus.CREATED)
+  async importAvatar(
+    @Req() request: Request,
+    @Headers('content-type') contentType: string | undefined,
+    @CurrentActor() actor: Actor,
+  ): Promise<MediaResponseDto> {
+    const body = await readCappedBody(request, AVATAR_MAX_BYTES);
+    return this.media.importAvatar(body, contentType ?? '', actor);
   }
 
   @Post('promote-batch')

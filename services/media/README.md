@@ -48,6 +48,8 @@ Tải lên với `purpose: "AVATAR"`, `ownerType: "account"` và `ownerId` là c
 - Nhận PNG, JPEG, WebP tối đa 2 MB và 4096 px mỗi chiều, không nhận ảnh động. Lúc xác nhận, service đọc byte đầu tệp và giải mã thử; tệp sai thì trả `422 MEDIA.INVALID_IMAGE`, xoá tệp và chuyển bản ghi sang `DELETED`.
 - Ảnh hợp lệ được xoay theo EXIF, cắt vuông giữa ảnh, xoá siêu dữ liệu, ghi thành `avatar-256.webp` và `avatar-64.webp` cùng thư mục với tệp gốc, rồi xoá tệp gốc. Bản ghi trỏ vào bản 256 px; bản 64 px suy ra từ cùng thư mục. Dọn dẹp xoá cả hai bản.
 
+`POST /v1/media/avatars` dành cho máy chủ đã tự tải ảnh về, như identity nhập ảnh Google hoặc GitHub: thân là byte ảnh với `Content-Type` PNG, JPEG hoặc WebP, tối đa 2 MB, gửi bằng token không gắn tenant của chính tài khoản. Service kiểm và xử lý như ảnh tải lên rồi ghi ngay một ảnh đại diện `ACTIVE`; không có URL ký sẵn vì máy chủ gọi có thể không tới được địa chỉ kho công khai.
+
 `POST /v1/media/issue-download-urls` cấp URL cho tối đa 100 media một lượt, `variant: 64` hoặc `256` chọn cỡ ảnh đại diện; mã không đọc hay không tải được bị bỏ khỏi kết quả thay vì báo lỗi, để một danh sách nhiều người chỉ cần một lần gọi.
 
 Bộ 24 ảnh vẽ sẵn là asset hệ thống `purpose: AVATAR`, `ownerType: avatar-preset`, `ownerId` là mã ảnh như `preset-07`. Mã media suy ra cố định từ mã ảnh (UUID v5), nên mọi môi trường có cùng mã. `node dist/seed-avatar-presets` nạp bộ ảnh từ `MEDIA_AVATAR_PRESETS_DIR` (mặc định `seed/avatars`, image chép sẵn từ `packages/game-assets/exported/avatars`): đọc `manifest.json`, thiếu tệp hoặc sai mã kiểm thì dừng trước khi ghi; ảnh trùng mã kiểm và còn trong kho thì bỏ qua, khác thì ghi lại. Seed chạy sau migration: service `media-seed` trong compose, init container `seed-avatar-presets` trong k8s.

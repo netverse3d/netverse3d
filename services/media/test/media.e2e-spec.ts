@@ -757,6 +757,59 @@ describe('media', () => {
       expect(oddSize.status).toBe(400);
     });
 
+    describe('nhập ảnh từ máy chủ', () => {
+      const send = (bearer: string, body: Buffer, contentType: string) =>
+        http()
+          .post('/v1/media/avatars')
+          .set('authorization', `Bearer ${bearer}`)
+          .set('content-type', contentType)
+          .send(body);
+
+      it('nhận byte ảnh, xử lý như ảnh tải lên và ghi ngay thành ảnh đại diện', async () => {
+        const owner = `ann-${randomUUID()}`;
+        const response = await send(await playerToken(owner), await photo(), 'image/jpeg');
+        expect(response.status).toBe(201);
+        expect(response.body.result).toMatchObject({
+          purpose: 'AVATAR',
+          status: 'ACTIVE',
+          visibility: 'PUBLIC',
+          mediaClass: 'USER_CONTENT',
+          ownerType: 'account',
+          ownerId: owner,
+          contentType: 'image/webp',
+        });
+        const media = await row(response.body.result.id);
+        expect(media.tenantId).toBeNull();
+        for (const size of [256, 64]) {
+          const key = media.objectKey.replace(/avatar-256\.webp$/, `avatar-${size}.webp`);
+          const meta = await sharp(subject.storage.body(media.bucket, key)).metadata();
+          expect(meta).toMatchObject({ width: size, height: size, format: 'webp' });
+          expect(meta.exif).toBeUndefined();
+        }
+        const events = await prisma.outboxEvent.findMany({ where: { aggregateId: media.id } });
+        expect(events.map((event) => event.type)).toEqual(['media.completed']);
+      });
+
+      it('token của tiệm không nhập được', async () => {
+        const response = await send(
+          await token(`ann-${randomUUID()}`),
+          await photo(),
+          'image/jpeg',
+        );
+        expect(response.status).toBe(403);
+      });
+
+      it('từ chối loại lạ, tệp quá 2 MB và tệp không phải ảnh', async () => {
+        const bearer = await playerToken(`ann-${randomUUID()}`);
+        expect((await send(bearer, await photo(), 'image/gif')).status).toBe(415);
+        const huge = Buffer.concat([await photo(), Buffer.alloc(2 * 1024 * 1024)]);
+        expect((await send(bearer, huge, 'image/jpeg')).status).toBe(413);
+        const fake = await send(bearer, Buffer.from('<html></html>'), 'image/png');
+        expect(fake.status).toBe(422);
+        expect(fake.body.code).toBe('MEDIA.INVALID_IMAGE');
+      });
+    });
+
     it('xoá hẳn thì xoá cả hai bản ảnh', async () => {
       const owner = `ann-${randomUUID()}`;
       const bearer = await playerToken(owner);

@@ -19,6 +19,13 @@ export interface FakeProfile {
   email?: string;
   verified?: boolean;
   name?: string;
+  avatarUrl?: string;
+}
+
+export interface FakePhoto {
+  status?: number;
+  contentType: string;
+  body: Buffer;
 }
 
 function readBody(request: IncomingMessage): Promise<string> {
@@ -37,6 +44,8 @@ export class FakeSocialProviders {
     { profile: FakeProfile; nonce: string; challenge: string }
   >();
   readonly githubCodes = new Map<string, FakeProfile>();
+  readonly photos = new Map<string, FakePhoto>();
+  readonly photoRequests: string[] = [];
   failing = false;
 
   private constructor(
@@ -102,6 +111,14 @@ export class FakeSocialProviders {
     }
     const url = new URL(request.url ?? '/', this.baseUrl);
     const authorization = request.headers.authorization?.replace('Bearer ', '') ?? '';
+    const photo = this.photos.get(url.pathname);
+    if (photo) {
+      this.photoRequests.push(url.pathname);
+      response.statusCode = photo.status ?? 200;
+      response.setHeader('content-type', photo.contentType);
+      response.end(photo.body);
+      return;
+    }
 
     switch (url.pathname) {
       case '/jwks':
@@ -168,7 +185,14 @@ export class FakeSocialProviders {
         return this.json(
           response,
           profile ? 200 : 401,
-          profile ? { id: Number(profile.id), name: profile.name, login: 'octo' } : {},
+          profile
+            ? {
+                id: Number(profile.id),
+                name: profile.name,
+                login: 'octo',
+                avatar_url: profile.avatarUrl,
+              }
+            : {},
         );
       }
       case '/github/user/emails': {

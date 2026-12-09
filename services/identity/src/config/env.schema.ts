@@ -124,6 +124,8 @@ export const envSchema = z
 
     MEDIA_API_URL: z.url().optional(),
     MEDIA_AUDIENCE: z.string().min(1).default('media'),
+    PROVIDER_AVATAR_ORIGINS: commaSeparated,
+    AVATAR_IMPORT_INTERVAL_SECONDS: positiveInt(60),
 
     BOOTSTRAP_ADMIN_EMAIL: z.email().optional(),
     BOOTSTRAP_ADMIN_PASSWORD: z.string().min(12).max(72).optional(),

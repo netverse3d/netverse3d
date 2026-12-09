@@ -25,6 +25,24 @@ export class MediaClient {
     return result;
   }
 
+  async importAvatar(
+    principalId: string,
+    body: Buffer,
+    contentType: string,
+  ): Promise<{ kind: 'stored'; mediaId: string } | { kind: 'rejected'; status: number }> {
+    const response = await this.call('/v1/media/avatars', principalId, {
+      method: 'POST',
+      headers: { 'content-type': contentType },
+      body: new Uint8Array(body),
+    });
+    if (response.status >= 500 || response.status === 429) {
+      throw this.unavailable(`media answered ${response.status}`);
+    }
+    if (!response.ok) return { kind: 'rejected', status: response.status };
+    const { result } = (await response.json()) as { result: { id: string } };
+    return { kind: 'stored', mediaId: result.id };
+  }
+
   private async call(path: string, principalId: string, init: RequestInit = {}): Promise<Response> {
     const { apiUrl, audience } = this.config.media;
     if (!apiUrl) throw this.unavailable('MEDIA_API_URL is not configured');

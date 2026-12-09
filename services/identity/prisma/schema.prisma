@@ -92,6 +92,7 @@ model Principal {
   avatarSource          AvatarSource?   @map("avatar_source")
   avatarMediaId         String?         @map("avatar_media_id") @db.Uuid
   providerAvatarMediaId String?         @map("provider_avatar_media_id") @db.Uuid
+  avatarImportAttempts  Int             @default(0) @map("avatar_import_attempts")
   username              String?         @unique @db.VarChar(20)
   usernameChangedAt     DateTime?       @map("username_changed_at") @db.Timestamptz
   status                PrincipalStatus @default(ACTIVE)

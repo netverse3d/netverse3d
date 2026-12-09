@@ -88,23 +88,25 @@ Theo [ADR-0077](../../docs/decisions/ADR-0077-player-avatars.md), mọi tài kho
 
 - `PUT /v1/me/avatar` nhận `{ source: "PRESET", presetId }`, `{ source: "UPLOAD", mediaId }` hoặc `{ source: "PROVIDER" }`. Ảnh tự tải phải là ảnh đại diện đã xử lý xong do chính tài khoản tải lên media; media khác trả `422 IDENTITY.AVATAR_MEDIA_REJECTED`. Chưa có ảnh nhà cung cấp mà chọn `PROVIDER` thì trả `422 IDENTITY.PROVIDER_AVATAR_MISSING`.
 - Identity hỏi media ở `MEDIA_API_URL` bằng token tự ký cho chính tài khoản, audience `MEDIA_AUDIENCE` (mặc định `media`, phải có trong `TOKEN_AUDIENCES`), sống 60 giây. Media không phản hồi thì trả `503 IDENTITY.MEDIA_UNAVAILABLE`.
+- Tài khoản đăng ký bằng Google hoặc GitHub được nhập ảnh nhà cung cấp một lần ở nền. Lúc đăng ký identity giữ đường dẫn ảnh ở cột `avatar_url` như một việc chờ; job `ProviderAvatarImportJob` (mỗi `AVATAR_IMPORT_INTERVAL_SECONDS`, mặc định 60) chỉ tải từ các origin trong `PROVIDER_AVATAR_ORIGINS` (mặc định `lh3`–`lh6.googleusercontent.com` và `avatars.githubusercontent.com` qua https), không theo chuyển hướng, chờ tối đa 5 giây, nhận PNG, JPEG, WebP tới 2 MB, rồi gửi byte ảnh tới `POST /v1/media/avatars`. Thành công thì ghi `providerAvatarMediaId` và xoá đường dẫn. Đường dẫn lạ, ảnh hỏng hay media từ chối thì xoá đường dẫn, tài khoản dùng ảnh gán sẵn. Lỗi tạm của nhà cung cấp hoặc media thì thử lại, tối đa 5 lần.
 - `GET /v1/me` trả thêm `providerAvatarMediaId` để giao diện cho chọn lại ảnh nhà cung cấp. `PATCH /v1/me` chỉ còn đổi tên hiển thị.
 
 ## Cấu hình tuỳ chọn
 
 Các biến này không có trong `.env.example`, chỉ khai lúc dùng tới:
 
-| Biến                                                    | Dùng cho                                                            |
-| ------------------------------------------------------- | ------------------------------------------------------------------- |
-| `FACEBOOK_APP_ID`, `FACEBOOK_APP_SECRET`                | Đăng nhập Facebook                                                  |
-| `ZALO_APP_SECRET`                                       | Đăng nhập Zalo                                                      |
-| `GOOGLE_WEB_CLIENT_SECRET`                              | Google OAuth browser dùng client đầu tiên trong `GOOGLE_CLIENT_IDS` |
-| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`              | Đăng nhập GitHub                                                    |
-| `OTP_WEBHOOK_URL`, `OTP_WEBHOOK_SECRET`                 | Gửi mã một lần qua webhook                                          |
-| `OTP_NOTIFICATION_ADDRESS`, `OTP_NOTIFICATION_AUDIENCE` | Gửi mã một lần qua notification                                     |
-| `BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_PASSWORD`     | Tạo quản trị nền tảng đầu tiên                                      |
-| `USERNAME_CHANGE_DAYS`, `USERNAME_RESERVED`             | Khoảng cách giữa hai lần đổi username, danh sách tên cấm            |
-| `MEDIA_API_URL`, `MEDIA_AUDIENCE`                       | Kiểm ảnh đại diện tự tải lên với media                              |
+| Biến                                                        | Dùng cho                                                            |
+| ----------------------------------------------------------- | ------------------------------------------------------------------- |
+| `FACEBOOK_APP_ID`, `FACEBOOK_APP_SECRET`                    | Đăng nhập Facebook                                                  |
+| `ZALO_APP_SECRET`                                           | Đăng nhập Zalo                                                      |
+| `GOOGLE_WEB_CLIENT_SECRET`                                  | Google OAuth browser dùng client đầu tiên trong `GOOGLE_CLIENT_IDS` |
+| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`                  | Đăng nhập GitHub                                                    |
+| `OTP_WEBHOOK_URL`, `OTP_WEBHOOK_SECRET`                     | Gửi mã một lần qua webhook                                          |
+| `OTP_NOTIFICATION_ADDRESS`, `OTP_NOTIFICATION_AUDIENCE`     | Gửi mã một lần qua notification                                     |
+| `BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_PASSWORD`         | Tạo quản trị nền tảng đầu tiên                                      |
+| `USERNAME_CHANGE_DAYS`, `USERNAME_RESERVED`                 | Khoảng cách giữa hai lần đổi username, danh sách tên cấm            |
+| `MEDIA_API_URL`, `MEDIA_AUDIENCE`                           | Kiểm ảnh đại diện tự tải lên với media                              |
+| `PROVIDER_AVATAR_ORIGINS`, `AVATAR_IMPORT_INTERVAL_SECONDS` | Nhập ảnh Google, GitHub về media                                    |
 
 ## Sự kiện
 

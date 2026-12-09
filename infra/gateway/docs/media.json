@@ -210,6 +210,87 @@
         "tags": ["media"]
       }
     },
+    "/v1/media/avatars": {
+      "post": {
+        "operationId": "MediaController_importAvatar_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "image/png": {
+              "schema": { "type": "string", "format": "binary", "maxLength": 2097152 }
+            },
+            "image/jpeg": {
+              "schema": { "type": "string", "format": "binary", "maxLength": 2097152 }
+            },
+            "image/webp": {
+              "schema": { "type": "string", "format": "binary", "maxLength": 2097152 }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    { "$ref": "#/components/schemas/ApiResponseDto" },
+                    {
+                      "properties": {
+                        "result": { "$ref": "#/components/schemas/MediaResponseDto" }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Standard error envelope",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiErrorResponseDto" }
+              }
+            }
+          },
+          "401": {
+            "description": "Standard error envelope",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiErrorResponseDto" }
+              }
+            }
+          },
+          "403": {
+            "description": "Standard error envelope",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiErrorResponseDto" }
+              }
+            }
+          },
+          "429": {
+            "description": "Standard error envelope",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiErrorResponseDto" }
+              }
+            }
+          },
+          "500": {
+            "description": "Standard error envelope",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiErrorResponseDto" }
+              }
+            }
+          }
+        },
+        "summary": "Store an avatar for the caller from raw image bytes, as a server that fetched it would; same checks and re-encoding as an AVATAR upload",
+        "tags": ["media"]
+      }
+    },
     "/v1/media/promote-batch": {
       "post": {
         "operationId": "MediaController_promoteBatch_v1",
