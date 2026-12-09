@@ -48,6 +48,7 @@ const RECIPE = {
 };
 const PRESET_IDS = [
   'studio',
+  'character-studio',
   'shop-neon',
   'shop-dim',
   'shop-warm',
@@ -235,7 +236,7 @@ test('cấu hình assets.config.json đăng ký thang phát sáng và mức bloo
   assert.equal(CONFIG.lighting.budget.bakeBouncedLight, LIGHT_BUDGET.bakeBouncedLight);
 });
 
-test('bảy bộ ánh sáng có đủ trường của chuẩn dựng hình', () => {
+test('tám bộ ánh sáng có đủ trường của chuẩn dựng hình', () => {
   const presets = lighting.LIGHTING_PRESETS ?? {};
   assert.deepEqual(Object.keys(presets).sort(), [...PRESET_IDS].sort());
   for (const [id, preset] of Object.entries(presets)) {
@@ -481,4 +482,21 @@ test('shopMaterials tạo vật liệu phát sáng neon nằm trong thang EMISSI
     isWithinEmissiveScale('neon', materials.glow.color.r),
     `Cường độ màu glow ${materials.glow.color.r} phải nằm trong khoảng neon (${EMISSIVE_SCALE.neon.min} - ${EMISSIVE_SCALE.neon.max})`,
   );
+});
+
+test('studio nhân vật chiếu sáng mặt từ phía trước, tách viền từ phía sau và có nền riêng sáng hơn tiệm', () => {
+  const preset = lighting.lightingFor('character-studio');
+  const front = preset.directional.filter((light) => light.position[2] > 0);
+  const back = preset.directional.filter((light) => light.position[2] < 0);
+  const key = front.reduce((best, light) => (light.intensity > best.intensity ? light : best));
+  assert.ok(front.length >= 2, 'cần đèn chính và đèn phụ phía trước');
+  assert.ok(back.length >= 1, 'cần đèn viền phía sau');
+  assert.ok(key.position[1] > 1.6, 'đèn chính đặt cao hơn mặt nhân vật');
+  assert.ok(preset.hemisphere && preset.hemisphere.intensity > 0);
+  const luminance = (hex) => {
+    const value = Number.parseInt(hex.slice(1), 16);
+    return ((value >> 16) & 255) * 0.2126 + ((value >> 8) & 255) * 0.7152 + (value & 255) * 0.0722;
+  };
+  assert.ok(luminance(preset.background) > luminance(lighting.lightingFor('neon').background));
+  assert.deepEqual(preset.points, []);
 });
