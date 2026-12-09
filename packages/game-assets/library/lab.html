@@ -319,6 +319,7 @@
       import { boundedLod } from '../runtime/bounded-lod.mjs';
       import {
         LANDMARK_VIEWS,
+        applyLandmarkFogReach,
         applyLandmarkGlow,
         kitGlowBoost,
       } from '../runtime/landmark-look.mjs';
@@ -614,7 +615,7 @@
         'Chân tháp Vành Mây': [
           ['crescent_podium_a', [0, 0, 0], 0],
           ['crescent_shaft_a', [0, 4.45, 0], 0],
-          ['player', [2, 0.36, 17.5], Math.PI],
+          ['player', [2, 0.36, 30], Math.PI],
         ],
         'Vành Mây tầm trung': [
           ['crescent_podium_a', [0, 0, 0], 0],
@@ -623,7 +624,7 @@
         'Chân tháp Nhịp Trời': [
           ['bundled_podium_a', [0, 0, 0], 0],
           ['bundled_shaft_a', [0, 4.45, 0], 0],
-          ['player', [2, 0.36, 20.5], Math.PI],
+          ['player', [2, 0.36, 38], Math.PI],
         ],
         'Nhịp Trời tầm trung': [
           ['bundled_podium_a', [0, 0, 0], 0],
@@ -1022,6 +1023,8 @@
           ]),
         );
         applyLandmarkGlow(materialSets['landmark-parts.glb']?.glow, rows);
+        applyLandmarkFogReach(materialSets['landmark-parts.glb']?.glow);
+        applyLandmarkFogReach(materialSets['landmark-parts.glb']?.decal, 'facadeLit');
         for (const recipe of MIDRISE_EXAMPLES) {
           const set = shopMaterials(THREE, recipes[recipe.palette], rows, {
             glowBoost: kitGlowBoost('tower-parts.glb', state.glow),
