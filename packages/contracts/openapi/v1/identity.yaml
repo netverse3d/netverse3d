@@ -1907,6 +1907,66 @@ paths:
       summary: Unlink a sign-in provider
       tags:
         - me
+  /v1/players/{player}:
+    get:
+      operationId: PlayersController_profile_v1
+      parameters:
+        - name: player
+          required: true
+          in: path
+          description: Account id or username
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponseDto'
+                  - properties:
+                      result:
+                        $ref: '#/components/schemas/PublicPlayerDto'
+        '400':
+          description: Standard error envelope
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponseDto'
+        '401':
+          description: Standard error envelope
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponseDto'
+        '403':
+          description: IDENTITY.PLAYER_LOCKED when an administrator locked the account
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponseDto'
+        '404':
+          description: IDENTITY.PLAYER_NOT_FOUND
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponseDto'
+        '429':
+          description: Standard error envelope
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponseDto'
+        '500':
+          description: Standard error envelope
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponseDto'
+      summary: Public profile of a player by account id or username
+      tags:
+        - players
   /v1/usernames/{username}/availability:
     get:
       operationId: UsernamesController_availability_v1
@@ -3744,6 +3804,27 @@ components:
           type: string
       required:
         - credential
+    PublicPlayerDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        username:
+          type: string
+          nullable: true
+          example: baodhg
+        displayName:
+          type: string
+          nullable: true
+        avatarUrl:
+          type: string
+          nullable: true
+      required:
+        - id
+        - username
+        - displayName
+        - avatarUrl
     UsernameAvailabilityDto:
       type: object
       properties:
