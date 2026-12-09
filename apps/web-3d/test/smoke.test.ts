@@ -18,6 +18,7 @@ import { consoleErrorsOf, findChrome, launchChrome, sleep } from '../../../scrip
 import { FAKE_PEOPLE } from '../dev/fake-people.ts';
 import {
   FIXTURE_PLAYERS,
+  hasFixtureAccess,
   identityCalls,
   serveIdentityFixture,
   setFixtureNames,
@@ -25,6 +26,7 @@ import {
   TAKEN_USERNAME,
 } from './identity-fixture.ts';
 import { deliverFixtureNotice, serveInboxFixture } from './inbox-fixture.ts';
+import { FIXTURE_PRESETS, mediaCalls, serveMediaFixture } from './media-fixture.ts';
 import { HUD_ZONE_NAMES, zoneStates, type PlayerMode } from '../src/ui/hud-zones.ts';
 
 type StageState = Record<string, string>;
@@ -81,6 +83,10 @@ before(async () => {
     }
     if (request.url?.startsWith('/api/identity/v1/')) {
       void serveIdentityFixture(request, response);
+      return;
+    }
+    if (request.url?.startsWith('/api/media')) {
+      void serveMediaFixture(request, response, hasFixtureAccess);
       return;
     }
     if (request.url?.startsWith('/api/notification/v1/inbox')) {
@@ -955,6 +961,62 @@ test('đăng ký, xác minh, vào tiệm, đọc thông báo và đặt lại m�
       );
       await click(`${renameDialog}?.querySelector('.nv-icon-button')`);
       await waitFor(`!${renameDialog}`);
+
+      const avatarGrid = `${management}?.querySelector('.nv-item-grid')`;
+      const presetItem = (id: string) => `${avatarGrid}?.querySelector('[data-item="${id}"]')`;
+      const currentAvatar = `${management}?.querySelector('img.nv-avatar[data-size="lg"]')`;
+      const avatarPath = `new URL(${currentAvatar}.src).pathname`;
+      const avatarNotice = `${management}?.querySelector('.nv-alert')?.textContent`;
+      const pick = (name: string, type: string) =>
+        browser.evaluate(`(async () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = 48;
+          canvas.height = 32;
+          canvas.getContext('2d').fillRect(0, 0, 48, 32);
+          const blob = await new Promise((done) => canvas.toBlob(done, 'image/png'));
+          const input = ${management}.querySelector('.nv-file-picker input[type="file"]');
+          const files = new DataTransfer();
+          files.items.add(new File([blob], ${JSON.stringify(name)}, { type: ${JSON.stringify(type)} }));
+          input.files = files.files;
+          input.dispatchEvent(new Event('change', { bubbles: true }));
+        })()`);
+      await click(accountName);
+      await click(managementButton('Ảnh đại diện'));
+      await waitFor(
+        `${avatarGrid}?.querySelectorAll('img.nv-avatar').length === 24 && [...${avatarGrid}.querySelectorAll('img')].every((image) => image.complete && image.naturalWidth === 64)`,
+      );
+      assert.equal(
+        await browser.evaluate(`${presetItem('preset-07')}.getAttribute('aria-checked')`),
+        'true',
+        'ảnh vẽ sẵn đang dùng được đánh dấu',
+      );
+      await click(presetItem('preset-05'));
+      await waitFor(
+        `${presetItem('preset-05')}?.getAttribute('aria-checked') === 'true' && ${avatarNotice} === 'Đã đổi ảnh đại diện.'`,
+      );
+      await waitFor(`${currentAvatar}?.src.includes('${FIXTURE_PRESETS[4]!.mediaId}/256.webp')`);
+      const uploadsBefore = mediaCalls.filter((path) => path === 'avatars').length;
+      await pick('anh.gif', 'image/gif');
+      await waitFor(`${avatarNotice} === 'Chỉ nhận ảnh PNG, JPEG hoặc WebP.'`);
+      assert.equal(
+        mediaCalls.filter((path) => path === 'avatars').length,
+        uploadsBefore,
+        'ảnh sai loại bị chặn trước khi gửi',
+      );
+      await pick('anh.png', 'image/png');
+      await waitFor(
+        `${avatarNotice} === 'Đã đổi ảnh đại diện.' && ${currentAvatar}?.src.includes('/api/media-fixture/00000000-0000-4000-9000-')`,
+      );
+      assert.equal(
+        await browser.evaluate(`${avatarGrid}.querySelector('[aria-checked="true"]')`),
+        null,
+        'dùng ảnh tự tải thì không ô vẽ sẵn nào được đánh dấu',
+      );
+      assert.match(String(await browser.evaluate(avatarPath)), /\/256\.webp$/);
+      await click(`${management}?.querySelector('.nv-icon-button')`);
+      await waitFor(managementButton('Ảnh đại diện'));
+      await click(`${management}?.querySelector('.nv-icon-button')`);
+      await waitFor(`!${management}`);
       let cookies: { name: string; value: string; httpOnly: boolean; secure: boolean }[] = [];
       for (let attempt = 0; attempt < 100; attempt += 1) {
         cookies = ((await browser.send('Network.getAllCookies')) as { cookies: typeof cookies })
@@ -3191,11 +3253,25 @@ test('chưa đăng nhập: danh sách người trong tiệm có khách, mở h�
         /Khách/,
         'khách hiện là khách',
       );
+      await browser.waitFor(
+        `${personRow(FAKE_PEOPLE.guest)}?.querySelector('img.nv-avatar')?.src.startsWith('data:image/png')`,
+      );
+      assert.equal(
+        await browser.evaluate(`${personRow(FAKE_PEOPLE.first)}?.querySelector('img')`),
+        null,
+        'chưa đăng nhập thì dòng tài khoản không có ảnh đại diện từ kho',
+      );
       await openProfileFromList(browser, FAKE_PEOPLE.first);
       assert.equal(await browser.evaluate(PROFILE_STATE), 'signed-out');
       await backToList(browser);
       await openProfileFromList(browser, FAKE_PEOPLE.guest);
       assert.equal(await browser.evaluate(PROFILE_STATE), 'guest');
+      assert.ok(
+        await browser.evaluate<boolean>(
+          `${PEOPLE_DIALOG}.querySelector('.nv-player-card img.nv-avatar')?.src.startsWith('data:image/png')`,
+        ),
+        'hồ sơ khách dùng chân dung chụp từ cảnh',
+      );
       await backToList(browser);
       await openProfileFromList(browser, FAKE_PEOPLE.second);
       await clickLikePlayer(
@@ -3256,6 +3332,23 @@ test('đã đăng nhập: mở đúng hồ sơ từ danh sách và bằng cách 
         [FAKE_PEOPLE.first, first],
         [FAKE_PEOPLE.second, second],
       ] as const) {
+        const rowImage = `${personRow(playerId)}?.querySelector('button img.nv-avatar[data-size="sm"]')`;
+        await browser.waitFor(`${rowImage}?.complete && ${rowImage}.naturalWidth === 64`);
+        assert.equal(
+          await browser.evaluate(`new URL(${rowImage}.src).pathname`),
+          `/api/media-fixture/${expected.avatar.mediaId}/64.webp`,
+          'mỗi dòng có ảnh đại diện 64 px',
+        );
+      }
+      assert.equal(
+        mediaCalls.filter((path) => path === 'issue-download-urls').length >= 1,
+        true,
+        'ảnh đại diện lấy đường dẫn theo lô',
+      );
+      for (const [playerId, expected] of [
+        [FAKE_PEOPLE.first, first],
+        [FAKE_PEOPLE.second, second],
+      ] as const) {
         await openProfileFromList(browser, playerId);
         assert.equal(await browser.evaluate(PROFILE_STATE), 'ready');
         await browser.waitFor(
@@ -3287,10 +3380,14 @@ test('đã đăng nhập: mở đúng hồ sơ từ danh sách và bằng cách 
               corners: Math.max(...corners),
             };
           })()`;
-        for (const [selector, shot] of [
-          ['.nv-character-stage__frame img', 'toàn thân'],
-          ['.nv-player-card img', 'chân dung'],
-        ] as const) {
+        assert.equal(
+          await browser.evaluate(
+            `new URL(${PEOPLE_DIALOG}.querySelector('.nv-player-card img.nv-avatar[data-size="lg"]').src).pathname`,
+          ),
+          `/api/media-fixture/${expected.avatar.mediaId}/256.webp`,
+          'thẻ hồ sơ dùng ảnh đại diện 256 px của người chơi',
+        );
+        for (const [selector, shot] of [['.nv-character-stage__frame img', 'toàn thân']] as const) {
           const matte = await browser.evaluate<{
             png: boolean;
             covered: number;
