@@ -64,6 +64,40 @@ spec:
           volumeMounts:
             - name: tmp
               mountPath: /tmp
+        - name: seed-avatar-presets
+          image: netverse/media:local
+          imagePullPolicy: IfNotPresent
+          command:
+            - node
+            - dist/seed-avatar-presets
+          envFrom:
+            - configMapRef:
+                name: media-config
+            - secretRef:
+                name: media-secrets
+          env:
+            - name: PG_USER
+              valueFrom:
+                secretKeyRef:
+                  name: pg-media
+                  key: username
+            - name: PG_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: pg-media
+                  key: password
+            - name: DATABASE_URL
+              value: postgresql://$(PG_USER):$(PG_PASSWORD)@netverse-pg-rw.netverse-data.svc:5432/media
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+          securityContext: *a2
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
       containers:
         - name: app
           image: netverse/media:local

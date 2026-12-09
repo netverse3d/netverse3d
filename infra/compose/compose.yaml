@@ -158,7 +158,7 @@ services:
       dockerfile: services/media/Dockerfile
     env_file:
       - ../../services/media/.env.example
-    environment:
+    environment: &media-environment
       NODE_ENV: ${APP_ENV:-development}
       LOG_PRETTY: 'false'
       SERVICE_NAME: media
@@ -184,12 +184,28 @@ services:
       timeout: 3s
       retries: 20
     depends_on:
-      media-migrate:
+      media-seed:
         condition: service_completed_successfully
       object-store:
         condition: service_started
       identity:
         condition: service_healthy
+
+  media-seed:
+    profiles: [apps]
+    image: netverse/media:local
+    build:
+      context: ../..
+      dockerfile: services/media/Dockerfile
+    command: [node, dist/seed-avatar-presets]
+    env_file:
+      - ../../services/media/.env.example
+    environment: *media-environment
+    depends_on:
+      media-migrate:
+        condition: service_completed_successfully
+      object-store:
+        condition: service_started
 
   notification-migrate:
     profiles: [apps]

@@ -49,7 +49,7 @@ test('máy chưa cấu hình giữ đường cũ nhưng cấu hình host thiếu
   );
 });
 
-test('Compose host bỏ server volume và phụ thuộc PostgreSQL, đổi cả app lẫn migration', () => {
+test('Compose host bỏ server volume và phụ thuộc PostgreSQL, đổi cả app, migration lẫn seed', () => {
   const app = {
     environment: { DATABASE_URL: 'postgresql://test@postgres/identity' },
     depends_on: {
@@ -58,17 +58,16 @@ test('Compose host bỏ server volume và phụ thuộc PostgreSQL, đổi cả 
     },
   };
   const source = {
-    services: { postgres: {}, identity: app, 'identity-migrate': app },
+    services: { postgres: {}, identity: app, 'identity-migrate': app, 'identity-seed': app },
     volumes: { 'postgres-data': {}, 'kafka-data': {} },
   };
   const result = hostCompose(source, config);
   assert.equal(result.services.postgres, undefined);
   assert.equal(result.volumes['postgres-data'], undefined);
-  for (const name of ['identity', 'identity-migrate']) {
-    assert.equal(
-      new URL(result.services[name].environment.DATABASE_URL).hostname,
-      'host.docker.internal',
-    );
+  for (const name of ['identity', 'identity-migrate', 'identity-seed']) {
+    const url = new URL(result.services[name].environment.DATABASE_URL);
+    assert.equal(url.hostname, 'host.docker.internal');
+    assert.equal(url.pathname, '/dev_identity');
     assert.equal(result.services[name].depends_on.postgres, undefined);
     assert.ok(result.services[name].depends_on.kafka);
   }
