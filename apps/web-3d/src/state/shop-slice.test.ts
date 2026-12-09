@@ -6,6 +6,7 @@ import {
   isQualityLevel,
   nearbyActionChanged,
   nearbySeatOf,
+  peopleChanged,
   qualityRequested,
   rentalConfirmationRequested,
   recipeRequested,
@@ -132,4 +133,23 @@ test('hết phiên xoá dữ liệu thuê', () => {
     payload: 'expired',
   });
   assert.equal(ended.session, null);
+});
+
+test('người trong tiệm vào kho chỉ gồm id và loại, người khác đi lại thì kho không đổi', () => {
+  const { store } = createAppStore();
+  const account = '3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e';
+  const walk = (x: number) => [
+    { playerId: account, x, z: 0, yaw: 0, seatId: null, account: true },
+    { playerId: 'guest-2', x: 1, z: 1, yaw: 0, seatId: 'seat-1', account: false },
+  ];
+  store.dispatch(peopleChanged(walk(0)));
+  const roster = store.getState().shop.people;
+  assert.deepEqual(roster, [
+    { playerId: account, account: true },
+    { playerId: 'guest-2', account: false },
+  ]);
+  store.dispatch(peopleChanged(walk(5)));
+  assert.equal(store.getState().shop.people, roster);
+  store.dispatch(peopleChanged([]));
+  assert.deepEqual(store.getState().shop.people, []);
 });

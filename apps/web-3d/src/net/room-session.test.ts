@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import type { RoomConnection } from '@netverse/game-shared/room-client';
 
 import { createRoomSession } from './room-session.ts';
-import type { SeatingView } from './room-session.ts';
+import type { RoomPerson, SeatingView } from './room-session.ts';
 
 interface Wire {
   connection: RoomConnection;
@@ -227,4 +227,66 @@ test('đã được cấp máy thì lý do bị từ chối trước đó không
   line.deliver({ kind: 'seat.denied', seatId: 'seat-1', reason: 'occupied' });
   line.deliver({ kind: 'seat.granted', seatId: 'seat-2', playerId: ME });
   assert.deepEqual(views.at(-1), { ...EMPTY, seated: 'seat-2' });
+});
+
+const ACCOUNT = '3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e';
+
+function openWithPeople(line: Wire) {
+  const people: RoomPerson[][] = [];
+  createRoomSession({
+    connection: line.connection,
+    shopId: 'tim-neon',
+    ticket: ME,
+    onChange: () => undefined,
+    onPeople: (list) => people.push([...list]),
+  });
+  return people;
+}
+
+test('danh sách người trong phòng gồm người khác, không có mình, kèm vị trí, hướng và máy đang ngồi', () => {
+  const line = wire();
+  const people = openWithPeople(line);
+  line.deliver({
+    kind: 'snapshot',
+    tick: 0,
+    players: [
+      player(ME),
+      { playerId: ACCOUNT, position: { x: 2, y: 0, z: -1 }, yaw: 1.5, seatId: 'seat-3' },
+      player(OTHER),
+    ],
+  });
+  assert.deepEqual(people.at(-1), [
+    { playerId: ACCOUNT, x: 2, z: -1, yaw: 1.5, seatId: 'seat-3', account: true },
+    { playerId: OTHER, x: 0, z: 0, yaw: 0, seatId: null, account: false },
+  ]);
+});
+
+test('người khác di chuyển thì danh sách báo lại vị trí mới; người rời phòng thì biến mất', () => {
+  const line = wire();
+  const people = openWithPeople(line);
+  line.deliver({ kind: 'snapshot', tick: 0, players: [player(ME), player(OTHER)] });
+  line.deliver({
+    kind: 'delta',
+    tick: 1,
+    changed: [{ ...player(OTHER), position: { x: 4, y: 0, z: 1 } }],
+  });
+  assert.deepEqual(
+    people.at(-1)?.map(({ x, z }) => [x, z]),
+    [[4, 1]],
+  );
+  line.deliver({ kind: 'delta', tick: 2, left: [OTHER] });
+  assert.deepEqual(people.at(-1), []);
+});
+
+test('chỉ mình đổi vị trí thì danh sách người khác không báo lại', () => {
+  const line = wire();
+  const people = openWithPeople(line);
+  line.deliver({ kind: 'snapshot', tick: 0, players: [player(ME), player(OTHER)] });
+  const before = people.length;
+  line.deliver({
+    kind: 'delta',
+    tick: 1,
+    changed: [{ ...player(ME), position: { x: 3, y: 0, z: 3 } }],
+  });
+  assert.equal(people.length, before);
 });

@@ -99,6 +99,11 @@ export function nearbySeatOf(shop: Pick<ShopState, 'nearbyAction'>): string | nu
   return shop.nearbyAction?.label === 'sit' ? shop.nearbyAction.target : null;
 }
 
+export interface RoomPeer {
+  readonly playerId: string;
+  readonly account: boolean;
+}
+
 export interface ShopState {
   stats: SceneStats;
   scene: SceneState;
@@ -108,6 +113,7 @@ export interface ShopState {
   seating: SeatingState;
   rentalConfirmation: RentalRequest | null;
   session: SeatSession | null;
+  people: RoomPeer[];
 }
 
 export const DEFAULT_RECIPE = 'tim-neon';
@@ -136,6 +142,7 @@ export function initialShopState(recipeId = DEFAULT_RECIPE): ShopState {
     seating: NO_ROOM,
     rentalConfirmation: null,
     session: null,
+    people: [],
   };
 }
 
@@ -145,6 +152,17 @@ export const shopSlice = createSlice({
   reducers: {
     statsReported(state, action: PayloadAction<SceneStats>) {
       state.stats = action.payload;
+    },
+    peopleChanged(state, action: PayloadAction<readonly RoomPeer[]>) {
+      const next = action.payload.map(({ playerId, account }) => ({ playerId, account }));
+      const same =
+        next.length === state.people.length &&
+        next.every(
+          (peer, index) =>
+            peer.playerId === state.people[index]?.playerId &&
+            peer.account === state.people[index]?.account,
+        );
+      if (!same) state.people = next;
     },
     sceneChanged(state, action: PayloadAction<SceneState>) {
       state.scene = action.payload;
@@ -221,6 +239,7 @@ export const shopSlice = createSlice({
 export const {
   statsReported,
   sceneChanged,
+  peopleChanged,
   recipesLoaded,
   errorRaised,
   nearbyActionChanged,

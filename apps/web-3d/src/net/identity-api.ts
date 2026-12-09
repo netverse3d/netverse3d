@@ -2,6 +2,7 @@ import type { AccountProfile, OAuthProvider } from '../types/account.ts';
 export type { AccountProfile, OAuthProvider } from '../types/account.ts';
 import { ApiError, apiRequest } from './api-request.ts';
 import { browserIdentity } from './browser-instance.ts';
+import type { PublicPlayer } from '../types/player.ts';
 import type { UsernameAvailability } from '../types/username.ts';
 
 const BASE = '/api/identity/v1';
@@ -128,4 +129,6 @@ export const identityApi = {
     request<AccountProfile>('me', { displayName }, accessToken, 'PATCH'),
   setUsername: (accessToken: string, username: string) =>
     request<AccountProfile>('me/username', { username }, accessToken, 'PUT'),
+  publicPlayer: (accessToken: string, player: string) =>
+    request<PublicPlayer>(`players/${encodeURIComponent(player)}`, undefined, accessToken),
 };
