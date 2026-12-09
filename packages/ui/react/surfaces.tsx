@@ -10,6 +10,7 @@ import {
 import { Button, IconButton } from './actions.tsx';
 import { Icon } from './icon.tsx';
 import { MediaImage } from './media.tsx';
+import { DropdownMenu, type MenuItem } from './overlays.tsx';
 import { closesOnCancel } from '../src/interaction.mjs';
 import { classNames, splitVariants } from './shared.ts';
 import { Alert, Status } from './feedback.tsx';
@@ -387,32 +388,43 @@ export function Tile({ className, children, ...native }: TileProps) {
   );
 }
 
+export type ListItemMenu = {
+  label: string;
+  items: readonly MenuItem[];
+};
+
 export type ListItemProps = ListItemVariants &
   Omit<HTMLAttributes<HTMLLIElement>, 'style'> & {
     onActivate?: () => void;
     activatePopup?: 'dialog';
+    menu?: ListItemMenu;
   };
 
 export function ListItem(props: ListItemProps) {
   const { data, rest } = splitVariants(props, VARIANTS.ListItem);
-  const { className, children, onActivate, activatePopup, ...native } = rest as ListItemProps;
+  const { className, children, onActivate, activatePopup, menu, ...native } = rest as ListItemProps;
+  const interactive = Boolean(onActivate || menu);
+  const row = (
+    <button
+      type="button"
+      className="nv-list-item__button"
+      {...(menu ? {} : { 'aria-haspopup': activatePopup, onClick: onActivate })}
+    >
+      {children}
+      <Icon name="chevron" />
+    </button>
+  );
   return (
     <li
       {...native}
       className={classNames('nv-shape nv-list-item', className)}
       {...data}
-      data-interactive={onActivate ? '' : undefined}
+      data-interactive={interactive ? '' : undefined}
     >
-      {onActivate ? (
-        <button
-          type="button"
-          className="nv-list-item__button"
-          aria-haspopup={activatePopup}
-          onClick={onActivate}
-        >
-          {children}
-          <Icon name="chevron" />
-        </button>
+      {menu ? (
+        <DropdownMenu trigger={row} label={menu.label} items={menu.items} align="end" />
+      ) : interactive ? (
+        row
       ) : (
         children
       )}

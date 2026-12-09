@@ -3104,6 +3104,29 @@
     display: none;
   }
 
+  .nv-edge-pointer {
+    position: absolute;
+    inset: var(--ui-space-8);
+    z-index: var(--ui-layer-hud);
+    pointer-events: none;
+  }
+
+  .nv-edge-pointer__mark {
+    --nv-cut: var(--ui-cut-sm);
+    --nv-tone: var(--ui-neon-cyan);
+    --nv-glow: var(--ui-glow-strong);
+    position: absolute;
+    left: var(--nv-pointer-x);
+    top: var(--nv-pointer-y);
+    display: grid;
+    place-items: center;
+    inline-size: 44px;
+    block-size: 44px;
+    color: var(--ui-neon-cyan);
+    font-size: var(--ui-text-lg);
+    transform: translate(-50%, -50%) rotate(var(--nv-pointer-turn));
+  }
+
   .nv-hud-zone[data-zone='status'] {
     grid-area: status;
     justify-self: start;

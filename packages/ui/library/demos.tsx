@@ -22,6 +22,7 @@ import {
   EmptyState,
   Heading,
   HudFrame,
+  EdgePointer,
   HudZone,
   FilePicker,
   MediaImage,
@@ -497,6 +498,11 @@ function HudDemo({ text, values }: DemoProps) {
 
 export const DEMOS: Record<string, (props: DemoProps) => ReactNode> = {
   hud: (props) => <HudDemo {...props} />,
+  'edge-pointer': ({ text }) => (
+    <div className="nv-demo-pointer nv-demo-hud-scene">
+      <EdgePointer bearing={90} label={text.edgePointer} />
+    </div>
+  ),
   panel: ({ text, values }) => <QuestPanel text={text} values={values} />,
   button: ({ text, values }) => <Button {...variants(values)}>{text.buttonLabel}</Button>,
   icon: ({ text, values }) => (
@@ -850,6 +856,30 @@ export const DEMOS: Record<string, (props: DemoProps) => ReactNode> = {
         </Text>
       </ListItem>
       <ListItem onActivate={() => undefined} activatePopup="dialog">
+        <Avatar size="sm" label={text.player} initials="LA" />
+        <PlayerName name={text.playerCard.name} handle={text.playerCard.handle} />
+      </ListItem>
+      <ListItem
+        menu={{
+          label: text.listMenu,
+          items: [
+            {
+              id: 'profile',
+              icon: 'profile',
+              label: text.listMenuProfile,
+              onSelect: () => undefined,
+            },
+            { id: 'find', icon: 'locate', label: text.listMenuFind, onSelect: () => undefined },
+            {
+              id: 'chat',
+              icon: 'chat',
+              label: text.listMenuChat,
+              disabled: true,
+              onSelect: () => undefined,
+            },
+          ],
+        }}
+      >
         <Avatar size="sm" label={text.player} initials="LA" />
         <PlayerName name={text.playerCard.name} handle={text.playerCard.handle} />
       </ListItem>

@@ -718,6 +718,16 @@
       "demo": "hud"
     },
     {
+      "id": "edge-pointer",
+      "kind": "component",
+      "react": "EdgePointer",
+      "className": "nv-edge-pointer",
+      "uses": ["shape"],
+      "props": {},
+      "criteria": ["L1"],
+      "demo": "edge-pointer"
+    },
+    {
       "id": "dialog-panel",
       "kind": "part",
       "className": "nv-dialog",

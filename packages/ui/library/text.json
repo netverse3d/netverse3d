@@ -296,6 +296,11 @@
     "toastSample": "Phiên thuê máy còn 5 phút.",
     "listTitle": "Chào mừng tới Netverse",
     "listBody": "Tài khoản của bạn đã sẵn sàng.",
+    "listMenu": "Thao tác với Lan Anh",
+    "listMenuProfile": "Xem hồ sơ",
+    "listMenuFind": "Tìm trong tiệm",
+    "listMenuChat": "Nhắn tin · sắp có",
+    "edgePointer": "Lan Anh ở hướng này",
     "tileSample": "Đang phát triển",
     "patterns": {
       "title": "Mẫu tương tác",
