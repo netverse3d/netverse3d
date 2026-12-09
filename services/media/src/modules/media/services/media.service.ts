@@ -29,11 +29,13 @@ import {
   renderAvatarVariants,
 } from '../domain/avatar-image';
 import { assertContentTypeAllowed, assertSizeAllowed } from '../domain/upload-policy';
-import { IssueDownloadUrlDto } from '../dto/issue-download-url.dto';
+import { IssueDownloadUrlDto, IssueDownloadUrlsDto } from '../dto/issue-download-url.dto';
 import { IssueUploadUrlDto, MediaClassValue } from '../dto/issue-upload-url.dto';
 import { ListMediaQueryDto } from '../dto/list-media-query.dto';
 import {
+  DownloadUrlItemDto,
   DownloadUrlResponseDto,
+  DownloadUrlsResponseDto,
   MediaResponseDto,
   PromoteBatchResponseDto,
   UploadUrlResponseDto,
@@ -229,6 +231,37 @@ export class MediaService {
       method: 'GET',
       expiresAt: new Date(Date.now() + ttlSeconds * 1000).toISOString(),
     };
+  }
+
+  async issueDownloadUrls(
+    dto: IssueDownloadUrlsDto,
+    actor: Actor,
+  ): Promise<DownloadUrlsResponseDto> {
+    const ids = [...new Set(dto.mediaIds)];
+    const found = new Map((await this.repository.findByIds(ids)).map((row) => [row.id, row]));
+    const ttlSeconds = dto.ttlSeconds ?? this.config.storage.downloadUrlTtlSeconds;
+    const expiresAt = new Date(Date.now() + ttlSeconds * 1000).toISOString();
+    const items: DownloadUrlItemDto[] = [];
+    for (const id of ids) {
+      const media = found.get(id);
+      if (
+        !media ||
+        media.status !== 'ACTIVE' ||
+        !canRead(media, actor) ||
+        !canDownload(media, actor)
+      ) {
+        continue;
+      }
+      const key =
+        dto.variant && media.purpose === 'AVATAR'
+          ? avatarVariantKey(media.objectKey, dto.variant)
+          : media.objectKey;
+      const downloadUrl = await this.storageCall(() =>
+        this.storage.presignDownload(media.bucket, key, ttlSeconds),
+      );
+      items.push({ mediaId: id, downloadUrl, method: 'GET', expiresAt });
+    }
+    return { items };
   }
 
   async get(id: string, actor: Actor): Promise<MediaResponseDto> {

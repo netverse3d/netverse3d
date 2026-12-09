@@ -118,6 +118,16 @@ export class DownloadUrlResponseDto {
   expiresAt: string;
 }
 
+export class DownloadUrlItemDto extends DownloadUrlResponseDto {
+  @ApiProperty({ format: 'uuid' })
+  mediaId: string;
+}
+
+export class DownloadUrlsResponseDto {
+  @ApiProperty({ type: [DownloadUrlItemDto] })
+  items: DownloadUrlItemDto[];
+}
+
 export class PromoteBatchFailureDto {
   @ApiProperty({ format: 'uuid' })
   mediaId: string;

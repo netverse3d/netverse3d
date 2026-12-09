@@ -18,11 +18,12 @@ import { PLATFORM_ADMIN_ROLE, Roles } from '@netverse/nest-kit';
 import { PageResponseDto } from '@netverse/nest-kit';
 import { ApiEnvelope, ApiPagedEnvelope } from '@netverse/nest-kit';
 import { Audit, AuditResourceInput } from '@netverse/nest-kit';
-import { IssueDownloadUrlDto } from '../dto/issue-download-url.dto';
+import { IssueDownloadUrlDto, IssueDownloadUrlsDto } from '../dto/issue-download-url.dto';
 import { IssueUploadUrlDto } from '../dto/issue-upload-url.dto';
 import { ListMediaQueryDto } from '../dto/list-media-query.dto';
 import {
   DownloadUrlResponseDto,
+  DownloadUrlsResponseDto,
   MediaResponseDto,
   PromoteBatchResponseDto,
   UploadUrlResponseDto,
@@ -63,6 +64,19 @@ export class MediaController {
     @CurrentActor() actor: Actor,
   ): Promise<PromoteBatchResponseDto> {
     return this.media.promoteBatch(dto, actor);
+  }
+
+  @Post('issue-download-urls')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Issue presigned download URLs for up to 100 media, at an avatar size if asked',
+  })
+  @ApiEnvelope(DownloadUrlsResponseDto)
+  issueDownloadUrls(
+    @Body() dto: IssueDownloadUrlsDto,
+    @CurrentActor() actor: Actor,
+  ): Promise<DownloadUrlsResponseDto> {
+    return this.media.issueDownloadUrls(dto, actor);
   }
 
   @Get()

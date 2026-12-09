@@ -714,6 +714,49 @@ describe('media', () => {
       expect(large.status).toBe(413);
     });
 
+    it('cấp nhiều URL một lượt theo cỡ, bỏ qua mã không đọc được', async () => {
+      const owner = `ann-${randomUUID()}`;
+      const other = `ben-${randomUUID()}`;
+      const ann = await playerToken(owner);
+      const ben = await playerToken(other);
+      const own = (await uploadAvatar(ann, owner, await photo())).id;
+      const shared = (await uploadAvatar(ben, other, await photo())).id;
+      const hidden = await activeMedia(
+        ben,
+        permanentUpload({ ownerId: other, visibility: 'INTERNAL' }),
+      );
+      const missing = randomUUID();
+
+      const response = await call('post', '/v1/media/issue-download-urls', ann, {
+        mediaIds: [shared, hidden, own, missing, own],
+        variant: 64,
+      });
+
+      expect(response.status).toBe(200);
+      const items = response.body.result.items as { mediaId: string; downloadUrl: string }[];
+      expect(items.map((item) => item.mediaId)).toEqual([shared, own]);
+      for (const item of items) {
+        expect(item.downloadUrl).toContain('avatar-64.webp');
+      }
+      const portrait = await call('post', '/v1/media/issue-download-urls', ann, {
+        mediaIds: [own],
+      });
+      expect(portrait.body.result.items[0].downloadUrl).toContain('avatar-256.webp');
+    });
+
+    it('lô quá 100 mã hoặc cỡ lạ bị từ chối', async () => {
+      const bearer = await playerToken(`ann-${randomUUID()}`);
+      const tooMany = await call('post', '/v1/media/issue-download-urls', bearer, {
+        mediaIds: Array.from({ length: 101 }, () => randomUUID()),
+      });
+      expect(tooMany.status).toBe(400);
+      const oddSize = await call('post', '/v1/media/issue-download-urls', bearer, {
+        mediaIds: [randomUUID()],
+        variant: 128,
+      });
+      expect(oddSize.status).toBe(400);
+    });
+
     it('xoá hẳn thì xoá cả hai bản ảnh', async () => {
       const owner = `ann-${randomUUID()}`;
       const bearer = await playerToken(owner);

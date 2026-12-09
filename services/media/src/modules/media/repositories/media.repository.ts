@@ -34,6 +34,10 @@ export class MediaRepository {
     return this.prisma.mediaObject.findUnique({ where: { id } });
   }
 
+  findByIds(ids: string[]): Promise<MediaRow[]> {
+    return this.prisma.mediaObject.findMany({ where: { id: { in: ids } } });
+  }
+
   findIdempotent(scope: string, key: string): Promise<IdempotentMedia | null> {
     return this.prisma.mediaIdempotency.findUnique({
       where: { scope_key: { scope, key } },
