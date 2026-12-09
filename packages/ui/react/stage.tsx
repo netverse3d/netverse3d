@@ -155,12 +155,14 @@ function Turntable({ turn, label }: { turn: CharacterTurn; label: string }) {
           icon={playing ? 'pause' : 'play'}
           label={playing ? turn.pauseLabel : turn.playLabel}
           aria-pressed={playing}
+          shape="bevel-all"
           surface="glass"
           onClick={() => setPlaying((current) => !current)}
         />
         <IconButton
           icon="rotateBack"
           label={turn.resetLabel}
+          shape="bevel-all"
           surface="glass"
           onClick={() => {
             setPlaying(false);

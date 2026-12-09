@@ -843,7 +843,10 @@
     width: 100%;
     aspect-ratio: 3 / 4;
     overflow: hidden;
-    background:
+  }
+
+  .nv-shape.nv-character-stage__frame {
+    --nv-fill:
       radial-gradient(
         circle at 50% 30%,
         color-mix(in srgb, var(--ui-neon-cyan) 22%, transparent),
@@ -871,8 +874,8 @@
     object-position: 50% 30%;
   }
 
-  .nv-character-stage__frame[data-empty] {
-    background:
+  .nv-shape.nv-character-stage__frame[data-empty] {
+    --nv-fill:
       radial-gradient(circle at 50% 34%, var(--ui-highlight) 0 12%, transparent 13%),
       radial-gradient(ellipse at 50% 90%, var(--ui-accent) 0 30%, transparent 31%),
       linear-gradient(
@@ -915,6 +918,7 @@
   .nv-character-stage__turn {
     position: absolute;
     inset: 0;
+    clip-path: var(--nv-inner);
     cursor: grab;
     touch-action: pan-y;
     outline: none;
@@ -936,6 +940,7 @@
   }
 
   .nv-character-stage__controls {
+    --nv-stage-cut: var(--nv-cut);
     position: absolute;
     top: var(--ui-space-3);
     right: var(--ui-space-3);
@@ -944,6 +949,10 @@
     align-items: center;
     justify-content: flex-end;
     gap: var(--ui-space-2);
+  }
+
+  .nv-character-stage__controls .nv-icon-button {
+    --nv-cut: max(var(--ui-cut-sm), calc(var(--nv-stage-cut) - var(--ui-space-3) * 0.586));
   }
 
   .nv-character-stage__hint {
