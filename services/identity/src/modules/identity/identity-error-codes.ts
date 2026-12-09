@@ -152,6 +152,16 @@ export const IdentityErrorCode = {
     httpStatus: HttpStatus.NOT_FOUND,
     message: 'Account not found',
   },
+  PLAYER_NOT_FOUND: {
+    code: 'IDENTITY.PLAYER_NOT_FOUND',
+    httpStatus: HttpStatus.NOT_FOUND,
+    message: 'Player not found',
+  },
+  PLAYER_LOCKED: {
+    code: 'IDENTITY.PLAYER_LOCKED',
+    httpStatus: HttpStatus.FORBIDDEN,
+    message: 'Player account is locked',
+  },
   USERNAME_INVALID: {
     code: 'IDENTITY.USERNAME_INVALID',
     httpStatus: HttpStatus.BAD_REQUEST,

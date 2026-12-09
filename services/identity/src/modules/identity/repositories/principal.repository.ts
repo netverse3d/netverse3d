@@ -7,6 +7,7 @@ import {
   Role,
 } from '../../../infrastructure/prisma/client';
 import { PrismaService } from '../../../infrastructure/prisma/prisma.service';
+import type { PlayerKey, PublicPlayerSource } from '../domain/public-player';
 
 export type PrincipalRow = Principal;
 export type ExternalIdentityRow = ExternalIdentity;
@@ -47,6 +48,13 @@ export class PrincipalRepository {
   async lockAndFind(id: string, transaction: DbTransaction): Promise<PrincipalRow | null> {
     await transaction.$queryRaw`SELECT id FROM principals WHERE id = ${id}::uuid FOR UPDATE`;
     return transaction.principal.findUnique({ where: { id } });
+  }
+
+  findPublic(key: PlayerKey): Promise<PublicPlayerSource | null> {
+    return this.prisma.principal.findUnique({
+      where: 'id' in key ? { id: key.id } : { username: key.username },
+      select: { id: true, username: true, displayName: true, avatarUrl: true, status: true },
+    });
   }
 
   findByEmail(email: string): Promise<PrincipalRow | null> {

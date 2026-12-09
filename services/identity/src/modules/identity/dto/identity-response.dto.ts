@@ -161,6 +161,20 @@ export class BrowserOAuthResultDto {
   session?: BrowserTokenDto;
 }
 
+export class PublicPlayerDto {
+  @ApiProperty({ format: 'uuid' })
+  id: string;
+
+  @ApiProperty({ type: String, nullable: true, example: 'baodhg' })
+  username: string | null;
+
+  @ApiProperty({ type: String, nullable: true })
+  displayName: string | null;
+
+  @ApiProperty({ type: String, nullable: true })
+  avatarUrl: string | null;
+}
+
 export const USERNAME_UNAVAILABLE_REASONS = ['invalid', 'reserved', 'taken', 'held'] as const;
 export type UsernameUnavailableReason = (typeof USERNAME_UNAVAILABLE_REASONS)[number];
 

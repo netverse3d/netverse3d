@@ -208,6 +208,13 @@ export class SetUsernameDto {
   username: string;
 }
 
+export class PlayerParamDto {
+  @ApiProperty({ description: 'Account id or username' })
+  @IsString()
+  @MaxLength(64)
+  player: string;
+}
+
 export class UsernameParamDto {
   @ApiProperty({ minLength: 3, maxLength: 20 })
   @IsString()

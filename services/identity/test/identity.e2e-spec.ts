@@ -1958,6 +1958,95 @@ describe('identity', () => {
     });
   });
 
+  describe('hồ sơ công khai', () => {
+    const name = () => `p${randomUUID().replaceAll('-', '').slice(0, 12)}`;
+
+    async function player(): Promise<{ address: string; id: string; username: string }> {
+      const address = await registerVerified();
+      const token = (await login(address)).accessToken;
+      const username = name();
+      await http().put('/v1/me/username').set(bearer(token)).send({ username }).expect(200);
+      await http()
+        .patch('/v1/me')
+        .set(bearer(token))
+        .send({ displayName: 'Người chơi công khai' })
+        .expect(200);
+      return { address, id: (await principalOf(address)).id, username };
+    }
+
+    async function viewer(): Promise<string> {
+      return (await login(await registerVerified())).accessToken;
+    }
+
+    it('người đã đăng nhập xem hồ sơ theo id hoặc username và chỉ nhận trường công khai', async () => {
+      const target = await player();
+      const token = await viewer();
+      const expected = {
+        id: target.id,
+        username: target.username,
+        displayName: 'Người chơi công khai',
+        avatarUrl: null,
+      };
+      const byId = await http().get(`/v1/players/${target.id}`).set(bearer(token)).expect(200);
+      expect(byId.body.result).toEqual(expected);
+      const byName = await http()
+        .get(`/v1/players/${target.username.toUpperCase()}`)
+        .set(bearer(token))
+        .expect(200);
+      expect(byName.body.result).toEqual(expected);
+      expect(JSON.stringify(byId.body)).not.toContain(target.address);
+    });
+
+    it('khách chưa đăng nhập không nhận được hồ sơ', async () => {
+      const target = await player();
+      const { body } = await http().get(`/v1/players/${target.id}`).expect(401);
+      expect(body.code).toBe('COMMON.UNAUTHENTICATED');
+      expect(body.result).toBeUndefined();
+      expect(JSON.stringify(body)).not.toContain(target.username);
+    });
+
+    it('tài khoản bị quản trị khoá chỉ báo bị khoá, khác với id không tồn tại', async () => {
+      const target = await player();
+      await http()
+        .post(`/v1/admin/principals/${target.id}/suspend`)
+        .set(bearer(await adminToken()))
+        .expect(204);
+      const token = await viewer();
+      for (const key of [target.id, target.username]) {
+        const { body } = await http().get(`/v1/players/${key}`).set(bearer(token)).expect(403);
+        expect(body.code).toBe('IDENTITY.PLAYER_LOCKED');
+        expect(body.result).toBeUndefined();
+        expect(JSON.stringify(body)).not.toContain('Người chơi công khai');
+        if (key === target.id) expect(JSON.stringify(body)).not.toContain(target.username);
+      }
+      for (const key of [randomUUID(), name(), 'guest-ab12cd34']) {
+        const { body } = await http().get(`/v1/players/${key}`).set(bearer(token)).expect(404);
+        expect(body.code).toBe('IDENTITY.PLAYER_NOT_FOUND');
+      }
+    });
+
+    it('khoá đăng nhập tạm vì sai mật khẩu không bị lộ qua hồ sơ công khai', async () => {
+      const target = await player();
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        await http()
+          .post('/v1/auth/login')
+          .send({ email: target.address, password: 'wrong-password' })
+          .expect(401);
+      }
+      expect((await principalOf(target.address)).lockedUntil).not.toBeNull();
+      const { body } = await http()
+        .get(`/v1/players/${target.id}`)
+        .set(bearer(await viewer()))
+        .expect(200);
+      expect(Object.keys(body.result).sort()).toEqual([
+        'avatarUrl',
+        'displayName',
+        'id',
+        'username',
+      ]);
+    });
+  });
+
   describe('khởi tạo', () => {
     it('tạo quản trị nền tảng đúng một lần qua nhiều lần khởi động', async () => {
       expect(await prisma.principal.count({ where: { email: BOOTSTRAP_ADMIN.email } })).toBe(1);

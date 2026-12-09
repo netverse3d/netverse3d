@@ -8,6 +8,7 @@ import { createOtpSender } from './adapters/otp-senders';
 import { AuthController } from './controllers/auth.controller';
 import { BrowserAuthController } from './controllers/browser-auth.controller';
 import { MeController } from './controllers/me.controller';
+import { PlayersController } from './controllers/players.controller';
 import { UsernamesController } from './controllers/usernames.controller';
 import { SessionStateGuard } from './guards/session-state.guard';
 import { IdentityCleanupJob } from './jobs/identity-cleanup.job';
@@ -21,6 +22,7 @@ import { CredentialService } from './services/credential.service';
 import { AccountService } from './services/account.service';
 import { OtpService } from './services/otp.service';
 import { PasswordService } from './services/password.service';
+import { PublicProfileService } from './services/public-profile.service';
 import { SocialLoginService } from './services/social-login.service';
 import { TokenService } from './services/token.service';
 import { BrowserOAuthRepository } from './repositories/browser-oauth.repository';
@@ -34,13 +36,20 @@ import { SocialProviderRegistry } from './social/social-provider.registry';
 @Global()
 @Module({
   imports: [KeysModule, OutboxModule, ServiceClientsModule],
-  controllers: [AuthController, BrowserAuthController, MeController, UsernamesController],
+  controllers: [
+    AuthController,
+    BrowserAuthController,
+    MeController,
+    PlayersController,
+    UsernamesController,
+  ],
   providers: [
     PrincipalRepository,
     SessionRepository,
     OtpRepository,
     UsernameRepository,
     UsernameService,
+    PublicProfileService,
     AccountService,
     PasswordService,
     OtpService,
