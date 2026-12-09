@@ -799,6 +799,20 @@
       0 0 var(--ui-glow-soft) var(--ui-neon-magenta);
   }
 
+  img.nv-avatar {
+    object-fit: cover;
+  }
+
+  .nv-avatar[data-initials] {
+    display: inline-grid;
+    place-items: center;
+    background: var(--ui-surface-raised);
+    color: var(--ui-text);
+    font-family: var(--ui-font-family);
+    font-weight: var(--ui-weight-bold);
+    text-transform: uppercase;
+  }
+
   .nv-card__art {
     display: block;
     height: 100%;

@@ -516,7 +516,12 @@ export const DEMOS: Record<string, (props: DemoProps) => ReactNode> = {
   action: ({ text }) => <ActionButton icon="run" label={text.actions.run} keyLabel="Shift" />,
   status: ({ text, values }) => <Status {...variants(values)}>{text.shopOpen}</Status>,
   meter: ({ text }) => <Meter value={0.64} label={text.level} />,
-  avatar: ({ text }) => <Avatar label={text.player} />,
+  avatar: ({ text }) => (
+    <>
+      <Avatar label={text.player} />
+      <Avatar label={text.player} initials="NA" />
+    </>
+  ),
   profile: ({ text, values }) => <PlayerDemo text={text} values={values} />,
   dialog: (props) => <DialogDemo {...props} />,
   'confirm-dialog': (props) => <ConfirmDialogDemo {...props} />,

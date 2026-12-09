@@ -53,8 +53,21 @@ export function Checkbox({ label, meta, className, ...input }: CheckboxProps) {
   );
 }
 
-export function Avatar({ label }: { label: string }) {
-  return <span className="nv-avatar" role="img" aria-label={label} />;
+export function Avatar({
+  label,
+  src,
+  initials,
+}: {
+  label: string;
+  src?: string | null;
+  initials?: string;
+}) {
+  if (src) return <img className="nv-avatar" src={src} alt={label} />;
+  return (
+    <span className="nv-avatar" role="img" aria-label={label} data-initials={initials || undefined}>
+      {initials && <span aria-hidden="true">{initials}</span>}
+    </span>
+  );
 }
 
 export type PlayerNameProps = PlayerNameVariants & {
