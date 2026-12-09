@@ -23,6 +23,7 @@ import {
   VerifyEmailDto,
   LinkIdentityDto,
   ProviderParamDto,
+  SetAvatarDto,
   SetUsernameDto,
   UpdateProfileDto,
 } from '../dto/identity-request.dto';
@@ -54,10 +55,20 @@ export class MeController {
 
   @Patch()
   @Audit({ action: 'principal.update_profile', resourceType: 'principal' })
-  @ApiOperation({ summary: 'Update display name and avatar' })
+  @ApiOperation({ summary: 'Update display name' })
   @ApiEnvelope(ProfileDto)
   update(@Body() dto: UpdateProfileDto, @CurrentActor() actor: Actor): Promise<ProfileDto> {
     return this.account.updateProfile(actor.subject, dto);
+  }
+
+  @Put('avatar')
+  @Audit({ action: 'principal.set_avatar', resourceType: 'principal' })
+  @ApiOperation({
+    summary: 'Choose a preset, an avatar this account uploaded, or the imported provider photo',
+  })
+  @ApiEnvelope(ProfileDto)
+  setAvatar(@Body() dto: SetAvatarDto, @CurrentActor() actor: Actor): Promise<ProfileDto> {
+    return this.account.setAvatar(actor.subject, dto);
   }
 
   @Put('username')

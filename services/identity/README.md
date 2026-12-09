@@ -33,7 +33,7 @@ Mỗi tài khoản có một username duy nhất làm ID người chơi, theo [A
 
 `GET /v1/players/:player` trả hồ sơ công khai của một người chơi, theo [ADR-0048](../../docs/decisions/ADR-0048-avatar-recipe-identity.md) mục 5–7. `:player` là id tài khoản hoặc username, không phân biệt hoa thường. Chỉ token người dùng gọi được; khách nhận 401, token service nhận 403.
 
-- Thân trả về chỉ có `id`, `username`, `displayName`, `avatarUrl` và `joinedOn` (ngày tạo tài khoản, chỉ tới ngày theo UTC). Không có email, membership hay trạng thái đăng nhập; `/v1/me` không đổi.
+- Thân trả về chỉ có `id`, `username`, `displayName`, `avatar` và `joinedOn` (ngày tạo tài khoản, chỉ tới ngày theo UTC). Không có email, membership hay trạng thái đăng nhập.
 - Tài khoản bị quản trị khoá (`SUSPENDED`) trả 403 `IDENTITY.PLAYER_LOCKED`, không kèm dữ liệu tài khoản.
 - Id hay username không tồn tại, kể cả vé khách trong room, trả 404 `IDENTITY.PLAYER_NOT_FOUND`.
 - Khoá đăng nhập tạm vì nhập sai mật khẩu không được tính là bị khoá và không lộ qua hồ sơ.
@@ -82,6 +82,14 @@ Mã xác minh email, liên kết đăng nhập và đặt lại mật khẩu g�
 
 `OTP_DELIVERY=notification` gửi mã qua lệnh gRPC của notification ở `OTP_NOTIFICATION_ADDRESS`, viết dạng `máy-chủ:cổng` với tên máy chủ hoặc địa chỉ IPv4, theo ADR-0028. Token mang audience `OTP_NOTIFICATION_AUDIENCE`, mặc định `notification`, và phải trùng `AUTH_AUDIENCE` của notification. Lúc khởi động identity tự tạo một tài khoản service tên `identity` với quyền `notification:send` nếu chưa có, rồi ký token từ đúng tài khoản đó. Quản trị nền tảng thấy tài khoản này trong danh sách và thu hồi được; thu hồi thì identity ngừng gửi mã, chậm nhất sau thời gian sống của token service (`SERVICE_TOKEN_TTL_SECONDS`, mặc định 5 phút), và khởi động lại không tự mở lại. Quản trị mở lại bằng `POST /v1/admin/service-clients/:id/activate`. Mỗi lần khởi động identity đặt lại audience và quyền của tài khoản này theo cấu hình hiện tại. Tên `identity` được giữ riêng. Identity gọi lệnh ở phạm vi nền tảng, chỉ qua email, và đặt hạn của thông báo bằng hạn của mã để mã quá hạn không bị gửi muộn. Loại sự kiện là `identity.otp.email_verification`, `identity.otp.social_link`, `identity.otp.email_change`, `identity.otp.password_setup` và `identity.otp.password_reset`, biến là `code` và `expiresInMinutes`. Quản trị nền tảng phải tạo sẵn template email loại `TRANSACTIONAL` cho các loại sự kiện này ở notification; thiếu template thì mã không tới được người dùng. Notification không nhận được lệnh thì identity ghi log lỗi, người dùng xin gửi lại mã.
 
+## Ảnh đại diện
+
+Theo [ADR-0077](../../docs/decisions/ADR-0077-player-avatars.md), mọi tài khoản luôn có `avatar` gồm `source` và `mediaId`; identity không lưu và không trả đường dẫn ảnh. Thứ tự: ảnh người chơi tự chọn (`PRESET` hoặc `UPLOAD`, hoặc chọn quay lại `PROVIDER`), rồi ảnh Google hoặc GitHub đã nhập (`PROVIDER`), rồi ảnh vẽ sẵn gán theo id tài khoản. Phép gán tính lúc đọc từ `assignedAvatarPreset` của `@netverse/nest-kit`, cùng id luôn ra cùng ảnh; mã media của ảnh vẽ sẵn suy ra cố định bằng `avatarPresetMediaId`, trùng với bản media seed.
+
+- `PUT /v1/me/avatar` nhận `{ source: "PRESET", presetId }`, `{ source: "UPLOAD", mediaId }` hoặc `{ source: "PROVIDER" }`. Ảnh tự tải phải là ảnh đại diện đã xử lý xong do chính tài khoản tải lên media; media khác trả `422 IDENTITY.AVATAR_MEDIA_REJECTED`. Chưa có ảnh nhà cung cấp mà chọn `PROVIDER` thì trả `422 IDENTITY.PROVIDER_AVATAR_MISSING`.
+- Identity hỏi media ở `MEDIA_API_URL` bằng token tự ký cho chính tài khoản, audience `MEDIA_AUDIENCE` (mặc định `media`, phải có trong `TOKEN_AUDIENCES`), sống 60 giây. Media không phản hồi thì trả `503 IDENTITY.MEDIA_UNAVAILABLE`.
+- `GET /v1/me` trả thêm `providerAvatarMediaId` để giao diện cho chọn lại ảnh nhà cung cấp. `PATCH /v1/me` chỉ còn đổi tên hiển thị.
+
 ## Cấu hình tuỳ chọn
 
 Các biến này không có trong `.env.example`, chỉ khai lúc dùng tới:
@@ -96,6 +104,7 @@ Các biến này không có trong `.env.example`, chỉ khai lúc dùng tới:
 | `OTP_NOTIFICATION_ADDRESS`, `OTP_NOTIFICATION_AUDIENCE` | Gửi mã một lần qua notification                                     |
 | `BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_PASSWORD`     | Tạo quản trị nền tảng đầu tiên                                      |
 | `USERNAME_CHANGE_DAYS`, `USERNAME_RESERVED`             | Khoảng cách giữa hai lần đổi username, danh sách tên cấm            |
+| `MEDIA_API_URL`, `MEDIA_AUDIENCE`                       | Kiểm ảnh đại diện tự tải lên với media                              |
 
 ## Sự kiện
 

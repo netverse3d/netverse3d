@@ -1,4 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { AVATAR_SOURCES, type AvatarSourceValue } from '../domain/avatar';
 
 export class TokenPairDto {
   @ApiProperty()
@@ -75,6 +76,18 @@ export class MembershipSummaryDto {
   roles: string[];
 }
 
+export class AvatarDto {
+  @ApiProperty({
+    enum: AVATAR_SOURCES,
+    description:
+      'UPLOAD or PRESET chosen by the player, PROVIDER for the imported Google or GitHub photo, otherwise a PRESET assigned from the account id',
+  })
+  source: AvatarSourceValue;
+
+  @ApiProperty({ format: 'uuid', description: 'Public media object; ask media for a download URL' })
+  mediaId: string;
+}
+
 export class ProfileDto {
   @ApiProperty({ format: 'uuid' })
   id: string;
@@ -88,14 +101,22 @@ export class ProfileDto {
   @ApiProperty({ type: String, nullable: true })
   displayName: string | null;
 
-  @ApiProperty({ type: String, nullable: true })
-  avatarUrl: string | null;
+  @ApiProperty({ type: () => AvatarDto })
+  avatar: AvatarDto;
 
   @ApiProperty({ type: String, nullable: true, example: 'baodhg' })
   username: string | null;
 
   @ApiProperty({ type: String, format: 'date-time', nullable: true })
   usernameChangeableAt: string | null;
+
+  @ApiProperty({
+    type: String,
+    format: 'uuid',
+    nullable: true,
+    description: 'Imported Google or GitHub photo the player can switch back to',
+  })
+  providerAvatarMediaId: string | null;
 
   @ApiProperty()
   hasPassword: boolean;
@@ -171,8 +192,8 @@ export class PublicPlayerDto {
   @ApiProperty({ type: String, nullable: true })
   displayName: string | null;
 
-  @ApiProperty({ type: String, nullable: true })
-  avatarUrl: string | null;
+  @ApiProperty({ type: () => AvatarDto })
+  avatar: AvatarDto;
 
   @ApiProperty({ format: 'date', example: '2026-11-03' })
   joinedOn: string;

@@ -1,3 +1,4 @@
+import { MediaClient } from './adapters/media-client';
 import { Global, Module } from '@nestjs/common';
 import { AppConfig } from '../../config/app-config';
 import { KeysModule } from '../keys/keys.module';
@@ -44,6 +45,7 @@ import { SocialProviderRegistry } from './social/social-provider.registry';
     UsernamesController,
   ],
   providers: [
+    MediaClient,
     PrincipalRepository,
     SessionRepository,
     OtpRepository,

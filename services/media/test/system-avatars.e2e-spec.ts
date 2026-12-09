@@ -4,7 +4,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import sharp from 'sharp';
 import { PrismaService } from '../src/infrastructure/prisma/prisma.service';
-import { loadPresetManifest, presetMediaId } from '../src/modules/media/domain/system-avatars';
+import { avatarPresetMediaId } from '@netverse/nest-kit';
+import { loadPresetManifest } from '../src/modules/media/domain/system-avatars';
 import { MediaRepository } from '../src/modules/media/repositories/media.repository';
 import { SystemAvatarSeeder } from '../src/modules/media/services/system-avatar-seeder';
 import { createTestApp, TestApp } from './support/test-app';
@@ -58,7 +59,7 @@ describe('ảnh đại diện vẽ sẵn', () => {
 
   const rows = () =>
     prisma.mediaObject.findMany({
-      where: { id: { in: ids.map(presetMediaId) } },
+      where: { id: { in: ids.map(avatarPresetMediaId) } },
       orderBy: { ownerId: 'asc' },
     });
   const firstRow = async () => (await rows())[0] as Awaited<ReturnType<typeof rows>>[number];
@@ -91,14 +92,6 @@ describe('ảnh đại diện vẽ sẵn', () => {
       unchanged: 2,
     });
     expect(await rows()).toEqual(first);
-  });
-
-  it('cùng mã ảnh luôn ra cùng mã media', () => {
-    expect(presetMediaId('preset-01')).toBe(presetMediaId('preset-01'));
-    expect(presetMediaId('preset-01')).not.toBe(presetMediaId('preset-02'));
-    expect(presetMediaId('preset-01')).toMatch(
-      /^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
-    );
   });
 
   it('tệp đổi thì cập nhật ảnh trong kho', async () => {

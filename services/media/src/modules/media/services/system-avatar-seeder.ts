@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { avatarPresetMediaId } from '@netverse/nest-kit';
 import { isDeepStrictEqual } from 'node:util';
 import { StorageObjectMissingError } from '../../../infrastructure/storage/storage.errors';
 import { StorageService } from '../../../infrastructure/storage/storage.service';
@@ -7,7 +8,6 @@ import {
   AVATAR_PRESET_CREATOR,
   AVATAR_PRESET_OWNER_TYPE,
   type LoadedPreset,
-  presetMediaId,
   presetObjectKey,
 } from '../domain/system-avatars';
 import { MediaRepository, MediaRow } from '../repositories/media.repository';
@@ -33,7 +33,7 @@ export class SystemAvatarSeeder {
     const report: SeedReport = { created: 0, updated: 0, unchanged: 0 };
     const bucket = this.storage.permanentBucket('PUBLIC');
     for (const preset of presets) {
-      const id = presetMediaId(preset.id);
+      const id = avatarPresetMediaId(preset.id);
       const existing = await this.repository.findById(id);
       if (existing && (await this.isCurrent(existing, preset, bucket))) {
         report.unchanged += 1;

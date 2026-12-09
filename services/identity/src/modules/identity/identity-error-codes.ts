@@ -188,4 +188,19 @@ export const IdentityErrorCode = {
     httpStatus: HttpStatus.CONFLICT,
     message: 'Username was changed recently; try again later',
   },
+  AVATAR_MEDIA_REJECTED: {
+    code: 'IDENTITY.AVATAR_MEDIA_REJECTED',
+    httpStatus: HttpStatus.UNPROCESSABLE_ENTITY,
+    message: 'Only a finished avatar uploaded by this account can be used',
+  },
+  PROVIDER_AVATAR_MISSING: {
+    code: 'IDENTITY.PROVIDER_AVATAR_MISSING',
+    httpStatus: HttpStatus.UNPROCESSABLE_ENTITY,
+    message: 'No Google or GitHub photo has been imported for this account',
+  },
+  MEDIA_UNAVAILABLE: {
+    code: 'IDENTITY.MEDIA_UNAVAILABLE',
+    httpStatus: HttpStatus.SERVICE_UNAVAILABLE,
+    message: 'Media service is not reachable',
+  },
 } as const satisfies Record<string, ErrorCodeDefinition>;

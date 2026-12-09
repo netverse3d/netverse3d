@@ -1282,7 +1282,61 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiErrorResponseDto'
-      summary: Update display name and avatar
+      summary: Update display name
+      tags:
+        - me
+  /v1/me/avatar:
+    put:
+      operationId: MeController_setAvatar_v1
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetAvatarDto'
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponseDto'
+                  - properties:
+                      result:
+                        $ref: '#/components/schemas/ProfileDto'
+        '400':
+          description: Standard error envelope
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponseDto'
+        '401':
+          description: Standard error envelope
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponseDto'
+        '403':
+          description: Standard error envelope
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponseDto'
+        '429':
+          description: Standard error envelope
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponseDto'
+        '500':
+          description: Standard error envelope
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponseDto'
+      summary: Choose a preset, an avatar this account uploaded, or the imported provider photo
       tags:
         - me
   /v1/me/username:
@@ -3627,6 +3681,23 @@ components:
           type: string
       required:
         - proof
+    AvatarDto:
+      type: object
+      properties:
+        source:
+          type: string
+          enum:
+            - UPLOAD
+            - PRESET
+            - PROVIDER
+          description: UPLOAD or PRESET chosen by the player, PROVIDER for the imported Google or GitHub photo, otherwise a PRESET assigned from the account id
+        mediaId:
+          type: string
+          format: uuid
+          description: Public media object; ask media for a download URL
+      required:
+        - source
+        - mediaId
     MembershipSummaryDto:
       type: object
       properties:
@@ -3660,9 +3731,8 @@ components:
         displayName:
           type: string
           nullable: true
-        avatarUrl:
-          type: string
-          nullable: true
+        avatar:
+          $ref: '#/components/schemas/AvatarDto'
         username:
           type: string
           nullable: true
@@ -3671,6 +3741,11 @@ components:
           type: string
           format: date-time
           nullable: true
+        providerAvatarMediaId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Imported Google or GitHub photo the player can switch back to
         hasPassword:
           type: boolean
         memberships:
@@ -3682,9 +3757,10 @@ components:
         - email
         - emailVerified
         - displayName
-        - avatarUrl
+        - avatar
         - username
         - usernameChangeableAt
+        - providerAvatarMediaId
         - hasPassword
         - memberships
     UpdateProfileDto:
@@ -3694,9 +3770,49 @@ components:
           type: string
           maxLength: 120
           pattern: \S
-        avatarUrl:
+    SetAvatarDto:
+      type: object
+      properties:
+        source:
           type: string
-          maxLength: 1024
+          enum:
+            - UPLOAD
+            - PRESET
+            - PROVIDER
+        presetId:
+          type: string
+          enum:
+            - preset-01
+            - preset-02
+            - preset-03
+            - preset-04
+            - preset-05
+            - preset-06
+            - preset-07
+            - preset-08
+            - preset-09
+            - preset-10
+            - preset-11
+            - preset-12
+            - preset-13
+            - preset-14
+            - preset-15
+            - preset-16
+            - preset-17
+            - preset-18
+            - preset-19
+            - preset-20
+            - preset-21
+            - preset-22
+            - preset-23
+            - preset-24
+          description: Required when source is PRESET
+        mediaId:
+          type: string
+          format: uuid
+          description: 'Required when source is UPLOAD: an avatar this account uploaded to media'
+      required:
+        - source
     SetUsernameDto:
       type: object
       properties:
@@ -3817,9 +3933,8 @@ components:
         displayName:
           type: string
           nullable: true
-        avatarUrl:
-          type: string
-          nullable: true
+        avatar:
+          $ref: '#/components/schemas/AvatarDto'
         joinedOn:
           type: string
           format: date
@@ -3828,7 +3943,7 @@ components:
         - id
         - username
         - displayName
-        - avatarUrl
+        - avatar
         - joinedOn
     UsernameAvailabilityDto:
       type: object

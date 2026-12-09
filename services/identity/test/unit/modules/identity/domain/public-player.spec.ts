@@ -1,3 +1,4 @@
+import { assignedAvatarPreset, avatarPresetMediaId } from '@netverse/nest-kit';
 import { playerKey, publicPlayer } from '../../../../../src/modules/identity/domain/public-player';
 
 const ACCOUNT_ID = '3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e';
@@ -27,6 +28,9 @@ describe('hồ sơ công khai chỉ gồm trường được phép', () => {
     username: 'nguoichoi',
     displayName: 'Người chơi',
     avatarUrl: 'https://cdn.example.test/a.png',
+    avatarSource: null,
+    avatarMediaId: null,
+    providerAvatarMediaId: null,
     status: 'ACTIVE' as const,
     createdAt: new Date('2026-11-03T23:45:12.345Z'),
     email: 'private@example.test',
@@ -34,20 +38,24 @@ describe('hồ sơ công khai chỉ gồm trường được phép', () => {
     failedLogins: 3,
   };
 
-  it('trả đúng năm trường công khai, ngày tham gia chỉ tới ngày', () => {
+  it('trả đúng năm trường công khai, ảnh chỉ là mã media, ngày tham gia chỉ tới ngày', () => {
     const result = publicPlayer(row);
+    expect(JSON.stringify(result)).not.toContain('cdn.example.test');
     expect(result).toEqual({
       kind: 'profile',
       profile: {
         id: ACCOUNT_ID,
         username: 'nguoichoi',
         displayName: 'Người chơi',
-        avatarUrl: 'https://cdn.example.test/a.png',
+        avatar: {
+          source: 'PRESET',
+          mediaId: avatarPresetMediaId(assignedAvatarPreset(ACCOUNT_ID)),
+        },
         joinedOn: '2026-11-03',
       },
     });
     expect(Object.keys(result.kind === 'profile' ? result.profile : {}).sort()).toEqual([
-      'avatarUrl',
+      'avatar',
       'displayName',
       'id',
       'joinedOn',

@@ -1,6 +1,7 @@
 export * from './bootstrap/run-service';
 export * from './bootstrap/setup-app';
 export * from './bootstrap/setup-swagger';
+export * from './common/avatars/avatar-presets';
 export * from './common/context/request-context.middleware';
 export * from './common/context/request-context';
 export * from './common/decorators/current-actor.decorator';

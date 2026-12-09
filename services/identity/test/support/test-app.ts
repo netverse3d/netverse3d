@@ -20,6 +20,7 @@ import {
   ZALO_SECRET,
 } from './fake-social-providers';
 import { TEST_AUDIENCE, TEST_ISSUER, TokenIssuer } from '@netverse/nest-kit/testing';
+import { FakeMedia } from './fake-media';
 
 export const BOOTSTRAP_ADMIN = { email: 'root@identity.test', password: 'bootstrap-password-1' };
 
@@ -41,12 +42,14 @@ export interface TestApp {
   tokens: TokenIssuer;
   otp: CapturingOtpSender;
   social: FakeSocialProviders;
+  media: FakeMedia;
   close(): Promise<void>;
 }
 
 export async function createTestApp(overrides: Record<string, string> = {}): Promise<TestApp> {
   const tokens = await TokenIssuer.start();
   const social = await FakeSocialProviders.start();
+  const media = await FakeMedia.start();
   Object.assign(process.env, {
     NODE_ENV: 'test',
     SERVICE_NAME: 'service-under-test',
@@ -93,6 +96,8 @@ export async function createTestApp(overrides: Record<string, string> = {}): Pro
     GITHUB_API_URL: `${social.baseUrl}/github`,
     BOOTSTRAP_ADMIN_EMAIL: BOOTSTRAP_ADMIN.email,
     BOOTSTRAP_ADMIN_PASSWORD: BOOTSTRAP_ADMIN.password,
+    MEDIA_API_URL: media.baseUrl,
+    MEDIA_AUDIENCE: TEST_AUDIENCE,
     JOBS_ENABLED: 'false',
     OUTBOX_MAX_ATTEMPTS: '3',
     ...overrides,
@@ -118,10 +123,12 @@ export async function createTestApp(overrides: Record<string, string> = {}): Pro
     tokens,
     otp,
     social,
+    media,
     close: async () => {
       await app.close();
       await tokens.stop();
       await social.stop();
+      await media.stop();
     },
   };
 }

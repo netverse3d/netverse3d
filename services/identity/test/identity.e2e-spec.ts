@@ -1,5 +1,6 @@
 import { createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { decodeJwt, decodeProtectedHeader } from 'jose';
+import { assignedAvatarPreset, avatarPresetMediaId } from '@netverse/nest-kit';
 import request from 'supertest';
 import { PrismaService } from '../src/infrastructure/prisma/prisma.service';
 import { IdentityCleanupJob } from '../src/modules/identity/jobs/identity-cleanup.job';
@@ -1985,7 +1986,7 @@ describe('identity', () => {
         id: target.id,
         username: target.username,
         displayName: 'Người chơi công khai',
-        avatarUrl: null,
+        avatar: { source: 'PRESET', mediaId: avatarPresetMediaId(assignedAvatarPreset(target.id)) },
         joinedOn: (await principalOf(target.address)).createdAt.toISOString().slice(0, 10),
       };
       const byId = await http().get(`/v1/players/${target.id}`).set(bearer(token)).expect(200);
@@ -2040,12 +2041,121 @@ describe('identity', () => {
         .set(bearer(await viewer()))
         .expect(200);
       expect(Object.keys(body.result).sort()).toEqual([
-        'avatarUrl',
+        'avatar',
         'displayName',
         'id',
         'joinedOn',
         'username',
       ]);
+    });
+  });
+
+  describe('ảnh đại diện', () => {
+    async function account(): Promise<{ id: string; token: string }> {
+      const address = await registerVerified();
+      const token = (await login(address)).accessToken;
+      return { id: (await principalOf(address)).id, token };
+    }
+
+    function uploaded(ownerId: string, change: Record<string, unknown> = {}) {
+      const id = randomUUID();
+      subject.media.objects.set(id, {
+        id,
+        status: 'ACTIVE',
+        purpose: 'AVATAR',
+        mediaClass: 'USER_CONTENT',
+        ownerType: 'account',
+        ownerId,
+        visibility: 'PUBLIC',
+        ...change,
+      });
+      return id;
+    }
+
+    const choose = (token: string, body: object) =>
+      http().put('/v1/me/avatar').set(bearer(token)).send(body);
+
+    const avatarOf = async (id: string, token: string) =>
+      (await http().get(`/v1/players/${id}`).set(bearer(token)).expect(200)).body.result.avatar;
+
+    it('chọn ảnh vẽ sẵn thì hồ sơ của mình và hồ sơ công khai cùng đổi', async () => {
+      const me = await account();
+      const other = await account();
+      const { body } = await choose(me.token, { source: 'PRESET', presetId: 'preset-07' }).expect(
+        200,
+      );
+      const expected = { source: 'PRESET', mediaId: avatarPresetMediaId('preset-07') };
+      expect(body.result.avatar).toEqual(expected);
+      expect(await avatarOf(me.id, other.token)).toEqual(expected);
+    });
+
+    it('dùng ảnh tự tải lên đã xử lý xong, hỏi media bằng token của chính tài khoản', async () => {
+      const me = await account();
+      const mediaId = uploaded(me.id);
+      const { body } = await choose(me.token, { source: 'UPLOAD', mediaId }).expect(200);
+      expect(body.result.avatar).toEqual({ source: 'UPLOAD', mediaId });
+      expect(subject.media.callers.at(-1)?.subject).toBe(me.id);
+    });
+
+    it('đặt ảnh bằng media của người khác hay media không phải ảnh đại diện bị từ chối', async () => {
+      const me = await account();
+      const other = await account();
+      for (const mediaId of [
+        uploaded(other.id),
+        uploaded(me.id, { purpose: null }),
+        uploaded(me.id, { status: 'PENDING' }),
+        randomUUID(),
+      ]) {
+        const { body } = await choose(me.token, { source: 'UPLOAD', mediaId }).expect(422);
+        expect(body.code).toBe('IDENTITY.AVATAR_MEDIA_REJECTED');
+      }
+      expect((await avatarOf(me.id, other.token)).source).toBe('PRESET');
+    });
+
+    it('media không phản hồi thì báo tạm thời không đặt được', async () => {
+      const me = await account();
+      subject.media.failing = true;
+      try {
+        const { body } = await choose(me.token, {
+          source: 'UPLOAD',
+          mediaId: uploaded(me.id),
+        }).expect(503);
+        expect(body.code).toBe('IDENTITY.MEDIA_UNAVAILABLE');
+      } finally {
+        subject.media.failing = false;
+      }
+    });
+
+    it('ảnh nhà cung cấp thắng ảnh gán sẵn, ảnh tự chọn thắng ảnh nhà cung cấp', async () => {
+      const me = await account();
+      const provider = randomUUID();
+      await prisma.principal.update({
+        where: { id: me.id },
+        data: { providerAvatarMediaId: provider },
+      });
+      expect(await avatarOf(me.id, me.token)).toEqual({ source: 'PROVIDER', mediaId: provider });
+      await choose(me.token, { source: 'PRESET', presetId: 'preset-02' }).expect(200);
+      expect((await avatarOf(me.id, me.token)).source).toBe('PRESET');
+      const back = await choose(me.token, { source: 'PROVIDER' }).expect(200);
+      expect(back.body.result.avatar).toEqual({ source: 'PROVIDER', mediaId: provider });
+      expect(back.body.result.providerAvatarMediaId).toBe(provider);
+    });
+
+    it('chưa có ảnh nhà cung cấp thì không chọn được nguồn đó', async () => {
+      const me = await account();
+      const { body } = await choose(me.token, { source: 'PROVIDER' }).expect(422);
+      expect(body.code).toBe('IDENTITY.PROVIDER_AVATAR_MISSING');
+    });
+
+    it('mã ảnh vẽ sẵn lạ, thiếu mã media, hay gửi đường dẫn ảnh đều bị từ chối', async () => {
+      const me = await account();
+      await choose(me.token, { source: 'PRESET', presetId: 'preset-99' }).expect(400);
+      await choose(me.token, { source: 'UPLOAD' }).expect(400);
+      await http()
+        .patch('/v1/me')
+        .set(bearer(me.token))
+        .send({ avatarUrl: 'https://cdn.example.test/me.png' })
+        .expect(400);
     });
   });
 

@@ -41,6 +41,7 @@ export class AppConfig extends KitConfig {
     csrfSecret?: string;
     previousCsrfSecret?: string;
   };
+  readonly media: { apiUrl: string | undefined; audience: string };
   readonly otp: {
     ttlMinutes: number;
     maxAttempts: number;
@@ -130,6 +131,7 @@ export class AppConfig extends KitConfig {
       csrfSecret: env.BROWSER_CSRF_SECRET,
       previousCsrfSecret: env.BROWSER_CSRF_PREVIOUS_SECRET,
     };
+    this.media = { apiUrl: env.MEDIA_API_URL, audience: env.MEDIA_AUDIENCE };
     this.otp = {
       ttlMinutes: env.OTP_TTL_MINUTES,
       maxAttempts: env.OTP_MAX_ATTEMPTS,

@@ -122,6 +122,7 @@ services:
       OTP_HASH_SECRET: ${IDENTITY_OTP_HASH_SECRET:-local-development-otp-hash-secret-value}
       OTP_DELIVERY: notification
       OTP_NOTIFICATION_ADDRESS: notification:50051
+      MEDIA_API_URL: http://media:3000
       BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-admin@example.test}
       BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-change-me-admin-password}
     ports:

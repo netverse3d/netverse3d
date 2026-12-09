@@ -122,6 +122,9 @@ export const envSchema = z
     GITHUB_OAUTH_URL: z.url().default('https://github.com/login/oauth/access_token'),
     GITHUB_API_URL: z.url().default('https://api.github.com'),
 
+    MEDIA_API_URL: z.url().optional(),
+    MEDIA_AUDIENCE: z.string().min(1).default('media'),
+
     BOOTSTRAP_ADMIN_EMAIL: z.email().optional(),
     BOOTSTRAP_ADMIN_PASSWORD: z.string().min(12).max(72).optional(),
 
@@ -171,6 +174,12 @@ export const envSchema = z
       ![env.AUTH_AUDIENCE, ...env.TOKEN_AUDIENCES].includes(env.OTP_NOTIFICATION_AUDIENCE)
     ) {
       missing('OTP_NOTIFICATION_AUDIENCE', 'must be one of the audiences in TOKEN_AUDIENCES');
+    }
+    if (
+      env.MEDIA_API_URL &&
+      ![env.AUTH_AUDIENCE, ...env.TOKEN_AUDIENCES].includes(env.MEDIA_AUDIENCE)
+    ) {
+      missing('MEDIA_AUDIENCE', 'must be one of the audiences in TOKEN_AUDIENCES');
     }
     if (env.OTP_DELIVERY === 'webhook' && !env.OTP_WEBHOOK_URL) {
       missing('OTP_WEBHOOK_URL', 'required when OTP_DELIVERY is webhook');
