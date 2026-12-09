@@ -45,7 +45,6 @@ import {
   type ZoneStates,
 } from './hud-zones.ts';
 import InboxPanel from './inbox-panel.tsx';
-import { isAccountPlayerId } from '../net/player-id.ts';
 import type { RoomPeer } from '../state/shop-slice.ts';
 import PeopleDialog from './people-dialog.tsx';
 import { usePlayerDirectory, type PlayerLookup } from './use-player-directory.ts';
@@ -113,6 +112,11 @@ export default function PlayerHud({
     setPeopleOpen(false);
     setFocus(null);
   }, []);
+  const [signInRequest, setSignInRequest] = useState(0);
+  const signInFromPeople = useCallback(() => {
+    closePeople();
+    setSignInRequest((count) => count + 1);
+  }, [closePeople]);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [accountTrigger, setAccountTrigger] = useState<HTMLDivElement | null>(null);
@@ -234,13 +238,9 @@ export default function PlayerHud({
             sceneTap(down, event.pointerId, event.clientX, event.clientY)
           ) {
             const picked = people.pick(event.clientX, event.clientY);
-            if (picked) {
-              setFocus(
-                roster.find((peer) => peer.playerId === picked) ?? {
-                  playerId: picked,
-                  account: isAccountPlayerId(picked),
-                },
-              );
+            const peer = picked && roster.find((person) => person.playerId === picked);
+            if (peer) {
+              setFocus(peer);
               setPeopleOpen(true);
             } else if (hidden) {
               setHidden(false);
@@ -330,6 +330,7 @@ export default function PlayerHud({
         managing={accountOpen}
         onManage={setAccountOpen}
         triggerTarget={accountTrigger}
+        signInRequest={signInRequest}
       />
       <SettingsDialog
         open={settingsOpen}
@@ -352,6 +353,7 @@ export default function PlayerHud({
         directory={directory}
         onFocus={setFocus}
         onClose={closePeople}
+        onSignIn={signInFromPeople}
       />
       {inbox && (
         <InboxPanel

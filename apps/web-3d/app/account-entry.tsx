@@ -5,6 +5,7 @@ import { identityApi, type OAuthProvider } from '../src/net/identity-api.ts';
 import { createIdentitySession } from '../src/net/identity-session.ts';
 import { openOAuth, redirectToOAuth, takeOAuthCallback } from '../src/net/oauth-navigation.ts';
 import { createInboxClient } from '../src/net/notification-inbox.ts';
+import { lookupPublicPlayer } from '../src/net/public-player.ts';
 import type { AccountPanelProps } from '../src/ui/account-panel.tsx';
 import Onboarding from '../src/ui/onboarding.tsx';
 import type { HudInbox } from '../src/ui/player-hud.tsx';
@@ -47,7 +48,9 @@ export function useAccountEntry(): AccountEntry {
     () =>
       subject
         ? (player) =>
-            session.authorized(subject, (token) => identityApi.publicPlayer(token, player))
+            lookupPublicPlayer(() =>
+              session.authorized(subject, (token) => identityApi.publicPlayer(token, player)),
+            )
         : null,
     [session, subject],
   );

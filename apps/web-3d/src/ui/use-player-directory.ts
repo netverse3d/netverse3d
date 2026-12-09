@@ -1,10 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react';
-import type { PublicPlayer } from '../types/player.ts';
-import type { ProfileLookup } from './player-profile-view.ts';
+import type { ProfileLookup } from '../types/player.ts';
 
-export type PlayerLookup = (player: string) => Promise<PublicPlayer>;
+export type PlayerLookup = (player: string) => Promise<ProfileLookup>;
 
 export interface PlayerDirectory {
   get(playerId: string): ProfileLookup | undefined;
@@ -35,10 +34,7 @@ export function usePlayerDirectory(lookup: PlayerLookup | null): PlayerDirectory
       }
       pending.current.add(playerId);
       lookup(playerId)
-        .then(
-          (profile): ProfileLookup => ({ profile }),
-          (error: unknown): ProfileLookup => ({ error }),
-        )
+        .catch((): ProfileLookup => ({ error: 'failed' }))
         .then((result) => {
           if (current.current !== lookup) return;
           pending.current.delete(playerId);

@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ApiError } from '../../../src/net/api-request.ts';
 import { initialsOf, profileViewOf } from '../../../src/ui/player-profile-view.ts';
 
 const PROFILE = {
@@ -27,12 +26,11 @@ test('đang tra thì báo đang tải; có kết quả thì hiện hồ sơ', ()
 });
 
 test('tài khoản bị khoá, không tồn tại và lỗi khác được báo khác nhau', () => {
-  const failed = (code: string) =>
-    profileViewOf({ account: true, signedIn: true, lookup: { error: new ApiError(code) } }).kind;
-  assert.equal(failed('IDENTITY.PLAYER_LOCKED'), 'locked');
-  assert.equal(failed('IDENTITY.PLAYER_NOT_FOUND'), 'missing');
-  assert.equal(failed('CLIENT.UNAVAILABLE'), 'error');
-  assert.equal(failed('COMMON.UNAUTHENTICATED'), 'error');
+  const failed = (error: 'locked' | 'missing' | 'failed') =>
+    profileViewOf({ account: true, signedIn: true, lookup: { error } }).kind;
+  assert.equal(failed('locked'), 'locked');
+  assert.equal(failed('missing'), 'missing');
+  assert.equal(failed('failed'), 'error');
 });
 
 test('chữ cái đầu lấy từ tên hiển thị, thiếu thì từ username', () => {

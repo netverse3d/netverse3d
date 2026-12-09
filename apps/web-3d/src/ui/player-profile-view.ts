@@ -1,7 +1,4 @@
-import { ApiError } from '../net/api-request.ts';
-import type { PublicPlayer } from '../types/player.ts';
-
-export type ProfileLookup = { profile: PublicPlayer } | { error: unknown };
+import type { ProfileLookup, PublicPlayer } from '../types/player.ts';
 
 export type ProfileView =
   | { kind: 'guest' }
@@ -25,9 +22,8 @@ export function profileViewOf({
   if (!signedIn) return { kind: 'signed-out' };
   if (!lookup) return { kind: 'loading' };
   if ('profile' in lookup) return { kind: 'ready', profile: lookup.profile };
-  const code = lookup.error instanceof ApiError ? lookup.error.code : null;
-  if (code === 'IDENTITY.PLAYER_LOCKED') return { kind: 'locked' };
-  if (code === 'IDENTITY.PLAYER_NOT_FOUND') return { kind: 'missing' };
+  if (lookup.error === 'locked') return { kind: 'locked' };
+  if (lookup.error === 'missing') return { kind: 'missing' };
   return { kind: 'error' };
 }
 
