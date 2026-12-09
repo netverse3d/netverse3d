@@ -188,6 +188,16 @@
       "demo": "player-card"
     },
     {
+      "id": "character-stage",
+      "kind": "component",
+      "react": "CharacterStage",
+      "className": "nv-character-stage",
+      "uses": ["shape"],
+      "props": { "size": ["md", "lg"] },
+      "criteria": ["N3", "P5", "K3"],
+      "demo": "character-stage"
+    },
+    {
       "id": "dialog",
       "kind": "component",
       "react": "Dialog",

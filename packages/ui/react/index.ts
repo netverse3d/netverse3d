@@ -17,6 +17,8 @@ export { NotificationBell, ToastStack } from './notices.tsx';
 export { ColorSwatch, ItemGrid, NumberStepper, Slider } from './pickers.tsx';
 export { DropdownMenu, Popover, Tooltip, TooltipGroup } from './overlays.tsx';
 export { Select } from './select.tsx';
+export { CharacterStage } from './stage.tsx';
+export type { CharacterView } from './stage.tsx';
 export { Alert, Badge, Meter, Overlay, Status, Toast } from './feedback.tsx';
 export { ConfirmDialog, Dialog, ListItem, Panel, ShopCard, Tile } from './surfaces.tsx';
 export { HudFrame, HudZone } from './hud.tsx';

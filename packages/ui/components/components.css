@@ -785,70 +785,115 @@
   }
 
   .nv-player-card {
-    display: grid;
-    grid-template-columns: clamp(104px, 38%, 168px) minmax(0, 1fr);
-    gap: var(--ui-space-4);
-    padding: var(--ui-space-3);
+    container-type: inline-size;
+    padding: var(--ui-space-4);
   }
 
-  .nv-player-card__stage {
-    --nv-cut: var(--ui-cut-md);
+  .nv-player-card__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'identity actions'
+      'facts actions'
+      'note note';
+    align-items: center;
+    gap: var(--ui-space-3) var(--ui-space-6);
+  }
+
+  .nv-player-card__identity {
+    grid-area: identity;
+  }
+
+  .nv-player-card__facts {
+    grid-area: facts;
+  }
+
+  .nv-player-card__note {
+    grid-area: note;
+  }
+
+  .nv-player-card__actions {
+    grid-area: actions;
+    justify-content: flex-end;
+  }
+
+  @container (max-width: 520px) {
+    .nv-player-card__body {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'identity' 'facts' 'actions' 'note';
+    }
+
+    .nv-player-card__actions {
+      justify-content: flex-start;
+    }
+  }
+
+  .nv-character-stage {
+    display: grid;
+    justify-items: center;
+    gap: var(--ui-space-3);
+    margin: 0;
+  }
+
+  .nv-character-stage__frame {
     --nv-glow: 0px;
-    align-self: start;
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
     aspect-ratio: 3 / 4;
     overflow: hidden;
     background:
       radial-gradient(
         circle at 50% 30%,
-        color-mix(in srgb, var(--ui-neon-cyan) 28%, transparent),
+        color-mix(in srgb, var(--ui-neon-cyan) 22%, transparent),
         transparent 62%
       ),
       linear-gradient(
         180deg,
-        color-mix(in srgb, var(--ui-neon-magenta) 30%, var(--ui-surface)),
+        color-mix(in srgb, var(--ui-neon-magenta) 26%, var(--ui-surface)),
         var(--ui-surface-raised)
       );
   }
 
-  .nv-player-card__stage img {
+  .nv-character-stage__frame[data-size='lg'] {
+    aspect-ratio: 4 / 5;
+  }
+
+  .nv-character-stage__frame img {
+    position: absolute;
+    inset: 0;
     display: block;
-    clip-path: var(--nv-outer);
+    clip-path: var(--nv-inner);
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: 50% 20%;
+    object-position: 50% 30%;
   }
 
-  .nv-player-card__stage[data-empty] {
+  .nv-character-stage__frame[data-empty] {
     background:
-      radial-gradient(circle at 50% 34%, var(--ui-highlight) 0 14%, transparent 15%),
-      radial-gradient(ellipse at 50% 92%, var(--ui-accent) 0 34%, transparent 35%),
+      radial-gradient(circle at 50% 34%, var(--ui-highlight) 0 12%, transparent 13%),
+      radial-gradient(ellipse at 50% 90%, var(--ui-accent) 0 30%, transparent 31%),
       linear-gradient(
         180deg,
-        color-mix(in srgb, var(--ui-neon-magenta) 30%, var(--ui-surface)),
+        color-mix(in srgb, var(--ui-neon-magenta) 26%, var(--ui-surface)),
         var(--ui-surface-raised)
       );
   }
 
-  .nv-player-card__body {
-    display: grid;
-    align-content: start;
-    gap: var(--ui-space-3);
-    min-width: 0;
+  .nv-character-stage__empty {
+    align-self: end;
+    margin: 0 0 var(--ui-space-6);
+    padding-inline: var(--ui-space-3);
+    color: var(--ui-text-muted);
+    font-size: var(--ui-text-sm);
+    text-align: center;
   }
 
-  @media (max-width: 480px) {
-    .nv-player-card {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .nv-player-card__stage {
-      aspect-ratio: 4 / 3;
-    }
-
-    .nv-player-card__stage img {
-      object-position: 50% 0%;
-    }
+  .nv-character-stage__views {
+    justify-self: center;
+    max-width: 100%;
   }
 
   .nv-player-card__identity {

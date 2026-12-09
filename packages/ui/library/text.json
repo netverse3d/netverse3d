@@ -440,13 +440,35 @@
       "handle": "@lan.anh",
       "initials": "LA",
       "avatar": "Ảnh đại diện của Lan Anh",
-      "portrait": "Nhân vật của Lan Anh",
       "joined": "Tham gia tháng 11 năm 2026",
       "message": "Nhắn tin",
       "befriend": "Kết bạn",
       "soon": "Nhắn tin và kết bạn sắp có.",
       "guest": "Khách",
       "guestHandle": "Chưa đăng nhập"
+    },
+    "characterStage": {
+      "label": "Nhân vật của Lan Anh",
+      "views": "Góc nhìn",
+      "empty": "Chưa chụp được nhân vật",
+      "angles": [
+        {
+          "value": "three-quarter",
+          "label": "3/4"
+        },
+        {
+          "value": "front",
+          "label": "Trước"
+        },
+        {
+          "value": "side",
+          "label": "Nghiêng"
+        },
+        {
+          "value": "back",
+          "label": "Sau"
+        }
+      ]
     }
   }
 }

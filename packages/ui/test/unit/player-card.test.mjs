@@ -6,20 +6,36 @@ import { loadDemos } from '../support/demos.mjs';
 const registry = loadRegistry();
 const entry = (id) => registry.components.find((item) => item.id === id);
 
-test('thẻ người chơi có sân khấu chân dung, ảnh đại diện, tên lớn, dòng thông tin và hàng hành động', async () => {
+test('thẻ người chơi là dải danh tính: ảnh đại diện, tên lớn, dòng thông tin và hàng hành động, không chứa chân dung', async () => {
   const { renderDemo } = await loadDemos();
   const markup = renderDemo(registry, entry('player-card'));
-  assert.match(markup, /class="nv-shape nv-player-card__stage"[^>]*><img[^>]*alt="[^"]+"/);
   assert.match(markup, /class="nv-player-name"[^>]*data-size="lg"/);
   assert.match(markup, /nv-avatar/);
   assert.match(markup, /<ul class="nv-player-card__facts"><li><svg[^>]*>.*?<\/svg>[^<]+<\/li>/);
   assert.match(markup, /class="nv-player-card__actions"/);
+  assert.doesNotMatch(markup, /nv-player-card__stage|<img/);
 });
 
-test('thẻ người chơi không có chân dung vẫn giữ sân khấu trống, không vỡ khung', async () => {
+test('sân khấu nhân vật hiện góc nhìn đang chọn và có nút đổi góc khi có nhiều góc', async () => {
   const { renderDemo } = await loadDemos();
-  const markup = renderDemo(registry, entry('player-card'));
-  assert.match(markup, /class="nv-shape nv-player-card__stage"[^>]*data-empty=""/);
+  const stage = entry('character-stage');
+  assert.ok(stage, 'thiếu mục character-stage trong registry');
+  assert.deepEqual(stage.props.size, ['md', 'lg']);
+  const markup = renderDemo(registry, stage);
+  assert.match(markup, /<figure class="nv-character-stage"/);
+  assert.match(markup, /class="nv-shape nv-character-stage__frame"[^>]*><img[^>]*alt="[^"]+"/);
+  assert.match(markup, /<\/div><div[^>]*class="nv-segmented[^"]*"/);
+  assert.match(markup, /class="nv-segmented[^"]*"/);
+  assert.equal((markup.match(/nv-segmented__item/g) ?? []).length, 4);
+});
+
+test('sân khấu nhân vật chưa có ảnh vẫn giữ khung trống và báo bằng chữ, không vỡ khung', async () => {
+  const { renderDemo } = await loadDemos();
+  const markup = renderDemo(registry, entry('character-stage'));
+  assert.match(
+    markup,
+    /nv-character-stage__frame"[^>]*data-empty=""[^>]*>.*?<p class="nv-character-stage__empty">[^<]+<\/p>/s,
+  );
 });
 
 test('trạng thái trống đổi được màu biểu tượng để báo điều cần chú ý', async () => {

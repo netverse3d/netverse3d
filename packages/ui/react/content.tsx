@@ -124,7 +124,6 @@ export type PlayerCardProps = PlayerCardVariants &
     name: ReactNode;
     handle: ReactNode;
     avatar: { label: string; src?: string | null; initials?: string };
-    portrait?: { src: string; label: string } | null;
     facts?: readonly { icon: IconName; label: ReactNode }[];
     actions?: ReactNode;
     note?: ReactNode;
@@ -142,7 +141,6 @@ export function PlayerCard(props: PlayerCardProps) {
     name,
     handle,
     avatar,
-    portrait,
     facts = [],
     actions,
     note,
@@ -151,14 +149,6 @@ export function PlayerCard(props: PlayerCardProps) {
   } = rest as PlayerCardProps;
   return (
     <article {...native} className={classNames('nv-shape nv-player-card', className)} {...data}>
-      <div
-        className="nv-shape nv-player-card__stage"
-        data-tone="cyan"
-        data-surface="solid"
-        data-empty={portrait ? undefined : ''}
-      >
-        {portrait && <img src={portrait.src} alt={portrait.label} />}
-      </div>
       <div className="nv-player-card__body">
         <div className="nv-player-card__identity">
           <Avatar {...avatar} />

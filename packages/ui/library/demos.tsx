@@ -8,6 +8,7 @@ import {
   BrandMark,
   Breadcrumb,
   Button,
+  CharacterStage,
   Checkbox,
   Chip,
   ColorSwatch,
@@ -533,7 +534,6 @@ export const DEMOS: Record<string, (props: DemoProps) => ReactNode> = {
         name={text.playerCard.name}
         handle={text.playerCard.handle}
         avatar={{ label: text.playerCard.avatar, initials: text.playerCard.initials }}
-        portrait={{ src: portraitImage, label: text.playerCard.portrait }}
         facts={[{ icon: 'calendar', label: text.playerCard.joined }]}
         actions={
           <>
@@ -552,6 +552,27 @@ export const DEMOS: Record<string, (props: DemoProps) => ReactNode> = {
         name={text.playerCard.guest}
         handle={text.playerCard.guestHandle}
         avatar={{ label: text.playerCard.guest }}
+      />
+    </>
+  ),
+  'character-stage': ({ text, values }) => (
+    <>
+      <CharacterStage
+        {...variants(values)}
+        label={text.characterStage.label}
+        viewsLabel={text.characterStage.views}
+        emptyLabel={text.characterStage.empty}
+        views={text.characterStage.angles.map((angle) => ({
+          value: angle.value,
+          label: angle.label,
+          src: portraitImage,
+        }))}
+      />
+      <CharacterStage
+        {...variants(values)}
+        label={text.characterStage.label}
+        emptyLabel={text.characterStage.empty}
+        views={[{ value: 'front', label: text.characterStage.views, src: null }]}
       />
     </>
   ),

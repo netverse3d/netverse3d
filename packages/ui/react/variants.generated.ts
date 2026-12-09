@@ -86,6 +86,16 @@ export interface PlayerCardVariants {
   glow?: 'soft' | 'none' | 'strong';
 }
 
+export interface CharacterStageVariants {
+  shape?: 'bevel' | 'bevel-all' | 'notch' | 'round' | 'pill' | 'hex';
+  cut?: 'md' | 'sm' | 'lg';
+  tone?: 'accent' | 'primary' | 'magenta' | 'cyan' | 'success' | 'warning' | 'danger' | 'neutral';
+  duo?: 'none' | 'magenta' | 'cyan';
+  surface?: 'glass' | 'solid' | 'neon' | 'filled' | 'ghost';
+  glow?: 'soft' | 'none' | 'strong';
+  size?: 'md' | 'lg';
+}
+
 export interface DialogVariants {
   size?: 'md' | 'lg' | 'xl';
 }
@@ -248,6 +258,7 @@ export const VARIANTS = {
   PlayerBadge: {"shape":["bevel","bevel-all","notch","round","pill","hex"],"cut":["md","sm","lg"],"tone":["accent","primary","magenta","cyan","success","warning","danger","neutral"],"duo":["none","magenta","cyan"],"surface":["glass","solid","neon","filled","ghost"],"glow":["soft","none","strong"]},
   PlayerName: {"size":["md","lg"]},
   PlayerCard: {"shape":["bevel","bevel-all","notch","round","pill","hex"],"cut":["md","sm","lg"],"tone":["accent","primary","magenta","cyan","success","warning","danger","neutral"],"duo":["none","magenta","cyan"],"surface":["glass","solid","neon","filled","ghost"],"glow":["soft","none","strong"]},
+  CharacterStage: {"shape":["bevel","bevel-all","notch","round","pill","hex"],"cut":["md","sm","lg"],"tone":["accent","primary","magenta","cyan","success","warning","danger","neutral"],"duo":["none","magenta","cyan"],"surface":["glass","solid","neon","filled","ghost"],"glow":["soft","none","strong"],"size":["md","lg"]},
   Dialog: {"size":["md","lg","xl"]},
   ConfirmDialog: {"tone":["primary","danger"]},
   Overlay: {},
