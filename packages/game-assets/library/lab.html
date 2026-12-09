@@ -316,6 +316,7 @@
       import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
       import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
       import { createActorLook } from '../runtime/actor-look.mjs';
+      import { boundedLod } from '../runtime/bounded-lod.mjs';
       import {
         LANDMARK_VIEWS,
         applyLandmarkGlow,
@@ -1207,7 +1208,7 @@
           if (midrise && name.startsWith('tower_')) continue;
           const model = partClone(name, palette);
           const lod = state.selection.kind === 'set' ? slotOf[name]?.spec.lod : null;
-          const clone = lod ? new THREE.LOD() : model;
+          const clone = lod ? boundedLod(THREE) : model;
           if (lod) {
             clone.addLevel(model, 0);
             clone.addLevel(partClone(`${name}_${lod.suffix}`, palette), lod.distance, 0.05);
