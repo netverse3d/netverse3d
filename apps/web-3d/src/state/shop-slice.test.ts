@@ -13,6 +13,10 @@ import {
   sceneChanged,
   seatingChanged,
   useRequested,
+  distancesChanged,
+  findRequested,
+  findBearingChanged,
+  personMenuOpened,
   statsReported,
   shopSlice,
 } from './shop-slice.ts';
@@ -135,21 +139,73 @@ test('hết phiên xoá dữ liệu thuê', () => {
   assert.equal(ended.session, null);
 });
 
-test('người trong tiệm vào kho chỉ gồm id và loại, người khác đi lại thì kho không đổi', () => {
+test('người trong tiệm vào kho gồm id, loại và máy đang ngồi; đi lại trong tầm cũ thì kho không đổi', () => {
   const { store } = createAppStore();
   const account = '3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e';
-  const walk = (x: number) => [
-    { playerId: account, x, z: 0, yaw: 0, seatId: null, account: true },
+  const walk = (x: number, seatId: string | null = null) => [
+    { playerId: account, x, z: 0, yaw: 0, seatId, account: true },
     { playerId: 'guest-2', x: 1, z: 1, yaw: 0, seatId: 'seat-1', account: false },
   ];
   store.dispatch(peopleChanged(walk(0)));
   const roster = store.getState().shop.people;
   assert.deepEqual(roster, [
-    { playerId: account, account: true },
-    { playerId: 'guest-2', account: false },
+    { playerId: account, account: true, seatId: null, distance: null },
+    { playerId: 'guest-2', account: false, seatId: 'seat-1', distance: null },
   ]);
   store.dispatch(peopleChanged(walk(5)));
   assert.equal(store.getState().shop.people, roster);
+  store.dispatch(peopleChanged(walk(5, 'seat-4')));
+  assert.equal(store.getState().shop.people[0]?.seatId, 'seat-4');
   store.dispatch(peopleChanged([]));
   assert.deepEqual(store.getState().shop.people, []);
+});
+
+test('khoảng cách tới từng người giữ qua lần báo người tiếp theo, chỉ đổi kho khi số mét đổi', () => {
+  const { store } = createAppStore();
+  const people = [
+    { playerId: 'a', x: 0, z: 0, yaw: 0, seatId: null, account: true },
+    { playerId: 'b', x: 0, z: 0, yaw: 0, seatId: null, account: false },
+  ];
+  store.dispatch(peopleChanged(people));
+  store.dispatch(distancesChanged({ a: 3, b: 0 }));
+  const roster = store.getState().shop.people;
+  assert.deepEqual(
+    roster.map(({ playerId, distance }) => [playerId, distance]),
+    [
+      ['a', 3],
+      ['b', 0],
+    ],
+  );
+  store.dispatch(distancesChanged({ a: 3, b: 0 }));
+  assert.equal(store.getState().shop.people, roster);
+  store.dispatch(peopleChanged([{ ...people[0]!, seatId: 'seat-2' }]));
+  assert.deepEqual(store.getState().shop.people, [
+    { playerId: 'a', account: true, seatId: 'seat-2', distance: 3 },
+  ]);
+});
+
+test('tìm một người rồi bỏ tìm; người đó rời tiệm thì dấu tìm cũng bỏ', () => {
+  const { store } = createAppStore();
+  store.dispatch(peopleChanged([{ playerId: 'a', seatId: null, account: true }]));
+  store.dispatch(findRequested('a'));
+  assert.deepEqual(store.getState().shop.finding, { playerId: 'a', bearing: null });
+  store.dispatch(findBearingChanged(90));
+  assert.deepEqual(store.getState().shop.finding, { playerId: 'a', bearing: 90 });
+  store.dispatch(findRequested(null));
+  assert.equal(store.getState().shop.finding, null);
+  store.dispatch(findRequested('a'));
+  store.dispatch(peopleChanged([]));
+  assert.equal(store.getState().shop.finding, null);
+});
+
+test('menu người ở gần mở theo người trong tầm, ra khỏi tầm thì đóng', () => {
+  const { store } = createAppStore();
+  const near = { id: 'person:a', target: 'a', label: 'interact' as const, key: 'KeyE' };
+  store.dispatch(nearbyActionChanged(near));
+  store.dispatch(personMenuOpened('a'));
+  assert.equal(store.getState().shop.personMenu, 'a');
+  store.dispatch(nearbyActionChanged(null));
+  assert.equal(store.getState().shop.personMenu, null);
+  store.dispatch(personMenuOpened('b'));
+  assert.equal(store.getState().shop.personMenu, null);
 });
