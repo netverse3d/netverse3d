@@ -42,7 +42,10 @@ test('sân khấu nhân vật chỉ có ảnh tĩnh thì không có điều khi�
 test('sân khấu nhân vật chưa có ảnh vẫn giữ khung trống và báo bằng chữ, không vỡ khung', async () => {
   const { renderDemo } = await loadDemos();
   const markup = renderDemo(registry, entry('character-stage'));
-  assert.match(markup, /nv-character-stage__frame"[^>]*data-empty=""[^>]*>.*?<p class="nv-character-stage__empty">[^<]+<\/p>/s);
+  assert.match(
+    markup,
+    /nv-character-stage__frame"[^>]*data-empty=""[^>]*>.*?<p class="nv-character-stage__empty">[^<]+<\/p>/s,
+  );
 });
 
 test('trạng thái trống đổi được màu biểu tượng để báo điều cần chú ý', async () => {
