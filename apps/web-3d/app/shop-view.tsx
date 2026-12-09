@@ -123,6 +123,7 @@ export default function ShopView({
       store.dispatch(rentalConfirmationCancelled());
       store.dispatch(seatingChanged(NO_ROOM));
       store.dispatch(peopleChanged([]));
+      shop?.setOthers([]);
       shop?.setSeating(null, []);
       if (!shop) return;
       const connection = await connectRoom(shop.seats(), shop.entrance());
@@ -150,7 +151,10 @@ export default function ShopView({
           if (view.ended) store.dispatch(sessionEnded(view.ended.reason));
           shop?.setSeating(view.seated, view.taken);
         },
-        onPeople: (people) => store.dispatch(peopleChanged(people)),
+        onPeople: (people) => {
+          shop?.setOthers(people);
+          store.dispatch(peopleChanged(people));
+        },
       });
     };
     const stopRecipe = listener.startListening({

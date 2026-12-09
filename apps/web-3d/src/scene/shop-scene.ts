@@ -67,6 +67,7 @@ import {
 } from './follow-camera.ts';
 import { QUALITY_PRESETS, pixelRatioFor } from './quality.ts';
 import { createPlayer, type Player, type Spawn } from './player.ts';
+import { createRoster, type Placement } from './roster.ts';
 
 export interface ShopAssets {
   config: {
@@ -94,6 +95,8 @@ export interface ShopScene {
   simulateContextLoss(): boolean;
   seats(): readonly Seat[];
   entrance(): Spawn;
+  setOthers(people: readonly Placement[]): void;
+  pickPlayer(clientX: number, clientY: number): string | null;
   setSeating(seated: string | null, taken: readonly string[]): void;
   use(): void;
   dispose(): void;
@@ -249,6 +252,31 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
   let lightingHandle: LightingHandle | null = null;
   let materialSets: ShopMaterials[] = [];
   let player: Player | null = null;
+  const hitShape = new THREE.CylinderGeometry(0.4, 0.4, 1.8, 8);
+  const hitMaterial = new THREE.MeshBasicMaterial({ visible: false });
+  const hitboxes: THREE.Mesh[] = [];
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+  const others = createRoster<{ actor: Player; hit: THREE.Mesh }>({
+    create(person) {
+      const actor = createPlayer(THREE, assets.player, person);
+      const hit = new THREE.Mesh(hitShape, hitMaterial);
+      hit.position.y = 0.9;
+      hit.userData.playerId = person.playerId;
+      actor.root.add(hit);
+      hitboxes.push(hit);
+      content.add(actor.root);
+      return { actor, hit };
+    },
+    place({ actor }, person) {
+      actor.moveTo(person);
+    },
+    remove({ actor, hit }) {
+      hitboxes.splice(hitboxes.indexOf(hit), 1);
+      content.remove(actor.root);
+      actor.dispose();
+    },
+  });
   const controls = createControls(canvas, window);
   const walk = createWalk({ x: 0, z: 0, yaw: 0 }, []);
   let orbit = DEFAULT_ORBIT;
@@ -401,6 +429,7 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
   }
 
   function clearContent(): void {
+    others.clear();
     disposeGroup(content);
     if (signs) disposeSigns(signs);
     signs = null;
@@ -496,6 +525,7 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
     openFloor = shopOpenFloor(recipe.layout.cells);
     doorWall = recipe.layout.door.wall;
     if (!resume) orbit = { ...DEFAULT_ORBIT, yaw: spawn.yaw + CORNER_VIEW_TURN };
+    others.rebuild();
     relight(recipe);
     play(0);
     state.rebuilds += 1;
@@ -521,6 +551,7 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
     const delta = clock.getDelta();
     play(delta);
     player?.update(delta);
+    for (const { actor } of others.actors()) actor.update(delta);
     renderer.info.reset();
     composer.render();
     if (frameMeasurement && !document.hidden) {
@@ -577,6 +608,8 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
     canvas.removeEventListener('webglcontextlost', onContextLost);
     canvas.removeEventListener('webglcontextrestored', onContextRestored);
     clearContent();
+    hitShape.dispose();
+    hitMaterial.dispose();
     lightingHandle?.dispose();
     lightingHandle = null;
     composer.dispose();
@@ -627,6 +660,22 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
     },
     entrance() {
       return entrance;
+    },
+    setOthers(people) {
+      others.sync(people);
+    },
+    pickPlayer(clientX, clientY) {
+      const bounds = canvas.getBoundingClientRect();
+      if (bounds.width === 0 || bounds.height === 0) return null;
+      pointer.set(
+        ((clientX - bounds.left) / bounds.width) * 2 - 1,
+        -((clientY - bounds.top) / bounds.height) * 2 + 1,
+      );
+      raycaster.setFromCamera(pointer, camera);
+      const [hit] = raycaster.intersectObjects(hitboxes, false);
+      return typeof hit?.object.userData.playerId === 'string'
+        ? hit.object.userData.playerId
+        : null;
     },
     setSeating(seated, taken) {
       seatedAt = seated;
