@@ -14,6 +14,9 @@ export const FIXTURE_PRESETS = Array.from({ length: 24 }, (_, index) => {
 
 const uploads = new Map<string, Buffer>();
 
+export const FIXTURE_PROVIDER_AVATAR = '00000000-0000-4000-a000-000000000001';
+uploads.set(FIXTURE_PROVIDER_AVATAR, readFileSync(new URL('preset-20-256.webp', PRESET_DIR)));
+
 export function fixtureMediaExists(mediaId: string) {
   return uploads.has(mediaId) || FIXTURE_PRESETS.some((preset) => preset.mediaId === mediaId);
 }

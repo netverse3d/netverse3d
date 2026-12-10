@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { FAKE_PEOPLE } from '../dev/fake-people.ts';
-import { FIXTURE_PRESETS, fixtureMediaExists } from './media-fixture.ts';
+import { FIXTURE_PRESETS, FIXTURE_PROVIDER_AVATAR, fixtureMediaExists } from './media-fixture.ts';
 
 export const identityCalls: string[] = [];
 const email = 'player@example.test';
@@ -88,7 +88,7 @@ function profile() {
     emailVerified: verified,
     hasPassword: true,
     avatar,
-    providerAvatarMediaId: null,
+    providerAvatarMediaId: FIXTURE_PROVIDER_AVATAR,
   };
 }
 
@@ -163,6 +163,8 @@ export async function serveIdentityFixture(request: IncomingMessage, response: S
         const preset = FIXTURE_PRESETS.find((item) => item.id === choice.presetId);
         assert.ok(preset);
         avatar = { source: 'PRESET', mediaId: preset.mediaId };
+      } else if (choice.source === 'PROVIDER') {
+        avatar = { source: 'PROVIDER', mediaId: FIXTURE_PROVIDER_AVATAR };
       } else {
         assert.equal(choice.source, 'UPLOAD');
         assert.ok(fixtureMediaExists(choice.mediaId));

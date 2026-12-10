@@ -26,7 +26,12 @@ import {
   TAKEN_USERNAME,
 } from './identity-fixture.ts';
 import { deliverFixtureNotice, serveInboxFixture } from './inbox-fixture.ts';
-import { FIXTURE_PRESETS, mediaCalls, serveMediaFixture } from './media-fixture.ts';
+import {
+  FIXTURE_PRESETS,
+  FIXTURE_PROVIDER_AVATAR,
+  mediaCalls,
+  serveMediaFixture,
+} from './media-fixture.ts';
 import { HUD_ZONE_NAMES, zoneStates, type PlayerMode } from '../src/ui/hud-zones.ts';
 
 type StageState = Record<string, string>;
@@ -1015,6 +1020,11 @@ test('đăng ký, xác minh, vào tiệm, đọc thông báo và đặt lại m�
         'dùng ảnh tự tải thì không ô vẽ sẵn nào được đánh dấu',
       );
       assert.match(String(await browser.evaluate(avatarPath)), /\/256\.webp$/);
+      const providerButton = `[...${management}.querySelectorAll('button')].find((button) => button.textContent === 'Dùng ảnh từ Google hoặc GitHub')`;
+      await click(providerButton);
+      await waitFor(
+        `${currentAvatar}?.src.includes('/api/media-fixture/${FIXTURE_PROVIDER_AVATAR}/') && !${providerButton}`,
+      );
       await click(`${management}?.querySelector('.nv-icon-button')`);
       await waitFor(managementButton('Ảnh đại diện'));
       await click(`${management}?.querySelector('.nv-icon-button')`);
