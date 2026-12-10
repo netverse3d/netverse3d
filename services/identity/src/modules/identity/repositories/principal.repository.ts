@@ -89,6 +89,23 @@ export class PrincipalRepository {
     });
   }
 
+  async forgetAvatarMedia(mediaId: string): Promise<void> {
+    await this.prisma.$transaction([
+      this.prisma.principal.updateMany({
+        where: { avatarMediaId: mediaId },
+        data: { avatarSource: null, avatarMediaId: null },
+      }),
+      this.prisma.principal.updateMany({
+        where: { providerAvatarMediaId: mediaId, avatarSource: 'PROVIDER' },
+        data: { avatarSource: null },
+      }),
+      this.prisma.principal.updateMany({
+        where: { providerAvatarMediaId: mediaId },
+        data: { providerAvatarMediaId: null },
+      }),
+    ]);
+  }
+
   countPlatformAdmins(): Promise<number> {
     return this.prisma.principal.count({ where: { isPlatformAdmin: true } });
   }

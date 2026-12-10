@@ -4,6 +4,7 @@ import { assignedAvatarPreset, avatarPresetMediaId } from '@netverse/nest-kit';
 import request from 'supertest';
 import { PrismaService } from '../src/infrastructure/prisma/prisma.service';
 import { IdentityCleanupJob } from '../src/modules/identity/jobs/identity-cleanup.job';
+import { MediaEventIntakeService } from '../src/modules/identity/services/media-event-intake.service';
 import { ProviderAvatarImportService } from '../src/modules/identity/services/provider-avatar-import.service';
 import { PasswordService } from '../src/modules/identity/services/password.service';
 import { SessionRepository } from '../src/modules/identity/repositories/session.repository';
@@ -2263,6 +2264,66 @@ describe('identity', () => {
       const { body } = await choose(me.token, { source: 'UPLOAD', mediaId }).expect(200);
       expect(body.result.avatar).toEqual({ source: 'UPLOAD', mediaId });
       expect(subject.media.callers.at(-1)?.subject).toBe(me.id);
+    });
+
+    const mediaDeleted = (mediaId: string, ownerId: string) =>
+      subject.app.get(MediaEventIntakeService).handle(
+        Buffer.from(
+          JSON.stringify({
+            id: randomUUID(),
+            type: 'media.deleted',
+            source: 'media',
+            occurredAt: new Date().toISOString(),
+            version: 1,
+            data: {
+              mediaId,
+              tenantId: null,
+              mediaClass: 'USER_CONTENT',
+              status: 'DELETED',
+              lifecycle: 'PERMANENT',
+              moderationStatus: 'NOT_REQUIRED',
+              ownerType: 'account',
+              ownerId,
+              contentType: 'image/webp',
+              createdBy: ownerId,
+            },
+          }),
+        ),
+      );
+
+    it('xoá ảnh tự tải đang dùng thì quay về ảnh gán sẵn, xoá ảnh khác thì giữ nguyên', async () => {
+      const me = await account();
+      const other = await account();
+      const mediaId = uploaded(me.id);
+      await choose(me.token, { source: 'UPLOAD', mediaId }).expect(200);
+
+      await mediaDeleted(uploaded(me.id), me.id);
+      expect(await avatarOf(me.id, other.token)).toEqual({ source: 'UPLOAD', mediaId });
+
+      await mediaDeleted(mediaId, me.id);
+      const avatar = await avatarOf(me.id, other.token);
+      expect(avatar.source).toBe('PRESET');
+      expect(avatar.mediaId).not.toBe(mediaId);
+      const mine = await http().get('/v1/me').set(bearer(me.token)).expect(200);
+      expect(mine.body.result.avatar.mediaId).not.toBe(mediaId);
+    });
+
+    it('xoá ảnh tự tải khi có ảnh nhà cung cấp thì quay về ảnh nhà cung cấp; xoá tiếp ảnh đó thì về ảnh gán sẵn', async () => {
+      const me = await account();
+      const other = await account();
+      const provider = uploaded(me.id);
+      await prisma.principal.update({
+        where: { id: me.id },
+        data: { providerAvatarMediaId: provider },
+      });
+      const mediaId = uploaded(me.id);
+      await choose(me.token, { source: 'UPLOAD', mediaId }).expect(200);
+
+      await mediaDeleted(mediaId, me.id);
+      expect(await avatarOf(me.id, other.token)).toEqual({ source: 'PROVIDER', mediaId: provider });
+
+      await mediaDeleted(provider, me.id);
+      expect((await avatarOf(me.id, other.token)).source).toBe('PRESET');
     });
 
     it('đặt ảnh bằng media của người khác hay media không phải ảnh đại diện bị từ chối', async () => {

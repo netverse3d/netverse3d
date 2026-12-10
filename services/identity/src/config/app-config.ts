@@ -69,7 +69,11 @@ export class AppConfig extends KitConfig {
     github: { clientId?: string; clientSecret?: string; oauthUrl: string; apiUrl: string };
   };
   readonly bootstrap: { adminEmail?: string; adminPassword?: string };
-  readonly events: { brokers: string[] };
+  readonly events: {
+    brokers: string[];
+    transport: Env['EVENT_TRANSPORT'];
+    consumerGroup: string;
+  };
   readonly jobs: {
     enabled: boolean;
     cleanupIntervalSeconds: number;
@@ -182,7 +186,11 @@ export class AppConfig extends KitConfig {
       adminEmail: env.BOOTSTRAP_ADMIN_EMAIL,
       adminPassword: env.BOOTSTRAP_ADMIN_PASSWORD,
     };
-    this.events = { brokers: env.KAFKA_BROKERS };
+    this.events = {
+      brokers: env.KAFKA_BROKERS,
+      transport: env.EVENT_TRANSPORT,
+      consumerGroup: env.EVENT_CONSUMER_GROUP,
+    };
     this.jobs = {
       enabled: env.JOBS_ENABLED,
       cleanupIntervalSeconds: env.CLEANUP_INTERVAL_SECONDS,

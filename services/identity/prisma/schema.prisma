@@ -306,6 +306,13 @@ model SigningKey {
   @@map("signing_keys")
 }
 
+model ProcessedEvent {
+  eventId     String   @id @map("event_id") @db.VarChar(128)
+  processedAt DateTime @default(now()) @map("processed_at") @db.Timestamptz
+
+  @@map("processed_events")
+}
+
 model OutboxEvent {
   id            String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   type          String       @db.VarChar(128)
