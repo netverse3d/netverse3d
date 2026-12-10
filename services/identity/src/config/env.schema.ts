@@ -131,6 +131,8 @@ export const envSchema = z
     BOOTSTRAP_ADMIN_PASSWORD: z.string().min(12).max(72).optional(),
 
     KAFKA_BROKERS: commaSeparated,
+    EVENT_TRANSPORT: z.enum(['none', 'kafka']).default('none'),
+    EVENT_CONSUMER_GROUP: z.string().min(1).default('identity'),
     JOBS_ENABLED: booleanFlag.default(true),
     CLEANUP_INTERVAL_SECONDS: positiveInt(3_600),
     OUTBOX_RELAY_INTERVAL_MS: positiveInt(5_000),
@@ -148,6 +150,9 @@ export const envSchema = z
         }
       }
       if (!env.BROWSER_CSRF_SECRET) missing('BROWSER_CSRF_SECRET', 'required for browser sessions');
+    }
+    if (env.EVENT_TRANSPORT === 'kafka' && env.KAFKA_BROKERS.length === 0) {
+      missing('KAFKA_BROKERS', 'is required when EVENT_TRANSPORT is kafka');
     }
     if (env.NODE_ENV === 'production') {
       if (env.KAFKA_BROKERS.length === 0) {

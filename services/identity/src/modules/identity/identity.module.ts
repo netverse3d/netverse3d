@@ -6,7 +6,10 @@ import { AppConfig } from '../../config/app-config';
 import { KeysModule } from '../keys/keys.module';
 import { ServiceClientsModule } from '../service-clients/service-clients.module';
 import { ServiceClientService } from '../service-clients/services/service-client.service';
-import { OutboxModule } from '@netverse/nest-kit';
+import { EventConsumer, OutboxModule } from '@netverse/nest-kit';
+import { createMediaEventConsumer } from './adapters/media-event-consumer';
+import { ProcessedEventsRepository } from './repositories/processed-events.repository';
+import { MediaEventIntakeService } from './services/media-event-intake.service';
 import { createOtpSender } from './adapters/otp-senders';
 import { AuthController } from './controllers/auth.controller';
 import { BrowserAuthController } from './controllers/browser-auth.controller';
@@ -74,6 +77,13 @@ import { SocialProviderRegistry } from './social/social-provider.registry';
     IdentityCleanupJob,
     ProviderAvatarImportService,
     ProviderAvatarImportJob,
+    ProcessedEventsRepository,
+    MediaEventIntakeService,
+    {
+      provide: EventConsumer,
+      useFactory: createMediaEventConsumer,
+      inject: [AppConfig, ProcessedEventsRepository],
+    },
     { provide: OtpSender, useFactory: createOtpSender, inject: [AppConfig, ServiceClientService] },
   ],
   exports: [SessionStateGuard, CredentialService, TokenService],

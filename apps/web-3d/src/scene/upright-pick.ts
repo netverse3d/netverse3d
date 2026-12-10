@@ -44,10 +44,25 @@ function enters(ray: PickRay, x: number, z: number, body: UprightBody): number |
   return ahead.length > 0 ? Math.min(...ahead) : null;
 }
 
+export interface BlockerHit {
+  distance: number;
+  point: { x: number; y: number; z: number };
+  planes: readonly { distanceToPoint(point: { x: number; y: number; z: number }): number }[];
+  seen: boolean;
+}
+
+export function firstBlocker(hits: readonly BlockerHit[]): number | null {
+  const visible = hits.filter(
+    (hit) => hit.seen && hit.planes.every((plane) => plane.distanceToPoint(hit.point) >= 0),
+  );
+  return visible.length > 0 ? Math.min(...visible.map((hit) => hit.distance)) : null;
+}
+
 export function pickUpright(
   ray: PickRay,
   people: Iterable<{ playerId: string; x: number; z: number }>,
   body: UprightBody,
+  blockedAt: number | null = null,
 ): string | null {
   let nearest: { playerId: string; distance: number } | null = null;
   for (const person of people) {
@@ -56,5 +71,6 @@ export function pickUpright(
       nearest = { playerId: person.playerId, distance };
     }
   }
-  return nearest?.playerId ?? null;
+  if (!nearest || (blockedAt !== null && blockedAt < nearest.distance)) return null;
+  return nearest.playerId;
 }

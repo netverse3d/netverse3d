@@ -150,6 +150,7 @@ model BrowserOAuthAttempt {
   principalVersion  Int?           @map("principal_version")
   email             String?        @db.VarChar(320)
   providerSubject   String?        @map("provider_subject") @db.VarChar(255)
+  avatarUrl         String?        @map("avatar_url") @db.VarChar(1024)
   consumedAt        DateTime?      @map("consumed_at") @db.Timestamptz
   otpHash           String?        @map("otp_hash") @db.VarChar(64)
   otpIssuedAt       DateTime?      @map("otp_issued_at") @db.Timestamptz
@@ -303,6 +304,13 @@ model SigningKey {
   retiredAt     DateTime?        @map("retired_at") @db.Timestamptz
 
   @@map("signing_keys")
+}
+
+model ProcessedEvent {
+  eventId     String   @id @map("event_id") @db.VarChar(128)
+  processedAt DateTime @default(now()) @map("processed_at") @db.Timestamptz
+
+  @@map("processed_events")
 }
 
 model OutboxEvent {

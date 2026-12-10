@@ -3,6 +3,7 @@
 - Trạng thái: accepted
 - Ngày: 2026-12-09
 - Issue: #42
+- Cập nhật 2026-12-10 (#42): điểm 10 thêm trường hợp liên kết Google, GitHub sau khi đăng ký; thêm điểm 13 về ảnh đang dùng bị xoá.
 - Thay một phần: [ADR-0048](./ADR-0048-avatar-recipe-identity.md) ở mục 5, phần ảnh đại diện
 - Xem thêm: [ADR-0023](./ADR-0023-media-service-origin-and-object-storage.md), [ADR-0025](./ADR-0025-media-access-by-tenant-model.md), [ADR-0075](./ADR-0075-player-profile-layout.md), [REQ-076](../requirements/registry.yaml)
 
@@ -44,18 +45,22 @@ Chọn phương án 3.
 
 ### Ảnh của Google và GitHub
 
-10. Sau khi tài khoản đăng ký bằng Google hoặc GitHub, Identity tải ảnh của nhà cung cấp một lần ở nền, chỉ từ tên miền ảnh của nhà cung cấp, có giới hạn thời gian và dung lượng, rồi đưa qua cùng bước xử lý như ảnh tải lên. Tải hỏng thì tài khoản dùng ảnh vẽ sẵn gán tự động. Người xem không bao giờ gọi tới máy chủ của nhà cung cấp.
+10. Sau khi tài khoản đăng ký bằng Google hoặc GitHub, hoặc liên kết Google, GitHub khi chưa có ảnh nhà cung cấp, Identity tải ảnh của nhà cung cấp một lần ở nền, chỉ từ tên miền ảnh của nhà cung cấp, có giới hạn thời gian và dung lượng, rồi đưa qua cùng bước xử lý như ảnh tải lên. Tải hỏng thì tài khoản dùng ảnh vẽ sẵn gán tự động. Người xem không bao giờ gọi tới máy chủ của nhà cung cấp.
 
 ### Bộ vẽ sẵn
 
 11. Bộ vẽ sẵn render từ nhân vật 3D của Netverse bằng chính runtime của game: công cụ trong `packages/game-assets/tools` dựng nhân vật bằng three.js như trong game, mặt vẽ lúc chạy, bộ đèn studio nhân vật và khung chân dung dùng chung với hồ sơ (ADR-0075). Blender không dùng được ở đây vì mặt nhân vật chỉ có khi chạy. Mỗi ảnh một phối màu tóc, áo, phụ kiện, biểu cảm và nền; đợt đầu có 24 ảnh. Sửa ảnh là sửa danh sách phối rồi sinh lại, không sửa tay tệp ảnh.
 12. Công cụ xuất kèm danh sách có mã cố định và mã kiểm tệp của từng ảnh. Media nạp bộ ảnh thành asset hệ thống từ danh sách đó bằng một bước seed: chạy lại không đổi gì, tệp đổi thì cập nhật, thiếu tệp thì báo lỗi. Seed chạy như một job sau migration trong compose và k8s; không ai tải ảnh vẽ sẵn lên bằng tay.
 
+### Ảnh bị xoá
+
+13. Media phát sự kiện `media.deleted` khi xoá hẳn một media. Identity nghe sự kiện này: mã media bị xoá đang là ảnh tự chọn thì tài khoản quay về nguồn kế tiếp theo điểm 1; đang là ảnh nhà cung cấp thì bỏ nguồn đó. Media không gọi Identity, nên chiều phụ thuộc giữ nguyên. Sự kiện tới muộn thì trong lúc chờ, giao diện dùng ảnh vẽ sẵn khi không lấy được đường dẫn.
+
 ## Hệ quả
 
 - Identity bỏ nhận `avatarUrl` tuỳ ý theo expand-contract: thêm nguồn ảnh và mã media, chuyển bên đọc, rồi gỡ cột cũ.
 - Media thêm bước xử lý ảnh và phụ thuộc vào thư viện xử lý ảnh có mã gốc; image Docker của media phải dựng được thư viện đó.
-- Identity gọi media khi người chơi đặt ảnh để kiểm chủ sở hữu, và khi nhập ảnh nhà cung cấp.
+- Identity gọi media khi người chơi đặt ảnh để kiểm chủ sở hữu, và khi nhập ảnh nhà cung cấp. Identity nghe `media.deleted` qua bộ nghe sự kiện dùng chung, nên cần cấu hình Kafka như các service nghe sự kiện khác.
 - Màn tạo và chỉnh nhân vật (#41, #101) có thể sinh thêm ảnh vẽ sẵn từ công thức của người chơi; đó là quyết định riêng.
 
 Liên quan: REQ-076, REQ-003, ADR-0048, ADR-0075.

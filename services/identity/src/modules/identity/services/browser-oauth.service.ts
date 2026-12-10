@@ -11,7 +11,7 @@ import { OtpSender } from '../ports/otp-sender';
 import { PrincipalRepository, type PrincipalRow } from '../repositories/principal.repository';
 import { SessionRepository } from '../repositories/session.repository';
 import { SocialProviderRegistry } from '../social/social-provider.registry';
-import type { BrowserOAuthProvider } from '../social/social-provider';
+import type { BrowserOAuthProvider, SocialProfile } from '../social/social-provider';
 import { BrowserSecurityService, type BrowserSessionResult } from './browser-security.service';
 import { CredentialService } from './credential.service';
 import { SocialLoginService } from './social-login.service';
@@ -110,7 +110,7 @@ export class BrowserOAuthService {
     });
 
     if (attempt.link) {
-      await this.linkFromSession(attempt, profile.subject, this.social.matchEmail(profile));
+      await this.linkFromSession(attempt, profile);
       return { status: 'linked' };
     }
 
@@ -131,6 +131,7 @@ export class BrowserOAuthService {
         principalVersion: owner.tokenVersion,
         email,
         providerSubject: profile.subject,
+        avatarUrl: profile.avatarUrl,
       });
       return { status: 'confirmation-required' };
     }
@@ -192,6 +193,7 @@ export class BrowserOAuthService {
         attempt.provider,
         attempt.providerSubject,
         attempt.email,
+        attempt.avatarUrl,
         transaction,
       );
       await this.attempts.patch(
@@ -212,11 +214,7 @@ export class BrowserOAuthService {
     throw new AppException(IdentityErrorCode.INVALID_OTP);
   }
 
-  private async linkFromSession(
-    attempt: BrowserOAuthAttemptRow,
-    subject: string,
-    email: string | null,
-  ) {
+  private async linkFromSession(attempt: BrowserOAuthAttemptRow, profile: SocialProfile) {
     if (!attempt.sessionId) this.invalidAttempt();
     const source = await this.sessions.findActiveWithPrincipal(attempt.sessionId);
     if (!source || source.principal.status !== 'ACTIVE') this.invalidAttempt();
@@ -233,8 +231,9 @@ export class BrowserOAuthService {
       await this.social.linkVerified(
         source.principalId,
         attempt.provider,
-        subject,
-        email,
+        profile.subject,
+        this.social.matchEmail(profile),
+        profile.avatarUrl,
         transaction,
       );
     });

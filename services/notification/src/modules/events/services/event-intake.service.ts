@@ -1,7 +1,13 @@
 import { Injectable, OnApplicationBootstrap, OnModuleDestroy } from '@nestjs/common';
-import { AppException, EventConsumer, EventContracts, InvalidEventError } from '@netverse/nest-kit';
+import {
+  AppException,
+  EventConsumer,
+  EventContracts,
+  InvalidEventError,
+  readEnvelope,
+} from '@netverse/nest-kit';
 import { NotificationsService } from '../../notifications/services/notifications.service';
-import { listenedSources, reactionTo, readEnvelope } from '../domain/event-reactions';
+import { listenedSources, reactionTo } from '../domain/event-reactions';
 
 const SERVER_ERROR_STATUS = 500;
 

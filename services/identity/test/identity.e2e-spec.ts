@@ -4,6 +4,7 @@ import { assignedAvatarPreset, avatarPresetMediaId } from '@netverse/nest-kit';
 import request from 'supertest';
 import { PrismaService } from '../src/infrastructure/prisma/prisma.service';
 import { IdentityCleanupJob } from '../src/modules/identity/jobs/identity-cleanup.job';
+import { MediaEventIntakeService } from '../src/modules/identity/services/media-event-intake.service';
 import { ProviderAvatarImportService } from '../src/modules/identity/services/provider-avatar-import.service';
 import { PasswordService } from '../src/modules/identity/services/password.service';
 import { SessionRepository } from '../src/modules/identity/repositories/session.repository';
@@ -1331,6 +1332,83 @@ describe('identity', () => {
         expect(subject.social.photoRequests.length).toBe(before);
       });
 
+      const photoAt = () => {
+        const path = `/photos/${randomUUID()}.png`;
+        subject.social.photos.set(path, { contentType: 'image/png', body: PNG });
+        return `${subject.social.baseUrl}${path}`;
+      };
+
+      it('đăng ký bằng email rồi liên kết GitHub thì nhập ảnh GitHub như lúc đăng ký', async () => {
+        const address = await registerVerified();
+        const current = await login(address);
+        const id = decodeJwt(current.accessToken).sub as string;
+        const code = `gh-link-photo-${randomUUID()}`;
+        subject.social.githubCodes.set(code, profile({ email: email(), avatarUrl: photoAt() }));
+        await http()
+          .post('/v1/me/identities/GITHUB')
+          .set(bearer(current.accessToken))
+          .send({ credential: code })
+          .expect(200);
+
+        await importPending();
+
+        expect(subject.media.imports.at(-1)).toMatchObject({ subject: id });
+        expect((await publicAvatar(id, current.accessToken)).source).toBe('PROVIDER');
+      });
+
+      it('xác nhận gộp GitHub trên web vào tài khoản email cũ thì nhập ảnh GitHub', async () => {
+        const address = await registerVerified();
+        const code = `gh-confirm-photo-${randomUUID()}`;
+        subject.social.githubCodes.set(code, profile({ email: address, avatarUrl: photoAt() }));
+        const headers = {
+          origin: 'https://game.example.test',
+          'x-netverse-request': '1',
+          'x-netverse-browser': randomBytes(32).toString('base64url'),
+        };
+        const start = await http()
+          .post('/v1/auth/browser/oauth/start/GITHUB')
+          .set(headers)
+          .send({})
+          .expect(200);
+        const state = new URL(start.body.result.url).searchParams.get('state');
+        await http()
+          .post('/v1/auth/browser/oauth/complete')
+          .set(headers)
+          .send({ state, credential: code })
+          .expect(200);
+        const confirmed = await http()
+          .post('/v1/auth/browser/oauth/confirm')
+          .set(headers)
+          .send({ state, password: PASSWORD })
+          .expect(200);
+        const token = confirmed.body.result.session.accessToken as string;
+        const id = decodeJwt(token).sub as string;
+
+        await importPending();
+
+        expect((await publicAvatar(id, token)).source).toBe('PROVIDER');
+      });
+
+      it('đã có ảnh nhà cung cấp thì liên kết thêm không thay ảnh đó', async () => {
+        const me = await signUpWithPhoto(photoAt());
+        await importPending();
+        const first = (await publicAvatar(me.id, me.token)).mediaId;
+        const imports = subject.media.imports.length;
+        const code = `gh-second-photo-${randomUUID()}`;
+        subject.social.githubCodes.set(code, profile({ email: email(), avatarUrl: photoAt() }));
+        await prisma.externalIdentity.deleteMany({ where: { principalId: me.id } });
+        await http()
+          .post('/v1/me/identities/GITHUB')
+          .set(bearer(me.token))
+          .send({ credential: code })
+          .expect(200);
+
+        await importPending();
+
+        expect(subject.media.imports.length).toBe(imports);
+        expect((await publicAvatar(me.id, me.token)).mediaId).toBe(first);
+      });
+
       it('đường dẫn ngoài tên miền ảnh của nhà cung cấp bị bỏ, không tải', async () => {
         const before = subject.media.imports.length;
         const me = await signUpWithPhoto('https://evil.example.test/me.png');
@@ -2186,6 +2264,66 @@ describe('identity', () => {
       const { body } = await choose(me.token, { source: 'UPLOAD', mediaId }).expect(200);
       expect(body.result.avatar).toEqual({ source: 'UPLOAD', mediaId });
       expect(subject.media.callers.at(-1)?.subject).toBe(me.id);
+    });
+
+    const mediaDeleted = (mediaId: string, ownerId: string) =>
+      subject.app.get(MediaEventIntakeService).handle(
+        Buffer.from(
+          JSON.stringify({
+            id: randomUUID(),
+            type: 'media.deleted',
+            source: 'media',
+            occurredAt: new Date().toISOString(),
+            version: 1,
+            data: {
+              mediaId,
+              tenantId: null,
+              mediaClass: 'USER_CONTENT',
+              status: 'DELETED',
+              lifecycle: 'PERMANENT',
+              moderationStatus: 'NOT_REQUIRED',
+              ownerType: 'account',
+              ownerId,
+              contentType: 'image/webp',
+              createdBy: ownerId,
+            },
+          }),
+        ),
+      );
+
+    it('xoá ảnh tự tải đang dùng thì quay về ảnh gán sẵn, xoá ảnh khác thì giữ nguyên', async () => {
+      const me = await account();
+      const other = await account();
+      const mediaId = uploaded(me.id);
+      await choose(me.token, { source: 'UPLOAD', mediaId }).expect(200);
+
+      await mediaDeleted(uploaded(me.id), me.id);
+      expect(await avatarOf(me.id, other.token)).toEqual({ source: 'UPLOAD', mediaId });
+
+      await mediaDeleted(mediaId, me.id);
+      const avatar = await avatarOf(me.id, other.token);
+      expect(avatar.source).toBe('PRESET');
+      expect(avatar.mediaId).not.toBe(mediaId);
+      const mine = await http().get('/v1/me').set(bearer(me.token)).expect(200);
+      expect(mine.body.result.avatar.mediaId).not.toBe(mediaId);
+    });
+
+    it('xoá ảnh tự tải khi có ảnh nhà cung cấp thì quay về ảnh nhà cung cấp; xoá tiếp ảnh đó thì về ảnh gán sẵn', async () => {
+      const me = await account();
+      const other = await account();
+      const provider = uploaded(me.id);
+      await prisma.principal.update({
+        where: { id: me.id },
+        data: { providerAvatarMediaId: provider },
+      });
+      const mediaId = uploaded(me.id);
+      await choose(me.token, { source: 'UPLOAD', mediaId }).expect(200);
+
+      await mediaDeleted(mediaId, me.id);
+      expect(await avatarOf(me.id, other.token)).toEqual({ source: 'PROVIDER', mediaId: provider });
+
+      await mediaDeleted(provider, me.id);
+      expect((await avatarOf(me.id, other.token)).source).toBe('PRESET');
     });
 
     it('đặt ảnh bằng media của người khác hay media không phải ảnh đại diện bị từ chối', async () => {
