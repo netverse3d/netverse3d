@@ -1,3 +1,4 @@
+import { foldText } from './fold-text.ts';
 import type { UsernameAvailability } from '../types/username.ts';
 
 const USERNAME_PATTERN = /^[a-z][a-z0-9._]{2,19}$/;
@@ -31,11 +32,7 @@ const USERNAME_MAX = 20;
 const SUGGESTION_ATTEMPTS = 5;
 
 export function suggestUsername(displayName: string): string {
-  const words = displayName
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/đ/gi, 'd')
-    .toLowerCase()
+  const words = foldText(displayName)
     .split(/[^a-z0-9]+/)
     .filter(Boolean);
   const joined = words.join('.').replace(/^[^a-z]+/, '');

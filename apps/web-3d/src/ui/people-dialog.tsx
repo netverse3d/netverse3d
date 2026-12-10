@@ -17,10 +17,10 @@ import {
   Tile,
 } from '@netverse/ui/react';
 import type { ComponentProps } from 'react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { RoomPeer } from '../state/shop-slice.ts';
 import { personActionsFor, type PersonActionId } from './person-actions.ts';
-import { shownPeople, type PeopleGroup } from './people-roster.ts';
+import { keepingOrder, shownPeople, type PeopleGroup } from './people-roster.ts';
 import type { AvatarStill, AvatarUrlSource } from '../types/player.ts';
 import {
   daysSinceJoined,
@@ -77,6 +77,10 @@ export default function PeopleDialog({
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState<PeopleGroup>('all');
   const [openRow, setOpenRow] = useState<string | null>(null);
+  const [listFocused, setListFocused] = useState(false);
+  const [order, setOrder] = useState<readonly string[]>([]);
+  const listRef = useRef<HTMLUListElement>(null);
+  const returnTo = useRef<string | null>(null);
 
   useEffect(() => {
     if (!focusId) return;
@@ -128,11 +132,13 @@ export default function PeopleDialog({
 
   const runAction = (peer: RoomPeer, action: PersonActionId) => {
     setOpenRow(null);
-    if (action === 'profile') onFocus(peer);
-    else if (action === 'find') onFind(peer);
+    if (action === 'profile') {
+      returnTo.current = peer.playerId;
+      onFocus(peer);
+    } else if (action === 'find') onFind(peer);
   };
 
-  const rows = shownPeople(
+  const sorted = shownPeople(
     people.map((peer) => {
       const identity = identityOf(peer);
       return {
@@ -143,6 +149,28 @@ export default function PeopleDialog({
     }),
     { query, group },
   );
+  const holdOrder = openRow !== null || listFocused;
+  const rows = holdOrder ? keepingOrder(sorted, order) : sorted;
+  const rowIds = rows.map((row) => row.peer.playerId).join(' ');
+
+  useEffect(() => {
+    if (!holdOrder) setOrder(rowIds === '' ? [] : rowIds.split(' '));
+  }, [holdOrder, rowIds]);
+
+  useEffect(() => {
+    if (open && !focus) return;
+    setListFocused(false);
+    setOpenRow(null);
+  }, [open, focus]);
+
+  useEffect(() => {
+    if (focus || !returnTo.current) return;
+    const row = [...(listRef.current?.querySelectorAll<HTMLElement>('[data-person]') ?? [])].find(
+      (item) => item.dataset.person === returnTo.current,
+    );
+    row?.querySelector('button')?.focus();
+    returnTo.current = null;
+  }, [focus]);
 
   const controls = (
     <div className={styles.controls}>
@@ -177,7 +205,16 @@ export default function PeopleDialog({
         {rows.length === 0 ? (
           <EmptyState icon="search" title={text.noMatch} message={text.noMatchHint} />
         ) : (
-          <ul className={styles.list} data-people-list>
+          <ul
+            ref={listRef}
+            className={styles.list}
+            data-people-list
+            onFocus={() => setListFocused(true)}
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget as Node | null))
+                setListFocused(false);
+            }}
+          >
             {rows.map(({ peer }) => {
               const { name, handle, profile } = identityOf(peer);
               return (

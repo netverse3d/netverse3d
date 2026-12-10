@@ -1,4 +1,5 @@
 import type { RoomPeer } from '../state/shop-slice.ts';
+import { foldText } from './fold-text.ts';
 
 export type PeopleGroup = 'all' | 'accounts' | 'guests';
 
@@ -11,16 +12,6 @@ export interface RosterEntry {
 export interface RosterFilter {
   readonly query: string;
   readonly group: PeopleGroup;
-}
-
-export function foldText(text: string): string {
-  return text
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '')
-    .replace(/đ/g, 'd')
-    .replace(/Đ/g, 'D')
-    .toLowerCase()
-    .trim();
 }
 
 function inGroup(peer: RoomPeer, group: PeopleGroup): boolean {
@@ -50,4 +41,18 @@ export function shownPeople(entries: readonly RosterEntry[], filter: RosterFilte
   return entries
     .filter((entry) => inGroup(entry.peer, filter.group) && matches(entry, query))
     .sort(byDistance);
+}
+
+export function keepingOrder(
+  rows: readonly RosterEntry[],
+  previous: readonly string[],
+): RosterEntry[] {
+  const rank = (row: RosterEntry) => {
+    const index = previous.indexOf(row.peer.playerId);
+    return index === -1 ? previous.length : index;
+  };
+  return rows
+    .map((row, index) => ({ row, index }))
+    .sort((a, b) => rank(a.row) - rank(b.row) || a.index - b.index)
+    .map(({ row }) => row);
 }

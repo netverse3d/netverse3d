@@ -3508,6 +3508,9 @@ test('đã đăng nhập: mở đúng hồ sơ từ danh sách và bằng cách 
         await openProfileFromList(browser, playerId);
         assert.equal(await browser.evaluate(PROFILE_STATE), state, playerId);
         await backToList(browser);
+        await browser.waitFor(
+          `document.activeElement === ${personRow(playerId)}?.querySelector('button')`,
+        );
       }
 
       assert.deepEqual(await openRowActions(browser, FAKE_PEOPLE.first), [

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { RoomPeer } from '../../../src/state/shop-slice.ts';
-import { foldText, shownPeople, type RosterEntry } from '../../../src/ui/people-roster.ts';
+import { keepingOrder, shownPeople, type RosterEntry } from '../../../src/ui/people-roster.ts';
 
 function entry(
   playerId: string,
@@ -48,6 +48,10 @@ test('chọn nhóm có tài khoản hoặc khách', () => {
   assert.deepEqual(ids('guests'), ['guest-1']);
 });
 
-test('gấp chữ bỏ dấu và đ', () => {
-  assert.equal(foldText('Đỗ Hoàng'), 'do hoang');
+test('đang có dòng mở thì giữ thứ tự cũ, người mới vào xếp cuối', () => {
+  const sorted = shownPeople([FAR, LAN, DUC], { query: '', group: 'all' });
+  assert.deepEqual(
+    keepingOrder(sorted, ['far', 'lan']).map((row) => row.peer.playerId),
+    ['far', 'lan', 'duc'],
+  );
 });
