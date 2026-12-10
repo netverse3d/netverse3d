@@ -74,6 +74,15 @@ describe('ảnh đại diện tải lên', () => {
     });
   });
 
+  it('từ chối ảnh nén mạnh có cạnh quá lớn mà không giải mã cả ảnh', async () => {
+    const huge = await solid(16000, 16000).png({ compressionLevel: 9 }).toBuffer();
+    const started = performance.now();
+    expect(await rejection(huge, 'image/png')).toMatchObject({
+      details: { reason: 'dimensions', maxSide: 4096 },
+    });
+    expect(performance.now() - started).toBeLessThan(500);
+  }, 60000);
+
   it('từ chối khi byte đầu tệp khác loại khai báo', async () => {
     const jpeg = await solid(16, 16).jpeg().toBuffer();
     expect(await rejection(jpeg, 'image/png')).toMatchObject({

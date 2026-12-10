@@ -32,11 +32,22 @@ function rejected(details: Record<string, unknown>): AppException {
   return new AppException(MediaErrorCode.INVALID_IMAGE, { details });
 }
 
-async function inspect(input: Buffer): Promise<Metadata> {
+const DECODE_OPTIONS = {
+  failOn: 'error',
+  limitInputPixels: AVATAR_MAX_SIDE * AVATAR_MAX_SIDE,
+} as const;
+
+async function readHeader(input: Buffer): Promise<Metadata> {
   try {
-    const metadata = await sharp(input, { failOn: 'error' }).metadata();
-    await sharp(input, { failOn: 'error' }).stats();
-    return metadata;
+    return await sharp(input, { failOn: 'error' }).metadata();
+  } catch {
+    throw rejected({ reason: 'unreadable' });
+  }
+}
+
+async function decodeFully(input: Buffer): Promise<void> {
+  try {
+    await sharp(input, DECODE_OPTIONS).stats();
   } catch {
     throw rejected({ reason: 'unreadable' });
   }
@@ -58,7 +69,7 @@ export async function renderAvatarVariants(
     throw rejected({ reason: 'signature' });
   }
 
-  const metadata = await inspect(input);
+  const metadata = await readHeader(input);
   if (metadata.format !== SHARP_FORMATS[contentType]) {
     throw rejected({ reason: 'signature' });
   }
@@ -68,9 +79,10 @@ export async function renderAvatarVariants(
   if (metadata.width > AVATAR_MAX_SIDE || metadata.height > AVATAR_MAX_SIDE) {
     throw rejected({ reason: 'dimensions', maxSide: AVATAR_MAX_SIDE });
   }
+  await decodeFully(input);
 
   const render = (size: AvatarSize) =>
-    sharp(input, { failOn: 'error' })
+    sharp(input, DECODE_OPTIONS)
       .autoOrient()
       .resize(size, size, { fit: 'cover', position: 'centre' })
       .webp({ quality: 86 })
