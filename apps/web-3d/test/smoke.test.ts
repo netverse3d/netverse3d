@@ -3345,6 +3345,45 @@ test('chưa đăng nhập: danh sách người trong tiệm có khách, mở h�
   assert.deepEqual(page.consoleErrors, []);
 });
 
+test('chạm vào chỗ có người đứng sau tường thì không mở hồ sơ', async (context) => {
+  if (process.env.NEXT_PUBLIC_ROOM !== 'fake') {
+    context.skip('cần bản build development với room giả');
+    return;
+  }
+  if (!browserReady(context)) return;
+  const page = await renderPage(
+    '/?people=behind-wall',
+    (state) => state.ready === 'true' && Number(state.frames) >= 1,
+    async (browser) => {
+      await openPeopleList(browser);
+      await browser.waitFor(`Boolean(${personRow(FAKE_PEOPLE.first)})`);
+      await closePeople(browser);
+      const size = await browser.evaluate<{ width: number; height: number }>(
+        `(() => { const box = document.getElementById('gl').getBoundingClientRect(); return { width: box.width, height: box.height }; })()`,
+      );
+      for (let y = size.height * 0.1; y < size.height * 0.9; y += 24) {
+        for (let x = size.width * 0.1; x < size.width * 0.9; x += 24) {
+          for (const type of ['mousePressed', 'mouseReleased']) {
+            await browser.send('Input.dispatchMouseEvent', {
+              type,
+              x,
+              y,
+              button: 'left',
+              clickCount: 1,
+            });
+          }
+          assert.equal(
+            await browser.evaluate<boolean>(`Boolean(${PEOPLE_DIALOG})`),
+            false,
+            `chạm tại ${Math.round(x)}, ${Math.round(y)} xuyên tường mở hồ sơ`,
+          );
+        }
+      }
+    },
+  );
+  assert.deepEqual(page.consoleErrors, []);
+});
+
 test('đã đăng nhập: mở đúng hồ sơ từ danh sách và bằng cách chạm vào nhân vật; khoá và không tồn tại báo khác nhau', async (context) => {
   if (process.env.NEXT_PUBLIC_ROOM !== 'fake') {
     context.skip('cần bản build development với room giả');

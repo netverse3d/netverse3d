@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { pickUpright } from '../../../src/scene/upright-pick.ts';
+import { firstBlocker, pickUpright } from '../../../src/scene/upright-pick.ts';
 
 const BODY = { radius: 0.4, height: 1.8 };
 const people = [
@@ -38,4 +38,24 @@ test('người sau lưng camera không bị chọn', () => {
   assert.equal(pickUpright(ray, people, BODY), 'gan');
   const away = { origin: { x: 0, y: 1, z: -7 }, direction: { x: 0, y: 0, z: -1 } };
   assert.equal(pickUpright(away, people, BODY), null);
+});
+
+test('vật che đứng trước người trên đường nhìn thì không chọn ai, vật ở sau người thì vẫn chọn', () => {
+  const ray = { origin: { x: 0, y: 1, z: 0 }, direction: { x: 0, y: 0, z: -1 } };
+  assert.equal(pickUpright(ray, people, BODY, 1.5), null);
+  assert.equal(pickUpright(ray, people, BODY, 4), 'gan');
+});
+
+test('chỉ phần nhìn thấy mới che: bỏ qua mặt bị cắt, vật ẩn hay trong suốt', () => {
+  const cut = { distanceToPoint: (point: { z: number }) => -point.z - 2 };
+  const at = (distance: number) => ({ x: 0, y: 1, z: -distance });
+  assert.equal(
+    firstBlocker([
+      { distance: 1, point: at(1), planes: [cut], seen: true },
+      { distance: 2.5, point: at(2.5), planes: [cut], seen: false },
+      { distance: 3, point: at(3), planes: [cut], seen: true },
+    ]),
+    3,
+  );
+  assert.equal(firstBlocker([{ distance: 1, point: at(1), planes: [cut], seen: true }]), null);
 });

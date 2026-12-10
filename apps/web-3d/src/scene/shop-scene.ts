@@ -76,7 +76,7 @@ import {
 import { QUALITY_PRESETS, pixelRatioFor } from './quality.ts';
 import { createPlayer, type Player, type Spawn } from './player.ts';
 import { createRoster, type Placement } from './roster.ts';
-import { pickUpright } from './upright-pick.ts';
+import { firstBlocker, pickUpright, type BlockerHit } from './upright-pick.ts';
 import { createFindMarker, screenBearing } from './find-marker.ts';
 
 export interface ShopAssets {
@@ -142,6 +142,24 @@ const CONTEXT_RESTORE_DELAY = 400;
 const SEAT_CLIPS = ['sit_down', 'stand_up'] as const;
 const STATS_INTERVAL = 0.5;
 const PERSON_TAP_BODY = { radius: 0.4, height: 1.8 };
+
+function shown(object: THREE.Object3D): boolean {
+  for (let node: THREE.Object3D | null = object; node; node = node.parent) {
+    if (!node.visible) return false;
+  }
+  return true;
+}
+
+function blockerHit(hit: THREE.Intersection): BlockerHit {
+  const material = (hit.object as THREE.Mesh).material;
+  const surface = Array.isArray(material) ? material[hit.face?.materialIndex ?? 0] : material;
+  return {
+    distance: hit.distance,
+    point: hit.point,
+    planes: surface?.clippingPlanes ?? [],
+    seen: shown(hit.object) && surface !== undefined && !surface.transparent,
+  };
+}
 const AVATAR_STILL_SIZE: Record<AvatarStill, { width: number; height: number }> = {
   'full-body': { width: 480, height: 640 },
   portrait: { width: 256, height: 256 },
@@ -411,6 +429,7 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
   let takenSeats: ReadonlySet<string> = new Set();
   let seatedAt: string | null = null;
   let stationGroup: THREE.Object3D | null = null;
+  let tapBlockers: THREE.Object3D[] = [];
   let seatDrive: SeatDrive<Seat> | null = null;
   let chairOut = 0;
   let chairShadows = new Map<string, THREE.Mesh>();
@@ -605,6 +624,7 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
     disposeGroup(content);
     if (signs) disposeSigns(signs);
     signs = null;
+    tapBlockers = [];
     player?.dispose();
     player = null;
     chairShadows.clear();
@@ -642,7 +662,8 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
     ];
     entrance = spawnFor(recipe);
     const spawn = resume ? walk.position() : entrance;
-    content.add(buildShop(THREE, assets.room.scene, room, materialsOf(assets.room)));
+    const roomGroup = buildShop(THREE, assets.room.scene, room, materialsOf(assets.room));
+    content.add(roomGroup);
     stationGroup = buildShop(THREE, assets.station.scene, stations, materialsOf(assets.station));
     content.add(stationGroup);
     chairShadows = new Map(
@@ -672,6 +693,7 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
       material.clippingPlanes = wallCuts;
     }
     content.add(signs);
+    tapBlockers = [roomGroup, stationGroup, signs];
     player = createPlayer(THREE, assets.player, spawn);
     const playerShadow = createContactShadow(THREE, assets.contactShadow.scene, {
       width: 1.1,
@@ -856,6 +878,7 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
         raycaster.ray,
         Array.from(others.actors(), (other) => other.spot),
         PERSON_TAP_BODY,
+        firstBlocker(raycaster.intersectObjects(tapBlockers, true).map(blockerHit)),
       );
     },
     portrait(playerId, still) {

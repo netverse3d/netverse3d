@@ -26,3 +26,21 @@ export function fakeResidents(entrance: { x: number; z: number; yaw: number }): 
     yaw: entrance.yaw + Math.PI,
   }));
 }
+
+export function residentsBehindFarWall(entrance: {
+  x: number;
+  z: number;
+  yaw: number;
+}): FakeResident[] {
+  const ahead = { x: Math.sin(entrance.yaw), z: Math.cos(entrance.yaw) };
+  const fromCentre = entrance.x * ahead.x + entrance.z * ahead.z;
+  const beyondFarWall = -2 * fromCentre + 4;
+  return [
+    {
+      playerId: FAKE_PEOPLE.first,
+      x: entrance.x + ahead.x * beyondFarWall,
+      z: entrance.z + ahead.z * beyondFarWall,
+      yaw: entrance.yaw + Math.PI,
+    },
+  ];
+}

@@ -61,9 +61,13 @@ async function connectRoom(seats: readonly Seat[], entrance: Spawn) {
   const sessionSeconds =
     Number.isSafeInteger(requestedSeconds) && requestedSeconds > 0 ? requestedSeconds : undefined;
   const { createFakeRoom } = await import('../dev/fake-room.ts');
-  const residents = search.has('people')
-    ? (await import('../dev/fake-people.ts')).fakeResidents(entrance)
-    : [];
+  const people = search.get('people');
+  const fixtures = people === null ? null : await import('../dev/fake-people.ts');
+  const residents = !fixtures
+    ? []
+    : people === 'behind-wall'
+      ? fixtures.residentsBehindFarWall(entrance)
+      : fixtures.fakeResidents(entrance);
   return createFakeRoom(
     seats.map(({ seatId, footprint }) => ({ seatId, footprint })),
     { residents, ...(sessionSeconds === undefined ? {} : { sessionSeconds }) },
