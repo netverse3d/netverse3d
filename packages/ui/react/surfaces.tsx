@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useId,
   useLayoutEffect,
   useRef,
   useState,
@@ -10,7 +11,7 @@ import {
 import { Button, IconButton } from './actions.tsx';
 import { Icon } from './icon.tsx';
 import { MediaImage } from './media.tsx';
-import { DropdownMenu, type MenuItem } from './overlays.tsx';
+import type { MenuItem } from './overlays.tsx';
 import { closesOnCancel } from '../src/interaction.mjs';
 import { classNames, splitVariants } from './shared.ts';
 import { Alert, Status } from './feedback.tsx';
@@ -388,53 +389,76 @@ export function Tile({ className, children, ...native }: TileProps) {
   );
 }
 
-export type ListItemMenu = {
+export type ListItemActions = {
   label: string;
-  title?: ReactNode;
   items: readonly MenuItem[];
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 };
 
 export type ListItemProps = ListItemVariants &
   Omit<HTMLAttributes<HTMLLIElement>, 'style'> & {
     onActivate?: () => void;
     activatePopup?: 'dialog';
-    menu?: ListItemMenu;
+    actions?: ListItemActions;
   };
 
 export function ListItem(props: ListItemProps) {
   const { data, rest } = splitVariants(props, VARIANTS.ListItem);
-  const { className, children, onActivate, activatePopup, menu, ...native } = rest as ListItemProps;
-  const interactive = Boolean(onActivate || menu);
-  const row = (
-    <button
-      type="button"
-      className="nv-list-item__button"
-      {...(menu ? {} : { 'aria-haspopup': activatePopup, onClick: onActivate })}
-    >
-      {children}
-      <Icon name={menu ? 'more' : 'chevron'} />
-    </button>
-  );
+  const { className, children, onActivate, activatePopup, actions, ...native } =
+    rest as ListItemProps;
+  const [ownOpen, setOwnOpen] = useState(false);
+  const groupId = useId();
+  const expanded = actions ? (actions.open ?? ownOpen) : false;
+  const interactive = Boolean(onActivate || actions);
+  const toggle = () => {
+    setOwnOpen(!expanded);
+    actions?.onOpenChange?.(!expanded);
+  };
   return (
     <li
       {...native}
       className={classNames('nv-shape nv-list-item', className)}
       {...data}
       data-interactive={interactive ? '' : undefined}
+      data-expanded={expanded ? '' : undefined}
     >
-      {menu ? (
-        <DropdownMenu
-          trigger={row}
-          label={menu.label}
-          title={menu.title}
-          items={menu.items}
-          fit="content"
-          align="end"
-        />
-      ) : interactive ? (
-        row
+      {interactive ? (
+        <button
+          type="button"
+          className="nv-list-item__button"
+          {...(actions
+            ? {
+                'aria-expanded': expanded,
+                'aria-controls': expanded ? groupId : undefined,
+                onClick: toggle,
+              }
+            : { 'aria-haspopup': activatePopup, onClick: onActivate })}
+        >
+          {children}
+          <Icon name={actions ? 'chevronDown' : 'chevron'} />
+        </button>
       ) : (
         children
+      )}
+      {actions && expanded && (
+        <div id={groupId} role="group" aria-label={actions.label} className="nv-list-item__actions">
+          {actions.items.map((item) => (
+            <Button
+              key={item.id}
+              size="sm"
+              surface="glass"
+              tone={item.disabled ? 'neutral' : 'cyan'}
+              icon={item.icon}
+              disabled={item.disabled}
+              onClick={item.onSelect}
+              data-item={item.id}
+            >
+              {item.label}
+              {item.hint && <span className="nv-list-item__hint">{item.hint}</span>}
+            </Button>
+          ))}
+        </div>
       )}
     </li>
   );

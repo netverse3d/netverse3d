@@ -76,6 +76,7 @@ export default function PeopleDialog({
   const focusId = open ? (focus?.playerId ?? null) : null;
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState<PeopleGroup>('all');
+  const [openRow, setOpenRow] = useState<string | null>(null);
 
   useEffect(() => {
     if (!focusId) return;
@@ -126,6 +127,7 @@ export default function PeopleDialog({
   };
 
   const runAction = (peer: RoomPeer, action: PersonActionId) => {
+    setOpenRow(null);
     if (action === 'profile') onFocus(peer);
     else if (action === 'find') onFind(peer);
   };
@@ -183,9 +185,10 @@ export default function PeopleDialog({
                   key={peer.playerId}
                   data-person={peer.playerId}
                   data-distance={peer.distance ?? undefined}
-                  menu={{
+                  actions={{
                     label: format(text.menu, { name }),
-                    title: name,
+                    open: openRow === peer.playerId,
+                    onOpenChange: (open) => setOpenRow(open ? peer.playerId : null),
                     items: personActionsFor({ account: peer.account, place: 'list' }).map(
                       (action) => ({
                         id: action.id,

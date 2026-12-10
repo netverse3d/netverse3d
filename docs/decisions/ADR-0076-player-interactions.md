@@ -29,7 +29,7 @@ ADR-0070 cho vùng `context-action` hiện hành động của vật gần nhấ
 
 6. Mỗi dòng cho biết người đó đang ngồi máy nào hay đang đứng, và cách người xem bao xa, làm tròn tới mét; dưới 1 m ghi là ngay cạnh. Danh sách xếp theo khoảng cách tăng dần, bằng nhau thì theo tên.
 7. Ô tìm lọc theo tên hiển thị hoặc username, không phân biệt hoa thường và dấu. Bộ chọn nhóm có ba nhóm: tất cả, có tài khoản, khách.
-8. Bấm dòng mở menu của bộ hành động chung, thêm mục Tìm trong tiệm. Dòng của khách chỉ có Tìm trong tiệm.
+8. Bấm dòng thì dòng mở rộng ra hàng nút của bộ hành động chung ngay bên dưới, thêm Tìm trong tiệm; không dùng menu nổi vì trên màn hẹp nó che các dòng khác. Mỗi lúc chỉ một dòng mở. Dòng của khách chỉ có Tìm trong tiệm.
 9. Tìm trong tiệm đóng hộp danh sách, đánh dấu người đó trong cảnh bằng vòng sáng dưới chân và cột sáng trên đầu, và hiện mũi tên ở mép màn chỉ hướng khi người đó ngoài khung hình. Dấu tự bỏ khi người xem tới trong tầm ở điểm 4, khi người đó rời tiệm, hoặc khi người xem bấm bỏ tìm.
 10. Vị trí và ghế lấy từ snapshot room đang vẽ nhân vật, không gọi thêm máy chủ, nên danh sách không lộ gì ngoài những gì cảnh đã cho thấy.
 

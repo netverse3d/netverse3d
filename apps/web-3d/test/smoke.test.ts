@@ -3218,13 +3218,28 @@ async function openPeopleList(browser: BrowserSession) {
 
 const OPEN_MENU = `document.querySelector('.nv-menu[data-state="open"]')`;
 
-async function openRowMenu(browser: BrowserSession, playerId: string) {
+const OPEN_ROW_ACTIONS = `document.querySelectorAll('.nv-list-item__actions')`;
+
+function rowActions(playerId: string) {
+  return `${personRow(playerId)}?.querySelector('.nv-list-item__actions')`;
+}
+
+async function openRowActions(browser: BrowserSession, playerId: string) {
   await browser.evaluate(`${personRow(playerId)}?.scrollIntoView({ block: 'nearest' })`);
   await clickLikePlayer(browser, `${personRow(playerId)}?.querySelector('button')`);
-  await browser.waitFor(`Boolean(${OPEN_MENU}?.querySelector('.nv-menu__item'))`);
+  await browser.waitFor(`Boolean(${rowActions(playerId)}?.querySelector('[data-item]'))`);
   return browser.evaluate<[string, boolean][]>(
-    `[...${OPEN_MENU}.querySelectorAll('.nv-menu__item')].map((item) => [item.dataset.item, item.hasAttribute('data-disabled')])`,
+    `[...${rowActions(playerId)}.querySelectorAll('[data-item]')].map((item) => [item.dataset.item, item.disabled])`,
   );
+}
+
+async function closeRowActions(browser: BrowserSession, playerId: string) {
+  await clickLikePlayer(browser, `${personRow(playerId)}?.querySelector('button')`);
+  await browser.waitFor(`${OPEN_ROW_ACTIONS}.length === 0`);
+}
+
+async function chooseRowAction(browser: BrowserSession, playerId: string, item: string) {
+  await clickLikePlayer(browser, `${rowActions(playerId)}?.querySelector('[data-item="${item}"]')`);
 }
 
 async function chooseMenuItem(browser: BrowserSession, item: string) {
@@ -3233,8 +3248,8 @@ async function chooseMenuItem(browser: BrowserSession, item: string) {
 }
 
 async function openProfileFromList(browser: BrowserSession, playerId: string) {
-  await openRowMenu(browser, playerId);
-  await chooseMenuItem(browser, 'profile');
+  await openRowActions(browser, playerId);
+  await chooseRowAction(browser, playerId, 'profile');
   await browser.waitFor(`Boolean(${PROFILE_STATE})`);
 }
 
@@ -3297,12 +3312,11 @@ test('chưa đăng nhập: danh sách người trong tiệm có khách, mở h�
       assert.equal(await browser.evaluate(PROFILE_STATE), 'signed-out');
       await backToList(browser);
       assert.deepEqual(
-        await openRowMenu(browser, FAKE_PEOPLE.guest),
+        await openRowActions(browser, FAKE_PEOPLE.guest),
         [['find', false]],
         'dòng của khách chỉ có tìm trong tiệm',
       );
-      await pressKey(browser, 'Escape', 'Escape');
-      await browser.waitFor(`!${OPEN_MENU} && Boolean(${PEOPLE_DIALOG})`);
+      await closeRowActions(browser, FAKE_PEOPLE.guest);
       await openProfileFromList(browser, FAKE_PEOPLE.second);
       await clickLikePlayer(
         browser,
@@ -3496,14 +3510,19 @@ test('đã đăng nhập: mở đúng hồ sơ từ danh sách và bằng cách 
         await backToList(browser);
       }
 
-      assert.deepEqual(await openRowMenu(browser, FAKE_PEOPLE.first), [
+      assert.deepEqual(await openRowActions(browser, FAKE_PEOPLE.first), [
         ['profile', false],
         ['find', false],
         ['chat', true],
         ['friend', true],
       ]);
-      await pressKey(browser, 'Escape', 'Escape');
-      await browser.waitFor(`!${OPEN_MENU} && Boolean(${PEOPLE_DIALOG})`);
+      await openRowActions(browser, FAKE_PEOPLE.guest);
+      assert.equal(
+        await browser.evaluate(`${OPEN_ROW_ACTIONS}.length`),
+        1,
+        'mở dòng khác thì dòng trước thu lại',
+      );
+      await closeRowActions(browser, FAKE_PEOPLE.guest);
       const statuses = await browser.evaluate<string[]>(
         `[...${PEOPLE_DIALOG}.querySelectorAll('[data-person-status]')].map((line) => line.textContent)`,
       );
@@ -3533,8 +3552,8 @@ test('đã đăng nhập: mở đúng hồ sơ từ danh sách và bằng cách 
       );
       await browser.waitFor(`${PEOPLE_DIALOG}.querySelectorAll('[data-person]').length === 1`);
       assert.deepEqual(await shownPeopleIds(browser), [FAKE_PEOPLE.guest]);
-      await openRowMenu(browser, FAKE_PEOPLE.guest);
-      await chooseMenuItem(browser, 'find');
+      await openRowActions(browser, FAKE_PEOPLE.guest);
+      await chooseRowAction(browser, FAKE_PEOPLE.guest, 'find');
       await browser.waitFor(
         `!${PEOPLE_DIALOG} && document.querySelector('[data-finding]')?.dataset.finding === ${JSON.stringify(FAKE_PEOPLE.guest)}`,
       );

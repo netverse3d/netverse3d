@@ -19,15 +19,22 @@ test('dòng danh sách bấm được là một nút phủ cả dòng, có mũi 
   assert.equal((row?.match(/<button/g) ?? []).length, 1);
 });
 
-test('dòng có menu thao tác: cả dòng là nút mở menu, không lồng nút khác', async () => {
+test('dòng có thao tác mở rộng ngay trong dòng, nút thao tác nằm ngoài nút của dòng', async () => {
   const { renderDemo } = await loadDemos();
   const markup = renderDemo(registry, entry('list-item'));
   const rows = markup.match(/<li[^>]*>.*?<\/li>/gs) ?? [];
-  const menuRow = rows.find((row) => row.includes('aria-haspopup="menu"'));
-  assert.ok(menuRow, 'thiếu dòng có menu trong demo');
+  const expandedRow = rows.find((row) => row.includes('data-expanded'));
+  assert.ok(expandedRow, 'thiếu dòng có thao tác trong demo');
   assert.match(
-    menuRow,
-    /<button type="button" class="nv-list-item__button"[^>]*aria-expanded="false"/,
+    expandedRow,
+    /<button type="button" class="nv-list-item__button" aria-expanded="true" aria-controls="([^"]+)">.*?<\/button><div id="\1" role="group"/s,
   );
-  assert.equal((menuRow.match(/<button/g) ?? []).length, 1);
+  const items = [...expandedRow.matchAll(/<button[^>]*data-item="([^"]+)"[^>]*>/g)].map(
+    ([tag, id]) => [id, tag.includes(' disabled')],
+  );
+  assert.deepEqual(items, [
+    ['profile', false],
+    ['find', false],
+    ['chat', true],
+  ]);
 });

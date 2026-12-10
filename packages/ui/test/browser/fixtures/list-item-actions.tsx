@@ -9,7 +9,7 @@ if (container)
     <main>
       <ul>
         <ListItem
-          menu={{
+          actions={{
             label: 'Actions',
             items: [
               { id: 'profile', icon: 'profile', label: 'Profile', onSelect: () => undefined },

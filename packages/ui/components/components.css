@@ -1317,6 +1317,32 @@
     color: var(--ui-text-muted);
   }
 
+  .nv-list-item[data-expanded] {
+    --nv-tone: var(--ui-focus);
+    --nv-glow: var(--ui-glow-soft);
+  }
+
+  .nv-list-item[data-expanded] .nv-list-item__button > svg:last-child {
+    transform: rotate(180deg);
+  }
+
+  .nv-list-item__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ui-space-2);
+    padding: var(--ui-space-3);
+    border-top: var(--ui-line-width) solid var(--ui-border);
+  }
+
+  .nv-list-item__hint {
+    padding: 0 var(--ui-space-1);
+    clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
+    background: color-mix(in srgb, var(--ui-neon-magenta) 22%, transparent);
+    color: var(--ui-text-muted);
+    font-size: var(--ui-text-xs);
+    line-height: 1.6;
+  }
+
   .nv-list-item[data-state='unread'] {
     --nv-tone: var(--ui-accent);
     --nv-glow: var(--ui-glow-soft);

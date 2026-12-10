@@ -23,7 +23,7 @@ export { CharacterStage } from './stage.tsx';
 export type { CharacterTurn } from './stage.tsx';
 export { Alert, Badge, Meter, Overlay, Status, Toast } from './feedback.tsx';
 export { ConfirmDialog, Dialog, ListItem, Panel, ShopCard, Tile } from './surfaces.tsx';
-export type { ListItemMenu } from './surfaces.tsx';
+export type { ListItemActions } from './surfaces.tsx';
 export { EdgePointer, HudFrame, HudZone } from './hud.tsx';
 export { Subtitle } from './subtitle.tsx';
 export type { AvatarProps } from './content.tsx';

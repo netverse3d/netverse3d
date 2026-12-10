@@ -860,9 +860,9 @@ export const DEMOS: Record<string, (props: DemoProps) => ReactNode> = {
         <PlayerName name={text.playerCard.name} handle={text.playerCard.handle} />
       </ListItem>
       <ListItem
-        menu={{
+        actions={{
           label: text.listMenu,
-          title: text.playerCard.name,
+          open: true,
           items: [
             {
               id: 'profile',
