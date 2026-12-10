@@ -16,7 +16,7 @@ before(async () => {
 after(() => fixture?.close());
 
 test(
-  'phím Enter mở rộng dòng ra hàng nút thao tác, mục sắp có bị khoá, Enter lần nữa thu lại',
+  'phím Enter mở rộng dòng cuối ra hàng nút thao tác trong tầm nhìn, mục sắp có bị khoá, Enter lần nữa thu lại',
   { timeout: 120000 },
   async (context) => {
     if (!chrome) {
@@ -40,9 +40,13 @@ test(
         ['chat', true],
       ]);
       const inside = await browser.evaluate(
-        `(() => { const row = document.querySelector('.nv-list-item').getBoundingClientRect(); const group = document.querySelector('.nv-list-item__actions').getBoundingClientRect(); return group.left >= row.left && group.right <= row.right && group.bottom <= row.bottom; })()`,
+        `(() => { const row = document.querySelector('.nv-list-item__actions').closest('.nv-list-item').getBoundingClientRect(); const group = document.querySelector('.nv-list-item__actions').getBoundingClientRect(); return group.left >= row.left && group.right <= row.right && group.bottom <= row.bottom; })()`,
       );
       assert.equal(inside, true);
+      const visible = await browser.evaluate(
+        `(() => { const list = document.querySelector('ul').getBoundingClientRect(); const group = document.querySelector('.nv-list-item__actions').getBoundingClientRect(); return group.bottom <= list.bottom + 1; })()`,
+      );
+      assert.equal(visible, true, 'hàng nút của dòng cuối phải cuộn vào tầm nhìn');
       await press(browser, 'Enter');
       await browser.waitFor(`${ACTIONS}.length === 0`, 5000);
       assert.equal(await browser.evaluate(`document.activeElement === ${ROW}`), true);

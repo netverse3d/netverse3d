@@ -409,7 +409,11 @@ export function ListItem(props: ListItemProps) {
     rest as ListItemProps;
   const [ownOpen, setOwnOpen] = useState(false);
   const groupId = useId();
+  const groupRef = useRef<HTMLDivElement>(null);
   const expanded = actions ? (actions.open ?? ownOpen) : false;
+  useEffect(() => {
+    if (expanded) groupRef.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [expanded]);
   const interactive = Boolean(onActivate || actions);
   const toggle = () => {
     setOwnOpen(!expanded);
@@ -442,7 +446,13 @@ export function ListItem(props: ListItemProps) {
         children
       )}
       {actions && expanded && (
-        <div id={groupId} role="group" aria-label={actions.label} className="nv-list-item__actions">
+        <div
+          ref={groupRef}
+          id={groupId}
+          role="group"
+          aria-label={actions.label}
+          className="nv-list-item__actions"
+        >
           {actions.items.map((item) => (
             <Button
               key={item.id}
