@@ -95,6 +95,19 @@
     ]
   },
   {
+    "id": "city",
+    "title": "Thành phố",
+    "summary": "Xem cả khu từ bản đồ, chuyển góc nhìn từ trên hoặc đi bộ và đối chiếu các thành phần đang dùng.",
+    "href": "city.html",
+    "state": "rebuilt",
+    "maps": [
+      {
+        "id": "khu-mau",
+        "title": "Khu mẫu"
+      }
+    ]
+  },
+  {
     "id": "shops",
     "title": "Tiệm mẫu",
     "summary": "Ba tiệm dựng từ công thức: thử đổi bộ màu, biển hiệu, ánh sáng và mẫu của từng ô ngay trên tiệm, và xem tiệm giới thiệu với ánh sáng nướng sẵn.",

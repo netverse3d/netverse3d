@@ -60,6 +60,7 @@ test('thư viện chia mục theo loại tài sản, đúng thứ tự đã ch�
       'parts',
       'rooms',
       'street',
+      'city',
       'shops',
       'lighting',
       'checks',
@@ -311,6 +312,7 @@ test('trang đã dựng lại dùng lớp vỏ chung: có thanh mục, đầu tr
     'shop.html',
     'showcase.html',
     'catalog.html',
+    'city.html',
     'checks.html',
     'characters.html',
   ]) {

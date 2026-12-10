@@ -1162,3 +1162,26 @@ h3 {
 .budget-name {
   font-size: var(--text-sm);
 }
+
+.city-viewer {
+  display: grid;
+  gap: var(--space-2);
+  margin-bottom: var(--space-5);
+}
+.city-viewer[hidden],
+.city-results[hidden] {
+  display: none;
+}
+.city-canvas {
+  height: clamp(320px, 55vh, 640px);
+}
+.city-canvas canvas:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: -2px;
+}
+.city-table-scroll {
+  overflow-x: auto;
+}
+#city-budget[data-over-budget='true'] {
+  color: var(--warn);
+}

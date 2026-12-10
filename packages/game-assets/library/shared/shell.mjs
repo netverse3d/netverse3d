@@ -2,8 +2,8 @@ import { navItems, sectionTabs } from './catalog.mjs';
 
 const SHARED = new URL('./', import.meta.url);
 
-export async function readJson(url) {
-  const response = await fetch(url);
+export async function readJson(url, options) {
+  const response = await fetch(url, options);
   if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
   return response.json();
 }

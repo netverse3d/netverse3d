@@ -348,5 +348,19 @@
     "boneCount": "xương",
     "actionCount": "hành động",
     "expressionCount": "biểu cảm"
+  },
+  "city": {
+    "loading": "Đang nạp bản đồ và các bộ mô hình…",
+    "loadError": "Không mở được bản đồ.",
+    "components": "loại thành phần đã dựng",
+    "budget": "Tam giác / ngân sách tham chiếu",
+    "budgetSource": "Nguồn ngân sách #239",
+    "districts": "khu",
+    "triangleSource": "Tam giác đọc từ hình học GLB của từng món, gồm các mesh con; tổng = tam giác/món × số lần đặt. Pending không tính vào tổng. Số lần đặt không phải số draw call khi dùng instancing. Ngân sách tổng là tham chiếu theo số khu, chưa xác nhận hiệu năng thiết bị hoặc ngân sách riêng từng khu.",
+    "pendingHelp": "Các thành phần này được bản đồ khai là đang chờ; chưa được dựng và không tính vào bảng trên.",
+    "noPending": "Bản đồ không có thành phần đang chờ.",
+    "topHelp": "Kéo chuột để xoay, cuộn để phóng to; chuột phải để dịch khung nhìn.",
+    "walkHelp": "Bấm vào cảnh để nhìn bằng chuột; WASD hoặc phím mũi tên để đi. Esc trả chuột về trang. Đây là camera quan sát, không mô phỏng va chạm.",
+    "pointerDenied": "Trình duyệt chưa cho giữ chuột. Bấm vào cảnh rồi dùng WASD hoặc phím mũi tên; có thể chuyển về góc Từ trên để xoay bằng kéo chuột."
   }
 }

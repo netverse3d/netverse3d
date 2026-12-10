@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Thành phố · Thư viện 3D</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Be+Vietnam+Pro:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="shared/gallery.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body class="gallery">
+    <aside class="gallery-nav" id="nav"></aside>
+    <main class="gallery-main gallery-wide">
+      <header class="page-head">
+        <div class="stage-name">
+          <h1 id="page-title">Thành phố</h1>
+          <span id="page-badge"></span>
+        </div>
+        <p class="stage-summary" id="page-summary"></p>
+        <nav class="stage-tabs" id="page-tabs" aria-label="Các trang trong mục"></nav>
+      </header>
+      <form class="tools" onsubmit="return false;">
+        <label class="field"
+          ><span>Bản đồ</span
+          ><select id="city-map"></select
+        ></label>
+        <label class="field"
+          ><span>Góc xem</span
+          ><select id="city-view">
+            <option value="top">Từ trên</option>
+            <option value="walk">Đi bộ</option>
+          </select></label
+        >
+        <button class="chip" type="button" id="city-reset" disabled>Về điểm đầu</button>
+        <button class="chip" type="button" id="city-retry" disabled>Tải lại</button>
+      </form>
+      <p class="status" id="city-status" role="status">Đang nạp bản đồ…</p>
+      <p class="notice" id="problem" role="alert" hidden></p>
+      <div class="city-viewer" id="city-viewer" hidden>
+        <div class="bench-view city-canvas" id="city-host">
+          <canvas id="city-gl" tabindex="0" aria-label="Khu thành phố từ dữ liệu bản đồ"></canvas>
+        </div>
+        <p class="bench-note" id="city-help"></p>
+      </div>
+      <div class="city-results" id="city-results" hidden>
+        <section class="block" aria-labelledby="city-summary-title">
+          <h2 id="city-summary-title">Thành phần đang dùng</h2>
+          <ul class="stats">
+            <li class="stat"><b id="city-placement-count"></b><span>lần đặt thành phần</span></li>
+            <li class="stat">
+              <b id="city-triangle-count"></b><span>tam giác theo toàn bộ lần đặt</span>
+            </li>
+            <li class="stat"><b id="city-pending-count"></b><span>lần đặt đang chờ</span></li>
+          </ul>
+          <p class="bench-note" id="city-budget"></p>
+          <p class="bench-note" id="city-source"></p>
+        </section>
+        <section class="block" aria-labelledby="city-components-title">
+          <h2 id="city-components-title">Bảng thành phần</h2>
+          <div class="city-table-scroll">
+            <table class="index-table" id="city-components">
+              <thead>
+                <tr>
+                  <th scope="col">Thành phần</th>
+                  <th scope="col">Bộ</th>
+                  <th scope="col">Số lần đặt</th>
+                  <th scope="col">Tam giác / món</th>
+                  <th scope="col">Tổng tam giác</th>
+                </tr>
+              </thead>
+              <tbody id="city-components-body"></tbody>
+            </table>
+          </div>
+        </section>
+        <section class="block" aria-labelledby="city-pending-title">
+          <h2 id="city-pending-title">Đang chờ</h2>
+          <p class="bench-note" id="city-pending-note"></p>
+          <ul class="findings" id="city-pending"></ul>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="shared/city.mjs"></script>
+  </body>
+</html>
