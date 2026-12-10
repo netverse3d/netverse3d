@@ -57,6 +57,7 @@ export * from './modules/health/services/health.service';
 export * from './modules/events/adapters/kafka-event-consumer';
 export * from './modules/events/adapters/none-event-consumer';
 export * from './modules/events/ports/event-consumer';
+export * from './modules/events/service-event-consumer';
 export * from './modules/outbox/adapters/kafka-event-publisher';
 export * from './modules/outbox/adapters/log-event-publisher';
 export * from './modules/outbox/domain/event-contracts';
