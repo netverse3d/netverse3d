@@ -185,11 +185,13 @@ export default function PeopleDialog({
                   data-distance={peer.distance ?? undefined}
                   menu={{
                     label: format(text.menu, { name }),
+                    title: name,
                     items: personActionsFor({ account: peer.account, place: 'list' }).map(
                       (action) => ({
                         id: action.id,
                         icon: action.icon,
                         label: text.actions[action.id],
+                        hint: action.enabled ? undefined : text.soonTag,
                         disabled: !action.enabled,
                         onSelect: () => runAction(peer, action.id),
                       }),

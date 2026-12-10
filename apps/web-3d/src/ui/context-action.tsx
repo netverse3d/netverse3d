@@ -44,10 +44,13 @@ function PersonAction({ action, people }: { action: NearbyAction; people: Contex
         open={open}
         onOpenChange={(next) => dispatch(personMenuOpened(next ? action.target : null))}
         label={format(text.menu, { name })}
+        title={name}
+        fit="content"
         items={personActionsFor({ account: true, place: 'nearby' }).map((item) => ({
           id: item.id,
           icon: item.icon,
           label: text.actions[item.id],
+          hint: item.enabled ? undefined : text.soonTag,
           disabled: !item.enabled,
           onSelect: () => people.run(action.target, item.id),
         }))}

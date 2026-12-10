@@ -269,9 +269,10 @@ export const vi = {
     actions: {
       profile: 'Xem hồ sơ',
       find: 'Tìm trong tiệm',
-      chat: 'Nhắn tin · sắp có',
-      friend: 'Kết bạn · sắp có',
+      chat: 'Nhắn tin',
+      friend: 'Kết bạn',
     },
+    soonTag: 'Sắp có',
     interactHint: 'Tương tác với {name}',
     interactButton: 'Tương tác',
     search: 'Tìm người',

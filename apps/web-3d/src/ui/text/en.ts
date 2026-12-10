@@ -277,9 +277,10 @@ export const en: Messages = {
     actions: {
       profile: 'View profile',
       find: 'Find in the shop',
-      chat: 'Message · coming soon',
-      friend: 'Add friend · coming soon',
+      chat: 'Message',
+      friend: 'Add friend',
     },
+    soonTag: 'Soon',
     interactHint: 'Interact with {name}',
     interactButton: 'Interact',
     search: 'Find people',
