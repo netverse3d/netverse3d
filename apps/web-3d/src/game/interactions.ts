@@ -7,12 +7,12 @@ export interface ActionPoint extends NearbyAction {
   readonly reaches: (player: FloorPoint) => boolean;
 }
 
-function distance(from: FloorPoint, to: FloorPoint): number {
-  return Math.sqrt((from.x - to.x) ** 2 + (from.z - to.z) ** 2);
+export function floorDistance(from: FloorPoint, to: FloorPoint): number {
+  return Math.hypot(from.x - to.x, from.z - to.z);
 }
 
 function before(candidate: ActionPoint, best: ActionPoint, player: FloorPoint): boolean {
-  const lead = distance(candidate.anchor, player) - distance(best.anchor, player);
+  const lead = floorDistance(candidate.anchor, player) - floorDistance(best.anchor, player);
   if (lead !== 0) return lead < 0;
   return candidate.target.localeCompare(best.target, 'en', { numeric: true }) < 0;
 }

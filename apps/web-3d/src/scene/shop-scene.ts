@@ -45,7 +45,7 @@ import type { FloorBox, PlayerState } from '@netverse/game-shared/movement';
 import { createControls } from '../game/controls.ts';
 import { setActiveMonitorScreens } from './monitor-displays.ts';
 import { createSeatDrive, type SeatDrive } from '../game/seat-drive.ts';
-import { nearbyActionOf, nearestAction } from '../game/interactions.ts';
+import { floorDistance, nearbyActionOf, nearestAction } from '../game/interactions.ts';
 import { PERSON_REACH, distancesFrom, personActions } from '../game/people.ts';
 import { seatActions, shopSeats, type Seat } from '../game/seats.ts';
 import { CELL_SIZE, shopOpenFloor, shopPerimeter } from '../game/shop-bounds.ts';
@@ -555,7 +555,7 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
       reportBearing(null);
       return;
     }
-    if (Math.hypot(target.x - me.x, target.z - me.z) <= PERSON_REACH) {
+    if (floorDistance(target, me) <= PERSON_REACH) {
       finding = null;
       findMarker.hide();
       reportBearing(null);
