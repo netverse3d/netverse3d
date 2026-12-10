@@ -33,7 +33,11 @@ export default [
     },
   },
   {
-    files: ['packages/game-assets/library/**/*.mjs', 'packages/ui/library/**/*.mjs'],
+    files: [
+      'packages/game-assets/library/**/*.mjs',
+      'packages/game-assets/tools/avatar-presets/render.mjs',
+      'packages/ui/library/**/*.mjs',
+    ],
     languageOptions: {
       globals: globals.browser,
     },

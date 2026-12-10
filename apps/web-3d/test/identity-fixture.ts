@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { FAKE_PEOPLE } from '../dev/fake-people.ts';
+import { FIXTURE_PRESETS, FIXTURE_PROVIDER_AVATAR, fixtureMediaExists } from './media-fixture.ts';
 
 export const identityCalls: string[] = [];
 const email = 'player@example.test';
@@ -14,11 +16,36 @@ let username: string | null = null;
 let usernameChangeableAt: string | null = null;
 const USERNAME_HOLD_MS = 30 * 24 * 60 * 60 * 1000;
 export const TAKEN_USERNAME = 'nguoikhac';
+let avatar = { source: 'PRESET', mediaId: FIXTURE_PRESETS[6]!.mediaId };
 
 export function setFixtureNames(names: { displayName: string | null; username: string | null }) {
   displayName = names.displayName;
   username = names.username;
   usernameChangeableAt = null;
+}
+
+export const FIXTURE_PLAYERS = {
+  [FAKE_PEOPLE.first]: {
+    displayName: 'Lan Anh',
+    username: 'lan.anh',
+    joinedOn: '2026-11-03',
+    avatar: { source: 'PRESET', mediaId: FIXTURE_PRESETS[2]!.mediaId },
+  },
+  [FAKE_PEOPLE.second]: {
+    displayName: 'Minh Tú',
+    username: 'minh.tu',
+    joinedOn: '2026-12-01',
+    avatar: { source: 'PRESET', mediaId: FIXTURE_PRESETS[13]!.mediaId },
+  },
+} as const;
+
+export function setFixtureSignedUp() {
+  verified = true;
+  password = initialPassword;
+  displayName = DISPLAY_NAME;
+  username = 'nguoichoi.thu';
+  usernameChangeableAt = null;
+  avatar = { source: 'PRESET', mediaId: FIXTURE_PRESETS[6]!.mediaId };
 }
 
 export function hasFixtureAccess(request: IncomingMessage) {
@@ -60,6 +87,8 @@ function profile() {
     usernameChangeableAt,
     emailVerified: verified,
     hasPassword: true,
+    avatar,
+    providerAvatarMediaId: FIXTURE_PROVIDER_AVATAR,
   };
 }
 
@@ -75,6 +104,20 @@ export async function serveIdentityFixture(request: IncomingMessage, response: S
     } else {
       success(response, { identities: [] });
     }
+    return;
+  }
+  const player = path?.match(/^players\/([^/]+)$/);
+  if (player && request.method === 'GET') {
+    identityCalls.push(path ?? '');
+    if (!hasFixtureAccess(request)) {
+      fail(response, 401, 'COMMON.UNAUTHENTICATED');
+      return;
+    }
+    const id = decodeURIComponent(player[1] ?? '');
+    const known = FIXTURE_PLAYERS[id as keyof typeof FIXTURE_PLAYERS];
+    if (known) success(response, { id, ...known });
+    else if (id === FAKE_PEOPLE.locked) fail(response, 403, 'IDENTITY.PLAYER_LOCKED');
+    else fail(response, 404, 'IDENTITY.PLAYER_NOT_FOUND');
     return;
   }
   identityCalls.push(path ?? '');
@@ -102,6 +145,32 @@ export async function serveIdentityFixture(request: IncomingMessage, response: S
         available: !taken,
         reason: taken ? 'taken' : null,
       });
+      return;
+    }
+    if (path === 'me/avatar/presets') {
+      assert.equal(request.method, 'GET');
+      assert.ok(hasFixtureAccess(request));
+      success(response, { presets: FIXTURE_PRESETS });
+      return;
+    }
+    if (path === 'me/avatar') {
+      assert.equal(request.method, 'PUT');
+      assert.ok(hasFixtureAccess(request));
+      let raw = '';
+      for await (const chunk of request) raw += chunk;
+      const choice = JSON.parse(raw);
+      if (choice.source === 'PRESET') {
+        const preset = FIXTURE_PRESETS.find((item) => item.id === choice.presetId);
+        assert.ok(preset);
+        avatar = { source: 'PRESET', mediaId: preset.mediaId };
+      } else if (choice.source === 'PROVIDER') {
+        avatar = { source: 'PROVIDER', mediaId: FIXTURE_PROVIDER_AVATAR };
+      } else {
+        assert.equal(choice.source, 'UPLOAD');
+        assert.ok(fixtureMediaExists(choice.mediaId));
+        avatar = { source: 'UPLOAD', mediaId: choice.mediaId };
+      }
+      success(response, profile());
       return;
     }
     if (path === 'me/username') {

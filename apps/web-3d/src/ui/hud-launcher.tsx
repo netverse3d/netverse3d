@@ -12,6 +12,7 @@ export default function HudLauncher({
   hidden,
   control,
   openInbox,
+  openPeople,
   openSettings,
   hideAll,
 }: {
@@ -19,6 +20,7 @@ export default function HudLauncher({
   hidden: boolean;
   control: ReactNode;
   openInbox?: () => void;
+  openPeople?: () => void;
   openSettings: () => void;
   hideAll: () => void;
 }) {
@@ -45,6 +47,17 @@ export default function HudLauncher({
           aria-haspopup="dialog"
           onClick={() => run(openInbox)}
           data-launcher="inbox"
+        />
+      )}
+      {openPeople && (
+        <IconButton
+          icon="friends"
+          label={messages.launcher.people}
+          shape="bevel-all"
+          cut="md"
+          aria-haspopup="dialog"
+          onClick={() => run(openPeople)}
+          data-launcher="people"
         />
       )}
       <IconButton

@@ -12,7 +12,16 @@ export interface FakeRoom {
   createConnection(): RoomConnection;
 }
 
+export interface FakeResident {
+  readonly playerId: string;
+  readonly x: number;
+  readonly z: number;
+  readonly yaw: number;
+  readonly seatId?: string;
+}
+
 export interface FakeRoomOptions {
+  readonly residents?: readonly FakeResident[];
   readonly sessionSeconds?: number;
   readonly now?: () => number;
   readonly schedule?: (callback: () => void, delayMs: number) => () => void;
@@ -103,8 +112,23 @@ export function createFakeRoom(
   const footprints = new Map(seats.map((seat) => [seat.seatId, seat.footprint]));
   if (footprints.size !== seats.length) throw new TypeError('Seat ids must be unique');
   let tick = 0;
+  const residents: Guest[] = (options.residents ?? []).map((resident) => ({
+    playerId: resident.playerId,
+    position: { x: resident.x, z: resident.z, yaw: resident.yaw },
+    seatId: resident.seatId ?? null,
+    cancelSessionTimer: null,
+  }));
+  if (new Set(residents.map((resident) => resident.playerId)).size !== residents.length) {
+    throw new TypeError('Resident ids must be unique');
+  }
+  if (residents.some(({ seatId }) => seatId !== null && !footprints.has(seatId))) {
+    throw new TypeError('Residents must sit on known seats');
+  }
 
-  const guests = (): Guest[] => [...lines].flatMap((line) => (line.guest ? [line.guest] : []));
+  const guests = (): Guest[] => [
+    ...residents,
+    ...[...lines].flatMap((line) => (line.guest ? [line.guest] : [])),
+  ];
 
   function tell(line: Line, message: ServerMessage): void {
     const text = JSON.stringify(message);

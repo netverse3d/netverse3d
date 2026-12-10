@@ -62,7 +62,9 @@ export interface StatusVariants {
 
 export type MeterVariants = Record<never, never>;
 
-export type AvatarVariants = Record<never, never>;
+export interface AvatarVariants {
+  size?: 'md' | 'sm' | 'lg';
+}
 
 export interface PlayerBadgeVariants {
   shape?: 'bevel' | 'bevel-all' | 'notch' | 'round' | 'pill' | 'hex';
@@ -74,6 +76,25 @@ export interface PlayerBadgeVariants {
 }
 
 export interface PlayerNameVariants {
+  size?: 'md' | 'lg';
+}
+
+export interface PlayerCardVariants {
+  shape?: 'bevel' | 'bevel-all' | 'notch' | 'round' | 'pill' | 'hex';
+  cut?: 'md' | 'sm' | 'lg';
+  tone?: 'accent' | 'primary' | 'magenta' | 'cyan' | 'success' | 'warning' | 'danger' | 'neutral';
+  duo?: 'none' | 'magenta' | 'cyan';
+  surface?: 'glass' | 'solid' | 'neon' | 'filled' | 'ghost';
+  glow?: 'soft' | 'none' | 'strong';
+}
+
+export interface CharacterStageVariants {
+  shape?: 'bevel' | 'bevel-all' | 'notch' | 'round' | 'pill' | 'hex';
+  cut?: 'md' | 'sm' | 'lg';
+  tone?: 'accent' | 'primary' | 'magenta' | 'cyan' | 'success' | 'warning' | 'danger' | 'neutral';
+  duo?: 'none' | 'magenta' | 'cyan';
+  surface?: 'glass' | 'solid' | 'neon' | 'filled' | 'ghost';
+  glow?: 'soft' | 'none' | 'strong';
   size?: 'md' | 'lg';
 }
 
@@ -118,6 +139,7 @@ export interface TextareaVariants {
 
 export interface SearchFieldVariants {
   state?: 'idle' | 'disabled';
+  caption?: 'shown' | 'hidden';
 }
 
 export type TooltipVariants = Record<never, never>;
@@ -154,7 +176,9 @@ export interface ProgressBarVariants {
   tone?: 'accent' | 'success' | 'warning';
 }
 
-export type EmptyStateVariants = Record<never, never>;
+export interface EmptyStateVariants {
+  tone?: 'cyan' | 'magenta' | 'warning' | 'danger';
+}
 
 export interface BrandMarkVariants {
   brand?: 'google' | 'github';
@@ -170,8 +194,15 @@ export type NotificationBellVariants = Record<never, never>;
 
 export type ColorSwatchVariants = Record<never, never>;
 
+export type MediaImageVariants = Record<never, never>;
+
+export interface FilePickerVariants {
+  state?: 'idle' | 'error' | 'success';
+}
+
 export interface ItemGridVariants {
   size?: 'md' | 'lg';
+  scroll?: 'none' | 'rows';
 }
 
 export type SliderVariants = Record<never, never>;
@@ -221,6 +252,15 @@ export interface HudZoneVariants {
   state?: 'expanded' | 'compact' | 'hidden';
 }
 
+export interface EdgePointerVariants {
+  shape?: 'bevel' | 'bevel-all' | 'notch' | 'round' | 'pill' | 'hex';
+  cut?: 'md' | 'sm' | 'lg';
+  tone?: 'accent' | 'primary' | 'magenta' | 'cyan' | 'success' | 'warning' | 'danger' | 'neutral';
+  duo?: 'none' | 'magenta' | 'cyan';
+  surface?: 'glass' | 'solid' | 'neon' | 'filled' | 'ghost';
+  glow?: 'soft' | 'none' | 'strong';
+}
+
 export const VARIANTS = {
   Panel: {"shape":["bevel","bevel-all","notch","round","pill","hex"],"cut":["md","sm","lg"],"tone":["accent","primary","magenta","cyan","success","warning","danger","neutral"],"duo":["none","magenta","cyan"],"surface":["glass","solid","neon","filled","ghost"],"glow":["soft","none","strong"]},
   Button: {"shape":["bevel","bevel-all","notch","round","pill","hex"],"cut":["md","sm","lg"],"tone":["accent","primary","magenta","cyan","success","warning","danger","neutral"],"duo":["none","magenta","cyan"],"surface":["glass","solid","neon","filled","ghost"],"glow":["soft","none","strong"],"size":["md","sm","lg"],"state":["idle","pending","disabled"]},
@@ -233,9 +273,11 @@ export const VARIANTS = {
   ActionButton: {},
   Status: {"tone":["success","warning","danger"]},
   Meter: {},
-  Avatar: {},
+  Avatar: {"size":["md","sm","lg"]},
   PlayerBadge: {"shape":["bevel","bevel-all","notch","round","pill","hex"],"cut":["md","sm","lg"],"tone":["accent","primary","magenta","cyan","success","warning","danger","neutral"],"duo":["none","magenta","cyan"],"surface":["glass","solid","neon","filled","ghost"],"glow":["soft","none","strong"]},
   PlayerName: {"size":["md","lg"]},
+  PlayerCard: {"shape":["bevel","bevel-all","notch","round","pill","hex"],"cut":["md","sm","lg"],"tone":["accent","primary","magenta","cyan","success","warning","danger","neutral"],"duo":["none","magenta","cyan"],"surface":["glass","solid","neon","filled","ghost"],"glow":["soft","none","strong"]},
+  CharacterStage: {"shape":["bevel","bevel-all","notch","round","pill","hex"],"cut":["md","sm","lg"],"tone":["accent","primary","magenta","cyan","success","warning","danger","neutral"],"duo":["none","magenta","cyan"],"surface":["glass","solid","neon","filled","ghost"],"glow":["soft","none","strong"],"size":["md","lg"]},
   Dialog: {"size":["md","lg","xl"]},
   ConfirmDialog: {"tone":["primary","danger"]},
   Overlay: {},
@@ -247,7 +289,7 @@ export const VARIANTS = {
   Switch: {"tone":["accent","cyan","magenta","success"]},
   RadioGroup: {"direction":["column","row"]},
   Textarea: {"state":["idle","error","disabled"]},
-  SearchField: {"state":["idle","disabled"]},
+  SearchField: {"state":["idle","disabled"],"caption":["shown","hidden"]},
   Tooltip: {},
   TooltipGroup: {},
   DropdownMenu: {},
@@ -261,13 +303,15 @@ export const VARIANTS = {
   Chip: {"tone":["neutral","accent","cyan","magenta"]},
   Skeleton: {"variant":["line","block","avatar"]},
   ProgressBar: {"tone":["accent","success","warning"]},
-  EmptyState: {},
+  EmptyState: {"tone":["cyan","magenta","warning","danger"]},
   BrandMark: {"brand":["google","github"]},
   Divider: {"orientation":["horizontal","vertical"]},
   ToastStack: {},
   NotificationBell: {},
   ColorSwatch: {},
-  ItemGrid: {"size":["md","lg"]},
+  MediaImage: {},
+  FilePicker: {"state":["idle","error","success"]},
+  ItemGrid: {"size":["md","lg"],"scroll":["none","rows"]},
   Slider: {},
   NumberStepper: {},
   Drawer: {"side":["right","left"],"size":["md","lg"]},
@@ -281,4 +325,5 @@ export const VARIANTS = {
   Tile: {},
   HudFrame: {},
   HudZone: {"zone":["status","context-action","launcher","state-bar","notices"],"state":["expanded","compact","hidden"]},
+  EdgePointer: {"shape":["bevel","bevel-all","notch","round","pill","hex"],"cut":["md","sm","lg"],"tone":["accent","primary","magenta","cyan","success","warning","danger","neutral"],"duo":["none","magenta","cyan"],"surface":["glass","solid","neon","filled","ghost"],"glow":["soft","none","strong"]},
 } as const;

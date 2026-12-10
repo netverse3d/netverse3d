@@ -152,6 +152,16 @@ export const IdentityErrorCode = {
     httpStatus: HttpStatus.NOT_FOUND,
     message: 'Account not found',
   },
+  PLAYER_NOT_FOUND: {
+    code: 'IDENTITY.PLAYER_NOT_FOUND',
+    httpStatus: HttpStatus.NOT_FOUND,
+    message: 'Player not found',
+  },
+  PLAYER_LOCKED: {
+    code: 'IDENTITY.PLAYER_LOCKED',
+    httpStatus: HttpStatus.FORBIDDEN,
+    message: 'Player account is locked',
+  },
   USERNAME_INVALID: {
     code: 'IDENTITY.USERNAME_INVALID',
     httpStatus: HttpStatus.BAD_REQUEST,
@@ -177,5 +187,20 @@ export const IdentityErrorCode = {
     code: 'IDENTITY.USERNAME_CHANGE_TOO_SOON',
     httpStatus: HttpStatus.CONFLICT,
     message: 'Username was changed recently; try again later',
+  },
+  AVATAR_MEDIA_REJECTED: {
+    code: 'IDENTITY.AVATAR_MEDIA_REJECTED',
+    httpStatus: HttpStatus.UNPROCESSABLE_ENTITY,
+    message: 'Only a finished avatar uploaded by this account can be used',
+  },
+  PROVIDER_AVATAR_MISSING: {
+    code: 'IDENTITY.PROVIDER_AVATAR_MISSING',
+    httpStatus: HttpStatus.UNPROCESSABLE_ENTITY,
+    message: 'No Google or GitHub photo has been imported for this account',
+  },
+  MEDIA_UNAVAILABLE: {
+    code: 'IDENTITY.MEDIA_UNAVAILABLE',
+    httpStatus: HttpStatus.SERVICE_UNAVAILABLE,
+    message: 'Media service is not reachable',
   },
 } as const satisfies Record<string, ErrorCodeDefinition>;

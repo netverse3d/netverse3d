@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useId,
   useLayoutEffect,
   useRef,
   useState,
@@ -9,6 +10,8 @@ import {
 } from 'react';
 import { Button, IconButton } from './actions.tsx';
 import { Icon } from './icon.tsx';
+import { MediaImage } from './media.tsx';
+import type { MenuItem } from './overlays.tsx';
 import { closesOnCancel } from '../src/interaction.mjs';
 import { classNames, splitVariants } from './shared.ts';
 import { Alert, Status } from './feedback.tsx';
@@ -31,9 +34,9 @@ export type PanelProps = PanelVariants &
     title?: ReactNode;
     titleId?: string;
     titleLevel?: 1 | 2 | 3;
+    subtitle?: ReactNode;
     meta?: ReactNode;
     action?: ReactNode;
-    chevrons?: boolean;
   };
 
 export function Panel(props: PanelProps) {
@@ -43,9 +46,9 @@ export function Panel(props: PanelProps) {
     title,
     titleId,
     titleLevel = 2,
+    subtitle,
     meta,
     action,
-    chevrons = true,
     className,
     children,
     ...native
@@ -57,12 +60,12 @@ export function Panel(props: PanelProps) {
       {hasHead && (
         <header className="nv-panel__head">
           {title !== undefined && (
-            <TitleTag
-              id={titleId}
-              className={classNames('nv-panel__title', chevrons && 'nv-chevrons')}
-            >
-              {title}
-            </TitleTag>
+            <div className="nv-panel__heading">
+              <TitleTag id={titleId} className="nv-panel__title">
+                {title}
+              </TitleTag>
+              {subtitle !== undefined && <p className="nv-panel__subtitle">{subtitle}</p>}
+            </div>
           )}
           {meta !== undefined && <span className="nv-panel__meta">{meta}</span>}
           {action}
@@ -79,6 +82,7 @@ export type DialogProps = DialogVariants &
     title: ReactNode;
     titleId: string;
     titleLevel?: 1 | 2 | 3;
+    subtitle?: ReactNode;
     busy?: boolean;
     actions?: ReactNode;
     step?: string;
@@ -144,6 +148,7 @@ export function Dialog({
   title,
   titleId,
   titleLevel,
+  subtitle,
   closeLabel,
   onClose,
   dismissible = true,
@@ -221,6 +226,13 @@ export function Dialog({
           }
           titleId={titleId}
           titleLevel={titleLevel}
+          subtitle={
+            subtitle === undefined ? undefined : (
+              <span key={step} className="nv-dialog__title">
+                {subtitle}
+              </span>
+            )
+          }
           action={
             dismissible && closeLabel ? (
               <IconButton
@@ -345,7 +357,7 @@ export function ShopCard(props: ShopCardProps) {
   return (
     <article {...native} className={classNames('nv-shape nv-card', className)} {...data}>
       <div className="nv-shape nv-card__media" data-tone="cyan" data-surface="solid">
-        {imageSrc && <img src={imageSrc} alt="" loading="lazy" />}
+        {imageSrc && <MediaImage src={imageSrc} alt="" loading="lazy" />}
       </div>
       <div className="nv-card__body">
         <h3 className="nv-card__title">{name}</h3>
@@ -377,14 +389,87 @@ export function Tile({ className, children, ...native }: TileProps) {
   );
 }
 
-export type ListItemProps = ListItemVariants & Omit<HTMLAttributes<HTMLLIElement>, 'style'>;
+export type ListItemActions = {
+  label: string;
+  items: readonly MenuItem[];
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+};
+
+export type ListItemProps = ListItemVariants &
+  Omit<HTMLAttributes<HTMLLIElement>, 'style'> & {
+    onActivate?: () => void;
+    activatePopup?: 'dialog';
+    actions?: ListItemActions;
+  };
 
 export function ListItem(props: ListItemProps) {
   const { data, rest } = splitVariants(props, VARIANTS.ListItem);
-  const { className, children, ...native } = rest as ListItemProps;
+  const { className, children, onActivate, activatePopup, actions, ...native } =
+    rest as ListItemProps;
+  const [ownOpen, setOwnOpen] = useState(false);
+  const groupId = useId();
+  const groupRef = useRef<HTMLDivElement>(null);
+  const expanded = actions ? (actions.open ?? ownOpen) : false;
+  useEffect(() => {
+    if (expanded) groupRef.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [expanded]);
+  const interactive = Boolean(onActivate || actions);
+  const toggle = () => {
+    setOwnOpen(!expanded);
+    actions?.onOpenChange?.(!expanded);
+  };
   return (
-    <li {...native} className={classNames('nv-shape nv-list-item', className)} {...data}>
-      {children}
+    <li
+      {...native}
+      className={classNames('nv-shape nv-list-item', className)}
+      {...data}
+      data-interactive={interactive ? '' : undefined}
+      data-expanded={expanded ? '' : undefined}
+    >
+      {interactive ? (
+        <button
+          type="button"
+          className="nv-list-item__button"
+          {...(actions
+            ? {
+                'aria-expanded': expanded,
+                'aria-controls': expanded ? groupId : undefined,
+                onClick: toggle,
+              }
+            : { 'aria-haspopup': activatePopup, onClick: onActivate })}
+        >
+          {children}
+          <Icon name={actions ? 'chevronDown' : 'chevron'} />
+        </button>
+      ) : (
+        children
+      )}
+      {actions && expanded && (
+        <div
+          ref={groupRef}
+          id={groupId}
+          role="group"
+          aria-label={actions.label}
+          className="nv-list-item__actions"
+        >
+          {actions.items.map((item) => (
+            <Button
+              key={item.id}
+              size="sm"
+              surface="glass"
+              tone={item.disabled ? 'neutral' : 'cyan'}
+              icon={item.icon}
+              disabled={item.disabled}
+              onClick={item.onSelect}
+              data-item={item.id}
+            >
+              {item.label}
+              {item.hint && <span className="nv-list-item__hint">{item.hint}</span>}
+            </Button>
+          ))}
+        </div>
+      )}
     </li>
   );
 }

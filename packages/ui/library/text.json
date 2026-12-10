@@ -59,6 +59,7 @@
     "level": "Lv. 12",
     "quests": "Nhiệm vụ",
     "questCount": "1/2",
+    "questSubtitle": "Hoàn thành để nhận Xèng",
     "questDone": "Khám phá khu phố",
     "questOpen": "Vào một tiệm net",
     "shopName": "Netverse Cybercafé",
@@ -189,6 +190,10 @@
       "camera": "Máy ảnh"
     },
     "lockedLabel": "chưa mở khoá",
+    "fileLabel": "Ảnh của bạn",
+    "fileButton": "Chọn ảnh từ máy",
+    "fileHint": "PNG, JPEG hoặc WebP, tối đa 2 MB.",
+    "fileError": "Ảnh lớn hơn 2 MB.",
     "sliderLabel": "Chiều cao",
     "sliderUnit": "cm",
     "stepperLabel": "Số giờ thuê",
@@ -291,6 +296,12 @@
     "toastSample": "Phiên thuê máy còn 5 phút.",
     "listTitle": "Chào mừng tới Netverse",
     "listBody": "Tài khoản của bạn đã sẵn sàng.",
+    "listMenu": "Thao tác với Lan Anh",
+    "listMenuProfile": "Xem hồ sơ",
+    "listMenuFind": "Tìm trong tiệm",
+    "listMenuChatLabel": "Nhắn tin",
+    "listMenuSoon": "Sắp có",
+    "edgePointer": "Lan Anh ở hướng này",
     "tileSample": "Đang phát triển",
     "patterns": {
       "title": "Mẫu tương tác",
@@ -433,6 +444,27 @@
       "cancel": "Huỷ",
       "confirm": "Khôi phục",
       "cancelLabel": "Huỷ khôi phục"
+    },
+    "playerCard": {
+      "name": "Lan Anh",
+      "handle": "@lan.anh",
+      "initials": "LA",
+      "avatar": "Ảnh đại diện của Lan Anh",
+      "joined": "Tham gia tháng 11 năm 2026",
+      "message": "Nhắn tin",
+      "befriend": "Kết bạn",
+      "soon": "Nhắn tin và kết bạn sắp có.",
+      "guest": "Khách",
+      "guestHandle": "Chưa đăng nhập"
+    },
+    "characterStage": {
+      "label": "Nhân vật của Lan Anh",
+      "empty": "Chưa chụp được nhân vật",
+      "turn": "Góc xoay nhân vật",
+      "hint": "Kéo để xoay",
+      "play": "Xoay tiếp",
+      "pause": "Dừng xoay",
+      "reset": "Về góc đầu"
     }
   }
 }

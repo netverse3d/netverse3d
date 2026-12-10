@@ -21,3 +21,7 @@
     display: none;
   }
 }
+
+.menuButton {
+  display: inline-flex;
+}

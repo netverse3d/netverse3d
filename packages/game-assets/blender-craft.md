@@ -13,7 +13,7 @@ Tệp ràng buộc của Netverse cho skill `blender-craft`. Agent nào dựng h
 - Lệnh: `pnpm assets:generate <bộ> --preview` để phác nhanh, `pnpm assets:generate <bộ>` để sinh thật, `pnpm assets:export`, `pnpm assets:check`, `pnpm assets:library`, `pnpm assets:sketch` để phác qua socket
 - Cổng: `pnpm assets:export` (từ chối ghi dấu khi còn lỗi), `pnpm assets:check`, `pnpm verify`; thêm `glb_audit` của skill trên tệp vừa xuất — bộ kiểm của repo chưa bắt mặt quấn ngược và vỏ lộn mặt
 - Chỗ xem: `pnpm assets:library` rồi mở `library/lab.html?part=<tên>&view=<front|back|side|top|iso|low>&zoom=<số>&focus=<x,y,z>&lighting=<bộ đèn>`
-- Bộ đèn: `studio`, `shop-neon`, `shop-dim`, `shop-warm`, `shop-daylight`, `street-night`, `showcase-baked` — khai ở `runtime/lighting.mjs`, không trang nào tự đặt đèn
+- Bộ đèn: `studio`, `character-studio`, `shop-neon`, `shop-dim`, `shop-warm`, `shop-daylight`, `street-night`, `showcase-baked` — khai ở `runtime/lighting.mjs`, không trang nào tự đặt đèn
 - Tiêu chí: `docs/wiki/product/art-criteria.md` (mã Q/H/V/B/A/M/X/T/C) thay bảng mặc định của skill
 - Duyệt: PR mô hình thành phố chỉ merge sau khi người dẫn dắt duyệt bằng mắt, kèm ảnh lab góc chéo, trước, trên có nhân vật đứng cạnh, ảnh dưới `street-night`, bảng chấm theo mã và số tam giác (ADR-0044)
 - Gu đã chốt: thiết bị trong tiệm theo dáng hiện đại; biển hiệu và đồ neon là mô hình nhiều lớp, không phải tấm phẳng dán chữ; ảnh đích chỉ định hướng. Tiệm theo chủ đề retro thể hiện qua màu và biển hiệu, hỏi trước khi dựng thiết bị kiểu cũ.

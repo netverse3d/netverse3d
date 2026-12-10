@@ -9,7 +9,7 @@ export class ApiError extends Error {
 
 type Options = {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
-  body?: object;
+  body?: object | Blob;
   accessToken?: string;
   signal?: AbortSignal;
   browserSession?: boolean;
@@ -35,13 +35,13 @@ export async function apiRequest<T>(
   const response = await fetch(path, {
     method,
     headers: {
-      ...(body ? { 'Content-Type': 'application/json' } : {}),
+      ...(body ? { 'Content-Type': body instanceof Blob ? body.type : 'application/json' } : {}),
       ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
       ...(browserSession ? { 'X-Netverse-Request': '1' } : {}),
       ...(browserId ? { 'X-Netverse-Browser': browserId } : {}),
       ...(csrfToken ? { 'X-CSRF-Token': csrfToken } : {}),
     },
-    body: body ? JSON.stringify(body) : undefined,
+    body: body instanceof Blob ? body : body ? JSON.stringify(body) : undefined,
     cache: 'no-store',
     redirect: 'error',
     signal: signal ? AbortSignal.any([signal, timeout]) : timeout,

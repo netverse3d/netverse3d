@@ -1,4 +1,6 @@
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
+import { edgePosition } from '../src/edge-pointer.mjs';
+import { Icon } from './icon.tsx';
 import { classNames, splitVariants } from './shared.ts';
 import { VARIANTS, type HudZoneVariants } from './variants.generated.ts';
 
@@ -45,6 +47,27 @@ export function HudZone(props: HudZoneProps) {
       inert={hidden}
     >
       {children}
+    </div>
+  );
+}
+
+export type EdgePointerProps = Omit<NativeBlock, 'role'> & {
+  bearing: number;
+  label: string;
+};
+
+export function EdgePointer({ bearing, label, className, ...native }: EdgePointerProps) {
+  const { x, y } = edgePosition(bearing);
+  const place = {
+    '--nv-pointer-x': `${x}%`,
+    '--nv-pointer-y': `${y}%`,
+    '--nv-pointer-turn': `${bearing}deg`,
+  } as CSSProperties;
+  return (
+    <div {...native} className={classNames('nv-edge-pointer', className)}>
+      <span className="nv-shape nv-edge-pointer__mark" role="img" aria-label={label} style={place}>
+        <Icon name="pointer" />
+      </span>
     </div>
   );
 }

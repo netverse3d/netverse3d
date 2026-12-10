@@ -19,5 +19,17 @@ if (container)
       <form data-fixture="form">
         <ItemGrid label="Items" lockedLabel="Locked" items={ITEMS} />
       </form>
+      <section data-fixture="scroll">
+        <ItemGrid
+          label="Items"
+          lockedLabel="Locked"
+          scroll="rows"
+          defaultValue="item-22"
+          items={Array.from({ length: 24 }, (_, index) => ({
+            id: `item-${index}`,
+            label: `Item ${index}`,
+          }))}
+        />
+      </section>
     </main>,
   );

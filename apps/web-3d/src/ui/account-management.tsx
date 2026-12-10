@@ -1,6 +1,20 @@
-import { Alert, Button, Dialog, Text, TextField, TextLink } from '@netverse/ui/react';
+import {
+  Alert,
+  Avatar,
+  Button,
+  Dialog,
+  FilePicker,
+  ItemGrid,
+  Text,
+  TextField,
+  TextLink,
+} from '@netverse/ui/react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { AccountProfile, OAuthProvider } from '../types/account.ts';
+import type { AvatarChoice, AvatarPreset, AvatarUrlSource } from '../types/player.ts';
+import { AVATAR_UPLOAD_TYPES, avatarFileProblem, chosenPresetId } from './avatar-choice.ts';
+import { initialsOf } from './player-profile-view.ts';
+import { useAvatarUrl } from './use-avatar-url.ts';
 import type { Messages } from './text/message-types.ts';
 import { useUiLocale } from './text/locale-provider.tsx';
 import styles from './account-panel.module.css';
@@ -15,11 +29,32 @@ export interface AccountManagementActions {
   verifyEmail(email: string, code: string): Promise<void>;
   requestPassword(): Promise<unknown>;
   savePassword(fields: { password: string; newPassword: string; code: string }): Promise<void>;
+  avatar?: AvatarActions;
+}
+
+export interface AvatarActions {
+  urls: AvatarUrlSource;
+  presets(): Promise<AvatarPreset[]>;
+  choose(choice: AvatarChoice): Promise<void>;
+  upload(image: Blob): Promise<void>;
+}
+
+function PresetPreview({
+  urls,
+  mediaId,
+  label,
+}: {
+  urls: AvatarUrlSource;
+  mediaId: string;
+  label: string;
+}) {
+  const { url, loading } = useAvatarUrl(urls, mediaId, 64);
+  return <Avatar label={label} src={url} loading={loading} />;
 }
 
 const providerName = { GOOGLE: 'Google', GITHUB: 'GitHub' } as const;
 
-type Step = 'overview' | 'email' | 'email-code' | 'password' | 'sign-out' | 'unlink';
+type Step = 'overview' | 'avatar' | 'email' | 'email-code' | 'password' | 'sign-out' | 'unlink';
 
 export function accountError(code: string, text: Messages['account']): string {
   if (code === 'logoutError' || code === 'logoutNotSaved') return text[code];
@@ -43,6 +78,7 @@ export default function AccountManagement({
 }) {
   const {
     messages: { account: text, username: usernameText },
+    format,
   } = useUiLocale();
   const labels = text.management;
   const [step, setStep] = useState<Step>('overview');
@@ -52,6 +88,11 @@ export default function AccountManagement({
   const [codeSent, setCodeSent] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
+  const [presets, setPresets] = useState<AvatarPreset[] | null>(null);
+  const [avatarSaved, setAvatarSaved] = useState(false);
+  const avatar = actions.avatar;
+  const profileAvatar = actions.profile.avatar;
+  const currentAvatar = useAvatarUrl(avatar?.urls, profileAvatar?.mediaId, 256);
   const list = useRef(actions.list);
   list.current = actions.list;
 
@@ -70,6 +111,32 @@ export default function AccountManagement({
     setStep(next);
     setError('');
     setCodeSent(false);
+    setAvatarSaved(false);
+  }
+
+  function openAvatar() {
+    move('avatar');
+    if (!avatar || presets) return;
+    void run(async () => setPresets(await avatar.presets()));
+  }
+
+  function chooseAvatar(operation: () => Promise<void>) {
+    setAvatarSaved(false);
+    return run(async () => {
+      await operation();
+      setAvatarSaved(true);
+    });
+  }
+
+  function uploadAvatar(file: File) {
+    if (!avatar) return;
+    const problem = avatarFileProblem(file);
+    if (problem) {
+      setAvatarSaved(false);
+      setError(problem);
+      return;
+    }
+    void chooseAvatar(() => avatar.upload(file));
   }
 
   async function run(operation: () => Promise<unknown>) {
@@ -119,6 +186,7 @@ export default function AccountManagement({
 
   const title = {
     overview: text.accountLabel,
+    avatar: labels.avatar,
     email: labels.email,
     'email-code': text.titles.verify,
     password: actions.profile.hasPassword ? labels.changePassword : labels.setPassword,
@@ -129,6 +197,7 @@ export default function AccountManagement({
   return (
     <Dialog
       open
+      size={step === 'avatar' ? 'lg' : undefined}
       title={title}
       titleId="account-management-title"
       closeLabel={text.close}
@@ -137,11 +206,23 @@ export default function AccountManagement({
     >
       {step === 'overview' && (
         <div className={styles.form}>
-          <Text as="p">{actions.profile.displayName || text.signedIn}</Text>
-          <Text as="p">{actions.profile.email || labels.emailMissing}</Text>
+          <div className={styles.identity}>
+            <Avatar
+              size="lg"
+              label={labels.avatarCurrent}
+              src={currentAvatar.url}
+              loading={currentAvatar.loading}
+              initials={initialsOf(actions.profile)}
+            />
+            <div className={styles.identityText}>
+              <Text as="p">{actions.profile.displayName || text.signedIn}</Text>
+              <Text as="p">{actions.profile.email || labels.emailMissing}</Text>
+            </div>
+          </div>
           {actions.profile.email && !actions.profile.emailVerified && (
             <Alert tone="info">{labels.emailUnverified}</Alert>
           )}
+          {avatar && <Button onClick={openAvatar}>{labels.avatar}</Button>}
           {onRename && <Button onClick={onRename}>{usernameText.change}</Button>}
           <Button onClick={() => move('email')}>{labels.email}</Button>
           <Button disabled={!actions.profile.emailVerified} onClick={() => move('password')}>
@@ -261,6 +342,67 @@ export default function AccountManagement({
           </TextLink>
         </form>
       )}
+      {step === 'avatar' && avatar && (
+        <div className={styles.avatarStep} aria-busy={pending}>
+          <div className={styles.identity}>
+            <Avatar
+              size="lg"
+              label={labels.avatarCurrent}
+              src={currentAvatar.url}
+              loading={currentAvatar.loading}
+              initials={initialsOf(actions.profile)}
+            />
+            <FilePicker
+              label={labels.avatarUpload}
+              buttonLabel={labels.avatarUploadButton}
+              accept={AVATAR_UPLOAD_TYPES.join(',')}
+              state={error ? 'error' : avatarSaved ? 'success' : undefined}
+              message={
+                error
+                  ? accountError(error, text)
+                  : avatarSaved
+                    ? labels.avatarSaved
+                    : labels.avatarUploadHint
+              }
+              disabled={pending}
+              onFile={uploadAvatar}
+            />
+          </div>
+          {presets === null && !error && <Alert tone="info">{text.checking}</Alert>}
+          {presets && (
+            <ItemGrid
+              scroll="rows"
+              label={labels.avatarPresets}
+              lockedLabel={labels.avatarPresets}
+              value={chosenPresetId(profileAvatar, presets)}
+              onValueChange={(presetId) =>
+                void chooseAvatar(() => avatar.choose({ source: 'PRESET', presetId }))
+              }
+              items={presets.map((preset, index) => {
+                const label = format(labels.avatarPreset, { number: index + 1 });
+                return {
+                  id: preset.id,
+                  label,
+                  preview: (
+                    <PresetPreview urls={avatar.urls} mediaId={preset.mediaId} label={label} />
+                  ),
+                };
+              })}
+            />
+          )}
+          {actions.profile.providerAvatarMediaId && profileAvatar?.source !== 'PROVIDER' && (
+            <Button
+              disabled={pending}
+              onClick={() => void chooseAvatar(() => avatar.choose({ source: 'PROVIDER' }))}
+            >
+              {labels.avatarProvider}
+            </Button>
+          )}
+          <TextLink disabled={pending} onClick={() => move('overview')}>
+            {labels.back}
+          </TextLink>
+        </div>
+      )}
       {step === 'sign-out' && (
         <div className={styles.form}>
           <Text as="p">{labels.endsSession}</Text>
@@ -292,7 +434,7 @@ export default function AccountManagement({
           </TextLink>
         </div>
       )}
-      {error && <Alert tone="error">{accountError(error, text)}</Alert>}
+      {error && step !== 'avatar' && <Alert tone="error">{accountError(error, text)}</Alert>}
     </Dialog>
   );
 }

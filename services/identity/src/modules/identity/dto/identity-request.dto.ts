@@ -10,7 +10,10 @@ import {
   Matches,
   MaxLength,
   MinLength,
+  ValidateIf,
 } from 'class-validator';
+import { AVATAR_PRESET_IDS } from '@netverse/nest-kit';
+import { AVATAR_SOURCES, type AvatarSourceValue } from '../domain/avatar';
 import {
   BROWSER_OAUTH_PROVIDERS,
   type BrowserOAuthProvider,
@@ -187,12 +190,25 @@ export class UpdateProfileDto {
   @MaxLength(120)
   @Matches(/\S/)
   displayName?: string;
+}
 
-  @ApiPropertyOptional({ maxLength: 1024 })
-  @IsOptional()
-  @IsUrl()
-  @MaxLength(1024)
-  avatarUrl?: string;
+export class SetAvatarDto {
+  @ApiProperty({ enum: AVATAR_SOURCES })
+  @IsIn(AVATAR_SOURCES)
+  source: AvatarSourceValue;
+
+  @ApiPropertyOptional({ enum: AVATAR_PRESET_IDS, description: 'Required when source is PRESET' })
+  @ValidateIf((dto: SetAvatarDto) => dto.source === 'PRESET')
+  @IsIn(AVATAR_PRESET_IDS)
+  presetId?: string;
+
+  @ApiPropertyOptional({
+    format: 'uuid',
+    description: 'Required when source is UPLOAD: an avatar this account uploaded to media',
+  })
+  @ValidateIf((dto: SetAvatarDto) => dto.source === 'UPLOAD')
+  @IsUUID()
+  mediaId?: string;
 }
 
 export class ProviderParamDto {
@@ -206,6 +222,13 @@ export class SetUsernameDto {
   @IsString()
   @MaxLength(64)
   username: string;
+}
+
+export class PlayerParamDto {
+  @ApiProperty({ description: 'Account id or username' })
+  @IsString()
+  @MaxLength(64)
+  player: string;
 }
 
 export class UsernameParamDto {

@@ -62,6 +62,11 @@ export const MediaErrorCode = {
     httpStatus: HttpStatus.UNPROCESSABLE_ENTITY,
     message: 'Idempotency key was reused with a different request',
   },
+  INVALID_IMAGE: {
+    code: 'MEDIA.INVALID_IMAGE',
+    httpStatus: HttpStatus.UNPROCESSABLE_ENTITY,
+    message: 'Image cannot be used as an avatar',
+  },
   STORAGE_UNAVAILABLE: {
     code: 'MEDIA.STORAGE_UNAVAILABLE',
     httpStatus: HttpStatus.SERVICE_UNAVAILABLE,

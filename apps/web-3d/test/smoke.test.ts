@@ -15,13 +15,23 @@ import { dirname, extname, join, resolve } from 'node:path';
 import { after, before, test, type TestContext } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { consoleErrorsOf, findChrome, launchChrome, sleep } from '../../../scripts/browser/cdp.mjs';
+import { FAKE_PEOPLE } from '../dev/fake-people.ts';
 import {
+  FIXTURE_PLAYERS,
+  hasFixtureAccess,
   identityCalls,
   serveIdentityFixture,
   setFixtureNames,
+  setFixtureSignedUp,
   TAKEN_USERNAME,
 } from './identity-fixture.ts';
 import { deliverFixtureNotice, serveInboxFixture } from './inbox-fixture.ts';
+import {
+  FIXTURE_PRESETS,
+  FIXTURE_PROVIDER_AVATAR,
+  mediaCalls,
+  serveMediaFixture,
+} from './media-fixture.ts';
 import { HUD_ZONE_NAMES, zoneStates, type PlayerMode } from '../src/ui/hud-zones.ts';
 
 type StageState = Record<string, string>;
@@ -78,6 +88,10 @@ before(async () => {
     }
     if (request.url?.startsWith('/api/identity/v1/')) {
       void serveIdentityFixture(request, response);
+      return;
+    }
+    if (request.url?.startsWith('/api/media')) {
+      void serveMediaFixture(request, response, hasFixtureAccess);
       return;
     }
     if (request.url?.startsWith('/api/notification/v1/inbox')) {
@@ -952,6 +966,69 @@ test('đăng ký, xác minh, vào tiệm, đọc thông báo và đặt lại m�
       );
       await click(`${renameDialog}?.querySelector('.nv-icon-button')`);
       await waitFor(`!${renameDialog}`);
+
+      const avatarGrid = `${management}?.querySelector('.nv-item-grid')`;
+      const presetItem = (id: string) => `${avatarGrid}?.querySelector('[data-item="${id}"]')`;
+      const currentAvatar = `${management}?.querySelector('img.nv-avatar[data-size="lg"]')`;
+      const avatarPath = `new URL(${currentAvatar}.src).pathname`;
+      const avatarNotice = `${management}?.querySelector('.nv-file-picker .nv-field__message')?.textContent`;
+      const pick = (name: string, type: string) =>
+        browser.evaluate(`(async () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = 48;
+          canvas.height = 32;
+          canvas.getContext('2d').fillRect(0, 0, 48, 32);
+          const blob = await new Promise((done) => canvas.toBlob(done, 'image/png'));
+          const input = ${management}.querySelector('.nv-file-picker input[type="file"]');
+          const files = new DataTransfer();
+          files.items.add(new File([blob], ${JSON.stringify(name)}, { type: ${JSON.stringify(type)} }));
+          input.files = files.files;
+          input.dispatchEvent(new Event('change', { bubbles: true }));
+        })()`);
+      await click(accountName);
+      await click(managementButton('Ảnh đại diện'));
+      await waitFor(
+        `${avatarGrid}?.querySelectorAll('img.nv-avatar').length === 24 && [...${avatarGrid}.querySelectorAll('img')].every((image) => image.complete && image.naturalWidth === 64)`,
+      );
+      assert.equal(
+        await browser.evaluate(`${presetItem('preset-07')}.getAttribute('aria-checked')`),
+        'true',
+        'ảnh vẽ sẵn đang dùng được đánh dấu',
+      );
+      await click(presetItem('preset-05'));
+      await waitFor(
+        `${presetItem('preset-05')}?.getAttribute('aria-checked') === 'true' && ${avatarNotice} === 'Đã đổi ảnh đại diện.'`,
+      );
+      await waitFor(`${currentAvatar}?.src.includes('${FIXTURE_PRESETS[4]!.mediaId}/256.webp')`);
+      const uploadsBefore = mediaCalls.filter((path) => path === 'avatars').length;
+      await pick('anh.gif', 'image/gif');
+      await waitFor(
+        `${management}?.querySelector('.nv-file-picker[data-state="error"]') && ${avatarNotice} === 'Chỉ nhận ảnh PNG, JPEG hoặc WebP.'`,
+      );
+      assert.equal(
+        mediaCalls.filter((path) => path === 'avatars').length,
+        uploadsBefore,
+        'ảnh sai loại bị chặn trước khi gửi',
+      );
+      await pick('anh.png', 'image/png');
+      await waitFor(
+        `${avatarNotice} === 'Đã đổi ảnh đại diện.' && ${currentAvatar}?.src.includes('/api/media-fixture/00000000-0000-4000-9000-')`,
+      );
+      assert.equal(
+        await browser.evaluate(`${avatarGrid}.querySelector('[aria-checked="true"]')`),
+        null,
+        'dùng ảnh tự tải thì không ô vẽ sẵn nào được đánh dấu',
+      );
+      assert.match(String(await browser.evaluate(avatarPath)), /\/256\.webp$/);
+      const providerButton = `[...${management}.querySelectorAll('button')].find((button) => button.textContent === 'Dùng ảnh từ Google hoặc GitHub')`;
+      await click(providerButton);
+      await waitFor(
+        `${currentAvatar}?.src.includes('/api/media-fixture/${FIXTURE_PROVIDER_AVATAR}/') && !${providerButton}`,
+      );
+      await click(`${management}?.querySelector('.nv-icon-button')`);
+      await waitFor(managementButton('Ảnh đại diện'));
+      await click(`${management}?.querySelector('.nv-icon-button')`);
+      await waitFor(`!${management}`);
       let cookies: { name: string; value: string; httpOnly: boolean; secure: boolean }[] = [];
       for (let attempt = 0; attempt < 100; attempt += 1) {
         cookies = ((await browser.send('Network.getAllCookies')) as { cookies: typeof cookies })
@@ -2238,16 +2315,32 @@ async function waitForDialogSettled(browser: BrowserSession, element: string) {
     const dialog = (${element})?.closest('dialog');
     if (!dialog) return true;
     const surface = dialog.querySelector(':scope > .nv-dialog');
-    const moving = [dialog, surface, surface?.querySelector(':scope > .nv-dialog__viewport')];
+    const viewport = surface?.querySelector(':scope > .nv-dialog__viewport');
+    const content = viewport?.querySelector(':scope > .nv-dialog__content');
+    const measured = parseFloat(viewport?.style.getPropertyValue('--nv-dialog-height') ?? '');
+    if (content && Math.abs(measured - content.getBoundingClientRect().height) > 0.5) return false;
+    const moving = [dialog, surface, viewport];
     return moving.every((node) => !node || node.getAnimations().every((animation) => animation.playState === 'finished'));
   })()`);
 }
 
 async function clickLikePlayer(browser: BrowserSession, element: string) {
   await waitForDialogSettled(browser, element);
-  const point = await browser.evaluate<{ x: number; y: number }>(`(() => {
-    const bounds = (${element}).getBoundingClientRect();
-    return { x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2 };
+  const point = await browser.evaluate<{ x: number; y: number }>(`(async () => {
+    const centre = () => {
+      const bounds = (${element}).getBoundingClientRect();
+      return { x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2 };
+    };
+    const frame = () => new Promise((done) => requestAnimationFrame(() => done()));
+    let before = centre();
+    for (let attempt = 0; attempt < 60; attempt += 1) {
+      await frame();
+      await frame();
+      const after = centre();
+      if (after.x === before.x && after.y === before.y) return after;
+      before = after;
+    }
+    return before;
   })()`);
   for (const type of ['mousePressed', 'mouseReleased']) {
     await browser.send('Input.dispatchMouseEvent', {
@@ -3114,4 +3207,448 @@ test('màn ngang điện thoại 852 × 345: thẻ trạng thái giữ bề ngan
     },
   );
   assert.deepEqual(page.consoleErrors, []);
+});
+
+const PEOPLE_DIALOG = `document.querySelector('dialog[data-people-dialog][open]')`;
+const PROFILE_STATE = `${PEOPLE_DIALOG}?.querySelector('[data-profile-state]')?.dataset.profileState`;
+
+function personRow(playerId: string) {
+  return `${PEOPLE_DIALOG}?.querySelector('[data-person="${playerId}"]')`;
+}
+
+async function openPeopleList(browser: BrowserSession) {
+  const launcher = `document.querySelector('[data-launcher="people"]')`;
+  if (!(await browser.evaluate<boolean>(`Boolean(${launcher})`))) {
+    await clickLikePlayer(browser, `document.querySelector('[data-launcher="menu"]')`);
+  }
+  await browser.waitFor(launcher);
+  await clickLikePlayer(browser, launcher);
+  await browser.waitFor(`Boolean(${PEOPLE_DIALOG}?.querySelector('[data-people-list]'))`);
+}
+
+const OPEN_MENU = `document.querySelector('.nv-menu[data-state="open"]')`;
+
+const OPEN_ROW_ACTIONS = `document.querySelectorAll('.nv-list-item__actions')`;
+
+function rowActions(playerId: string) {
+  return `${personRow(playerId)}?.querySelector('.nv-list-item__actions')`;
+}
+
+async function openRowActions(browser: BrowserSession, playerId: string) {
+  await browser.evaluate(`${personRow(playerId)}?.scrollIntoView({ block: 'nearest' })`);
+  await clickLikePlayer(browser, `${personRow(playerId)}?.querySelector('button')`);
+  await browser.waitFor(`Boolean(${rowActions(playerId)}?.querySelector('[data-item]'))`);
+  return browser.evaluate<[string, boolean][]>(
+    `[...${rowActions(playerId)}.querySelectorAll('[data-item]')].map((item) => [item.dataset.item, item.disabled])`,
+  );
+}
+
+async function closeRowActions(browser: BrowserSession, playerId: string) {
+  await clickLikePlayer(browser, `${personRow(playerId)}?.querySelector('button')`);
+  await browser.waitFor(`${OPEN_ROW_ACTIONS}.length === 0`);
+}
+
+async function chooseRowAction(browser: BrowserSession, playerId: string, item: string) {
+  await clickLikePlayer(browser, `${rowActions(playerId)}?.querySelector('[data-item="${item}"]')`);
+}
+
+async function chooseMenuItem(browser: BrowserSession, item: string) {
+  await clickLikePlayer(browser, `${OPEN_MENU}?.querySelector('[data-item="${item}"]')`);
+  await browser.waitFor(`!${OPEN_MENU}`);
+}
+
+async function openProfileFromList(browser: BrowserSession, playerId: string) {
+  await openRowActions(browser, playerId);
+  await chooseRowAction(browser, playerId, 'profile');
+  await browser.waitFor(`Boolean(${PROFILE_STATE})`);
+}
+
+async function typeIntoPeopleSearch(browser: BrowserSession, value: string) {
+  const field = `${PEOPLE_DIALOG}?.querySelector('[data-people-search]')`;
+  await browser.evaluate(`(${field}).focus(); (${field}).select()`);
+  await browser.send('Input.insertText', { text: value });
+  await browser.waitFor(`(${field}).value === ${JSON.stringify(value)}`);
+}
+
+function shownPeopleIds(browser: BrowserSession) {
+  return browser.evaluate<string[]>(
+    `[...${PEOPLE_DIALOG}.querySelectorAll('[data-person]')].map((row) => row.dataset.person)`,
+  );
+}
+
+async function backToList(browser: BrowserSession) {
+  await clickLikePlayer(browser, `${PEOPLE_DIALOG}?.querySelector('.nv-dialog__actions button')`);
+  await browser.waitFor(`Boolean(${PEOPLE_DIALOG}?.querySelector('[data-people-list]'))`);
+}
+
+async function closePeople(browser: BrowserSession) {
+  await clickLikePlayer(browser, `${PEOPLE_DIALOG}?.querySelector('.nv-icon-button')`);
+  await browser.waitFor(`!${PEOPLE_DIALOG}`);
+}
+
+function withoutRefusedProfiles(errors: string[]) {
+  return errors.filter((line) => !/status of (403|404)/.test(line));
+}
+
+test('chưa đăng nhập: danh sách người trong tiệm có khách, mở hồ sơ thì mời đăng nhập, không gọi API hồ sơ', async (context) => {
+  if (process.env.NEXT_PUBLIC_ROOM !== 'fake') {
+    context.skip('cần bản build development với room giả');
+    return;
+  }
+  if (!browserReady(context)) return;
+  const before = identityCalls.length;
+  const page = await renderPage(
+    '/?people=1',
+    (state) => state.ready === 'true' && Number(state.frames) >= 1,
+    async (browser) => {
+      await openPeopleList(browser);
+      await browser.waitFor(
+        `${PEOPLE_DIALOG}.querySelectorAll('[data-person]').length === ${Object.keys(FAKE_PEOPLE).length}`,
+      );
+      assert.match(
+        String(await browser.evaluate(`${personRow(FAKE_PEOPLE.guest)}?.textContent`)),
+        /Khách/,
+        'khách hiện là khách',
+      );
+      await browser.waitFor(
+        `${personRow(FAKE_PEOPLE.guest)}?.querySelector('img.nv-avatar')?.src.startsWith('data:image/png')`,
+      );
+      assert.equal(
+        await browser.evaluate(`${personRow(FAKE_PEOPLE.first)}?.querySelector('img')`),
+        null,
+        'chưa đăng nhập thì dòng tài khoản không có ảnh đại diện từ kho',
+      );
+      await openProfileFromList(browser, FAKE_PEOPLE.first);
+      assert.equal(await browser.evaluate(PROFILE_STATE), 'signed-out');
+      await backToList(browser);
+      assert.deepEqual(
+        await openRowActions(browser, FAKE_PEOPLE.guest),
+        [['find', false]],
+        'dòng của khách chỉ có tìm trong tiệm',
+      );
+      await closeRowActions(browser, FAKE_PEOPLE.guest);
+      await openProfileFromList(browser, FAKE_PEOPLE.second);
+      await clickLikePlayer(
+        browser,
+        `${PEOPLE_DIALOG}?.querySelector('[data-profile-state="signed-out"] button')`,
+      );
+      await browser.waitFor(
+        `!${PEOPLE_DIALOG} && Boolean(document.querySelector('dialog[open] [name="password"]'))`,
+      );
+    },
+  );
+  assert.deepEqual(
+    identityCalls.slice(before).filter((path) => path.startsWith('players/')),
+    [],
+    'chưa đăng nhập thì không gọi API hồ sơ',
+  );
+  assert.deepEqual(page.consoleErrors, []);
+});
+
+test('đã đăng nhập: mở đúng hồ sơ từ danh sách và bằng cách chạm vào nhân vật; khoá và không tồn tại báo khác nhau', async (context) => {
+  if (process.env.NEXT_PUBLIC_ROOM !== 'fake') {
+    context.skip('cần bản build development với room giả');
+    return;
+  }
+  if (!browserReady(context)) return;
+  setFixtureSignedUp();
+  const page = await renderPage(
+    '/?people=1',
+    (state) => state.ready === 'true' && Number(state.frames) >= 1,
+    async (browser) => {
+      const dialog = `document.querySelector('dialog[open]')`;
+      const accountButton = `document.querySelector('[aria-label="Tài khoản"] button[data-account-primary]:not([disabled])')`;
+      await browser.waitFor(accountButton);
+      await browser.evaluate(`(${accountButton}).click()`);
+      await browser.waitFor(`Boolean(${dialog}?.querySelector('[name="password"]'))`);
+      for (const [name, value] of [
+        ['email', 'player@example.test'],
+        ['password', 'test-password-1'],
+      ]) {
+        await browser.evaluate(
+          `(${dialog}.querySelector('[name="${name}"]')).value = ${JSON.stringify(value)}`,
+        );
+      }
+      await browser.evaluate(
+        `(${dialog}.querySelector('button[type="submit"]:not([disabled])')).click()`,
+      );
+      await browser.waitFor(
+        `Boolean(document.querySelector('[aria-label="Tài khoản"] .nv-player-name__handle')) && !document.querySelector('dialog[open]')`,
+      );
+
+      await openPeopleList(browser);
+      const first = FIXTURE_PLAYERS[FAKE_PEOPLE.first];
+      const second = FIXTURE_PLAYERS[FAKE_PEOPLE.second];
+      await browser.waitFor(
+        `${personRow(FAKE_PEOPLE.first)}?.textContent?.includes('@${first.username}') && ${personRow(FAKE_PEOPLE.second)}?.textContent?.includes('@${second.username}')`,
+      );
+      for (const [playerId, expected] of [
+        [FAKE_PEOPLE.first, first],
+        [FAKE_PEOPLE.second, second],
+      ] as const) {
+        const rowImage = `${personRow(playerId)}?.querySelector('button img.nv-avatar[data-size="sm"]')`;
+        await browser.waitFor(`${rowImage}?.complete && ${rowImage}.naturalWidth === 64`);
+        assert.equal(
+          await browser.evaluate(`new URL(${rowImage}.src).pathname`),
+          `/api/media-fixture/${expected.avatar.mediaId}/64.webp`,
+          'mỗi dòng có ảnh đại diện 64 px',
+        );
+      }
+      assert.equal(
+        mediaCalls.filter((path) => path === 'issue-download-urls').length >= 1,
+        true,
+        'ảnh đại diện lấy đường dẫn theo lô',
+      );
+      for (const [playerId, expected] of [
+        [FAKE_PEOPLE.first, first],
+        [FAKE_PEOPLE.second, second],
+      ] as const) {
+        await openProfileFromList(browser, playerId);
+        assert.equal(await browser.evaluate(PROFILE_STATE), 'ready');
+        await browser.waitFor(
+          `${PEOPLE_DIALOG}?.querySelector('.nv-character-stage__frame img')?.complete && ${PEOPLE_DIALOG}.querySelector('.nv-player-card img')?.complete`,
+        );
+        const matteOf = (selector: string) => `(() => {
+            const image = ${PEOPLE_DIALOG}.querySelector('${selector}');
+            const canvas = document.createElement('canvas');
+            canvas.width = 36;
+            canvas.height = 48;
+            const context = canvas.getContext('2d');
+            context.drawImage(image, 0, 0, 36, 48);
+            const { data } = context.getImageData(0, 0, 36, 48);
+            let lit = 0;
+            let covered = 0;
+            const tones = new Set();
+            for (let index = 0; index < data.length; index += 4) {
+              if (data[index + 3] < 200) continue;
+              covered += 1;
+              lit += data[index] * 0.2126 + data[index + 1] * 0.7152 + data[index + 2] * 0.0722;
+              tones.add(data[index] >> 4);
+            }
+            const corners = [0, 35, 36 * 47, 36 * 48 - 1].map((cell) => data[cell * 4 + 3]);
+            return {
+              png: image.src.startsWith('data:image/png'),
+              covered: covered / (36 * 48),
+              light: covered ? lit / covered : 0,
+              tones: tones.size,
+              corners: Math.max(...corners),
+            };
+          })()`;
+        assert.equal(
+          await browser.evaluate(
+            `new URL(${PEOPLE_DIALOG}.querySelector('.nv-player-card img.nv-avatar').src).pathname`,
+          ),
+          `/api/media-fixture/${expected.avatar.mediaId}/256.webp`,
+          'thẻ hồ sơ dùng ảnh đại diện 256 px của người chơi',
+        );
+        for (const [selector, shot] of [['.nv-character-stage__frame img', 'toàn thân']] as const) {
+          const matte = await browser.evaluate<{
+            png: boolean;
+            covered: number;
+            light: number;
+            tones: number;
+            corners: number;
+          }>(matteOf(selector));
+          assert.ok(
+            matte.png && matte.corners === 0 && matte.covered > 0.1 && matte.covered < 0.8,
+            `ảnh ${shot} tách nền trong suốt và nhân vật chiếm phần lớn khung: ${JSON.stringify(matte)}`,
+          );
+          assert.ok(
+            matte.light > 60 && matte.tones > 4,
+            `ảnh ${shot} chụp dưới đèn studio nên nhân vật sáng rõ: ${JSON.stringify(matte)}`,
+          );
+        }
+        assert.match(
+          String(
+            await browser.evaluate(
+              `${PEOPLE_DIALOG}.querySelector('[data-profile-fact="days"] .nv-text[data-variant="value"]')?.textContent`,
+            ),
+          ),
+          /^\d+ ngày$/,
+        );
+        await browser.evaluate(
+          `[...${PEOPLE_DIALOG}.querySelectorAll('.nv-tabs__tab')].find((tab) => tab.textContent === 'Nhân vật').dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0 }))`,
+        );
+        const turn = `${PEOPLE_DIALOG}.querySelector('.nv-tabs__panel:not([hidden]) [role="slider"]')`;
+        await browser.waitFor(
+          `${turn} && ${PEOPLE_DIALOG}.querySelector('.nv-tabs__panel:not([hidden]) .nv-character-stage__pedestal')`,
+          20_000,
+        );
+        await browser.evaluate(
+          `${PEOPLE_DIALOG}.querySelector('.nv-tabs__panel:not([hidden]) .nv-character-stage__controls button:last-of-type').click()`,
+        );
+        await browser.waitFor(`${turn}.getAttribute('aria-valuenow') === '0'`);
+        await browser.evaluate(
+          `${turn}.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))`,
+        );
+        await browser.waitFor(`Number(${turn}.getAttribute('aria-valuenow')) > 0`);
+        assert.equal(
+          await browser.evaluate(
+            `${PEOPLE_DIALOG}.querySelector('.nv-tabs__panel:not([hidden]) .nv-character-stage__turn canvas').width > 0`,
+          ),
+          true,
+          'khung xoay đã vẽ ảnh nhân vật',
+        );
+        assert.match(
+          String(
+            await browser.evaluate(
+              `${PEOPLE_DIALOG}.querySelector('.nv-player-card__facts')?.textContent`,
+            ),
+          ),
+          /^Tham gia tháng \d+ năm 2026$/,
+        );
+        assert.equal(
+          await browser.evaluate(
+            `${PEOPLE_DIALOG}.querySelector('.nv-player-name__name')?.textContent`,
+          ),
+          expected.displayName,
+        );
+        assert.equal(
+          await browser.evaluate(
+            `${PEOPLE_DIALOG}.querySelector('.nv-player-name__handle')?.textContent`,
+          ),
+          `@${expected.username}`,
+        );
+        await backToList(browser);
+      }
+      for (const [playerId, state] of [
+        [FAKE_PEOPLE.locked, 'locked'],
+        [FAKE_PEOPLE.missing, 'missing'],
+      ] as const) {
+        await openProfileFromList(browser, playerId);
+        assert.equal(await browser.evaluate(PROFILE_STATE), state, playerId);
+        await backToList(browser);
+        await browser.waitFor(
+          `document.activeElement === ${personRow(playerId)}?.querySelector('button')`,
+        );
+      }
+
+      assert.deepEqual(await openRowActions(browser, FAKE_PEOPLE.first), [
+        ['profile', false],
+        ['find', false],
+        ['chat', true],
+        ['friend', true],
+      ]);
+      await openRowActions(browser, FAKE_PEOPLE.guest);
+      assert.equal(
+        await browser.evaluate(`${OPEN_ROW_ACTIONS}.length`),
+        1,
+        'mở dòng khác thì dòng trước thu lại',
+      );
+      await closeRowActions(browser, FAKE_PEOPLE.guest);
+      const statuses = await browser.evaluate<string[]>(
+        `[...${PEOPLE_DIALOG}.querySelectorAll('[data-person-status]')].map((line) => line.textContent)`,
+      );
+      assert.ok(
+        statuses.length === Object.keys(FAKE_PEOPLE).length &&
+          statuses.every((line) => /^Đang đứng · (cách \d+ m|ngay cạnh bạn)$/.test(line ?? '')),
+        `mỗi dòng ghi đang làm gì và cách bao xa: ${JSON.stringify(statuses)}`,
+      );
+      const distances = await browser.evaluate<number[]>(
+        `[...${PEOPLE_DIALOG}.querySelectorAll('[data-person]')].map((row) => Number(row.dataset.distance))`,
+      );
+      assert.deepEqual(
+        distances,
+        [...distances].sort((a, b) => a - b),
+        'người gần đứng trước',
+      );
+      await typeIntoPeopleSearch(browser, `@${first.username}`);
+      await browser.waitFor(`${PEOPLE_DIALOG}.querySelectorAll('[data-person]').length === 1`);
+      assert.deepEqual(await shownPeopleIds(browser), [FAKE_PEOPLE.first]);
+      await clickLikePlayer(browser, `${PEOPLE_DIALOG}?.querySelector('.nv-field__clear')`);
+      await browser.waitFor(
+        `${PEOPLE_DIALOG}.querySelectorAll('[data-person]').length === ${Object.keys(FAKE_PEOPLE).length}`,
+      );
+      await clickLikePlayer(
+        browser,
+        `[...${PEOPLE_DIALOG}.querySelectorAll('.nv-segmented__item')].find((item) => item.textContent === 'Khách')`,
+      );
+      await browser.waitFor(`${PEOPLE_DIALOG}.querySelectorAll('[data-person]').length === 1`);
+      assert.deepEqual(await shownPeopleIds(browser), [FAKE_PEOPLE.guest]);
+      await openRowActions(browser, FAKE_PEOPLE.guest);
+      await chooseRowAction(browser, FAKE_PEOPLE.guest, 'find');
+      await browser.waitFor(
+        `!${PEOPLE_DIALOG} && document.querySelector('[data-finding]')?.dataset.finding === ${JSON.stringify(FAKE_PEOPLE.guest)}`,
+      );
+      assert.match(
+        String(await browser.evaluate(`document.querySelector('[data-finding]')?.textContent`)),
+        /^Đang tìm Khách/,
+      );
+      await clickLikePlayer(browser, `document.querySelector('[data-finding] .nv-chip__remove')`);
+      await browser.waitFor(`!document.querySelector('[data-finding]')`);
+
+      const tapped = new Set<string>();
+      const size = await browser.evaluate<{ width: number; height: number }>(
+        `(() => { const box = document.getElementById('gl').getBoundingClientRect(); return { width: box.width, height: box.height }; })()`,
+      );
+      scan: for (let y = size.height * 0.3; y < size.height * 0.85; y += 20) {
+        for (let x = size.width * 0.2; x < size.width * 0.8; x += 20) {
+          for (const type of ['mousePressed', 'mouseReleased']) {
+            await browser.send('Input.dispatchMouseEvent', {
+              type,
+              x,
+              y,
+              button: 'left',
+              clickCount: 1,
+            });
+          }
+          if (!(await browser.evaluate<boolean>(`Boolean(${PEOPLE_DIALOG})`))) continue;
+          await browser.waitFor(`Boolean(${PROFILE_STATE})`);
+          if ((await browser.evaluate(PROFILE_STATE)) === 'ready') {
+            tapped.add(
+              String(
+                await browser.evaluate(
+                  `${PEOPLE_DIALOG}.querySelector('.nv-player-name__handle')?.textContent`,
+                ),
+              ),
+            );
+          }
+          await closePeople(browser);
+          if (tapped.size >= 2) break scan;
+        }
+      }
+      assert.deepEqual(
+        [...tapped].sort(),
+        [`@${first.username}`, `@${second.username}`].sort(),
+        'chạm vào hai nhân vật mở đúng hai hồ sơ khác nhau',
+      );
+
+      const personHint = `document.querySelector('[data-context-action^="person:"]')`;
+      await pressKeysUntil(browser, [['KeyW', 'w']], personHint);
+      assert.ok(
+        await browser.evaluate<boolean>(`Boolean(${personHint})`),
+        'đi tới gần người chơi khác thì hiện gợi ý tương tác',
+      );
+      const nearId = String(await browser.evaluate(`${personHint}.dataset.person`));
+      const near = (
+        FIXTURE_PLAYERS as Record<string, (typeof FIXTURE_PLAYERS)[keyof typeof FIXTURE_PLAYERS]>
+      )[nearId];
+      assert.ok(near, `người ở gần là người có tài khoản: ${nearId}`);
+      await browser.waitFor(
+        `${personHint}.textContent.includes(${JSON.stringify(near.displayName)})`,
+      );
+      await pressKey(browser, 'KeyE', 'e');
+      await browser.waitFor(`Boolean(${OPEN_MENU})`);
+      assert.deepEqual(
+        await browser.evaluate(
+          `[...${OPEN_MENU}.querySelectorAll('.nv-menu__item')].map((item) => [item.dataset.item, item.hasAttribute('data-disabled')])`,
+        ),
+        [
+          ['profile', false],
+          ['chat', true],
+          ['friend', true],
+        ],
+      );
+      await chooseMenuItem(browser, 'profile');
+      await browser.waitFor(`${PROFILE_STATE} === 'ready'`);
+      assert.equal(
+        await browser.evaluate(
+          `${PEOPLE_DIALOG}.querySelector('.nv-player-name__handle')?.textContent`,
+        ),
+        `@${near.username}`,
+      );
+      await closePeople(browser);
+    },
+  );
+  assert.deepEqual(withoutRefusedProfiles(page.consoleErrors), []);
 });

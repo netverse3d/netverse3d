@@ -2,6 +2,7 @@ import type { AccountProfile, OAuthProvider } from '../types/account.ts';
 export type { AccountProfile, OAuthProvider } from '../types/account.ts';
 import { ApiError, apiRequest } from './api-request.ts';
 import { browserIdentity } from './browser-instance.ts';
+import type { AvatarChoice, AvatarPreset, PublicPlayer } from '../types/player.ts';
 import type { UsernameAvailability } from '../types/username.ts';
 
 const BASE = '/api/identity/v1';
@@ -128,4 +129,10 @@ export const identityApi = {
     request<AccountProfile>('me', { displayName }, accessToken, 'PATCH'),
   setUsername: (accessToken: string, username: string) =>
     request<AccountProfile>('me/username', { username }, accessToken, 'PUT'),
+  avatarPresets: (accessToken: string) =>
+    request<{ presets: AvatarPreset[] }>('me/avatar/presets', undefined, accessToken),
+  setAvatar: (accessToken: string, choice: AvatarChoice) =>
+    request<AccountProfile>('me/avatar', choice, accessToken, 'PUT'),
+  publicPlayer: (accessToken: string, player: string) =>
+    request<PublicPlayer>(`players/${encodeURIComponent(player)}`, undefined, accessToken),
 };

@@ -7,6 +7,7 @@ import {
   Role,
 } from '../../../infrastructure/prisma/client';
 import { PrismaService } from '../../../infrastructure/prisma/prisma.service';
+import type { PlayerKey, PublicPlayerSource } from '../domain/public-player';
 
 export type PrincipalRow = Principal;
 export type ExternalIdentityRow = ExternalIdentity;
@@ -49,8 +50,32 @@ export class PrincipalRepository {
     return transaction.principal.findUnique({ where: { id } });
   }
 
+  findPublic(key: PlayerKey): Promise<PublicPlayerSource | null> {
+    return this.prisma.principal.findUnique({
+      where: 'id' in key ? { id: key.id } : { username: key.username },
+      select: {
+        id: true,
+        username: true,
+        displayName: true,
+        avatarSource: true,
+        avatarMediaId: true,
+        providerAvatarMediaId: true,
+        status: true,
+        createdAt: true,
+      },
+    });
+  }
+
   findByEmail(email: string): Promise<PrincipalRow | null> {
     return this.prisma.principal.findUnique({ where: { email } });
+  }
+
+  findPendingProviderAvatars(take: number): Promise<PrincipalRow[]> {
+    return this.prisma.principal.findMany({
+      where: { avatarUrl: { not: null }, providerAvatarMediaId: null, status: 'ACTIVE' },
+      orderBy: { createdAt: 'asc' },
+      take,
+    });
   }
 
   countPlatformAdmins(): Promise<number> {

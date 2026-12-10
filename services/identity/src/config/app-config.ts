@@ -1,3 +1,4 @@
+import { DEFAULT_PROVIDER_AVATAR_ORIGINS } from '../modules/identity/domain/provider-avatar';
 import { KitConfig } from '@netverse/nest-kit';
 import { Env } from './env.schema';
 
@@ -41,6 +42,8 @@ export class AppConfig extends KitConfig {
     csrfSecret?: string;
     previousCsrfSecret?: string;
   };
+  readonly media: { apiUrl: string | undefined; audience: string };
+  readonly providerAvatars: { origins: string[] };
   readonly otp: {
     ttlMinutes: number;
     maxAttempts: number;
@@ -70,6 +73,7 @@ export class AppConfig extends KitConfig {
   readonly jobs: {
     enabled: boolean;
     cleanupIntervalSeconds: number;
+    avatarImportIntervalSeconds: number;
     outboxRelayIntervalMs: number;
     outboxMaxAttempts: number;
   };
@@ -130,6 +134,13 @@ export class AppConfig extends KitConfig {
       csrfSecret: env.BROWSER_CSRF_SECRET,
       previousCsrfSecret: env.BROWSER_CSRF_PREVIOUS_SECRET,
     };
+    this.media = { apiUrl: env.MEDIA_API_URL, audience: env.MEDIA_AUDIENCE };
+    this.providerAvatars = {
+      origins:
+        env.PROVIDER_AVATAR_ORIGINS.length > 0
+          ? env.PROVIDER_AVATAR_ORIGINS
+          : DEFAULT_PROVIDER_AVATAR_ORIGINS,
+    };
     this.otp = {
       ttlMinutes: env.OTP_TTL_MINUTES,
       maxAttempts: env.OTP_MAX_ATTEMPTS,
@@ -175,6 +186,7 @@ export class AppConfig extends KitConfig {
     this.jobs = {
       enabled: env.JOBS_ENABLED,
       cleanupIntervalSeconds: env.CLEANUP_INTERVAL_SECONDS,
+      avatarImportIntervalSeconds: env.AVATAR_IMPORT_INTERVAL_SECONDS,
       outboxRelayIntervalMs: env.OUTBOX_RELAY_INTERVAL_MS,
       outboxMaxAttempts: env.OUTBOX_MAX_ATTEMPTS,
     };

@@ -8,6 +8,7 @@ import {
   BrandMark,
   Breadcrumb,
   Button,
+  CharacterStage,
   Checkbox,
   Chip,
   ColorSwatch,
@@ -21,7 +22,10 @@ import {
   EmptyState,
   Heading,
   HudFrame,
+  EdgePointer,
   HudZone,
+  FilePicker,
+  MediaImage,
   ItemGrid,
   IconButton,
   KeyHint,
@@ -34,6 +38,7 @@ import {
   Pagination,
   Panel,
   PlayerBadge,
+  PlayerCard,
   Popover,
   ProgressBar,
   RadioGroup,
@@ -64,6 +69,7 @@ import {
 } from '../react/index.ts';
 import { Icon } from '../react/icon.tsx';
 import { componentProps } from '../src/registry.mjs';
+import portraitImage from './media/player-portrait.jpg';
 import shopImage from './media/shop.jpg';
 import type libraryText from './text.json';
 
@@ -108,6 +114,7 @@ export function QuestPanel({ text, values = {} }: { text: ComponentText; values?
       {...variants(values)}
       title={text.quests}
       titleLevel={3}
+      subtitle={text.questSubtitle}
       meta={text.questCount}
     >
       <Checkbox label={text.questDone} defaultChecked />
@@ -491,6 +498,11 @@ function HudDemo({ text, values }: DemoProps) {
 
 export const DEMOS: Record<string, (props: DemoProps) => ReactNode> = {
   hud: (props) => <HudDemo {...props} />,
+  'edge-pointer': ({ text }) => (
+    <div className="nv-demo-pointer nv-demo-hud-scene">
+      <EdgePointer bearing={90} label={text.edgePointer} />
+    </div>
+  ),
   panel: ({ text, values }) => <QuestPanel text={text} values={values} />,
   button: ({ text, values }) => <Button {...variants(values)}>{text.buttonLabel}</Button>,
   icon: ({ text, values }) => (
@@ -516,8 +528,73 @@ export const DEMOS: Record<string, (props: DemoProps) => ReactNode> = {
   action: ({ text }) => <ActionButton icon="run" label={text.actions.run} keyLabel="Shift" />,
   status: ({ text, values }) => <Status {...variants(values)}>{text.shopOpen}</Status>,
   meter: ({ text }) => <Meter value={0.64} label={text.level} />,
-  avatar: ({ text }) => <Avatar label={text.player} />,
+  avatar: ({ text, values }) => (
+    <>
+      <Avatar {...variants(values)} label={text.player} />
+      <Avatar {...variants(values)} label={text.player} initials="NA" />
+      <Avatar {...variants(values)} label={text.player} loading />
+    </>
+  ),
   profile: ({ text, values }) => <PlayerDemo text={text} values={values} />,
+  'player-card': ({ text, values }) => (
+    <>
+      <PlayerCard
+        {...variants(values)}
+        name={text.playerCard.name}
+        handle={text.playerCard.handle}
+        avatar={{ label: text.playerCard.avatar, initials: text.playerCard.initials }}
+        facts={[{ icon: 'calendar', label: text.playerCard.joined }]}
+        actions={
+          <>
+            <Button size="sm" surface="glass" tone="cyan" icon="chat" disabled>
+              {text.playerCard.message}
+            </Button>
+            <Button size="sm" surface="glass" tone="neutral" icon="userPlus" disabled>
+              {text.playerCard.befriend}
+            </Button>
+          </>
+        }
+        note={text.playerCard.soon}
+      />
+      <PlayerCard
+        {...variants(values)}
+        name={text.playerCard.guest}
+        handle={text.playerCard.guestHandle}
+        avatar={{ label: text.playerCard.guest }}
+      />
+    </>
+  ),
+  'character-stage': ({ text, values }) => (
+    <>
+      <CharacterStage
+        {...variants(values)}
+        label={text.characterStage.label}
+        emptyLabel={text.characterStage.empty}
+        src={portraitImage}
+        pedestal
+        turn={{
+          frames: Array.from({ length: 24 }, () => portraitImage),
+          label: text.characterStage.turn,
+          hint: text.characterStage.hint,
+          playLabel: text.characterStage.play,
+          pauseLabel: text.characterStage.pause,
+          resetLabel: text.characterStage.reset,
+        }}
+      />
+      <CharacterStage
+        {...variants(values)}
+        label={text.characterStage.label}
+        emptyLabel={text.characterStage.empty}
+        src={portraitImage}
+      />
+      <CharacterStage
+        {...variants(values)}
+        label={text.characterStage.label}
+        emptyLabel={text.characterStage.empty}
+        src={null}
+      />
+    </>
+  ),
   dialog: (props) => <DialogDemo {...props} />,
   'confirm-dialog': (props) => <ConfirmDialogDemo {...props} />,
   'player-name': ({ text, values }) => (
@@ -624,6 +701,19 @@ export const DEMOS: Record<string, (props: DemoProps) => ReactNode> = {
         locked: 'locked' in item,
         label: text.items[item.id],
       }))}
+    />
+  ),
+  'media-image': ({ text }) => (
+    <MediaImage src={portraitImage} alt={text.player} width={120} height={120} />
+  ),
+  'file-picker': ({ text, values }) => (
+    <FilePicker
+      {...variants(values)}
+      label={text.fileLabel}
+      buttonLabel={text.fileButton}
+      accept="image/png,image/jpeg,image/webp"
+      message={values.state === 'error' ? text.fileError : text.fileHint}
+      onFile={() => undefined}
     />
   ),
   slider: ({ text }) => (
@@ -764,6 +854,36 @@ export const DEMOS: Record<string, (props: DemoProps) => ReactNode> = {
         <Text as="span" variant="meta">
           {text.listBody}
         </Text>
+      </ListItem>
+      <ListItem onActivate={() => undefined} activatePopup="dialog">
+        <Avatar size="sm" label={text.player} initials="LA" />
+        <PlayerName name={text.playerCard.name} handle={text.playerCard.handle} />
+      </ListItem>
+      <ListItem
+        actions={{
+          label: text.listMenu,
+          open: true,
+          items: [
+            {
+              id: 'profile',
+              icon: 'profile',
+              label: text.listMenuProfile,
+              onSelect: () => undefined,
+            },
+            { id: 'find', icon: 'locate', label: text.listMenuFind, onSelect: () => undefined },
+            {
+              id: 'chat',
+              icon: 'chat',
+              label: text.listMenuChatLabel,
+              hint: text.listMenuSoon,
+              disabled: true,
+              onSelect: () => undefined,
+            },
+          ],
+        }}
+      >
+        <Avatar size="sm" label={text.player} initials="LA" />
+        <PlayerName name={text.playerCard.name} handle={text.playerCard.handle} />
       </ListItem>
     </ul>
   ),

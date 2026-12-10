@@ -210,6 +210,87 @@
         "tags": ["media"]
       }
     },
+    "/v1/media/avatars": {
+      "post": {
+        "operationId": "MediaController_importAvatar_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "image/png": {
+              "schema": { "type": "string", "format": "binary", "maxLength": 2097152 }
+            },
+            "image/jpeg": {
+              "schema": { "type": "string", "format": "binary", "maxLength": 2097152 }
+            },
+            "image/webp": {
+              "schema": { "type": "string", "format": "binary", "maxLength": 2097152 }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    { "$ref": "#/components/schemas/ApiResponseDto" },
+                    {
+                      "properties": {
+                        "result": { "$ref": "#/components/schemas/MediaResponseDto" }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Standard error envelope",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiErrorResponseDto" }
+              }
+            }
+          },
+          "401": {
+            "description": "Standard error envelope",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiErrorResponseDto" }
+              }
+            }
+          },
+          "403": {
+            "description": "Standard error envelope",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiErrorResponseDto" }
+              }
+            }
+          },
+          "429": {
+            "description": "Standard error envelope",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiErrorResponseDto" }
+              }
+            }
+          },
+          "500": {
+            "description": "Standard error envelope",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiErrorResponseDto" }
+              }
+            }
+          }
+        },
+        "summary": "Store an avatar for the caller from raw image bytes, as a server that fetched it would; same checks and re-encoding as an AVATAR upload",
+        "tags": ["media"]
+      }
+    },
     "/v1/media/promote-batch": {
       "post": {
         "operationId": "MediaController_promoteBatch_v1",
@@ -280,6 +361,81 @@
           }
         },
         "summary": "Promote up to 50 temporary media objects",
+        "tags": ["media"]
+      }
+    },
+    "/v1/media/issue-download-urls": {
+      "post": {
+        "operationId": "MediaController_issueDownloadUrls_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/IssueDownloadUrlsDto" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    { "$ref": "#/components/schemas/ApiResponseDto" },
+                    {
+                      "properties": {
+                        "result": { "$ref": "#/components/schemas/DownloadUrlsResponseDto" }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Standard error envelope",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiErrorResponseDto" }
+              }
+            }
+          },
+          "401": {
+            "description": "Standard error envelope",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiErrorResponseDto" }
+              }
+            }
+          },
+          "403": {
+            "description": "Standard error envelope",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiErrorResponseDto" }
+              }
+            }
+          },
+          "429": {
+            "description": "Standard error envelope",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiErrorResponseDto" }
+              }
+            }
+          },
+          "500": {
+            "description": "Standard error envelope",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiErrorResponseDto" }
+              }
+            }
+          }
+        },
+        "summary": "Issue presigned download URLs for up to 100 media, at an avatar size if asked",
         "tags": ["media"]
       }
     },
@@ -911,6 +1067,11 @@
             "enum": ["SYSTEM_ASSET", "USER_CONTENT"],
             "default": "USER_CONTENT"
           },
+          "purpose": {
+            "type": "string",
+            "enum": ["AVATAR"],
+            "description": "AVATAR: PNG, JPEG or WebP up to 2 MB and 4096 px, owned by the caller, public; completion re-encodes it to square WebP 256 and 64 px and drops the original"
+          },
           "contentType": { "type": "string", "example": "image/png" },
           "declaredSizeBytes": { "type": "number", "minimum": 0 },
           "originalFilename": { "type": "string", "maxLength": 255 },
@@ -941,6 +1102,7 @@
         "properties": {
           "id": { "type": "string", "format": "uuid" },
           "mediaClass": { "type": "string", "enum": ["SYSTEM_ASSET", "USER_CONTENT"] },
+          "purpose": { "type": "string", "enum": ["AVATAR"], "nullable": true },
           "status": { "type": "string", "enum": ["PENDING", "ACTIVE", "DELETED"] },
           "visibility": { "type": "string", "enum": ["PRIVATE", "INTERNAL", "PUBLIC"] },
           "lifecycle": { "type": "string", "enum": ["TEMPORARY", "PERMANENT"] },
@@ -964,6 +1126,7 @@
         "required": [
           "id",
           "mediaClass",
+          "purpose",
           "status",
           "visibility",
           "lifecycle",
@@ -1028,6 +1191,45 @@
           }
         },
         "required": ["items"]
+      },
+      "DownloadUrlItemDto": {
+        "type": "object",
+        "properties": {
+          "downloadUrl": { "type": "string" },
+          "method": { "type": "string", "example": "GET" },
+          "expiresAt": { "type": "string", "format": "date-time" },
+          "mediaId": { "type": "string", "format": "uuid" }
+        },
+        "required": ["downloadUrl", "method", "expiresAt", "mediaId"]
+      },
+      "DownloadUrlsResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/DownloadUrlItemDto" }
+          }
+        },
+        "required": ["items"]
+      },
+      "IssueDownloadUrlsDto": {
+        "type": "object",
+        "properties": {
+          "mediaIds": {
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "Ids the caller cannot read or download are left out of the result",
+            "type": "array",
+            "items": { "type": "string", "format": "uuid" }
+          },
+          "variant": {
+            "type": "number",
+            "enum": [256, 64],
+            "description": "Avatar size in px; ignored for media that are not avatars"
+          },
+          "ttlSeconds": { "type": "number", "minimum": 60, "maximum": 3600 }
+        },
+        "required": ["mediaIds"]
       },
       "DownloadUrlResponseDto": {
         "type": "object",

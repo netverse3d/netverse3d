@@ -60,3 +60,41 @@ test(
     }
   },
 );
+
+test(
+  'lưới đồ cuộn trong vùng ba hàng, giữ cỡ khối và cuộn tới ô đang chọn',
+  { timeout: 120000 },
+  async (context) => {
+    if (!chrome) {
+      context.skip('không có Chrome');
+      return;
+    }
+    const browser = await launchChrome({ width: 1024, height: 900 });
+    try {
+      await browser.openPage(`${fixture.origin}/`);
+      const items = itemsIn('scroll');
+      await browser.waitFor(`${items}.length === 24`);
+      const area = `${items}[0].parentElement`;
+      const measure = await browser.evaluate(`(() => {
+        const box = ${area};
+        const rows = new Set(${items}.map((item) => Math.round(item.offsetTop))).size;
+        const rowHeight = ${items}[0].getBoundingClientRect().height;
+        const chosen = ${items}[22].getBoundingClientRect();
+        const view = box.getBoundingClientRect();
+        return {
+          scrolls: box.scrollHeight > box.clientHeight,
+          scrollTop: box.scrollTop,
+          visibleRows: Math.round(box.clientHeight / rowHeight),
+          rows,
+          chosenVisible: chosen.top >= view.top && chosen.bottom <= view.bottom,
+        };
+      })()`);
+      assert.equal(measure.scrolls, true, JSON.stringify(measure));
+      assert.ok(measure.rows > 3, JSON.stringify(measure));
+      assert.equal(measure.visibleRows, 3, JSON.stringify(measure));
+      assert.ok(measure.scrollTop > 0 && measure.chosenVisible, JSON.stringify(measure));
+    } finally {
+      await browser.close();
+    }
+  },
+);

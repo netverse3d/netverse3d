@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 import type { FrameMeasurement } from '@netverse/game-assets/runtime/frame-measurement.mjs';
 import { detectQuality } from '../src/scene/quality.ts';
@@ -9,6 +9,7 @@ import {
   resolveQuality,
   selectQualityChoice,
 } from '../src/settings/quality.ts';
+import type { Spawn } from '../src/scene/player.ts';
 import { createShopScene, loadShopAssets, type ShopScene } from '../src/scene/shop-scene.ts';
 import {
   DEFAULT_RECIPE,
@@ -24,6 +25,11 @@ import {
   recipeRequested,
   recipesLoaded,
   sceneChanged,
+  peopleChanged,
+  distancesChanged,
+  findBearingChanged,
+  findRequested,
+  personMenuOpened,
   seatingChanged,
   sessionChanged,
   sessionEnded,
@@ -40,6 +46,7 @@ import PlayerHud from '../src/ui/player-hud.tsx';
 import RecoveryOverlay from '../src/ui/recovery-overlay.tsx';
 import { applyInterfaceTheme, readThemePalette } from '../src/ui/interface-theme.ts';
 import { useUiLocale } from '../src/ui/text/locale-provider.tsx';
+import type { AvatarStill } from '../src/types/player.ts';
 import type { AccountEntry } from './account-entry.tsx';
 import styles from './shop-view.module.css';
 
@@ -47,15 +54,19 @@ const ASSETS_BASE = '/game-assets';
 const MOBILE_AGENT = /Android|iPhone|iPad|Mobile/i;
 const ROOM_MODE = process.env.NEXT_PUBLIC_ROOM;
 
-async function connectRoom(seats: readonly Seat[]) {
+async function connectRoom(seats: readonly Seat[], entrance: Spawn) {
   if (ROOM_MODE !== 'fake') return null;
-  const requestedSeconds = Number(new URLSearchParams(window.location.search).get('session'));
+  const search = new URLSearchParams(window.location.search);
+  const requestedSeconds = Number(search.get('session'));
   const sessionSeconds =
     Number.isSafeInteger(requestedSeconds) && requestedSeconds > 0 ? requestedSeconds : undefined;
   const { createFakeRoom } = await import('../dev/fake-room.ts');
+  const residents = search.has('people')
+    ? (await import('../dev/fake-people.ts')).fakeResidents(entrance)
+    : [];
   return createFakeRoom(
     seats.map(({ seatId, footprint }) => ({ seatId, footprint })),
-    sessionSeconds === undefined ? {} : { sessionSeconds },
+    { residents, ...(sessionSeconds === undefined ? {} : { sessionSeconds }) },
   ).createConnection();
 }
 
@@ -79,6 +90,19 @@ export default function ShopView({
   const { messages } = useUiLocale();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const shopRef = useRef<ShopScene | null>(null);
+  const people = useMemo(
+    () => ({
+      lookup: entry.players,
+      avatars: entry.avatars,
+      pick: (clientX: number, clientY: number) =>
+        shopRef.current?.pickPlayer(clientX, clientY) ?? null,
+      portrait: (playerId: string, still: AvatarStill) =>
+        shopRef.current?.portrait(playerId, still) ?? null,
+      turntable: (playerId: string, frames: number, signal: AbortSignal) =>
+        shopRef.current?.turntable(playerId, frames, signal) ?? Promise.resolve(null),
+    }),
+    [entry.players, entry.avatars],
+  );
   const contactShadowsRef = useRef(true);
   const [contactShadows, setContactShadows] = useState(true);
   const [measuring, setMeasuring] = useState(false);
@@ -116,9 +140,11 @@ export default function ShopView({
       session = null;
       store.dispatch(rentalConfirmationCancelled());
       store.dispatch(seatingChanged(NO_ROOM));
+      store.dispatch(peopleChanged([]));
+      shop?.setOthers([]);
       shop?.setSeating(null, []);
       if (!shop) return;
-      const connection = await connectRoom(shop.seats());
+      const connection = await connectRoom(shop.seats(), shop.entrance());
       if (!connection) return;
       if (cancelled || turn !== roomTurn) {
         connection.close();
@@ -143,6 +169,10 @@ export default function ShopView({
           if (view.ended) store.dispatch(sessionEnded(view.ended.reason));
           shop?.setSeating(view.seated, view.taken);
         },
+        onPeople: (people) => {
+          shop?.setOthers(people);
+          store.dispatch(peopleChanged(people));
+        },
       });
     };
     const stopRecipe = listener.startListening({
@@ -160,6 +190,13 @@ export default function ShopView({
     const stopUse = listener.startListening({
       actionCreator: useRequested,
       effect: () => shop?.use(),
+    });
+    const stopFinding = listener.startListening({
+      predicate: (_action, current, previous) =>
+        (current as RootState).shop.finding?.playerId !==
+        (previous as RootState).shop.finding?.playerId,
+      effect: (_action, api) =>
+        shop?.setFinding((api.getState() as RootState).shop.finding?.playerId ?? null),
     });
     const stopSeatRequests = connectSeatRequests(listener, () => session);
     const detect = () =>
@@ -205,6 +242,10 @@ export default function ShopView({
             if (session) store.dispatch(rentalConfirmationRequested({ seatId, from }));
           },
           onLeaveRequest: () => store.dispatch(seatLeaveRequested()),
+          onInteract: (playerId) => store.dispatch(personMenuOpened(playerId)),
+          onDistances: (distances) => store.dispatch(distancesChanged(distances)),
+          onFindBearing: (bearing) => store.dispatch(findBearingChanged(bearing)),
+          onFindReached: () => store.dispatch(findRequested(null)),
         });
         shopRef.current = shop;
         shop.setContactShadows(contactShadowsRef.current);
@@ -229,6 +270,7 @@ export default function ShopView({
       stopQuality();
       stopQualitySetting();
       stopUse();
+      stopFinding();
       stopSeatRequests();
       roomTurn += 1;
       session?.close();
@@ -267,6 +309,7 @@ export default function ShopView({
         }
         account={entry.account}
         inbox={entry.inbox}
+        people={people}
         debug={
           showDebug && (
             <Hud

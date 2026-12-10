@@ -20,12 +20,23 @@ import {
   ownsUploadTarget,
 } from '../domain/media-access';
 import { normalizeContentType, objectFileName } from '../domain/object-file-name';
+import {
+  AVATAR_CONTENT_TYPE,
+  AVATAR_OWNER_TYPE,
+  AVATAR_SIZES,
+  AVATAR_UPLOAD_POLICY,
+  type AvatarVariants,
+  avatarVariantKey,
+  renderAvatarVariants,
+} from '../domain/avatar-image';
 import { assertContentTypeAllowed, assertSizeAllowed } from '../domain/upload-policy';
-import { IssueDownloadUrlDto } from '../dto/issue-download-url.dto';
+import { IssueDownloadUrlDto, IssueDownloadUrlsDto } from '../dto/issue-download-url.dto';
 import { IssueUploadUrlDto, MediaClassValue } from '../dto/issue-upload-url.dto';
 import { ListMediaQueryDto } from '../dto/list-media-query.dto';
 import {
+  DownloadUrlItemDto,
   DownloadUrlResponseDto,
+  DownloadUrlsResponseDto,
   MediaResponseDto,
   PromoteBatchResponseDto,
   UploadUrlResponseDto,
@@ -35,6 +46,7 @@ import { PromoteBatchDto, PromoteMediaDto } from '../dto/promote-media.dto';
 import { MediaErrorCode } from '../media-error-codes';
 import {
   isUniqueViolation,
+  MediaChanges,
   MediaRepository,
   MediaRow,
   MediaTransaction,
@@ -119,9 +131,10 @@ export class MediaService {
     }
 
     const stored = await this.statUploadedObject(media);
-    if (stored.size > this.policyFor(media.mediaClass).maxBytes) {
-      await this.discardOversized(media);
-      assertSizeAllowed(stored.size, this.policyFor(media.mediaClass));
+    const policy = this.policyFor(media.mediaClass, media.purpose);
+    if (stored.size > policy.maxBytes) {
+      await this.discardUpload(media);
+      assertSizeAllowed(stored.size, policy);
     }
     if (normalizeContentType(stored.contentType) !== normalizeContentType(media.contentType)) {
       throw new AppException(MediaErrorCode.CONTENT_TYPE_MISMATCH, {
@@ -129,13 +142,117 @@ export class MediaService {
       });
     }
 
-    const completed = await this.repository.transaction(async (transaction) => {
+    if (media.purpose === 'AVATAR') {
+      return MediaResponseDto.from(await this.completeAvatar(media));
+    }
+    return MediaResponseDto.from(
+      await this.activate(media, { actualSizeBytes: BigInt(stored.size) }),
+    );
+  }
+
+  private async completeAvatar(media: MediaRow): Promise<MediaRow> {
+    const original = await this.storageCall(() => this.storage.read(media.bucket, media.objectKey));
+    const variants = await renderAvatarVariants(original, media.contentType).catch(
+      async (error: unknown) => {
+        await this.discardUpload(media);
+        throw error;
+      },
+    );
+    const keys = await this.writeAvatarVariants(media.bucket, media.objectKey, variants);
+    const completed = await this.activate(media, {
+      objectKey: avatarVariantKey(media.objectKey, 256),
+      previousObjectKey: media.objectKey,
+      contentType: AVATAR_CONTENT_TYPE,
+      actualSizeBytes: BigInt(variants[256].length),
+    }).catch(async (error: unknown) => {
+      await Promise.all(keys.map((key) => this.removeQuietly(media.bucket, key)));
+      throw error;
+    });
+    await this.removeQuietly(media.bucket, media.objectKey);
+    return completed;
+  }
+
+  async importAvatar(body: Buffer, contentType: string, actor: Actor): Promise<MediaResponseDto> {
+    if (actor.tenantId !== null) {
+      throw new AppException(ErrorCode.FORBIDDEN);
+    }
+    assertContentTypeAllowed(contentType, AVATAR_UPLOAD_POLICY);
+    const variants = await renderAvatarVariants(body, contentType);
+    const bucket = this.storage.permanentBucket('PUBLIC');
+    const sourceKey = this.buildObjectKey(
+      null,
+      AVATAR_OWNER_TYPE,
+      actor.subject,
+      'avatar',
+      AVATAR_CONTENT_TYPE,
+    );
+    const keys = await this.writeAvatarVariants(bucket, sourceKey, variants);
+    const size = BigInt(variants[256].length);
+    const created = await this.repository
+      .transaction(async (transaction) => {
+        const media = await this.repository.create(
+          {
+            tenantId: null,
+            mediaClass: 'USER_CONTENT',
+            purpose: 'AVATAR',
+            ownerType: AVATAR_OWNER_TYPE,
+            ownerId: actor.subject,
+            bucket,
+            objectKey: avatarVariantKey(sourceKey, 256),
+            contentType: AVATAR_CONTENT_TYPE,
+            declaredSizeBytes: size,
+            actualSizeBytes: size,
+            status: 'ACTIVE',
+            visibility: 'PUBLIC',
+            lifecycle: 'PERMANENT',
+            moderationStatus: this.initialModeration('USER_CONTENT'),
+            completedAt: new Date(),
+            createdBy: actor.subject,
+          },
+          transaction,
+        );
+        await this.emit('media.completed', media, transaction);
+        return media;
+      })
+      .catch(async (error: unknown) => {
+        await Promise.all(keys.map((key) => this.removeQuietly(bucket, key)));
+        throw error;
+      });
+    return MediaResponseDto.from(created);
+  }
+
+  private async writeAvatarVariants(
+    bucket: string,
+    sourceKey: string,
+    variants: AvatarVariants,
+  ): Promise<string[]> {
+    const keys = AVATAR_SIZES.map((size) => avatarVariantKey(sourceKey, size));
+    await this.storageCall(() =>
+      Promise.all(
+        AVATAR_SIZES.map((size) =>
+          this.storage.write(
+            bucket,
+            avatarVariantKey(sourceKey, size),
+            variants[size],
+            AVATAR_CONTENT_TYPE,
+          ),
+        ),
+      ),
+    );
+    return keys;
+  }
+
+  private activate(
+    media: MediaRow,
+    changes: Pick<MediaChanges, 'actualSizeBytes'> & Partial<MediaChanges>,
+  ): Promise<MediaRow> {
+    return this.repository.transaction(async (transaction) => {
       const updated = await this.repository.updateIfStatus(
-        id,
+        media.id,
         'PENDING',
         {
+          ...changes,
           status: 'ACTIVE',
-          actualSizeBytes: BigInt(stored.size),
           completedAt: new Date(),
           moderationStatus: this.initialModeration(media.mediaClass),
         },
@@ -147,7 +264,6 @@ export class MediaService {
       await this.emit('media.completed', updated, transaction);
       return updated;
     });
-    return MediaResponseDto.from(completed);
   }
 
   async issueDownloadUrl(
@@ -174,6 +290,37 @@ export class MediaService {
       method: 'GET',
       expiresAt: new Date(Date.now() + ttlSeconds * 1000).toISOString(),
     };
+  }
+
+  async issueDownloadUrls(
+    dto: IssueDownloadUrlsDto,
+    actor: Actor,
+  ): Promise<DownloadUrlsResponseDto> {
+    const ids = [...new Set(dto.mediaIds)];
+    const found = new Map((await this.repository.findByIds(ids)).map((row) => [row.id, row]));
+    const ttlSeconds = dto.ttlSeconds ?? this.config.storage.downloadUrlTtlSeconds;
+    const expiresAt = new Date(Date.now() + ttlSeconds * 1000).toISOString();
+    const items: DownloadUrlItemDto[] = [];
+    for (const id of ids) {
+      const media = found.get(id);
+      if (
+        !media ||
+        media.status !== 'ACTIVE' ||
+        !canRead(media, actor) ||
+        !canDownload(media, actor)
+      ) {
+        continue;
+      }
+      const key =
+        dto.variant && media.purpose === 'AVATAR'
+          ? avatarVariantKey(media.objectKey, dto.variant)
+          : media.objectKey;
+      const downloadUrl = await this.storageCall(() =>
+        this.storage.presignDownload(media.bucket, key, ttlSeconds),
+      );
+      items.push({ mediaId: id, downloadUrl, method: 'GET', expiresAt });
+    }
+    return { items };
   }
 
   async get(id: string, actor: Actor): Promise<MediaResponseDto> {
@@ -308,10 +455,14 @@ export class MediaService {
   }
 
   private assertUploadRequest(dto: IssueUploadUrlDto, actor: Actor): void {
+    if (dto.purpose === 'AVATAR') {
+      this.assertAvatarUpload(dto, actor);
+      return;
+    }
     if (dto.mediaClass === 'SYSTEM_ASSET' && !canUploadSystemAsset(actor)) {
       throw new AppException(ErrorCode.FORBIDDEN);
     }
-    const policy = this.policyFor(dto.mediaClass);
+    const policy = this.policyFor(dto.mediaClass, null);
     assertContentTypeAllowed(dto.contentType, policy);
     assertSizeAllowed(dto.declaredSizeBytes, policy);
 
@@ -332,7 +483,23 @@ export class MediaService {
     }
   }
 
-  private policyFor(mediaClass: MediaClassValue): UploadPolicy {
+  private assertAvatarUpload(dto: IssueUploadUrlDto, actor: Actor): void {
+    if (dto.mediaClass !== 'USER_CONTENT') throw invalidUpload('avatars are user content');
+    if (dto.temporary) throw invalidUpload('avatars cannot be temporary');
+    if (dto.ownerType !== AVATAR_OWNER_TYPE)
+      throw invalidUpload(`avatars must be owned by an ${AVATAR_OWNER_TYPE}`);
+    if (actor.tenantId !== null || dto.ownerId !== actor.subject) {
+      throw new AppException(ErrorCode.FORBIDDEN);
+    }
+    assertContentTypeAllowed(dto.contentType, AVATAR_UPLOAD_POLICY);
+    assertSizeAllowed(dto.declaredSizeBytes, AVATAR_UPLOAD_POLICY);
+    if (dto.declaredSizeBytes < 1) throw invalidUpload('declaredSizeBytes must be at least 1');
+  }
+
+  private policyFor(mediaClass: MediaClassValue, purpose: MediaRow['purpose']): UploadPolicy {
+    if (purpose === 'AVATAR') {
+      return AVATAR_UPLOAD_POLICY;
+    }
     return mediaClass === 'SYSTEM_ASSET'
       ? this.config.media.systemAsset
       : this.config.media.userContent;
@@ -397,26 +564,28 @@ export class MediaService {
           dto.contentType,
         );
 
+    const avatar = dto.purpose === 'AVATAR';
     return this.repository.transaction(async (transaction) => {
       const media = await this.repository.create(
         {
-          tenantId: actor.tenantId,
+          tenantId: avatar ? null : actor.tenantId,
           mediaClass: dto.mediaClass,
+          purpose: dto.purpose ?? null,
           ownerType: dto.temporary ? null : dto.ownerType,
           ownerId: dto.temporary ? null : dto.ownerId,
           bucket: dto.temporary
             ? this.storage.tempBucket
-            : this.storage.permanentBucket(dto.visibility),
+            : this.storage.permanentBucket(avatar ? 'PUBLIC' : dto.visibility),
           objectKey,
           contentType: dto.contentType,
           declaredSizeBytes: BigInt(dto.declaredSizeBytes),
           originalFilename: dto.originalFilename,
-          visibility: dto.visibility,
+          visibility: avatar ? 'PUBLIC' : dto.visibility,
           lifecycle: dto.temporary ? 'TEMPORARY' : 'PERMANENT',
           expiresAt: dto.temporary ? new Date(Date.now() + dto.ttlHours * 3_600_000) : null,
           retentionUntil: dto.retentionUntil ? new Date(dto.retentionUntil) : null,
           createdBy: actor.subject,
-          metadata: (dto.metadata ?? {}) as object,
+          metadata: (avatar ? {} : (dto.metadata ?? {})) as object,
         },
         transaction,
       );
@@ -463,7 +632,7 @@ export class MediaService {
     }
   }
 
-  private async discardOversized(media: MediaRow): Promise<void> {
+  private async discardUpload(media: MediaRow): Promise<void> {
     await this.removeQuietly(media.bucket, media.objectKey);
     await this.repository.transaction((transaction) =>
       this.repository.update(media.id, { status: 'DELETED', deletedAt: new Date() }, transaction),

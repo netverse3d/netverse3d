@@ -86,7 +86,7 @@ function pendingAfter(pending: SeatPending | null, room: RoomSeating): SeatPendi
   return room.seated === pending.seatId ? pending : null;
 }
 
-export type ActionLabel = 'sit';
+export type ActionLabel = 'sit' | 'interact';
 
 export interface NearbyAction {
   readonly id: string;
@@ -99,6 +99,24 @@ export function nearbySeatOf(shop: Pick<ShopState, 'nearbyAction'>): string | nu
   return shop.nearbyAction?.label === 'sit' ? shop.nearbyAction.target : null;
 }
 
+export interface RoomPeer {
+  readonly playerId: string;
+  readonly account: boolean;
+  readonly seatId: string | null;
+  readonly distance: number | null;
+}
+
+export interface RoomPresence {
+  readonly playerId: string;
+  readonly account: boolean;
+  readonly seatId: string | null;
+}
+
+export interface Finding {
+  readonly playerId: string;
+  readonly bearing: number | null;
+}
+
 export interface ShopState {
   stats: SceneStats;
   scene: SceneState;
@@ -108,6 +126,9 @@ export interface ShopState {
   seating: SeatingState;
   rentalConfirmation: RentalRequest | null;
   session: SeatSession | null;
+  people: RoomPeer[];
+  finding: Finding | null;
+  personMenu: string | null;
 }
 
 export const DEFAULT_RECIPE = 'tim-neon';
@@ -136,6 +157,9 @@ export function initialShopState(recipeId = DEFAULT_RECIPE): ShopState {
     seating: NO_ROOM,
     rentalConfirmation: null,
     session: null,
+    people: [],
+    finding: null,
+    personMenu: null,
   };
 }
 
@@ -145,6 +169,52 @@ export const shopSlice = createSlice({
   reducers: {
     statsReported(state, action: PayloadAction<SceneStats>) {
       state.stats = action.payload;
+    },
+    peopleChanged(state, action: PayloadAction<readonly RoomPresence[]>) {
+      const before = new Map(state.people.map((peer) => [peer.playerId, peer]));
+      const next = action.payload.map(({ playerId, account, seatId }) => ({
+        playerId,
+        account,
+        seatId,
+        distance: before.get(playerId)?.distance ?? null,
+      }));
+      const same =
+        next.length === state.people.length &&
+        next.every((peer, index) => {
+          const old = state.people[index];
+          return (
+            peer.playerId === old?.playerId &&
+            peer.account === old.account &&
+            peer.seatId === old.seatId
+          );
+        });
+      if (!same) state.people = next;
+      if (state.finding && !next.some((peer) => peer.playerId === state.finding?.playerId)) {
+        state.finding = null;
+      }
+    },
+    distancesChanged(state, action: PayloadAction<Readonly<Record<string, number>>>) {
+      state.people.forEach((peer, index) => {
+        const distance = action.payload[peer.playerId] ?? null;
+        if (peer.distance !== distance) state.people[index] = { ...peer, distance };
+      });
+    },
+    findRequested(state, action: PayloadAction<string | null>) {
+      const playerId = action.payload;
+      state.finding =
+        playerId !== null && state.people.some((peer) => peer.playerId === playerId)
+          ? { playerId, bearing: null }
+          : null;
+    },
+    findBearingChanged(state, action: PayloadAction<number | null>) {
+      if (state.finding) state.finding.bearing = action.payload;
+    },
+    personMenuOpened(state, action: PayloadAction<string | null>) {
+      const near = state.nearbyAction;
+      state.personMenu =
+        action.payload !== null && near?.label === 'interact' && near.target === action.payload
+          ? action.payload
+          : null;
     },
     sceneChanged(state, action: PayloadAction<SceneState>) {
       state.scene = action.payload;
@@ -157,6 +227,9 @@ export const shopSlice = createSlice({
     },
     nearbyActionChanged(state, action: PayloadAction<NearbyAction | null>) {
       state.nearbyAction = action.payload;
+      if (action.payload?.label !== 'interact' || action.payload.target !== state.personMenu) {
+        state.personMenu = null;
+      }
       if (state.rentalConfirmation && state.rentalConfirmation.seatId !== nearbySeatOf(state)) {
         state.rentalConfirmation = null;
       }
@@ -221,6 +294,11 @@ export const shopSlice = createSlice({
 export const {
   statsReported,
   sceneChanged,
+  peopleChanged,
+  distancesChanged,
+  findRequested,
+  findBearingChanged,
+  personMenuOpened,
   recipesLoaded,
   errorRaised,
   nearbyActionChanged,

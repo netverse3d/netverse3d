@@ -724,3 +724,9 @@ code {
   justify-content: flex-end;
   gap: var(--ui-gap-inline);
 }
+
+.nv-demo-pointer {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}

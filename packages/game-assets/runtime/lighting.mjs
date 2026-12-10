@@ -168,6 +168,24 @@ export const LIGHTING_PRESETS = {
     points: [],
     bloom: { ...STANDARD_BLOOM },
   },
+  'character-studio': {
+    id: 'character-studio',
+    kind: 'studio',
+    toneMapping: 'aces',
+    exposure: 1.1,
+    background: '#2a1d4f',
+    environment: { source: 'room', intensity: 0.6, blur: 0.04 },
+    fog: null,
+    hemisphere: { sky: '#fff7ef', ground: '#3a2a5c', intensity: 0.8 },
+    directional: [
+      { color: '#fff1e0', intensity: 2.2, position: [2.2, 3.2, 3] },
+      { color: '#cfe0ff', intensity: 0.9, position: [-3, 1.6, 2.5] },
+      { color: '#ff7ad9', intensity: 1.6, position: [-1.5, 2.8, -3] },
+      { color: '#5ce1ff', intensity: 1.2, position: [2, 2.4, -3] },
+    ],
+    points: [],
+    bloom: { strength: 0.1, radius: STANDARD_BLOOM.radius, threshold: STANDARD_BLOOM.threshold },
+  },
   ...Object.fromEntries(
     Object.entries(SHOP_LIGHTING).map(([name, values]) => [
       `shop-${name}`,

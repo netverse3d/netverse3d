@@ -2,7 +2,11 @@ import { Injectable } from '@nestjs/common';
 import type { Actor } from '@netverse/nest-kit';
 import { AppException } from '@netverse/nest-kit';
 import { ErrorCode } from '@netverse/nest-kit';
-import { UpdateProfileDto } from '../dto/identity-request.dto';
+import { avatarPresetMediaId } from '@netverse/nest-kit';
+import { MediaClient } from '../adapters/media-client';
+import { isOwnUploadedAvatar, resolveAvatar } from '../domain/avatar';
+import { SetAvatarDto, UpdateProfileDto } from '../dto/identity-request.dto';
+import { IdentityErrorCode } from '../identity-error-codes';
 import { ProfileDto, SessionListDto } from '../dto/identity-response.dto';
 import { PrincipalRepository } from '../repositories/principal.repository';
 import { SessionRepository } from '../repositories/session.repository';
@@ -16,6 +20,7 @@ export class AccountService {
     private readonly principals: PrincipalRepository,
     private readonly sessions: SessionRepository,
     private readonly usernames: UsernameService,
+    private readonly media: MediaClient,
   ) {}
 
   async profile(principalId: string): Promise<ProfileDto> {
@@ -29,9 +34,10 @@ export class AccountService {
       email: principal.email,
       emailVerified: principal.emailVerifiedAt !== null,
       displayName: principal.displayName,
-      avatarUrl: principal.avatarUrl,
+      avatar: resolveAvatar(principal),
       username: principal.username,
       usernameChangeableAt: changeableAt ? changeableAt.toISOString() : null,
+      providerAvatarMediaId: principal.providerAvatarMediaId,
       hasPassword: principal.passwordHash !== null,
       memberships: memberships.map((membership) => ({
         tenantId: membership.tenant.id,
@@ -43,10 +49,27 @@ export class AccountService {
   }
 
   async updateProfile(principalId: string, dto: UpdateProfileDto): Promise<ProfileDto> {
-    await this.principals.update(principalId, {
-      displayName: dto.displayName?.trim(),
-      avatarUrl: dto.avatarUrl,
-    });
+    await this.principals.update(principalId, { displayName: dto.displayName?.trim() });
+    return this.profile(principalId);
+  }
+
+  async setAvatar(principalId: string, dto: SetAvatarDto): Promise<ProfileDto> {
+    const principal = await this.credentials.requirePrincipal(principalId);
+    if (dto.source === 'PROVIDER' && !principal.providerAvatarMediaId) {
+      throw new AppException(IdentityErrorCode.PROVIDER_AVATAR_MISSING);
+    }
+    if (dto.source === 'UPLOAD') {
+      const media = await this.media.findMedia(dto.mediaId as string, principalId);
+      if (!media || !isOwnUploadedAvatar(media, principalId)) {
+        throw new AppException(IdentityErrorCode.AVATAR_MEDIA_REJECTED);
+      }
+    }
+    const mediaId = {
+      PRESET: () => avatarPresetMediaId(dto.presetId as string),
+      UPLOAD: () => dto.mediaId as string,
+      PROVIDER: () => null,
+    }[dto.source]();
+    await this.principals.update(principalId, { avatarSource: dto.source, avatarMediaId: mediaId });
     return this.profile(principalId);
   }
 

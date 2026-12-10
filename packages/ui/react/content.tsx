@@ -1,10 +1,14 @@
-import type { HTMLAttributes, InputHTMLAttributes, ReactNode } from 'react';
+import { useState, type HTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react';
 import { Meter } from './feedback.tsx';
+import { Icon, type IconName } from './icon.tsx';
+import { MediaImage } from './media.tsx';
 import { classNames, splitVariants } from './shared.ts';
 import {
   VARIANTS,
+  type AvatarVariants,
   type HeadingVariants,
   type PlayerBadgeVariants,
+  type PlayerCardVariants,
   type PlayerNameVariants,
   type TextVariants,
 } from './variants.generated.ts';
@@ -53,8 +57,50 @@ export function Checkbox({ label, meta, className, ...input }: CheckboxProps) {
   );
 }
 
-export function Avatar({ label }: { label: string }) {
-  return <span className="nv-avatar" role="img" aria-label={label} />;
+export type AvatarProps = AvatarVariants & {
+  label: string;
+  src?: string | null;
+  initials?: string;
+  loading?: boolean;
+};
+
+export function Avatar(props: AvatarProps) {
+  const { data, rest } = splitVariants(props, VARIANTS.Avatar);
+  const { label, src, initials, loading } = rest as AvatarProps;
+  const [failed, setFailed] = useState<string | null>(null);
+  if (src && failed !== src)
+    return (
+      <MediaImage
+        className="nv-avatar"
+        {...data}
+        src={src}
+        alt={label}
+        referrerPolicy="no-referrer"
+        onSettle={(state) => setFailed(state === 'failed' ? src : null)}
+      />
+    );
+  if (loading && !src)
+    return (
+      <span
+        className="nv-avatar"
+        {...data}
+        role="img"
+        aria-label={label}
+        aria-busy="true"
+        data-media="loading"
+      />
+    );
+  return (
+    <span
+      className="nv-avatar"
+      {...data}
+      role="img"
+      aria-label={label}
+      data-initials={initials || undefined}
+    >
+      {initials && <span aria-hidden="true">{initials}</span>}
+    </span>
+  );
 }
 
 export type PlayerNameProps = PlayerNameVariants & {
@@ -101,5 +147,57 @@ export function PlayerBadge(props: PlayerBadgeProps) {
         </div>
       </div>
     </div>
+  );
+}
+
+export type PlayerCardProps = PlayerCardVariants &
+  Omit<HTMLAttributes<HTMLElement>, 'style' | 'title'> & {
+    name: ReactNode;
+    handle: ReactNode;
+    avatar: AvatarProps;
+    facts?: readonly { icon: IconName; label: ReactNode }[];
+    actions?: ReactNode;
+    note?: ReactNode;
+  };
+
+export function PlayerCard(props: PlayerCardProps) {
+  const { data, rest } = splitVariants(props, VARIANTS.PlayerCard, {
+    shape: 'bevel-all',
+    cut: 'lg',
+    tone: 'magenta',
+    duo: 'cyan',
+    surface: 'glass',
+  });
+  const {
+    name,
+    handle,
+    avatar,
+    facts = [],
+    actions,
+    note,
+    className,
+    ...native
+  } = rest as PlayerCardProps;
+  return (
+    <article {...native} className={classNames('nv-shape nv-player-card', className)} {...data}>
+      <div className="nv-player-card__body">
+        <div className="nv-player-card__identity">
+          <Avatar {...avatar} />
+          <PlayerName size="lg" name={name} handle={handle} />
+        </div>
+        {facts.length > 0 && (
+          <ul className="nv-player-card__facts">
+            {facts.map((fact, index) => (
+              <li key={index}>
+                <Icon name={fact.icon} />
+                {fact.label}
+              </li>
+            ))}
+          </ul>
+        )}
+        {note && <p className="nv-player-card__note">{note}</p>}
+        {actions && <div className="nv-player-card__actions">{actions}</div>}
+      </div>
+    </article>
   );
 }

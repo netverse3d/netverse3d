@@ -56,6 +56,7 @@ export type AccountPanelProps = {
   managing?: boolean;
   triggerTarget?: HTMLElement | null;
   onManage?: (open: boolean) => void;
+  signInRequest?: number;
   oauth?: {
     providers: OAuthProvider[];
     state: string | null;
@@ -98,6 +99,7 @@ export default function AccountPanel({
   triggerTarget,
   onManage,
   oauth,
+  signInRequest = 0,
 }: AccountPanelProps) {
   const { messages, format, dateTime } = useUiLocale();
   const text = messages.account;
@@ -126,6 +128,16 @@ export default function AccountPanel({
     input?.focus();
     input?.select();
   }, [fieldError]);
+
+  function openSignIn() {
+    changeMode('login');
+    if (sessionError) setError(sessionError);
+    setOpen(true);
+  }
+
+  useEffect(() => {
+    if (signInRequest > 0 && !account) openSignIn();
+  }, [signInRequest]);
 
   function changeMode(next: Mode, message: AccountNotice | null = null) {
     const input = formRef.current?.querySelector<HTMLInputElement>('[name="email"]');
@@ -285,11 +297,7 @@ export default function AccountPanel({
           aria-haspopup="dialog"
           data-account-primary
           state={checking ? 'pending' : 'idle'}
-          onClick={() => {
-            changeMode('login');
-            if (sessionError) setError(sessionError);
-            setOpen(true);
-          }}
+          onClick={openSignIn}
         >
           {checking ? text.checking : text.actions.login}
         </Button>

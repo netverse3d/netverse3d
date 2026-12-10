@@ -1,8 +1,10 @@
 import { createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { decodeJwt, decodeProtectedHeader } from 'jose';
+import { assignedAvatarPreset, avatarPresetMediaId } from '@netverse/nest-kit';
 import request from 'supertest';
 import { PrismaService } from '../src/infrastructure/prisma/prisma.service';
 import { IdentityCleanupJob } from '../src/modules/identity/jobs/identity-cleanup.job';
+import { ProviderAvatarImportService } from '../src/modules/identity/services/provider-avatar-import.service';
 import { PasswordService } from '../src/modules/identity/services/password.service';
 import { SessionRepository } from '../src/modules/identity/repositories/session.repository';
 import { TokenService } from '../src/modules/identity/services/token.service';
@@ -1291,6 +1293,86 @@ describe('identity', () => {
     const googleToken = (value: FakeProfile) =>
       subject.social.idToken(GOOGLE_ISSUER, GOOGLE_CLIENT, value);
 
+    describe('nhập ảnh Google hoặc GitHub', () => {
+      const PNG = Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+        'base64',
+      );
+      const importPending = () => subject.app.get(ProviderAvatarImportService).importPending();
+
+      async function signUpWithPhoto(avatarUrl: string) {
+        const code = `gh-photo-${randomUUID()}`;
+        subject.social.githubCodes.set(code, profile({ avatarUrl }));
+        const { body } = await social('GITHUB', code).expect(200);
+        const token = body.result.accessToken as string;
+        const id = decodeJwt(token).sub as string;
+        return { id, token };
+      }
+
+      const publicAvatar = async (id: string, token: string) =>
+        (await http().get(`/v1/players/${id}`).set(bearer(token)).expect(200)).body.result.avatar;
+
+      it('tải ảnh một lần về kho Netverse, ảnh nhà cung cấp thắng ảnh gán sẵn', async () => {
+        const path = `/photos/${randomUUID()}.png`;
+        subject.social.photos.set(path, { contentType: 'image/png', body: PNG });
+        const me = await signUpWithPhoto(`${subject.social.baseUrl}${path}`);
+        expect((await publicAvatar(me.id, me.token)).source).toBe('PRESET');
+
+        await importPending();
+
+        const imported = subject.media.imports.at(-1);
+        expect(imported).toEqual({ subject: me.id, contentType: 'image/png', bytes: PNG.length });
+        const avatar = await publicAvatar(me.id, me.token);
+        expect(avatar.source).toBe('PROVIDER');
+        const row = await prisma.principal.findUniqueOrThrow({ where: { id: me.id } });
+        expect(row).toMatchObject({ providerAvatarMediaId: avatar.mediaId, avatarUrl: null });
+        const before = subject.social.photoRequests.length;
+        await importPending();
+        expect(subject.social.photoRequests.length).toBe(before);
+      });
+
+      it('đường dẫn ngoài tên miền ảnh của nhà cung cấp bị bỏ, không tải', async () => {
+        const before = subject.media.imports.length;
+        const me = await signUpWithPhoto('https://evil.example.test/me.png');
+        await importPending();
+        expect(subject.media.imports.length).toBe(before);
+        expect((await publicAvatar(me.id, me.token)).source).toBe('PRESET');
+        expect(
+          (await prisma.principal.findUniqueOrThrow({ where: { id: me.id } })).avatarUrl,
+        ).toBeNull();
+      });
+
+      it('media từ chối ảnh thì dùng ảnh gán sẵn', async () => {
+        const path = `/photos/${randomUUID()}.png`;
+        subject.social.photos.set(path, { contentType: 'image/png', body: Buffer.from('nope') });
+        const me = await signUpWithPhoto(`${subject.social.baseUrl}${path}`);
+        subject.media.importStatus = 422;
+        try {
+          await importPending();
+        } finally {
+          subject.media.importStatus = 201;
+        }
+        expect((await publicAvatar(me.id, me.token)).source).toBe('PRESET');
+        expect(
+          (await prisma.principal.findUniqueOrThrow({ where: { id: me.id } })).avatarUrl,
+        ).toBeNull();
+      });
+
+      it('nhà cung cấp lỗi tạm thì thử lại, quá số lần thì dùng ảnh gán sẵn', async () => {
+        const path = `/photos/${randomUUID()}.png`;
+        subject.social.photos.set(path, { status: 503, contentType: 'image/png', body: PNG });
+        const me = await signUpWithPhoto(`${subject.social.baseUrl}${path}`);
+        await importPending();
+        const waiting = await prisma.principal.findUniqueOrThrow({ where: { id: me.id } });
+        expect(waiting).toMatchObject({ avatarImportAttempts: 1, providerAvatarMediaId: null });
+        expect(waiting.avatarUrl).not.toBeNull();
+        for (let attempt = 1; attempt < 5; attempt += 1) await importPending();
+        const gaveUp = await prisma.principal.findUniqueOrThrow({ where: { id: me.id } });
+        expect(gaveUp).toMatchObject({ avatarUrl: null, providerAvatarMediaId: null });
+        expect((await publicAvatar(me.id, me.token)).source).toBe('PRESET');
+      });
+    });
+
     it('liệt kê năm nhà cung cấp đang bật', async () => {
       const { body } = await http().get('/v1/auth/providers').expect(200);
       expect(body.result.providers.sort()).toEqual([
@@ -1955,6 +2037,216 @@ describe('identity', () => {
 
     it('chưa đăng nhập không đặt được username', async () => {
       await http().put('/v1/me/username').send({ username: name() }).expect(401);
+    });
+  });
+
+  describe('hồ sơ công khai', () => {
+    const name = () => `p${randomUUID().replaceAll('-', '').slice(0, 12)}`;
+
+    async function player(): Promise<{ address: string; id: string; username: string }> {
+      const address = await registerVerified();
+      const token = (await login(address)).accessToken;
+      const username = name();
+      await http().put('/v1/me/username').set(bearer(token)).send({ username }).expect(200);
+      await http()
+        .patch('/v1/me')
+        .set(bearer(token))
+        .send({ displayName: 'Người chơi công khai' })
+        .expect(200);
+      return { address, id: (await principalOf(address)).id, username };
+    }
+
+    async function viewer(): Promise<string> {
+      return (await login(await registerVerified())).accessToken;
+    }
+
+    it('người đã đăng nhập xem hồ sơ theo id hoặc username và chỉ nhận trường công khai', async () => {
+      const target = await player();
+      const token = await viewer();
+      const expected = {
+        id: target.id,
+        username: target.username,
+        displayName: 'Người chơi công khai',
+        avatar: { source: 'PRESET', mediaId: avatarPresetMediaId(assignedAvatarPreset(target.id)) },
+        joinedOn: (await principalOf(target.address)).createdAt.toISOString().slice(0, 10),
+      };
+      const byId = await http().get(`/v1/players/${target.id}`).set(bearer(token)).expect(200);
+      expect(byId.body.result).toEqual(expected);
+      const byName = await http()
+        .get(`/v1/players/${target.username.toUpperCase()}`)
+        .set(bearer(token))
+        .expect(200);
+      expect(byName.body.result).toEqual(expected);
+      expect(JSON.stringify(byId.body)).not.toContain(target.address);
+    });
+
+    it('khách chưa đăng nhập không nhận được hồ sơ', async () => {
+      const target = await player();
+      const { body } = await http().get(`/v1/players/${target.id}`).expect(401);
+      expect(body.code).toBe('COMMON.UNAUTHENTICATED');
+      expect(body.result).toBeUndefined();
+      expect(JSON.stringify(body)).not.toContain(target.username);
+    });
+
+    it('tài khoản bị quản trị khoá chỉ báo bị khoá, khác với id không tồn tại', async () => {
+      const target = await player();
+      await http()
+        .post(`/v1/admin/principals/${target.id}/suspend`)
+        .set(bearer(await adminToken()))
+        .expect(204);
+      const token = await viewer();
+      for (const key of [target.id, target.username]) {
+        const { body } = await http().get(`/v1/players/${key}`).set(bearer(token)).expect(403);
+        expect(body.code).toBe('IDENTITY.PLAYER_LOCKED');
+        expect(body.result).toBeUndefined();
+        expect(JSON.stringify(body)).not.toContain('Người chơi công khai');
+        if (key === target.id) expect(JSON.stringify(body)).not.toContain(target.username);
+      }
+      for (const key of [randomUUID(), name(), 'guest-ab12cd34']) {
+        const { body } = await http().get(`/v1/players/${key}`).set(bearer(token)).expect(404);
+        expect(body.code).toBe('IDENTITY.PLAYER_NOT_FOUND');
+      }
+    });
+
+    it('khoá đăng nhập tạm vì sai mật khẩu không bị lộ qua hồ sơ công khai', async () => {
+      const target = await player();
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        await http()
+          .post('/v1/auth/login')
+          .send({ email: target.address, password: 'wrong-password' })
+          .expect(401);
+      }
+      expect((await principalOf(target.address)).lockedUntil).not.toBeNull();
+      const { body } = await http()
+        .get(`/v1/players/${target.id}`)
+        .set(bearer(await viewer()))
+        .expect(200);
+      expect(Object.keys(body.result).sort()).toEqual([
+        'avatar',
+        'displayName',
+        'id',
+        'joinedOn',
+        'username',
+      ]);
+    });
+  });
+
+  describe('ảnh đại diện', () => {
+    async function account(): Promise<{ id: string; token: string }> {
+      const address = await registerVerified();
+      const token = (await login(address)).accessToken;
+      return { id: (await principalOf(address)).id, token };
+    }
+
+    function uploaded(ownerId: string, change: Record<string, unknown> = {}) {
+      const id = randomUUID();
+      subject.media.objects.set(id, {
+        id,
+        status: 'ACTIVE',
+        purpose: 'AVATAR',
+        mediaClass: 'USER_CONTENT',
+        ownerType: 'account',
+        ownerId,
+        visibility: 'PUBLIC',
+        ...change,
+      });
+      return id;
+    }
+
+    const choose = (token: string, body: object) =>
+      http().put('/v1/me/avatar').set(bearer(token)).send(body);
+
+    const avatarOf = async (id: string, token: string) =>
+      (await http().get(`/v1/players/${id}`).set(bearer(token)).expect(200)).body.result.avatar;
+
+    it('liệt kê 24 ảnh vẽ sẵn kèm mã media cố định', async () => {
+      const me = await account();
+      const { body } = await http().get('/v1/me/avatar/presets').set(bearer(me.token)).expect(200);
+      expect(body.result.presets).toHaveLength(24);
+      expect(body.result.presets[6]).toEqual({
+        id: 'preset-07',
+        mediaId: avatarPresetMediaId('preset-07'),
+      });
+    });
+
+    it('chọn ảnh vẽ sẵn thì hồ sơ của mình và hồ sơ công khai cùng đổi', async () => {
+      const me = await account();
+      const other = await account();
+      const { body } = await choose(me.token, { source: 'PRESET', presetId: 'preset-07' }).expect(
+        200,
+      );
+      const expected = { source: 'PRESET', mediaId: avatarPresetMediaId('preset-07') };
+      expect(body.result.avatar).toEqual(expected);
+      expect(await avatarOf(me.id, other.token)).toEqual(expected);
+    });
+
+    it('dùng ảnh tự tải lên đã xử lý xong, hỏi media bằng token của chính tài khoản', async () => {
+      const me = await account();
+      const mediaId = uploaded(me.id);
+      const { body } = await choose(me.token, { source: 'UPLOAD', mediaId }).expect(200);
+      expect(body.result.avatar).toEqual({ source: 'UPLOAD', mediaId });
+      expect(subject.media.callers.at(-1)?.subject).toBe(me.id);
+    });
+
+    it('đặt ảnh bằng media của người khác hay media không phải ảnh đại diện bị từ chối', async () => {
+      const me = await account();
+      const other = await account();
+      for (const mediaId of [
+        uploaded(other.id),
+        uploaded(me.id, { purpose: null }),
+        uploaded(me.id, { status: 'PENDING' }),
+        randomUUID(),
+      ]) {
+        const { body } = await choose(me.token, { source: 'UPLOAD', mediaId }).expect(422);
+        expect(body.code).toBe('IDENTITY.AVATAR_MEDIA_REJECTED');
+      }
+      expect((await avatarOf(me.id, other.token)).source).toBe('PRESET');
+    });
+
+    it('media không phản hồi thì báo tạm thời không đặt được', async () => {
+      const me = await account();
+      subject.media.failing = true;
+      try {
+        const { body } = await choose(me.token, {
+          source: 'UPLOAD',
+          mediaId: uploaded(me.id),
+        }).expect(503);
+        expect(body.code).toBe('IDENTITY.MEDIA_UNAVAILABLE');
+      } finally {
+        subject.media.failing = false;
+      }
+    });
+
+    it('ảnh nhà cung cấp thắng ảnh gán sẵn, ảnh tự chọn thắng ảnh nhà cung cấp', async () => {
+      const me = await account();
+      const provider = randomUUID();
+      await prisma.principal.update({
+        where: { id: me.id },
+        data: { providerAvatarMediaId: provider },
+      });
+      expect(await avatarOf(me.id, me.token)).toEqual({ source: 'PROVIDER', mediaId: provider });
+      await choose(me.token, { source: 'PRESET', presetId: 'preset-02' }).expect(200);
+      expect((await avatarOf(me.id, me.token)).source).toBe('PRESET');
+      const back = await choose(me.token, { source: 'PROVIDER' }).expect(200);
+      expect(back.body.result.avatar).toEqual({ source: 'PROVIDER', mediaId: provider });
+      expect(back.body.result.providerAvatarMediaId).toBe(provider);
+    });
+
+    it('chưa có ảnh nhà cung cấp thì không chọn được nguồn đó', async () => {
+      const me = await account();
+      const { body } = await choose(me.token, { source: 'PROVIDER' }).expect(422);
+      expect(body.code).toBe('IDENTITY.PROVIDER_AVATAR_MISSING');
+    });
+
+    it('mã ảnh vẽ sẵn lạ, thiếu mã media, hay gửi đường dẫn ảnh đều bị từ chối', async () => {
+      const me = await account();
+      await choose(me.token, { source: 'PRESET', presetId: 'preset-99' }).expect(400);
+      await choose(me.token, { source: 'UPLOAD' }).expect(400);
+      await http()
+        .patch('/v1/me')
+        .set(bearer(me.token))
+        .send({ avatarUrl: 'https://cdn.example.test/me.png' })
+        .expect(400);
     });
   });
 

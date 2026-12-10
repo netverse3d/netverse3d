@@ -46,7 +46,21 @@ Các yêu cầu tài khoản dùng `/api/identity/v1` qua gateway. Khi chạy `p
 
 Sau khi đăng nhập, nút **Thông báo** mở hộp thư của tài khoản. Người chơi có thể đánh dấu từng tin hoặc tất cả là đã đọc. Giao diện đồng bộ số chưa đọc qua `/api/notification/v1/inbox` mỗi 30 giây khi tab hiển thị, và tải danh sách khi mở hộp thư. Ở dev, các yêu cầu thông báo cũng đi qua gateway Compose.
 
-Tham số trên URL: `?shop=<id>` chọn tiệm mẫu, `?quality=low|medium|high` ép mức chất lượng, `?probe=context-loss` giả lập mất ngữ cảnh WebGL để kiểm khôi phục.
+## Người trong tiệm
+
+Nút **Người trong tiệm** ở lối mở nhanh liệt kê những người khác đang ở cùng phòng, kể cả khách; dòng phụ dưới tiêu đề đếm số người. Phòng gửi vị trí của họ; cảnh vẽ mỗi người một nhân vật đứng ở đúng chỗ, chưa có tư thế ngồi. Mỗi dòng có ảnh đại diện 64 px (khách dùng chân dung chụp từ nhân vật), tên, và dòng trạng thái: đang ngồi máy nào hay đang đứng, cách mình bao nhiêu mét (dưới 1 m ghi ngay cạnh). Danh sách xếp người gần lên đầu; ô tìm lọc theo tên hoặc `@username` không phân biệt dấu, bộ chọn nhóm tách người có tài khoản và khách. Bấm vào cả dòng thì dòng mở rộng ra hàng nút thao tác ngay bên dưới, đẩy các dòng sau xuống (REQ-075, ADR-0076): **Xem hồ sơ**, **Tìm trong tiệm**, **Nhắn tin** và **Kết bạn** đang tắt kèm nhãn sắp có; dòng của khách chỉ có **Tìm trong tiệm**. Mỗi lúc chỉ một dòng mở, bấm lại dòng đó thì thu. Chạm vào nhân vật trong cảnh vẫn mở thẳng hồ sơ.
+
+Thao tác dùng chung một danh sách ở `src/ui/person-actions.ts`. Đi tới cách một người có tài khoản trong vòng 1,5 m (`PERSON_REACH` ở `src/game/people.ts`) thì vùng gợi ý hành động hiện **E · Tương tác với <tên>**; bấm E hoặc nút **Tương tác** mở menu ngay trên vùng đó, đi ra khỏi tầm thì menu đóng. **Tìm trong tiệm** đóng hộp danh sách, đặt vòng sáng và cột sáng lên người đó, hiện nhãn **Đang tìm** có nút bỏ, và mũi tên ở mép màn khi người đó ngoài khung hình; tới trong tầm 1,5 m hoặc người đó rời tiệm thì dấu tự bỏ. Khoảng cách và ghế lấy từ snapshot room đang vẽ nhân vật, cảnh chỉ báo lại khi số mét đổi.
+
+Hồ sơ theo ADR-0075: dải danh tính cố định ở đầu (ảnh đại diện 256 px của tài khoản, khách thì ảnh chân dung đầu và vai chụp từ nhân vật; tên hiển thị, `@username`, tháng tham gia, nút **Nhắn tin** và **Kết bạn** đang tắt kèm dòng "sắp có"), dưới là hai mục. **Tổng quan** có ảnh toàn thân nhìn thẳng, số ngày ở Netverse và dòng cùng tiệm. **Nhân vật** cho nhân vật đứng trên bệ xoay 360°: kéo ngang hoặc dùng phím mũi tên để xoay, có nút dừng và nút về góc đầu; bật giảm chuyển động thì không tự xoay. Lúc mở hồ sơ, cảnh chụp nhân vật của đúng người đó trong một cảnh studio riêng dưới preset `character-studio`, nền trong suốt, khung tự căn theo hộp bao nhân vật (`packages/game-assets/runtime/avatar-studio.mjs`, dùng chung với công cụ render ảnh đại diện vẽ sẵn). Khách cũng có hai mục nhưng không có hồ sơ công khai.
+
+Hồ sơ lấy từ `GET /api/identity/v1/players/{id}` và chỉ mở được khi đã đăng nhập; chưa đăng nhập thì hộp mời đăng nhập kèm nút **Đăng nhập** và không gọi Identity. Tài khoản bị quản trị khoá, tài khoản không tồn tại và lỗi mạng mỗi loại một khung báo riêng có biểu tượng và màu riêng; lỗi mạng có nút thử lại. Hồ sơ đã tải được giữ trong phiên, đổi tài khoản thì tải lại.
+
+Ảnh đại diện theo REQ-076 và ADR-0077. Hồ sơ chỉ trả `avatar { source, mediaId }`; trình duyệt xin đường dẫn ký sẵn theo lô qua `POST /api/media/v1/media/issue-download-urls` (`src/net/avatar-urls.ts` gom các mã trong cùng một nhịp, giữ đường dẫn 55 phút, xin lại trước khi hết hạn 2 phút, mã không có thì thử lại sau 5 phút). Trong bảng tài khoản, mục **Ảnh đại diện** cho chọn một trong 24 ảnh vẽ sẵn (`GET /api/identity/v1/me/avatar/presets`), tải ảnh của mình lên hoặc dùng lại ảnh Google/GitHub đã nhập về kho. Ảnh tải lên được kiểm loại (PNG, JPEG, WebP) và cỡ (≤ 2 MB) ngay trên trình duyệt, rồi gửi thẳng byte tới `POST /api/media/v1/media/avatars`; Media cắt vuông, ra WebP 256 và 64 px và xoá bản gốc. Sau đó web gọi `PUT /api/identity/v1/me/avatar` để chọn ảnh đó.
+
+Ở bản room giả, thêm `people` vào URL (`/?people`) để có sẵn năm người mẫu trong tiệm: hai tài khoản, một tài khoản bị khoá, một id không tồn tại và một khách.
+
+Tham số trên URL: `?shop=<id>` chọn tiệm mẫu, `?quality=low|medium|high` ép mức chất lượng, `?probe=context-loss` giả lập mất ngữ cảnh WebGL để kiểm khôi phục, `?people` thêm người mẫu vào room giả.
 
 ## Bảng gỡ lỗi
 

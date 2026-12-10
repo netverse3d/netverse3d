@@ -45,11 +45,19 @@ import type { FloorBox, PlayerState } from '@netverse/game-shared/movement';
 import { createControls } from '../game/controls.ts';
 import { setActiveMonitorScreens } from './monitor-displays.ts';
 import { createSeatDrive, type SeatDrive } from '../game/seat-drive.ts';
-import { nearbyActionOf, nearestAction } from '../game/interactions.ts';
+import { floorDistance, nearbyActionOf, nearestAction } from '../game/interactions.ts';
+import { PERSON_REACH, distancesFrom, personActions } from '../game/people.ts';
 import { seatActions, shopSeats, type Seat } from '../game/seats.ts';
 import { CELL_SIZE, shopOpenFloor, shopPerimeter } from '../game/shop-bounds.ts';
 import { createWalk } from '../game/walk.ts';
 import type { NearbyAction, QualityLevel, SceneState, SceneStats } from '../state/shop-slice.ts';
+import type { AvatarStill } from '../types/player.ts';
+import {
+  AVATAR_SHOTS,
+  frameAvatar,
+  matteFromBackdrops,
+  type ShotPreset,
+} from '@netverse/game-assets/runtime/avatar-studio.mjs';
 import {
   FAR_FIELD_OF_VIEW,
   CORNER_VIEW_TURN,
@@ -67,6 +75,9 @@ import {
 } from './follow-camera.ts';
 import { QUALITY_PRESETS, pixelRatioFor } from './quality.ts';
 import { createPlayer, type Player, type Spawn } from './player.ts';
+import { createRoster, type Placement } from './roster.ts';
+import { pickUpright } from './upright-pick.ts';
+import { createFindMarker, screenBearing } from './find-marker.ts';
 
 export interface ShopAssets {
   config: {
@@ -93,6 +104,12 @@ export interface ShopScene {
   rendererName(): string;
   simulateContextLoss(): boolean;
   seats(): readonly Seat[];
+  entrance(): Spawn;
+  setOthers(people: readonly OtherPlayer[]): void;
+  setFinding(playerId: string | null): void;
+  pickPlayer(clientX: number, clientY: number): string | null;
+  portrait(playerId: string, still: AvatarStill): string | null;
+  turntable(playerId: string, frames: number, signal: AbortSignal): Promise<string[] | null>;
   setSeating(seated: string | null, taken: readonly string[]): void;
   use(): void;
   dispose(): void;
@@ -110,12 +127,27 @@ export interface ShopSceneOptions {
   onNearbyAction?: (action: NearbyAction | null) => void;
   onSeatRequest?: (seatId: string, from: PlayerState) => void;
   onLeaveRequest?: () => void;
+  onInteract?: (playerId: string) => void;
+  onDistances?: (distances: Readonly<Record<string, number>>) => void;
+  onFindBearing?: (bearing: number | null) => void;
+  onFindReached?: () => void;
+}
+
+export interface OtherPlayer extends Placement {
+  readonly account: boolean;
 }
 
 const YAW = { south: 0, east: Math.PI / 2, north: Math.PI, west: -Math.PI / 2 } as const;
 const CONTEXT_RESTORE_DELAY = 400;
 const SEAT_CLIPS = ['sit_down', 'stand_up'] as const;
 const STATS_INTERVAL = 0.5;
+const PERSON_TAP_BODY = { radius: 0.4, height: 1.8 };
+const AVATAR_STILL_SIZE: Record<AvatarStill, { width: number; height: number }> = {
+  'full-body': { width: 480, height: 640 },
+  portrait: { width: 256, height: 256 },
+};
+const TURNTABLE_SIZE = { width: 420, height: 560 };
+const TURNTABLE_FRAMES_PER_TICK = 2;
 
 export async function loadShopAssets(base: string): Promise<ShopAssets> {
   const json = async <T>(path: string): Promise<T> => {
@@ -246,14 +278,133 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
     seatReady: false,
   };
   let lightingHandle: LightingHandle | null = null;
+  let studio: { scene: THREE.Scene; lighting: LightingHandle } | null = null;
+
+  function studioStage() {
+    if (studio) return studio;
+    const stage = new THREE.Scene();
+    const lighting = applyLighting(THREE, {
+      scene: stage,
+      renderer,
+      preset: lightingFor('character-studio'),
+      RoomEnvironment,
+      setExposure: false,
+    });
+    stage.add(createContactShadow(THREE, assets.contactShadow.scene, { width: 1.1, depth: 0.8 }));
+    studio = { scene: stage, lighting };
+    return studio;
+  }
+
+  function actorOf(playerId: string): THREE.Object3D | null {
+    if (state.lost || renderer.getContext().isContextLost()) return null;
+    return (
+      Array.from(others.actors()).find(({ spot }) => spot.playerId === playerId)?.actor.root ?? null
+    );
+  }
+
+  function inStudio<T>(root: THREE.Object3D, run: (pose: (turn: number) => void) => T): T {
+    const stage = studioStage();
+    const home = {
+      parent: root.parent,
+      position: root.position.clone(),
+      quaternion: root.quaternion.clone(),
+    };
+    const autoClear = renderer.autoClear;
+    stage.scene.add(root);
+    const pose = (turn: number) => {
+      root.position.set(0, 0, 0);
+      root.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), turn);
+      root.updateMatrixWorld(true);
+    };
+    pose(0);
+    renderer.autoClear = true;
+    try {
+      return run(pose);
+    } finally {
+      renderer.autoClear = autoClear;
+      home.parent?.add(root);
+      root.position.copy(home.position);
+      root.quaternion.copy(home.quaternion);
+      root.updateMatrixWorld(true);
+      composer.render();
+    }
+  }
+
+  function framedShot(root: THREE.Object3D, preset: ShotPreset) {
+    return frameAvatar(THREE, new THREE.Box3().setFromObject(root), preset);
+  }
+
+  function captureMatte(shot: THREE.Camera, size: { width: number; height: number }) {
+    const stage = studioStage();
+    const source = renderer.domElement;
+    const ratio = size.width / size.height;
+    const pixels = renderer.getPixelRatio();
+    const crop = {
+      width: Math.floor(Math.min(source.width, source.height * ratio)),
+      height: Math.floor(Math.min(source.height, source.width / ratio)),
+    };
+    const frame = document.createElement('canvas');
+    frame.width = size.width;
+    frame.height = size.height;
+    const context = frame.getContext('2d', { willReadFrequently: true });
+    if (!context) return null;
+    const take = (backdrop: string) => {
+      stage.lighting.update({ background: backdrop });
+      renderer.setViewport(0, 0, crop.width / pixels, crop.height / pixels);
+      renderer.setScissor(0, 0, crop.width / pixels, crop.height / pixels);
+      renderer.setScissorTest(true);
+      renderer.render(stage.scene, shot);
+      context.clearRect(0, 0, size.width, size.height);
+      context.drawImage(
+        source,
+        0,
+        source.height - crop.height,
+        crop.width,
+        crop.height,
+        0,
+        0,
+        size.width,
+        size.height,
+      );
+      return context.getImageData(0, 0, size.width, size.height).data;
+    };
+    try {
+      const dark = take('#000000');
+      const light = take('#ffffff');
+      context.putImageData(new ImageData(matteFromBackdrops(dark, light), size.width), 0, 0);
+    } finally {
+      renderer.setScissorTest(false);
+      renderer.setViewport(0, 0, source.width / pixels, source.height / pixels);
+    }
+    return frame;
+  }
   let materialSets: ShopMaterials[] = [];
   let player: Player | null = null;
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+  const spotOf = ({ playerId, x, z, account }: OtherPlayer) => ({ playerId, x, z, account });
+  const others = createRoster<{ actor: Player; spot: ReturnType<typeof spotOf> }, OtherPlayer>({
+    create(person) {
+      const actor = createPlayer(THREE, assets.player, person);
+      content.add(actor.root);
+      return { actor, spot: spotOf(person) };
+    },
+    place(other, person) {
+      other.actor.moveTo(person);
+      other.spot = spotOf(person);
+    },
+    remove({ actor }) {
+      content.remove(actor.root);
+      actor.dispose();
+    },
+  });
   const controls = createControls(canvas, window);
   const walk = createWalk({ x: 0, z: 0, yaw: 0 }, []);
   let orbit = DEFAULT_ORBIT;
   let openFloor: FloorBox = { minX: 0, maxX: 0, minZ: 0, maxZ: 0 };
   let furniture: FloorBox[] = [];
   let seats: Seat[] = [];
+  let entrance: Spawn = { x: 0, z: 0, yaw: 0 };
   let signs: SignGroup | null = null;
   let doorWall: WallSide = 'south';
   let nearby: NearbyAction | null = null;
@@ -266,6 +417,12 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
   let contactShadowsEnabled = true;
   const contactShadows = new Set<THREE.Mesh>();
   let standing: PlayerState = { x: 0, z: 0, yaw: 0 };
+  let distancesKey = '';
+  let finding: string | null = null;
+  let findBearing: number | null = null;
+  const findMarker = createFindMarker(THREE);
+  scene.add(findMarker.root);
+  const projected = new THREE.Vector3();
   let frames = 0;
   let elapsed = 0;
 
@@ -337,14 +494,19 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
     player.moveTo(frame.player);
     if (frame.clip) player.playClip(frame.clip);
     if (!walk.held()) standing = frame.player;
+    const spots = Array.from(others.actors(), (other) => other.spot);
     const inReach = walk.held()
       ? null
-      : nearbyActionOf(nearestAction(frame.player, seatActions(seats, takenSeats)));
+      : nearbyActionOf(
+          nearestAction(frame.player, [...seatActions(seats, takenSeats), ...personActions(spots)]),
+        );
     if (inReach?.id !== nearby?.id) {
       nearby = inReach;
       onNearbyAction(inReach);
     }
     if (controls.takeUse()) use();
+    reportDistances(frame.player, spots);
+    trackFinding(frame.player, spots);
     const pose = cameraPose(frame.player, orbit);
     const eye = clearEye(pose, furniture);
     const lens = fieldOfView(eyeDistance(eye, pose.target));
@@ -363,6 +525,46 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
   function use(): void {
     if (seatedAt !== null) onLeaveRequest();
     else if (nearby?.label === 'sit') onSeatRequest(nearby.target, standing);
+    else if (nearby?.label === 'interact') options.onInteract?.(nearby.target);
+  }
+
+  function reportDistances(
+    me: PlayerState,
+    spots: readonly { playerId: string; x: number; z: number }[],
+  ): void {
+    const distances = distancesFrom(me, spots);
+    const key = JSON.stringify(distances);
+    if (key === distancesKey) return;
+    distancesKey = key;
+    options.onDistances?.(distances);
+  }
+
+  function reportBearing(bearing: number | null): void {
+    if (bearing === findBearing) return;
+    findBearing = bearing;
+    options.onFindBearing?.(bearing);
+  }
+
+  function trackFinding(
+    me: PlayerState,
+    spots: readonly { playerId: string; x: number; z: number }[],
+  ): void {
+    const target = finding === null ? null : spots.find((spot) => spot.playerId === finding);
+    if (!target) {
+      findMarker.hide();
+      reportBearing(null);
+      return;
+    }
+    if (floorDistance(target, me) <= PERSON_REACH) {
+      finding = null;
+      findMarker.hide();
+      reportBearing(null);
+      options.onFindReached?.();
+      return;
+    }
+    findMarker.show(target.x, target.z);
+    projected.set(target.x, 1, target.z).project(camera);
+    reportBearing(screenBearing(projected));
   }
 
   function driveSeat(delta: number): void {
@@ -399,6 +601,7 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
   }
 
   function clearContent(): void {
+    others.clear();
     disposeGroup(content);
     if (signs) disposeSigns(signs);
     signs = null;
@@ -437,7 +640,8 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
       ...stationBoxes,
       ...shopPerimeter(recipe.layout.cells),
     ];
-    const spawn = resume ? walk.position() : spawnFor(recipe);
+    entrance = spawnFor(recipe);
+    const spawn = resume ? walk.position() : entrance;
     content.add(buildShop(THREE, assets.room.scene, room, materialsOf(assets.room)));
     stationGroup = buildShop(THREE, assets.station.scene, stations, materialsOf(assets.station));
     content.add(stationGroup);
@@ -493,6 +697,7 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
     openFloor = shopOpenFloor(recipe.layout.cells);
     doorWall = recipe.layout.door.wall;
     if (!resume) orbit = { ...DEFAULT_ORBIT, yaw: spawn.yaw + CORNER_VIEW_TURN };
+    others.rebuild();
     relight(recipe);
     play(0);
     state.rebuilds += 1;
@@ -518,6 +723,7 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
     const delta = clock.getDelta();
     play(delta);
     player?.update(delta);
+    for (const { actor } of others.actors()) actor.update(delta);
     renderer.info.reset();
     composer.render();
     if (frameMeasurement && !document.hidden) {
@@ -574,8 +780,11 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
     canvas.removeEventListener('webglcontextlost', onContextLost);
     canvas.removeEventListener('webglcontextrestored', onContextRestored);
     clearContent();
+    findMarker.dispose();
     lightingHandle?.dispose();
     lightingHandle = null;
+    studio?.lighting.dispose();
+    studio = null;
     composer.dispose();
     renderer.dispose();
     renderer.forceContextLoss();
@@ -621,6 +830,67 @@ export function createShopScene(options: ShopSceneOptions): ShopScene {
     },
     seats() {
       return seats;
+    },
+    entrance() {
+      return entrance;
+    },
+    setOthers(people) {
+      others.sync(people);
+    },
+    setFinding(playerId) {
+      finding = playerId;
+      if (playerId === null) {
+        findMarker.hide();
+        reportBearing(null);
+      }
+    },
+    pickPlayer(clientX, clientY) {
+      const bounds = canvas.getBoundingClientRect();
+      if (bounds.width === 0 || bounds.height === 0) return null;
+      pointer.set(
+        ((clientX - bounds.left) / bounds.width) * 2 - 1,
+        -((clientY - bounds.top) / bounds.height) * 2 + 1,
+      );
+      raycaster.setFromCamera(pointer, camera);
+      return pickUpright(
+        raycaster.ray,
+        Array.from(others.actors(), (other) => other.spot),
+        PERSON_TAP_BODY,
+      );
+    },
+    portrait(playerId, still) {
+      const root = actorOf(playerId);
+      if (!root) return null;
+      return inStudio(
+        root,
+        () =>
+          captureMatte(framedShot(root, AVATAR_SHOTS[still]), AVATAR_STILL_SIZE[still])?.toDataURL(
+            'image/png',
+          ) ?? null,
+      );
+    },
+    async turntable(playerId, frames, signal) {
+      const shots: string[] = [];
+      const first = actorOf(playerId);
+      if (!first) return null;
+      const shot = inStudio(first, () => framedShot(first, AVATAR_SHOTS.turntable));
+      while (shots.length < frames) {
+        await new Promise((next) => requestAnimationFrame(next));
+        if (signal.aborted) return null;
+        const root = actorOf(playerId);
+        if (!root) return null;
+        const captured = inStudio(root, (pose) => {
+          for (let step = 0; step < TURNTABLE_FRAMES_PER_TICK && shots.length < frames; step += 1) {
+            pose((shots.length / frames) * Math.PI * 2);
+            const frame = captureMatte(shot, TURNTABLE_SIZE);
+            if (!frame) return false;
+            shots.push(frame.toDataURL('image/webp', 0.9));
+          }
+          return true;
+        });
+        if (!captured) return null;
+      }
+      return shots;
     },
     setSeating(seated, taken) {
       seatedAt = seated;

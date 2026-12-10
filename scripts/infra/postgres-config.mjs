@@ -52,7 +52,7 @@ export function hostCompose(document, config) {
   for (const [name, service] of Object.entries(result.services)) {
     if (service.depends_on) delete service.depends_on.postgres;
     if (service.environment?.DATABASE_URL) {
-      const database = name.replace(/-migrate$/, '');
+      const database = name.replace(/-(migrate|seed)$/, '');
       service.environment.DATABASE_URL = serviceUrl(config, database, true);
       const existing = service.extra_hosts ?? {};
       service.extra_hosts = Array.isArray(existing)

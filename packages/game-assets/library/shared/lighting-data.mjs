@@ -4,6 +4,7 @@ export { createFrameMeasurement } from '../../runtime/frame-measurement.mjs';
 
 export const PRESET_LABELS = {
   studio: 'Studio',
+  'character-studio': 'Studio nhân vật',
   'shop-neon': 'Tiệm neon',
   'shop-dim': 'Tiệm trầm',
   'shop-warm': 'Tiệm ấm',

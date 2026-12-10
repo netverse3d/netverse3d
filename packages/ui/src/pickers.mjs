@@ -5,6 +5,11 @@ export function chooseItem(items, currentId, nextId) {
   return next && !next.locked ? next.id : currentId;
 }
 
+export function shownItem(items, candidate) {
+  if (candidate === '') return '';
+  return chooseItem(items, items.find((item) => !item.locked)?.id ?? '', candidate);
+}
+
 export function stepNumber(value, direction, { min, max, step }) {
   if (!Number.isFinite(value)) return min;
   const steps = Math.round((value - min) / step) + direction;

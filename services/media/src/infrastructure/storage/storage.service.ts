@@ -118,6 +118,25 @@ export class StorageService implements OnModuleInit {
     );
   }
 
+  async read(bucket: string, key: string): Promise<Buffer> {
+    try {
+      const chunks: Buffer[] = [];
+      for await (const chunk of await this.client.getObject(bucket, key)) {
+        chunks.push(chunk as Buffer);
+      }
+      return Buffer.concat(chunks);
+    } catch (error) {
+      if (isObjectMissing(error)) {
+        throw new StorageObjectMissingError(bucket, key);
+      }
+      throw error;
+    }
+  }
+
+  async write(bucket: string, key: string, body: Buffer, contentType: string): Promise<void> {
+    await this.client.putObject(bucket, key, body, body.length, { 'Content-Type': contentType });
+  }
+
   async remove(bucket: string, key: string): Promise<void> {
     await this.client.removeObject(bucket, key);
   }

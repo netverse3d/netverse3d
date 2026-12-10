@@ -14,6 +14,7 @@ Package này chỉ phục vụ service viết bằng NestJS. Chuẩn chung cho m
 | Phần                        | Nội dung                                                                                                              |
 | --------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `common`                    | Ngữ cảnh request, decorator, response và lỗi chuẩn, filter, interceptor, phân trang, validation                       |
+| `common/avatars`            | Danh sách ảnh đại diện vẽ sẵn, mã media cố định của từng ảnh, phép gán ảnh theo id tài khoản (ADR-0077)               |
 | `infrastructure/auth`       | Kiểm JWT qua JWKS, guard xác thực, guard vai trò và quyền của service, phép kiểm quản trị nền tảng và quản trị tenant |
 | `infrastructure/logger`     | Log có cấu trúc, che trường nhạy cảm                                                                                  |
 | `infrastructure/rate-limit` | Giới hạn tần suất                                                                                                     |

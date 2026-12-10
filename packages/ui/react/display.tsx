@@ -8,6 +8,7 @@ import {
   VARIANTS,
   type ChipVariants,
   type DividerVariants,
+  type EmptyStateVariants,
   type ProgressBarVariants,
   type SkeletonVariants,
 } from './variants.generated.ts';
@@ -86,18 +87,20 @@ export function ProgressBar(props: ProgressBarProps) {
   );
 }
 
-export type EmptyStateProps = Omit<HTMLAttributes<HTMLDivElement>, 'style' | 'title'> & {
-  icon: IconName;
-  title: ReactNode;
-  message?: ReactNode;
-  action?: ReactNode;
-};
+export type EmptyStateProps = EmptyStateVariants &
+  Omit<HTMLAttributes<HTMLDivElement>, 'style' | 'title'> & {
+    icon: IconName;
+    title: ReactNode;
+    message?: ReactNode;
+    action?: ReactNode;
+  };
 
 export function EmptyState({
   icon,
   title,
   message,
   action,
+  tone = 'cyan',
   className,
   ...native
 }: EmptyStateProps) {
@@ -106,8 +109,8 @@ export function EmptyState({
       <span
         className="nv-shape nv-empty__icon"
         data-shape="hex"
-        data-tone="cyan"
         data-surface="neon"
+        data-tone={tone}
       >
         <Icon name={icon} />
       </span>

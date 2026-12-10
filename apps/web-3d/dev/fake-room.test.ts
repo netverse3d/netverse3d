@@ -550,3 +550,65 @@ test('kết nối đã đóng thì không đăng ký nghe được nữa', () =>
 test('hai máy trùng tên trong danh sách thì phòng không được tạo', () => {
   assert.throws(() => createFakeRoom([...SEATS, ...SEATS.slice(0, 1)]), TypeError);
 });
+
+const RESIDENT = '3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e';
+
+test('người có sẵn trong phòng hiện trong ảnh chụp đúng vị trí, hướng và máy đang ngồi', async () => {
+  const room = createFakeRoom(SEATS, {
+    residents: [
+      { playerId: RESIDENT, x: 2, z: -1, yaw: 1.5 },
+      { playerId: 'guest-resident', x: 0, z: 1.6, yaw: 0, seatId: 'seat-1' },
+    ],
+  });
+  const visitor = await joined(room, 'guest-1', BESIDE_SECOND);
+  const state = visitor.client.room();
+  assert.deepEqual(
+    [...state.players.values()].map(({ playerId, x, z, yaw, seatId }) => ({
+      playerId,
+      x,
+      z,
+      yaw,
+      seatId,
+    })),
+    [
+      { playerId: RESIDENT, x: 2, z: -1, yaw: 1.5, seatId: null },
+      { playerId: 'guest-resident', x: 0, z: 1.6, yaw: 0, seatId: 'seat-1' },
+      { playerId: 'guest-1', x: 5, z: 1.6, yaw: 0, seatId: null },
+    ],
+  );
+  assert.ok(visitor.heard.every((message) => matchesProtocol(message)));
+});
+
+test('máy người có sẵn đang ngồi là máy bận, vé trùng người có sẵn bị từ chối', async () => {
+  const room = createFakeRoom(SEATS, {
+    residents: [{ playerId: RESIDENT, x: 0, z: 1.6, yaw: 0, seatId: 'seat-1' }],
+  });
+  const visitor = await joined(room, 'guest-1');
+  visitor.client.requestSeat('seat-1');
+  await settle();
+  assert.equal(visitor.client.room().players.get('guest-1')?.seatId, null);
+  const twin = guest(room);
+  twin.client.join('tim-neon', RESIDENT);
+  await settle();
+  assert.deepEqual(codes(twin), ['ticket_in_use']);
+});
+
+test('người có sẵn phải có tên riêng và ngồi máy có thật', () => {
+  assert.throws(
+    () =>
+      createFakeRoom(SEATS, {
+        residents: [
+          { playerId: RESIDENT, x: 0, z: 0, yaw: 0 },
+          { playerId: RESIDENT, x: 1, z: 0, yaw: 0 },
+        ],
+      }),
+    TypeError,
+  );
+  assert.throws(
+    () =>
+      createFakeRoom(SEATS, {
+        residents: [{ playerId: RESIDENT, x: 0, z: 0, yaw: 0, seatId: 'seat-9' }],
+      }),
+    TypeError,
+  );
+});

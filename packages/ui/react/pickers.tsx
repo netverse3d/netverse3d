@@ -1,14 +1,16 @@
 import * as RadioPrimitive from '@radix-ui/react-radio-group';
 import * as SliderPrimitive from '@radix-ui/react-slider';
 import {
+  useEffect,
   useId,
+  useRef,
   useState,
   type CSSProperties,
   type HTMLAttributes,
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
-import { chooseItem, rowNeighbor, stepNumber } from '../src/pickers.mjs';
+import { chooseItem, rowNeighbor, shownItem, stepNumber } from '../src/pickers.mjs';
 import { Icon, type IconName } from './icon.tsx';
 import { classNames, splitVariants, useRememberedValue } from './shared.ts';
 import { VARIANTS, type ItemGridVariants } from './variants.generated.ts';
@@ -130,16 +132,27 @@ export function ItemGrid(props: ItemGridProps) {
   const { label, items, lockedLabel, value, defaultValue, onValueChange, className, ...native } =
     rest as ItemGridProps;
   const labelId = useId();
-  const firstOpen = items.find((item) => !item.locked)?.id ?? '';
   const [current, choose] = useChoice({ value, defaultValue, onValueChange }, (candidate) =>
-    chooseItem(items, firstOpen, candidate),
+    shownItem(items, candidate),
   );
+  const list = useRef<HTMLDivElement>(null);
+  const scrolls = props.scroll === 'rows';
+  useEffect(() => {
+    const area = list.current;
+    const chosen = area?.querySelector<HTMLElement>('[data-state="checked"]');
+    if (!scrolls || !area || !chosen) return;
+    const top =
+      chosen.getBoundingClientRect().top - area.getBoundingClientRect().top + area.scrollTop;
+    if (top < area.scrollTop || top + chosen.offsetHeight > area.scrollTop + area.clientHeight)
+      area.scrollTop = top - (area.clientHeight - chosen.offsetHeight) / 2;
+  }, [scrolls, current]);
   return (
     <div {...native} className={classNames('nv-item-grid', className)} {...data}>
       <span className="nv-field__label" id={labelId}>
         {label}
       </span>
       <RadioPrimitive.Root
+        ref={list}
         className="nv-item-grid__items"
         aria-labelledby={labelId}
         value={current}

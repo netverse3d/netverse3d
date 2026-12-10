@@ -15,6 +15,7 @@ RUN apk add --no-cache openssl
 WORKDIR /app
 ENV NODE_ENV=production
 COPY --from=build --chown=node:node /out ./
+COPY --chown=node:node packages/game-assets/exported/avatars ./seed/avatars
 USER node
 EXPOSE 3000
 HEALTHCHECK CMD wget -qO- http://127.0.0.1:${PORT:-3000}/livez || exit 1

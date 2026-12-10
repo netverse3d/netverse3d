@@ -151,7 +151,7 @@
       "react": "Avatar",
       "className": "nv-avatar",
       "uses": [],
-      "props": {},
+      "props": { "size": ["md", "sm", "lg"] },
       "criteria": ["N3"],
       "demo": "avatar"
     },
@@ -176,6 +176,26 @@
       },
       "criteria": ["K1", "K5"],
       "demo": "player-name"
+    },
+    {
+      "id": "player-card",
+      "kind": "component",
+      "react": "PlayerCard",
+      "className": "nv-player-card",
+      "uses": ["shape"],
+      "props": {},
+      "criteria": ["N3", "P5"],
+      "demo": "player-card"
+    },
+    {
+      "id": "character-stage",
+      "kind": "component",
+      "react": "CharacterStage",
+      "className": "nv-character-stage",
+      "uses": ["shape"],
+      "props": { "size": ["md", "lg"] },
+      "criteria": ["N3", "P5", "K3"],
+      "demo": "character-stage"
     },
     {
       "id": "dialog",
@@ -220,14 +240,6 @@
       "props": {},
       "criteria": ["P1", "H2"],
       "demo": "spinner"
-    },
-    {
-      "id": "chevrons",
-      "kind": "part",
-      "className": "nv-chevrons",
-      "uses": [],
-      "props": {},
-      "criteria": ["N5"]
     },
     {
       "uses": [],
@@ -319,7 +331,8 @@
       "className": "nv-field",
       "uses": [],
       "props": {
-        "state": ["idle", "disabled"]
+        "state": ["idle", "disabled"],
+        "caption": ["shown", "hidden"]
       },
       "criteria": ["K3", "K4"],
       "demo": "search"
@@ -468,7 +481,9 @@
       "react": "EmptyState",
       "className": "nv-empty",
       "uses": [],
-      "props": {},
+      "props": {
+        "tone": ["cyan", "magenta", "warning", "danger"]
+      },
       "criteria": ["P7"],
       "demo": "empty-state"
     },
@@ -527,13 +542,34 @@
       "demo": "color-swatch"
     },
     {
+      "id": "media-image",
+      "kind": "component",
+      "react": "MediaImage",
+      "className": "nv-media",
+      "uses": [],
+      "props": {},
+      "criteria": ["N3"],
+      "demo": "media-image"
+    },
+    {
+      "id": "file-picker",
+      "kind": "component",
+      "react": "FilePicker",
+      "className": "nv-file-picker",
+      "uses": [],
+      "props": { "state": ["idle", "error", "success"] },
+      "criteria": ["K1", "K3", "N6"],
+      "demo": "file-picker"
+    },
+    {
       "id": "item-grid",
       "kind": "component",
       "react": "ItemGrid",
       "className": "nv-item-grid",
       "uses": [],
       "props": {
-        "size": ["md", "lg"]
+        "size": ["md", "lg"],
+        "scroll": ["none", "rows"]
       },
       "criteria": ["K3", "K4", "N3"],
       "demo": "item-grid"
@@ -681,6 +717,16 @@
       },
       "criteria": ["K3", "K4", "L1"],
       "demo": "hud"
+    },
+    {
+      "id": "edge-pointer",
+      "kind": "component",
+      "react": "EdgePointer",
+      "className": "nv-edge-pointer",
+      "uses": ["shape"],
+      "props": {},
+      "criteria": ["L1"],
+      "demo": "edge-pointer"
     },
     {
       "id": "dialog-panel",
