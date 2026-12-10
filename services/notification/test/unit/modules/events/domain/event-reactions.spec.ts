@@ -1,8 +1,7 @@
-import { InvalidEventError } from '@netverse/nest-kit';
+import { readEnvelope } from '@netverse/nest-kit';
 import {
   listenedSources,
   reactionTo,
-  readEnvelope,
 } from '../../../../../src/modules/events/domain/event-reactions';
 
 const PRINCIPAL = '7b1d6a52-0c4e-4b53-8f0a-9d2c1e3f4a5b';
@@ -50,15 +49,5 @@ describe('phản ứng của notification với sự kiện', () => {
 
   it('nguồn không được nghe thì không có phản ứng', () => {
     expect(reactionTo(read(envelope({ source: 'media' })))).toBeNull();
-  });
-
-  it.each([
-    ['không phải JSON', Buffer.from('{oops')],
-    ['là mảng', Buffer.from('[]')],
-    ['là chuỗi', Buffer.from('"event"')],
-    ['thiếu nguồn', Buffer.from(JSON.stringify({ id: 'x', type: 'user.registered' }))],
-    ['nguồn không phải chuỗi', Buffer.from(JSON.stringify({ source: 7 }))],
-  ])('thân %s không đọc được thành vỏ sự kiện', (_name, payload) => {
-    expect(() => readEnvelope(payload)).toThrow(InvalidEventError);
   });
 });

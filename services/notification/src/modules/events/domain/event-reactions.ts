@@ -1,4 +1,4 @@
-import { EventEnvelope, InvalidEventError, scopeKeyOf } from '@netverse/nest-kit';
+import { EventEnvelope, scopeKeyOf } from '@netverse/nest-kit';
 
 export interface NotificationOrder {
   scope: string;
@@ -31,18 +31,4 @@ export function reactionTo(event: EventEnvelope): NotificationOrder | null {
   const reaction =
     reactions && Object.hasOwn(reactions, event.type) ? reactions[event.type] : undefined;
   return reaction ? reaction(event) : null;
-}
-
-export function readEnvelope(payload: Buffer): EventEnvelope {
-  let decoded: unknown;
-  try {
-    decoded = JSON.parse(payload.toString('utf8'));
-  } catch {
-    throw new InvalidEventError('event body is not valid JSON');
-  }
-  const isObject = decoded !== null && typeof decoded === 'object' && !Array.isArray(decoded);
-  if (!isObject || typeof (decoded as { source?: unknown }).source !== 'string') {
-    throw new InvalidEventError('event body is not an event envelope with a source');
-  }
-  return decoded as EventEnvelope;
 }
