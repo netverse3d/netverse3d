@@ -191,6 +191,9 @@ test('tìm một người rồi bỏ tìm; người đó rời tiệm thì dấu
   assert.deepEqual(store.getState().shop.finding, { playerId: 'a', bearing: null });
   store.dispatch(findBearingChanged(90));
   assert.deepEqual(store.getState().shop.finding, { playerId: 'a', bearing: 90 });
+  const before = store.getState().shop;
+  store.dispatch(findBearingChanged(90));
+  assert.equal(store.getState().shop, before, 'cùng hướng thì không đổi trạng thái');
   store.dispatch(findRequested(null));
   assert.equal(store.getState().shop.finding, null);
   store.dispatch(findRequested('a'));

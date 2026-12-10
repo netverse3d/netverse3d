@@ -104,7 +104,7 @@ export default function PlayerHud({
   const hasErrors = notices.some((notice) => NOTICE_SPECS[notice.kind].tone === 'error');
   const [hidden, setHidden] = useState(false);
   const touch = useRef<SceneTouch | null>(null);
-  const finding = useSelector((state: RootState) => state.shop.finding);
+  const finding = useSelector((state: RootState) => state.shop.finding?.playerId ?? null);
   const nearbyPerson = useSelector((state: RootState) =>
     state.shop.nearbyAction?.label === 'interact' ? state.shop.nearbyAction.target : null,
   );
@@ -130,7 +130,7 @@ export default function PlayerHud({
     if (signedIn && nearbyPerson) directory.load(nearbyPerson);
   }, [signedIn, nearbyPerson, directory]);
   useEffect(() => {
-    if (signedIn && finding) directory.load(finding.playerId);
+    if (signedIn && finding) directory.load(finding);
   }, [signedIn, finding, directory]);
   const nameOf = useCallback(
     (playerId: string) => {
@@ -366,9 +366,9 @@ export default function PlayerHud({
               icon="locate"
               removeLabel={messages.people.stopFinding}
               onRemove={() => dispatch(findRequested(null))}
-              data-finding={finding.playerId}
+              data-finding={finding}
             >
-              {format(messages.people.finding, { name: nameOf(finding.playerId) })}
+              {format(messages.people.finding, { name: nameOf(finding) })}
             </Chip>
           )}
           <ContextAction people={contextPeople} />
@@ -386,11 +386,10 @@ export default function PlayerHud({
             />
           )}
         </HudZone>
-        {finding && finding.bearing !== null && !hidden && (
-          <EdgePointer
-            bearing={finding.bearing}
-            label={format(messages.people.pointer, { name: nameOf(finding.playerId) })}
-            data-find-pointer={finding.playerId}
+        {finding && !hidden && (
+          <FindPointer
+            playerId={finding}
+            label={format(messages.people.pointer, { name: nameOf(finding) })}
           />
         )}
       </HudFrame>
@@ -438,5 +437,12 @@ export default function PlayerHud({
         />
       )}
     </>
+  );
+}
+
+function FindPointer({ playerId, label }: { playerId: string; label: string }) {
+  const bearing = useSelector((state: RootState) => state.shop.finding?.bearing ?? null);
+  return bearing === null ? null : (
+    <EdgePointer bearing={bearing} label={label} data-find-pointer={playerId} />
   );
 }

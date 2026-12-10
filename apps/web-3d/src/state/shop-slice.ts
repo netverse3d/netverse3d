@@ -207,7 +207,7 @@ export const shopSlice = createSlice({
           : null;
     },
     findBearingChanged(state, action: PayloadAction<number | null>) {
-      if (state.finding) state.finding = { ...state.finding, bearing: action.payload };
+      if (state.finding) state.finding.bearing = action.payload;
     },
     personMenuOpened(state, action: PayloadAction<string | null>) {
       const near = state.nearbyAction;
