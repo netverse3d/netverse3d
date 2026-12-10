@@ -78,6 +78,17 @@ export class PrincipalRepository {
     });
   }
 
+  async queueProviderAvatar(
+    id: string,
+    avatarUrl: string,
+    transaction?: DbTransaction,
+  ): Promise<void> {
+    await (transaction ?? this.prisma).principal.updateMany({
+      where: { id, providerAvatarMediaId: null },
+      data: { avatarUrl, avatarImportAttempts: 0 },
+    });
+  }
+
   countPlatformAdmins(): Promise<number> {
     return this.prisma.principal.count({ where: { isPlatformAdmin: true } });
   }

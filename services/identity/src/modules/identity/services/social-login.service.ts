@@ -74,7 +74,13 @@ export class SocialLoginService {
     input: SocialCredential,
   ): Promise<void> {
     const profile = await this.registry.verify(provider, input);
-    await this.linkVerified(principalId, provider, profile.subject, this.matchEmail(profile));
+    await this.linkVerified(
+      principalId,
+      provider,
+      profile.subject,
+      this.matchEmail(profile),
+      profile.avatarUrl,
+    );
   }
 
   async linkVerified(
@@ -82,6 +88,7 @@ export class SocialLoginService {
     provider: SocialProviderName,
     providerSubject: string,
     email: string | null,
+    avatarUrl: string | null,
     transaction?: DbTransaction,
   ): Promise<void> {
     try {
@@ -89,6 +96,7 @@ export class SocialLoginService {
         { principalId, provider, providerSubject, email },
         transaction,
       );
+      if (avatarUrl) await this.principals.queueProviderAvatar(principalId, avatarUrl, transaction);
     } catch (error) {
       if ((error as { code?: string } | null)?.code === UNIQUE_VIOLATION) {
         throw new AppException(IdentityErrorCode.IDENTITY_ALREADY_LINKED);
@@ -159,6 +167,9 @@ export class SocialLoginService {
           { principalId: principal.id, provider, providerSubject: profile.subject, email },
           transaction,
         );
+        if (sameEmail && profile.avatarUrl) {
+          await this.principals.queueProviderAvatar(principal.id, profile.avatarUrl, transaction);
+        }
         if (!sameEmail) {
           await this.credentials.emitUserEvent('user.registered', principal, transaction);
         }
