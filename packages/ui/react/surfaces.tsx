@@ -390,6 +390,7 @@ export function Tile({ className, children, ...native }: TileProps) {
 
 export type ListItemMenu = {
   label: string;
+  title?: ReactNode;
   items: readonly MenuItem[];
 };
 
@@ -411,7 +412,7 @@ export function ListItem(props: ListItemProps) {
       {...(menu ? {} : { 'aria-haspopup': activatePopup, onClick: onActivate })}
     >
       {children}
-      <Icon name="chevron" />
+      <Icon name={menu ? 'more' : 'chevron'} />
     </button>
   );
   return (
@@ -422,7 +423,14 @@ export function ListItem(props: ListItemProps) {
       data-interactive={interactive ? '' : undefined}
     >
       {menu ? (
-        <DropdownMenu trigger={row} label={menu.label} items={menu.items} align="end" />
+        <DropdownMenu
+          trigger={row}
+          label={menu.label}
+          title={menu.title}
+          items={menu.items}
+          fit="content"
+          align="end"
+        />
       ) : interactive ? (
         row
       ) : (

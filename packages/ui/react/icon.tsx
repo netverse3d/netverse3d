@@ -16,6 +16,7 @@ import {
   CornersInIcon,
   CornersOutIcon,
   CrosshairIcon,
+  DotsThreeIcon,
   EnvelopeSimpleIcon,
   GearIcon,
   IdentificationCardIcon,
@@ -69,6 +70,7 @@ const ICONS = {
   profile: IdentificationCardIcon,
   locate: CrosshairIcon,
   pointer: ArrowFatUpIcon,
+  more: DotsThreeIcon,
 } as const;
 
 export type IconName = keyof typeof ICONS;

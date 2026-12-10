@@ -299,7 +299,8 @@
     "listMenu": "Thao tác với Lan Anh",
     "listMenuProfile": "Xem hồ sơ",
     "listMenuFind": "Tìm trong tiệm",
-    "listMenuChat": "Nhắn tin · sắp có",
+    "listMenuChatLabel": "Nhắn tin",
+    "listMenuSoon": "Sắp có",
     "edgePointer": "Lan Anh ở hướng này",
     "tileSample": "Đang phát triển",
     "patterns": {

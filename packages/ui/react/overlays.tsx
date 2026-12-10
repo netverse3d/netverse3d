@@ -118,6 +118,7 @@ export type MenuItem = {
   id: string;
   label: ReactNode;
   icon?: IconName;
+  hint?: ReactNode;
   disabled?: boolean;
   onSelect: () => void;
 };
@@ -126,12 +127,16 @@ export type DropdownMenuProps = OpenState &
   Placement & {
     trigger: ReactElement;
     label: string;
+    title?: ReactNode;
+    fit?: 'trigger' | 'content';
     items: readonly MenuItem[];
   };
 
 export function DropdownMenu({
   trigger,
   label,
+  title,
+  fit = 'trigger',
   items,
   side = 'bottom',
   align = 'start',
@@ -152,8 +157,10 @@ export function DropdownMenu({
           align={align}
           sideOffset={LAYER_GAP}
           collisionPadding={SCREEN_EDGE}
+          data-fit={fit === 'content' ? fit : undefined}
           loop
         >
+          {title && <MenuPrimitive.Label className="nv-menu__title">{title}</MenuPrimitive.Label>}
           {items.map((item) => (
             <MenuPrimitive.Item
               key={item.id}
@@ -163,7 +170,8 @@ export function DropdownMenu({
               data-item={item.id}
             >
               {item.icon && <Icon name={item.icon} />}
-              <span>{item.label}</span>
+              <span className="nv-menu__label">{item.label}</span>
+              {item.hint && <span className="nv-menu__hint">{item.hint}</span>}
             </MenuPrimitive.Item>
           ))}
           <MenuPrimitive.Arrow className="nv-menu__arrow" {...ARROW} />

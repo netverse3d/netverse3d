@@ -1741,6 +1741,36 @@
   .nv-menu {
     min-width: max(180px, var(--radix-dropdown-menu-trigger-width));
     padding: var(--ui-space-1);
+    filter: drop-shadow(
+        0 0 var(--nv-glow) color-mix(in srgb, var(--nv-glow-color) 60%, transparent)
+      )
+      drop-shadow(0 16px 28px color-mix(in srgb, var(--ui-canvas) 85%, transparent));
+  }
+
+  .nv-menu[data-fit='content'] {
+    min-width: 220px;
+  }
+
+  .nv-menu__title {
+    padding: var(--ui-space-2) var(--ui-space-3) var(--ui-space-1);
+    color: var(--ui-text-muted);
+    font-size: var(--ui-text-xs);
+    font-weight: var(--ui-weight-bold);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .nv-menu__label {
+    flex: 1;
+  }
+
+  .nv-menu__hint {
+    padding: 0 var(--ui-space-2);
+    clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
+    background: color-mix(in srgb, var(--ui-neon-magenta) 18%, transparent);
+    color: var(--ui-text-muted);
+    font-size: var(--ui-text-xs);
+    line-height: 1.6;
   }
 
   .nv-menu__item {

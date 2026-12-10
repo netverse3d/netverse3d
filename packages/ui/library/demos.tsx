@@ -862,6 +862,7 @@ export const DEMOS: Record<string, (props: DemoProps) => ReactNode> = {
       <ListItem
         menu={{
           label: text.listMenu,
+          title: text.playerCard.name,
           items: [
             {
               id: 'profile',
@@ -873,7 +874,8 @@ export const DEMOS: Record<string, (props: DemoProps) => ReactNode> = {
             {
               id: 'chat',
               icon: 'chat',
-              label: text.listMenuChat,
+              label: text.listMenuChatLabel,
+              hint: text.listMenuSoon,
               disabled: true,
               onSelect: () => undefined,
             },
